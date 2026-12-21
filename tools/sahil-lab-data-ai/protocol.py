@@ -463,9 +463,24 @@ def run_test(T, a):
         order = sorted(range(len(xs)), key=lambda i: xs[i])
         tx = np.array([(xs[i] / (365.25 * 864e5) if x.kind == "date" else xs[i]) for i in order], float)
         ty = np.array([ys[i] for i in order], float)
+        # Mirror chat.js: average consecutive time-ordered slices before
+        # either quadratic trend test. Preserve the original paired row count.
+        if len(ty) > 1500:
+            boundaries = [i * len(ty) // 1500 for i in range(1501)]
+
+            def means(values):
+                result = []
+                for start, end in zip(boundaries, boundaries[1:]):
+                    total = 0.0
+                    for value in values[start:end]:
+                        total += value
+                    result.append(total / (end - start))
+                return np.asarray(result)
+
+            tx, ty = means(tx), means(ty)
         tau, p = _mann_kendall(ty)
         ts = sps.theilslopes(ty, tx)
-        return {"test": "Mann-Kendall trend test and Theil-Sen slope", "rows_used": len(ty),
+        return {"test": "Mann-Kendall trend test and Theil-Sen slope", "rows_used": len(xs),
                 "direction": ("rising" if tau > 0 else "falling") if p < 0.05 else "no clear trend", "kendall_tau": round6(tau), "p": pfix(p),
                 "slope_per": "year" if x.kind == "date" else f"1 of {x.name}", "slope": round6(ts.slope),
                 "slope_95_range": [round6(ts.low_slope), round6(ts.high_slope)], "first": round6(ty[0]), "last": round6(ty[-1])}

@@ -217,9 +217,10 @@ def summary(rows):
 
 
 def exam_id(cases):
-    """Which exam this is: the same questions give the same id, so a saved result can be reused only for the same exam."""
+    """Invalidate cached base scores when training tools or expected answers change."""
     import hashlib
-    return hashlib.sha1("\n".join(f"{e['id']}|{e['question']}|{e['domain']}|{e['table_seed']}" for e in cases).encode()).hexdigest()[:16]
+    payload = json.dumps(cases, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(payload.encode()).hexdigest()[:16]
 
 
 def main():

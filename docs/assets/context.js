@@ -96,17 +96,25 @@ const StudioContext = (() => {
       plan.filters=[];rest=rest.replace(/\b(?:(?:clear|remove|reset) (?:all )?filters?|all (?:data|rows))\b/,' ');
     }
     if(take('overall')||take('no grouping'))plan.group=null;
-    const by=/\b(?:by|per|for each|grouped by) (.+)/.exec(rest);
+    const by=/\b(?:by|per|for each|for every|in each|grouped by) (.+)/.exec(rest);
     const sorted=t.cols.slice().sort((a,b)=>b.name.length-a.name.length);
     const aliases=c=>[norm(c.name),norm(String(c.name).split('.').pop()),norm(c.desc),norm(c.label)].filter(x=>x && x.length<100);
     if(by){
       let gs=sorted.filter(c=>aliases(c).some(n=>by[1].startsWith(n+' ')));
       if(gs.length>1&&gs.filter(c=>by[1].startsWith(norm(c.name)+' ')).length===1)gs=gs.filter(c=>by[1].startsWith(norm(c.name)+' '));   // the full name wins over a shorter alias
       if(!gs.length&&/^(day|month|year|quarter|week) /.test(by[1])&&!follow&&!guarded)return null;
+      let within=false;
+      if(!gs.length){                                                     // "by number of cylinders (cyl)": one column named anywhere in the phrase
+        const named=sorted.filter(c=>aliases(c).some(n=>word(' '+by[1]+' ',n)));
+        if(named.length===1){gs=named;within=true;}
+      }
       if(gs.length!==1)return ask('Which column should I group by? Options include '+names(t.cols)+'.');
       plan.group=gs[0].name;
-      rest=rest.replace(/\b(?:grouped by|by|per|for each) /,' ');
-      take(aliases(gs[0]).find(n=>by[1].startsWith(n+' ')));
+      if(within)rest=rest.slice(0,rest.indexOf(by[0]))+' ';
+      else{
+        rest=rest.replace(/\b(?:grouped by|by|per|for each|for every|in each) /,' ');
+        take(aliases(gs[0]).find(n=>by[1].startsWith(n+' ')));
+      }
     }
     const explicit=sorted.filter(c=>numeric(c)&&aliases(c).some(k=>word(rest,k)));
     if(explicit.length>1&&!/[<>]|\b(above|below|greater|less)\b/.test(query))return guarded||follow?ask('Which numeric column should I use? '+names(explicit)+'.'):null;
@@ -158,7 +166,7 @@ const StudioContext = (() => {
     const hits=new Map();
     for(const c of sorted.filter(c=>['cat','text'].includes(c.kind))){
       const add=v=>{
-        const k=norm(v);if(!k||!word(rest,k)||/^(the|in|for|a|and|by|only|now|is|of|to|it|what|show|me|all)$/.test(k))return;
+        const k=norm(v);if(!k||!word(rest,k)||/^(the|in|for|a|an|and|or|by|only|now|is|are|was|were|be|of|to|it|its|what|show|me|all|how|many|much|which|who|this|that|these|those|map|file|data|table|each|per|with|from|at|on|not|no|do|does|did|can|will|there|their|as|if|so|than|then|top|most|least|has|have|had|average|total|mean|count|number|rows?)$/.test(k))return;
         if(!hits.has(k))hits.set(k,[]);
         const candidates=hits.get(k);
         if(!candidates.some(h=>h.c===c&&h.v===v))candidates.push({c,v});
@@ -176,7 +184,9 @@ const StudioContext = (() => {
       const exclude=take('excluding')||take('except')||take('without');
       set(c,exclude?'!=':'=',v);
     }
-    const extra=rest.replace(/\b(what is|what s|what about|how about|give me|show me|do that|make it|change|switch|use|now|and|only|instead|also|then|same|just|ok|please|the|of|for|in|to|during|where|is|equals|equal|filter|rows?|records?|overall|calculate|compute|find|show|give|me|group|by|but|repeat|have|has|had|with|that|there|are|many|how|count|number|entries|values?|observations?|in total|total)\b/g,' ').trim();   // 'how many rows have region North' asks for a count, 'have' is not a condition
+    const rowNoun=stat==='count'?/^how many ([a-z]+)\b/.exec(q):null;               // 'how many cars are in each region': the noun after 'how many' names the rows
+    if(rowNoun&&!['rows','records','entries','values','observations'].includes(rowNoun[1]))take(rowNoun[1]);
+    const extra=rest.replace(/\b(what is|what s|what about|how about|give me|show me|do that|make it|change|switch|use|now|and|only|instead|also|then|same|just|ok|please|the|of|for|in|to|during|where|is|equals|equal|filter|rows?|records?|overall|calculate|compute|find|show|give|me|group|by|but|repeat|have|has|had|with|that|there|are|many|how|count|number|entries|values?|observations?|in total|total|this|these|file|dataset|data|table|sheet|spreadsheet|workbook|database|map|layer|here|it|people|persons|cases|altogether|are there|do|does|a|an|left|came|went|got|took|made|happened|occurred|took place|recorded|listed|were|was|from each|there)\b/g,' ').trim();   // 'how many rows have region North' asks for a count, 'have' is not a condition
     if(extra)return follow||guarded||plan.filters.length?ask('I could not verify “'+extra+'” as a condition. Please give the column and exact value. I have not applied this change.'):null;
     if(!follow&&!plan.filters.length&&!guarded&&stat==='count'&&!measure&&!by)return null;
     if(plan.filters.length===0 && guarded && /\b(only|excluding|except|between|above|below|greater|less|under|over|before|after|where|if|without|during)\b/.test(q) && !/\b(?:clear|remove|reset|all)\b/.test(q))return ask('Please specify the column and value for the filter.');

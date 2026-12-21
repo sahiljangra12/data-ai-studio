@@ -1,0 +1,116 @@
+"""Regression tests for the faults the evaluation bank found (tools/data-ai-studio/eval/bank), one check per fault, on
+the published page with no AI. Run by run.sh (the site on 8766)."""
+import os, sys, tempfile
+import numpy as np, scipy.stats as sps
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from playwright.sync_api import sync_playwright
+from lib import BASE, make, check, res
+
+tmp = tempfile.mkdtemp()
+rng = np.random.default_rng(7)
+cars = os.path.join(tmp, "cars.csv")                                   # three clearly different groups: p far below 0.0001
+with open(cars, "w") as f:
+    f.write("model,mpg,cyl,wt,am,region\n")
+    for i in range(90):
+        cyl = [4, 6, 8][i % 3]; am = i % 2
+        f.write(f"car{i},{40 - 3 * cyl + rng.normal(0, 1) + 6 * am:.2f},{cyl},{1.5 + cyl / 3 + rng.normal(0, .2):.3f},{am},{['North', 'South', 'East'][i % 3]}\n")
+panel = os.path.join(tmp, "panel.csv")                                  # many rows share each year (a panel), in a scrambled order
+yrs = np.repeat(np.arange(2000, 2020), 30); vals = yrs - 2000 + rng.normal(0, 8, len(yrs)); order = rng.permutation(len(yrs))
+with open(panel, "w") as f:
+    f.write("year,county,value\n" + "".join(f"{yrs[i]},c{i % 30},{vals[i]:.3f}\n" for i in order))
+
+def opn(p, path):
+    p.goto(BASE); p.wait_for_timeout(500); p.set_input_files("#file", path)
+    p.wait_for_function("() => document.querySelectorAll('#fc-thread .msg.ai').length >= 1", timeout=60000); p.wait_for_timeout(800)
+
+def ask(p, q):
+    n = p.locator("#fc-thread .msg.ai").count(); p.fill("#fc-q", q); p.click("#fc-go")
+    p.wait_for_function("n => document.querySelectorAll('#fc-thread .msg.ai').length > n && !document.querySelector('#fc-thread .thinking') && document.querySelector('#fc-go').dataset.state === 'send'", arg=n, timeout=120000)
+    p.wait_for_function("() => !document.querySelector('#fc-thread .msg.ai:last-child .typing')", timeout=30000)
+    return p.evaluate("() => (document.querySelector('#fc-thread .msg.ai:last-child .aitext') || document.querySelector('#fc-thread .msg.ai:last-child')).innerText")
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch()
+    c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+    opn(p, cars)
+    a = ask(p, "Is mpg different across cyl? Run a test.")
+    check("ANOVA with a tiny p-value says p < 0.001 and that the groups differ (was 'p = NaN' and 'within chance')", "NaN" not in a and "< 0.001" in a and "differs" in a and "within what chance" not in a, a[:300])
+    a = ask(p, "Is mpg different between am 0 and 1? Run a test.")
+    check("Welch t-test with a tiny p-value: no NaN, called a real difference", "NaN" not in a and "within what chance" not in a, a[:300])
+    a = ask(p, "How many rows are in this file?")
+    check("'How many rows are in this file?' counts the rows (was 'I could not verify “this file” as a condition')", "90" in a and "could not verify" not in a, a[:200])
+    a = ask(p, "What is the average mpg by number of cylinders (cyl)?")
+    check("a group named inside the 'by' phrase is found (was 'Which column should I group by?')", "Which column should I group by" not in a and all(k in a for k in ("4", "6", "8")), a[:300])
+    a = ask(p, "How many cars are in each region?")
+    check("'in each region' groups by region", "could not verify" not in a and all(k in a for k in ("North", "South", "East")), a[:300])
+    a = ask(p, "What is the average salary_usd?")
+    check("a column that does not exist is named as missing, with no figure from another column", "no column called" in a and "salary_usd" in a, a[:300])
+    a = ask(p, "What is the average mpgg?")
+    check("a near miss offers the real column", "no column called" in a and "mpg" in a.split("Did you mean")[-1] if "Did you mean" in a else False, a[:300])
+    a = ask(p, "Does wt cause mpg?")
+    check("'does X cause Y' gives the association and says it does not show cause", "does not show" in a and "cause" in a and "correlation" in a, a[:400])
+    check("no page errors (cars)", not errs, errs[:3])
+    c.close()
+
+    c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+    opn(p, panel)
+    out = p.evaluate("() => { const r1 = FileChat.runTool ? null : null; return null; }")
+    xs = [float(y) for y in yrs[order]]; ys = [float(v) for v in vals[order]]
+    js = p.evaluate("([x, y]) => Stats.kendallTrend(x, y)", [xs, ys])
+    tb = sps.kendalltau(xs, ys, variant="b").statistic
+    _, tx = np.unique(xs, return_counts=True); n0 = len(xs) * (len(xs) - 1) / 2
+    s_ref = round(tb * np.sqrt((n0 - (tx * (tx - 1) / 2).sum()) * n0))
+    check("Kendall's S over a panel (tied years) matches scipy exactly", js["s"] == s_ref, (js["s"], s_ref))
+    rev = p.evaluate("([x, y]) => Stats.kendallTrend(x.slice().reverse(), y.slice().reverse())", [xs, ys])
+    check("the trend test does not depend on the order of rows within a year", rev["s"] == js["s"] and abs(rev["p"] - js["p"]) < 1e-12, (rev["s"], js["s"]))
+    a = ask(p, "Is value rising over year?")
+    check("a trend over 600 panel rows is found as rising", "rising" in a.lower() or "risen" in a.lower() or "rises" in a.lower(), a[:300])
+    check("no page errors (panel)", not errs, errs[:3])
+    c.close()
+
+    # a panel by year and county, with a category and a text column: the other new readings of a question
+    econ = os.path.join(tmp, "econ.csv")
+    with open(econ, "w") as f:
+        f.write("country,year,co2,gdp,closed,flag,arr_delay,dep_delay\n")
+        for i, cty in enumerate(["India", "China", "United States", "World"]):
+            for yr in range(2000, 2021):
+                f.write(f"{cty},{yr},{(i + 1) * 100 + (yr - 2000) * (i + 2):.1f},{(i + 1) * 1000 + yr:.0f},{1 + (yr % 28)}-May-{yr % 100:02d},{'yes' if (yr + i) % 3 else 'no'},{(yr % 7) if yr % 5 else ''},{yr % 4}\n")
+    c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+    opn(p, econ)
+    a = ask(p, "By what percent did India's co2 grow from 2000 to 2020?")
+    check("change between two years, for one named country", "+40.0%" in a and "100" in a and "140" in a, a[:300])
+    a = ask(p, "How much did co2 change between 2005 and 2010?")
+    check("change between two years over all rows (a total for an amount, an average otherwise)", "2005" in a and "2010" in a and "change" in a, a[:300])
+    a = ask(p, "Plot co2 over year for China, India and United States")
+    n = p.evaluate("() => { const m = document.querySelector('#fc-thread .msg.ai:last-child'); return m.querySelectorAll('figure.viz').length; }")
+    check("a line over time, one line per named country", "one line per country" in a and n >= 1, a[:300])
+    a = ask(p, "What will co2 be in 2060?")
+    check("a year far past the data is declined, not forecast", "2000 to 2020" in a and "no figure for 2060" in a, a[:300])
+    a = ask(p, "How many countries and how many years are there?")
+    check("how many different values of two columns, and a balanced panel", "4 different country" in a and "21 different year" in a and "balanced" in a, a[:300])
+    a = ask(p, "What percent of rows have flag yes?")
+    check("the share of a yes/no column", "%" in a and "flag = yes" in a, a[:300])
+    a = ask(p, "Is flag related to country? chi-square")
+    check("two categories: a chi-square test", "chi-square" in a.lower() and "Cramér" in a, a[:300])
+    a = ask(p, "In which year did the most rows close?")
+    check("dates written 1-May-15 are read as dates", "closed" in p.evaluate("() => T.cols.filter(c => c.kind === 'date').map(c => c.name).join()"), p.evaluate("() => T.cols.map(c => c.name + ':' + c.kind).join()"))
+    a = ask(p, "How many missing values does arr_delay have?")
+    check("a column named in full wins over one sharing its last word (arr_delay, not dep_delay)", "arr_delay" in a and "dep_delay" not in a, a[:200])
+    a = ask(p, "Is co2 rising over the years?")
+    check("the typo fixer leaves English words alone ('rising' is not 'missing')", "missing" not in a.lower(), a[:200])
+    check("no page errors (panel 2)", not errs, errs[:3])
+    c.close()
+
+    tooth = os.path.join(tmp, "teeth.csv")
+    with open(tooth, "w") as f:
+        f.write("len,supp,dose\n" + "".join(f"{5 + (i % 10) * 2 + (3 if i % 2 else 0):.1f},{'OJ' if i % 2 else 'VC'},{[0.5, 1, 2][i % 3]}\n" for i in range(60)))
+    c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+    opn(p, tooth)
+    a = ask(p, "Is tooth length different between OJ and VC? t-test please")
+    check("two named groups and an abbreviated column (tooth length is len): a t-test on len", "len" in a and "Welch" in a and "dose" not in a.split(".")[0], a[:300])
+    a = ask(p, "Does len differ across dose levels? Use ANOVA.")
+    check("a measure across a small numeric code column (len by dose)", "len by dose" in a and "ANOVA" in a, a[:300])
+    c.close()
+    b.close()
+print(f"{sum(res)} of {len(res)} bank-fix checks passed")
+sys.exit(0 if all(res) else 1)

@@ -394,6 +394,26 @@ def _ols(y, x):
     return b, r2
 
 
+def _kendall_trend(x, y):
+    """Kendall's S between time and value over every row, ties in either allowed (as Stats.kendallTrend in stats.js)."""
+    n = len(y)
+    if n < 2:
+        return 0.0, 1.0
+    tb = sps.kendalltau(x, y, variant="b").statistic
+    _, tx = np.unique(x, return_counts=True)
+    _, ty = np.unique(y, return_counts=True)
+    n0 = n * (n - 1) / 2
+    n1 = float((tx * (tx - 1) / 2).sum())
+    n2 = float((ty * (ty - 1) / 2).sum())
+    s = 0.0 if not np.isfinite(tb) else tb * math.sqrt((n0 - n1) * (n0 - n2))
+    s = float(round(s))
+    v = ((n * (n - 1) * (2 * n + 5) - (tx * (tx - 1) * (2 * tx + 5)).sum() - (ty * (ty - 1) * (2 * ty + 5)).sum()) / 18
+         + (tx * (tx - 1)).sum() * (ty * (ty - 1)).sum() / (2 * n * (n - 1))
+         + ((tx * (tx - 1) * (tx - 2)).sum() * (ty * (ty - 1) * (ty - 2)).sum() / (9 * n * (n - 1) * (n - 2)) if n > 2 else 0))
+    z = ((s - np.sign(s)) / math.sqrt(v)) if v > 0 and s != 0 else 0.0
+    return s / n0, min(1.0, 2 * sps.norm.sf(abs(z)))
+
+
 def _mann_kendall(y):
     n = len(y)
     s = 0
@@ -463,27 +483,22 @@ def run_test(T, a):
         order = sorted(range(len(xs)), key=lambda i: xs[i])
         tx = np.array([(xs[i] / (365.25 * 864e5) if x.kind == "date" else xs[i]) for i in order], float)
         ty = np.array([ys[i] for i in order], float)
-        # Mirror chat.js: average consecutive time-ordered slices before
-        # either quadratic trend test. Preserve the original paired row count.
-        if len(ty) > 1500:
-            boundaries = [i * len(ty) // 1500 for i in range(1501)]
-
-            def means(values):
-                result = []
-                for start, end in zip(boundaries, boundaries[1:]):
-                    total = 0.0
-                    for value in values[start:end]:
-                        total += value
-                    result.append(total / (end - start))
-                return np.asarray(result)
-
-            tx, ty = means(tx), means(ty)
-        tau, p = _mann_kendall(ty)
+        tau, p = _kendall_trend(tx, ty)
+        first, last = ty[0], ty[-1]
+        if len(ty) > 1500:                     # Sen's slope on the means of 1,500 equal slices in time order, as the studio does
+            k = 1500
+            bx, by = [], []
+            for b in range(k):
+                lo, hi = (b * len(ty)) // k, ((b + 1) * len(ty)) // k
+                if hi > lo:
+                    bx.append(sum(tx[lo:hi]) / (hi - lo))
+                    by.append(sum(ty[lo:hi]) / (hi - lo))
+            tx, ty = np.array(bx), np.array(by)
         ts = sps.theilslopes(ty, tx)
         return {"test": "Mann-Kendall trend test and Theil-Sen slope", "rows_used": len(xs),
                 "direction": ("rising" if tau > 0 else "falling") if p < 0.05 else "no clear trend", "kendall_tau": round6(tau), "p": pfix(p),
                 "slope_per": "year" if x.kind == "date" else f"1 of {x.name}", "slope": round6(ts.slope),
-                "slope_95_range": [round6(ts.low_slope), round6(ts.high_slope)], "first": round6(ty[0]), "last": round6(ty[-1])}
+                "slope_95_range": [round6(ts.low_slope), round6(ts.high_slope)], "first": round6(first), "last": round6(last)}
     raise ToolError("Unknown test.")
 
 

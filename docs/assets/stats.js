@@ -222,6 +222,21 @@
     const z = s > 0 ? (s - 1) / Math.sqrt(v) : s < 0 ? (s + 1) / Math.sqrt(v) : 0;
     return { s, varS: v, z, p: Math.min(1, S.normSf2(z)), tau: s / (n * (n - 1) / 2) };
   };
+  S.kendallTrend = function (x, y) {                           // Kendall's S between time and value, exact in n log n, ties in either allowed
+    const n = y.length, idx = [...Array(n).keys()].sort((i, j) => x[i] - x[j] || y[i] - y[j]);
+    const pairs = k => k * (k - 1) / 2, runs = (arr, eq) => { const out = []; let k = 1; for (let i = 1; i <= arr.length; i++) { if (i < arr.length && eq(arr[i - 1], arr[i])) k++; else { if (k > 1) out.push(k); k = 1; } } return out; };
+    const tx = runs(idx, (a, b) => x[a] === x[b]), txy = runs(idx, (a, b) => x[a] === x[b] && y[a] === y[b]);
+    const ys = idx.map(i => y[i]), buf = new Array(n); let inv = 0;
+    (function sort(lo, hi) { if (hi - lo < 2) return; const mid = (lo + hi) >> 1; sort(lo, mid); sort(mid, hi); let i = lo, j = mid, k = lo;
+      while (i < mid && j < hi) { if (ys[j] < ys[i]) { inv += mid - i; buf[k++] = ys[j++]; } else buf[k++] = ys[i++]; }
+      while (i < mid) buf[k++] = ys[i++]; while (j < hi) buf[k++] = ys[j++]; for (let q = lo; q < hi; q++) ys[q] = buf[q]; })(0, n);
+    const ty = runs(ys, (a, b) => a === b), sum = (a, f) => a.reduce((t, k) => t + f(k), 0);
+    const n0 = pairs(n), n1 = sum(tx, pairs), n2 = sum(ty, pairs), n3 = sum(txy, pairs), s = n0 - n1 - n2 + n3 - 2 * inv;
+    const v = (n * (n - 1) * (2 * n + 5) - sum(tx, k => k * (k - 1) * (2 * k + 5)) - sum(ty, k => k * (k - 1) * (2 * k + 5))) / 18
+      + sum(tx, k => k * (k - 1)) * sum(ty, k => k * (k - 1)) / (2 * n * (n - 1)) + (n > 2 ? sum(tx, k => k * (k - 1) * (k - 2)) * sum(ty, k => k * (k - 1) * (k - 2)) / (9 * n * (n - 1) * (n - 2)) : 0);
+    const z = v > 0 ? (s > 0 ? (s - 1) / Math.sqrt(v) : s < 0 ? (s + 1) / Math.sqrt(v) : 0) : 0;
+    return { s, varS: v, z, p: Math.min(1, S.normSf2(z)), tau: s / n0 };
+  };
   S.senSlope = function (t, y) {                               // Theil-Sen median slope with a 95% interval
     const n = y.length, sl = [];
     for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) if (t[j] !== t[i]) sl.push((y[j] - y[i]) / (t[j] - t[i]));

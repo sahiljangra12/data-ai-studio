@@ -1696,6 +1696,8 @@ def c_areg(c, cmd="areg"):
     VV[k, k] = float(xm @ V @ xm) + (rss / dfe / n if vce == "ols" else 0.0)
     se, t, p, lo, hi = _panel_table(yname, xn + ["_cons"], bb, VV, dfr)
     _coef_table(yname, xn + ["_cons"], bb, se, t, p, lo, hi, "t")
+    _ST["fit"] = {"model": "OLS with fixed effects", "n": n, "r2": float(r2), "adj_r2": float(r2a), "within_r2": float(r2w), "f": float(F) if k else None,
+                  "p_f": float(stats.f.sf(F, k, dfr)) if k else None, "vce": vce, "dropped": 0, "absorbed": list(abs_names)}   # the chat reads these, as after regress
     if cmd == "areg":
         if vce == "ols":
             X1 = _np.column_stack([Xv, _np.ones(n)])

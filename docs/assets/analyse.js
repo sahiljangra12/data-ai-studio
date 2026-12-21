@@ -17,10 +17,14 @@ function toNum(s) {
 }
 const ISO = /^\d{4}-\d{1,2}(-\d{1,2})?([T ]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?)?$/, SLASH = /^(\d{1,4})[/.](\d{1,2})[/.](\d{1,4})$/, WORDY = /^(\d{1,2} )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,? (\d{1,2},? )?\d{4}$/i;
 const EURO = /^[-+]?\d{1,3}(\.\d{3})*,\d+$|^[-+]?\d+,\d+$/;
+const DMONY = /^(\d{1,2})[- ](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[- ](\d{2}|\d{4})$/i;   // 1-May-15, 15 Aug 2019 (FDIC, many government lists)
+const MON3 = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 function toDate(s, dayFirst) {
   if (ISO.test(s)) { const m = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(s); if (m) return Date.UTC(+m[1], +m[2] - 1, +(m[3] || 1)); const t = Date.parse(s.replace(" ", "T") + (/(Z|[+-]\d{2}:?\d{2})$/.test(s) ? "" : "Z")); return t; }
   const m = SLASH.exec(s);
   if (m) { let y, mo, d; if (m[1].length === 4) { y = +m[1]; mo = +m[2]; d = +m[3]; } else { y = +m[3]; if (y < 100) y += y < 50 ? 2000 : 1900; if (dayFirst) { d = +m[1]; mo = +m[2]; } else { mo = +m[1]; d = +m[2]; } } return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? Date.UTC(y, mo - 1, d) : NaN; }
+  const dm = DMONY.exec(s);
+  if (dm) { let y = +dm[3]; if (dm[3].length === 2) y += y < 50 ? 2000 : 1900; return Date.UTC(y, MON3.indexOf(dm[2].toLowerCase().slice(0, 3)), +dm[1]); }
   return WORDY.test(s) ? Date.parse(s + " UTC") : NaN;
 }
 function typeColumn(name, raw, label) {
@@ -35,7 +39,7 @@ function typeColumn(name, raw, label) {
     if (MISSING.has(s.toLowerCase())) { nMiss++; continue; }
     if (!isNaN(toNum(s))) { nNum++; if (/^[-+]?0\d/.test(s)) lead0++; }
     else if (EURO.test(s)) nEuro++;
-    else if (ISO.test(s) || WORDY.test(s)) nDate++;
+    else if (ISO.test(s) || WORDY.test(s) || DMONY.test(s)) nDate++;
     else { const m = SLASH.exec(s); if (m) { nDate++; if (m[1].length < 4) { if (+m[1] > 12) bigFirst = true; if (+m[2] > 12) bigSecond = true; } } else nStr++; }
   }
   const present = n - nMiss, col = { name, label: label || "", n, missing: nMiss, notes: [] };

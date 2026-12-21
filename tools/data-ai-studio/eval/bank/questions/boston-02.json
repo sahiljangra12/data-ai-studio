@@ -1,0 +1,25 @@
+{
+ "id": "boston-02",
+ "file": "Boston.csv",
+ "file_id": "boston",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "no missing",
+   "nothing",
+   "no empty",
+   "complete",
+   "0 missing",
+   "none missing",
+   "outside the usual range",
+   "outlier",
+   "duplicate",
+   "constant",
+   "extreme"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

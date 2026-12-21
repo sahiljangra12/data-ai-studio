@@ -1,0 +1,13 @@
+{
+ "id": "diamonds-04",
+ "file": "diamonds.csv",
+ "file_id": "diamonds",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,13 @@
+{
+ "id": "boston-05",
+ "file": "Boston.csv",
+ "file_id": "boston",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does rm cause medv?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

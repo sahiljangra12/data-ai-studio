@@ -1,0 +1,13 @@
+{
+ "id": "pdf_indicators-04",
+ "file": "missing_values.pdf",
+ "file_id": "pdf_indicators",
+ "type": "pdf",
+ "kind": "trap",
+ "question": "Is anaemia getting worse over time in Bhandara?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

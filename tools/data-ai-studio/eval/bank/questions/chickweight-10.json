@@ -1,0 +1,17 @@
+{
+ "id": "chickweight-10",
+ "file": "ChickWeight.csv",
+ "file_id": "chickweight",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot weight over Time by Diet",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "weight",
+   "Time"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

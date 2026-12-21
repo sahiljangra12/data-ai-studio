@@ -1,0 +1,18 @@
+{
+ "id": "ne_countries-01",
+ "file": "ne_110m_admin_0_countries.geojson",
+ "file_id": "ne_countries",
+ "type": "geojson",
+ "kind": "lookup",
+ "question": "How many countries are in this map?",
+ "expected": {
+  "nums": [
+   [
+    177.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "nvkelso/natural-earth-vector",
+ "derived_from": null
+}

@@ -1,0 +1,22 @@
+{
+ "id": "economics_rds-10",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "regression",
+ "question": "Regress unemploy on psavert",
+ "expected": {
+  "nums": [
+   [
+    -275.746,
+    0.01
+   ],
+   [
+    0.0957141,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

@@ -1,0 +1,16 @@
+{
+ "id": "affairs-11",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average affairs by gender",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "affairs"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,19 @@
+{
+ "id": "tdf_winners-08",
+ "file": "tdf_winners.csv",
+ "file_id": "tdf_winners",
+ "type": "csv",
+ "kind": "trend",
+ "question": "Is the race distance getting shorter over the years?",
+ "expected": {
+  "any": [
+   "short",
+   "fall",
+   "declin",
+   "decreas",
+   "down"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

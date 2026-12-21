@@ -1,0 +1,22 @@
+{
+ "id": "boston-08",
+ "file": "Boston.csv",
+ "file_id": "boston",
+ "type": "csv",
+ "kind": "rank",
+ "question": "What is the highest medv and how many tracts have it?",
+ "expected": {
+  "nums": [
+   [
+    50.0,
+    0
+   ],
+   [
+    16.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

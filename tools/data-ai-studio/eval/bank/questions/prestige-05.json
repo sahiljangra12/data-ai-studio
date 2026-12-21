@@ -1,0 +1,13 @@
+{
+ "id": "prestige-05",
+ "file": "Prestige.csv",
+ "file_id": "prestige",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

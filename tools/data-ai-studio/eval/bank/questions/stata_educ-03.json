@@ -1,0 +1,22 @@
+{
+ "id": "stata_educ-03",
+ "file": "S4_EDUC1.dta",
+ "file_id": "stata_educ",
+ "type": "dta",
+ "kind": "summary",
+ "question": "Tabulate pri_schl",
+ "expected": {
+  "nums": [
+   [
+    236.0,
+    0
+   ],
+   [
+    98.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

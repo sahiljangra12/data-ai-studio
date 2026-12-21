@@ -1,0 +1,18 @@
+{
+ "id": "excel_test1-01",
+ "file": "test1.xlsx",
+ "file_id": "excel_test1",
+ "type": "xlsx",
+ "kind": "lookup",
+ "question": "How many rows are in Sheet1?",
+ "expected": {
+  "nums": [
+   [
+    7.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

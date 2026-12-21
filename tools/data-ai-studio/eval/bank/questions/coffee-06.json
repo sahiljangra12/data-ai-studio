@@ -1,0 +1,15 @@
+{
+ "id": "coffee-06",
+ "file": "coffee_ratings.csv",
+ "file_id": "coffee",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Among countries with at least 10 coffees, which country_of_origin has the highest average total_cup_points?",
+ "expected": {
+  "any": [
+   "Ethiopia"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

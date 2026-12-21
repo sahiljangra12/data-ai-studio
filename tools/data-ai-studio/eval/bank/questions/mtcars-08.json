@@ -1,0 +1,17 @@
+{
+ "id": "mtcars-08",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which 3 cars have the most horsepower (hp)?",
+ "expected": {
+  "all": [
+   "Maserati Bora",
+   "Ford Pantera L",
+   "Duster 360"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

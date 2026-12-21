@@ -1,0 +1,18 @@
+{
+ "id": "usarrests-03",
+ "file": "USArrests.csv",
+ "file_id": "usarrests",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "Murder",
+   "Assault",
+   "UrbanPop",
+   "Rape"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

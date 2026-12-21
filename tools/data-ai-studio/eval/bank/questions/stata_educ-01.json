@@ -1,0 +1,18 @@
+{
+ "id": "stata_educ-01",
+ "file": "S4_EDUC1.dta",
+ "file_id": "stata_educ",
+ "type": "dta",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    334.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

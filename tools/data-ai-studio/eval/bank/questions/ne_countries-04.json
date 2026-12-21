@@ -1,0 +1,13 @@
+{
+ "id": "ne_countries-04",
+ "file": "ne_110m_admin_0_countries.geojson",
+ "file_id": "ne_countries",
+ "type": "geojson",
+ "kind": "chart",
+ "question": "Map POP_EST by country",
+ "expected": {
+  "chart": true
+ },
+ "source_repo": "nvkelso/natural-earth-vector",
+ "derived_from": null
+}

@@ -1,0 +1,18 @@
+{
+ "id": "wildlife-01",
+ "file": "wildlife_impacts.csv",
+ "file_id": "wildlife",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    56978.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

@@ -1,0 +1,17 @@
+{
+ "id": "diamonds-11",
+ "file": "diamonds.csv",
+ "file_id": "diamonds",
+ "type": "csv",
+ "kind": "persona",
+ "question": "What drives price in this data?",
+ "expected": {
+  "any": [
+   "carat"
+  ],
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null,
+ "persona": "researcher"
+}

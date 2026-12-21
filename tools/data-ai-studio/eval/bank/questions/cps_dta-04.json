@@ -1,0 +1,22 @@
+{
+ "id": "cps_dta-04",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "regression",
+ "question": "regress wage education experience and gender",
+ "expected": {
+  "nums": [
+   [
+    0.940507,
+    0.02
+   ],
+   [
+    0.1133,
+    0.02
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

@@ -1,0 +1,21 @@
+{
+ "id": "warpbreaks-09",
+ "file": "warpbreaks.csv",
+ "file_id": "warpbreaks",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which wool has the highest average breaks?",
+ "expected": {
+  "any": [
+   "A"
+  ],
+  "nums": [
+   [
+    31.037,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

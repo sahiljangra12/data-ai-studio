@@ -1,0 +1,18 @@
+{
+ "id": "boston_parquet-03",
+ "file": "Boston.parquet",
+ "file_id": "boston_parquet",
+ "type": "parquet",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    506.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "boston"
+}

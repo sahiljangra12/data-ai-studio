@@ -1,0 +1,18 @@
+{
+ "id": "netflix-03",
+ "file": "netflix_titles.csv",
+ "file_id": "netflix",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "director"
+  ],
+  "all": [
+   "missing"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

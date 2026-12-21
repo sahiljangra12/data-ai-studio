@@ -1,0 +1,13 @@
+{
+ "id": "chickweight-05",
+ "file": "ChickWeight.csv",
+ "file_id": "chickweight",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does Diet cause weight?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

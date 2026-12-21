@@ -1,0 +1,22 @@
+{
+ "id": "economics_rds-08",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "summary",
+ "question": "What is the mean and median of unemploy?",
+ "expected": {
+  "nums": [
+   [
+    7771.31,
+    0.005
+   ],
+   [
+    7494.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

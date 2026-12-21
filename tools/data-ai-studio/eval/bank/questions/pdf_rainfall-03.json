@@ -1,0 +1,16 @@
+{
+ "id": "pdf_rainfall-03",
+ "file": "rainfall_distribution.pdf",
+ "file_id": "pdf_rainfall",
+ "type": "pdf",
+ "kind": "rank",
+ "question": "Which subdivision had the biggest rainfall deficit (most negative % departure) for the period?",
+ "expected": {
+  "any": [
+   "MANIPUR",
+   "Manipur"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

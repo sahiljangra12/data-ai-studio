@@ -1,0 +1,26 @@
+{
+ "id": "cps_dta-03",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "lookup",
+ "question": "How many people are in each region?",
+ "expected": {
+  "nums": [
+   [
+    378.0,
+    0
+   ],
+   [
+    156.0,
+    0
+   ]
+  ],
+  "any": [
+   "south",
+   "other"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

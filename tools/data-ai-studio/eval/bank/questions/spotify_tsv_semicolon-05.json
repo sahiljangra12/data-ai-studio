@@ -1,0 +1,21 @@
+{
+ "id": "spotify_tsv_semicolon-05",
+ "file": "spotify_eu.csv",
+ "file_id": "spotify_tsv_semicolon",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "track_name",
+   "track_artist",
+   "track_popularity",
+   "playlist_genre",
+   "danceability",
+   "energy",
+   "tempo"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": "spotify"
+}

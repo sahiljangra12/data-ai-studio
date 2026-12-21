@@ -1,0 +1,26 @@
+{
+ "id": "netflix-04",
+ "file": "netflix_titles.csv",
+ "file_id": "netflix",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "show_id",
+   "type",
+   "title",
+   "director",
+   "cast",
+   "country",
+   "date_added",
+   "release_year",
+   "rating",
+   "duration",
+   "listed_in",
+   "description"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

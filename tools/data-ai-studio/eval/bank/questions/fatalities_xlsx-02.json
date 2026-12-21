@@ -1,0 +1,18 @@
+{
+ "id": "fatalities_xlsx-02",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "summary",
+ "question": "What is the total of fatal?",
+ "expected": {
+  "nums": [
+   [
+    312031.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

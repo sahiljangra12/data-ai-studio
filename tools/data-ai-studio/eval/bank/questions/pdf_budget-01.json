@@ -1,0 +1,16 @@
+{
+ "id": "pdf_budget-01",
+ "file": "budget.pdf",
+ "file_id": "pdf_budget",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What is this document?",
+ "expected": {
+  "any": [
+   "budget",
+   "Budget"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

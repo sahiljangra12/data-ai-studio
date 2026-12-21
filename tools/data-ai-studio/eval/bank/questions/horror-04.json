@@ -1,0 +1,26 @@
+{
+ "id": "horror-04",
+ "file": "horror_movies.csv",
+ "file_id": "horror",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "title",
+   "genres",
+   "release_date",
+   "release_country",
+   "movie_rating",
+   "review_rating",
+   "movie_run_time",
+   "plot",
+   "cast",
+   "language",
+   "filming_locations",
+   "budget"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

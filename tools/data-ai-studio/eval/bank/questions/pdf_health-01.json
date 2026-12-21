@@ -1,0 +1,16 @@
+{
+ "id": "pdf_health-01",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What is this document about?",
+ "expected": {
+  "any": [
+   "health",
+   "Health"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

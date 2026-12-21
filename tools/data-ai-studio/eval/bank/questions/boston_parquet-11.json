@@ -1,0 +1,16 @@
+{
+ "id": "boston_parquet-11",
+ "file": "Boston.parquet",
+ "file_id": "boston_parquet",
+ "type": "parquet",
+ "kind": "chart",
+ "question": "Chart average medv by rad",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "medv"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "boston"
+}

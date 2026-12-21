@@ -1,0 +1,19 @@
+{
+ "id": "hoops-10",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is GrPoint different across Opp? Run a test.",
+ "expected": {
+  "p": [
+   2.05298e-05
+  ],
+  "method": [
+   "anova",
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

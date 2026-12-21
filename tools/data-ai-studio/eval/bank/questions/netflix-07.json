@@ -1,0 +1,15 @@
+{
+ "id": "netflix-07",
+ "file": "netflix_titles.csv",
+ "file_id": "netflix",
+ "type": "csv",
+ "kind": "rank",
+ "question": "In which year were the most titles added (date_added)?",
+ "expected": {
+  "any": [
+   "2019"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

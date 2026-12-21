@@ -1,0 +1,21 @@
+{
+ "id": "plastics-12",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "test",
+ "question": "What is the correlation between volunteers and grand_total?",
+ "expected": {
+  "nums": [
+   [
+    0.167005,
+    0.01
+   ]
+  ],
+  "p": [
+   1.53559e-83
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

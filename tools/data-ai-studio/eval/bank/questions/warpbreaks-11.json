@@ -1,0 +1,16 @@
+{
+ "id": "warpbreaks-11",
+ "file": "warpbreaks.csv",
+ "file_id": "warpbreaks",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average breaks by wool",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "breaks"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

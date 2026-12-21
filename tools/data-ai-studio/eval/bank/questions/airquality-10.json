@@ -1,0 +1,29 @@
+{
+ "id": "airquality-10",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "test",
+ "question": "Correlation between Temp and Ozone, with p-value and confidence interval",
+ "expected": {
+  "nums": [
+   [
+    0.69836,
+    0.01
+   ],
+   [
+    0.591334,
+    0.01
+   ],
+   [
+    0.781211,
+    0.01
+   ]
+  ],
+  "p": [
+   2.9319e-18
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

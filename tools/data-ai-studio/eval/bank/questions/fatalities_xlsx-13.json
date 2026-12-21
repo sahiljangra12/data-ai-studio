@@ -1,0 +1,21 @@
+{
+ "id": "fatalities_xlsx-13",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "test",
+ "question": "What is the correlation between beertax and fatal?",
+ "expected": {
+  "nums": [
+   [
+    0.0501527,
+    0.01
+   ]
+  ],
+  "p": [
+   0.359423
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

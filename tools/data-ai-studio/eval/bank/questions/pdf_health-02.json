@@ -1,0 +1,15 @@
+{
+ "id": "pdf_health-02",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "rank",
+ "question": "Which state has the largest total public health outlay?",
+ "expected": {
+  "any": [
+   "Andhra Pradesh"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

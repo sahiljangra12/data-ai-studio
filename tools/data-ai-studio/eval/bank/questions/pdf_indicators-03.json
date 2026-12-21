@@ -1,0 +1,18 @@
+{
+ "id": "pdf_indicators-03",
+ "file": "missing_values.pdf",
+ "file_id": "pdf_indicators",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What percent of children (6-59 months) have severe anaemia?",
+ "expected": {
+  "nums": [
+   [
+    6.7,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

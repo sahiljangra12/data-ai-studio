@@ -1,0 +1,22 @@
+{
+ "id": "affairs_dta-02",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "summary",
+ "question": "summarize age yearsmarried",
+ "expected": {
+  "nums": [
+   [
+    32.4875,
+    0.005
+   ],
+   [
+    8.1777,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

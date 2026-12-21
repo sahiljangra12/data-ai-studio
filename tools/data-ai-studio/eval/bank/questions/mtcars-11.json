@@ -1,0 +1,26 @@
+{
+ "id": "mtcars-11",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress mpg on wt and hp. What are the coefficients and R²?",
+ "expected": {
+  "nums": [
+   [
+    -3.87783,
+    0.01
+   ],
+   [
+    -0.0317729,
+    0.01
+   ],
+   [
+    0.826785,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,25 @@
+{
+ "id": "banklist-02",
+ "file": "banklist.csv",
+ "file_id": "banklist",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "no missing",
+   "nothing",
+   "no empty",
+   "complete",
+   "0 missing",
+   "none missing",
+   "outside the usual range",
+   "outlier",
+   "duplicate",
+   "constant",
+   "extreme"
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

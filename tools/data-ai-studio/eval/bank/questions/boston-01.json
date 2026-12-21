@@ -1,0 +1,18 @@
+{
+ "id": "boston-01",
+ "file": "Boston.csv",
+ "file_id": "boston",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    506.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

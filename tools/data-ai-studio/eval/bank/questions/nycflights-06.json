@@ -1,0 +1,15 @@
+{
+ "id": "nycflights-06",
+ "file": "flights.csv",
+ "file_id": "nycflights",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which carrier has the lowest average arr_delay?",
+ "expected": {
+  "any": [
+   "AS"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

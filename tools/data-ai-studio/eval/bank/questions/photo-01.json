@@ -1,0 +1,16 @@
+{
+ "id": "photo-01",
+ "file": "image.jpg",
+ "file_id": "photo",
+ "type": "jpg",
+ "kind": "lookup",
+ "question": "What is in this picture?",
+ "expected": {
+  "none_of": [
+   "Traceback",
+   "undefined"
+  ]
+ },
+ "source_repo": "py-pdf/sample-files",
+ "derived_from": null
+}

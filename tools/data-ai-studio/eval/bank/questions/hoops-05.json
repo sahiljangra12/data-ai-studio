@@ -1,0 +1,13 @@
+{
+ "id": "hoops-05",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

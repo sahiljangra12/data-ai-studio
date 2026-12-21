@@ -1,0 +1,18 @@
+{
+ "id": "spotify-02",
+ "file": "spotify_songs.csv",
+ "file_id": "spotify",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does track_name have?",
+ "expected": {
+  "nums": [
+   [
+    5.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

@@ -1,0 +1,19 @@
+{
+ "id": "co2-07",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Top 5 countries by co2 in 2020 (countries only, not regions)",
+ "expected": {
+  "all": [
+   "China",
+   "United States",
+   "India",
+   "Russia",
+   "Japan"
+  ]
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

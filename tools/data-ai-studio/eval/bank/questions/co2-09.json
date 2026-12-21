@@ -1,0 +1,18 @@
+{
+ "id": "co2-09",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "trend",
+ "question": "Is co2_per_capita in the United States rising or falling since 2005?",
+ "expected": {
+  "any": [
+   "fall",
+   "declin",
+   "decreas",
+   "down"
+  ]
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

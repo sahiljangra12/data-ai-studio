@@ -1,0 +1,16 @@
+{
+ "id": "spotify_tsv_semicolon-10",
+ "file": "spotify_eu.csv",
+ "file_id": "spotify_tsv_semicolon",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average track_popularity by playlist_genre",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "track_popularity"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": "spotify"
+}

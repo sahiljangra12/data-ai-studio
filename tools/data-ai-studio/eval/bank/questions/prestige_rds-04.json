@@ -1,0 +1,21 @@
+{
+ "id": "prestige_rds-04",
+ "file": "Prestige.rds",
+ "file_id": "prestige_rds",
+ "type": "rds",
+ "kind": "rank",
+ "question": "Which type has the highest average income?",
+ "expected": {
+  "any": [
+   "prof"
+  ],
+  "nums": [
+   [
+    10559.5,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "prestige"
+}

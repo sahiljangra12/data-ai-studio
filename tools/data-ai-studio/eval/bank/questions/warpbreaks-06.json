@@ -1,0 +1,18 @@
+{
+ "id": "warpbreaks-06",
+ "file": "warpbreaks.csv",
+ "file_id": "warpbreaks",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is wool related to tension? chi-square test",
+ "expected": {
+  "p": [
+   1.0
+  ],
+  "method": [
+   "chi"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,19 @@
+{
+ "id": "prestige_rds-05",
+ "file": "Prestige.rds",
+ "file_id": "prestige_rds",
+ "type": "rds",
+ "kind": "test",
+ "question": "Is income different across type? Run a test.",
+ "expected": {
+  "p": [
+   2.0569e-09
+  ],
+  "method": [
+   "anova",
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "prestige"
+}

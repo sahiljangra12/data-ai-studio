@@ -1,0 +1,22 @@
+{
+ "id": "netflix-06",
+ "file": "netflix_titles.csv",
+ "file_id": "netflix",
+ "type": "csv",
+ "kind": "summary",
+ "question": "How many Movies and how many TV Shows?",
+ "expected": {
+  "nums": [
+   [
+    5377.0,
+    0
+   ],
+   [
+    2410.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

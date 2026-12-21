@@ -1,0 +1,18 @@
+{
+ "id": "fatalities-03",
+ "file": "Fatalities.csv",
+ "file_id": "fatalities",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "jail"
+  ],
+  "all": [
+   "missing"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

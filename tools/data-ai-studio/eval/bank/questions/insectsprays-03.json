@@ -1,0 +1,16 @@
+{
+ "id": "insectsprays-03",
+ "file": "InsectSprays.csv",
+ "file_id": "insectsprays",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "count",
+   "spray"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

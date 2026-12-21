@@ -1,0 +1,21 @@
+{
+ "id": "economics_rds-09",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "test",
+ "question": "What is the correlation between psavert and unemploy?",
+ "expected": {
+  "nums": [
+   [
+    -0.309377,
+    0.01
+   ]
+  ],
+  "p": [
+   3.38171e-14
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

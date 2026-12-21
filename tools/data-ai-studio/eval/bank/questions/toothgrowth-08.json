@@ -1,0 +1,25 @@
+{
+ "id": "toothgrowth-08",
+ "file": "ToothGrowth.csv",
+ "file_id": "toothgrowth",
+ "type": "csv",
+ "kind": "test",
+ "question": "Does len differ across dose levels? Use ANOVA.",
+ "expected": {
+  "nums": [
+   [
+    67.4157,
+    0.01
+   ]
+  ],
+  "p": [
+   9.53273e-16
+  ],
+  "method": [
+   "anova",
+   "F"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,18 @@
+{
+ "id": "coffee-02",
+ "file": "coffee_ratings.csv",
+ "file_id": "coffee",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does lot_number have?",
+ "expected": {
+  "nums": [
+   [
+    1063.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

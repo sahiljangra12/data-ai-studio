@@ -1,0 +1,22 @@
+{
+ "id": "txhousing_xlsx-09",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "regression",
+ "question": "Regress median on listings",
+ "expected": {
+  "nums": [
+   [
+    1.55161,
+    0.01
+   ],
+   [
+    0.0600745,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

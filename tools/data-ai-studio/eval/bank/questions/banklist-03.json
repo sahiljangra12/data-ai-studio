@@ -1,0 +1,21 @@
+{
+ "id": "banklist-03",
+ "file": "banklist.csv",
+ "file_id": "banklist",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "Bank Name",
+   "City",
+   "ST",
+   "CERT",
+   "Acquiring Institution",
+   "Closing Date",
+   "Updated Date"
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

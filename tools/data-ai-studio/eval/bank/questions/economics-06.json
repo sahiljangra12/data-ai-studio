@@ -1,0 +1,15 @@
+{
+ "id": "economics-06",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "rank",
+ "question": "In which year was unemploy highest?",
+ "expected": {
+  "any": [
+   "2009"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

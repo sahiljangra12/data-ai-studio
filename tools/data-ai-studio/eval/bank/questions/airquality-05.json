@@ -1,0 +1,13 @@
+{
+ "id": "airquality-05",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

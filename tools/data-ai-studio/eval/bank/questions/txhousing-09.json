@@ -1,0 +1,17 @@
+{
+ "id": "txhousing-09",
+ "file": "txhousing.csv",
+ "file_id": "txhousing",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot total sales by year",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "sales",
+   "year"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

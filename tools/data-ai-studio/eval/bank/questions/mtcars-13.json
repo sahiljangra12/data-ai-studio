@@ -1,0 +1,17 @@
+{
+ "id": "mtcars-13",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot mpg against wt",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "mpg",
+   "wt"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

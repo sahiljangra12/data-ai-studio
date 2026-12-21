@@ -1,0 +1,19 @@
+{
+ "id": "esoph-03",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "agegp",
+   "alcgp",
+   "tobgp",
+   "ncases",
+   "ncontrols"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,13 @@
+{
+ "id": "grunfeld-05",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does value cause inv?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

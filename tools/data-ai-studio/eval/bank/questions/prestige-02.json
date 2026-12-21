@@ -1,0 +1,18 @@
+{
+ "id": "prestige-02",
+ "file": "Prestige.csv",
+ "file_id": "prestige",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does type have?",
+ "expected": {
+  "nums": [
+   [
+    4.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

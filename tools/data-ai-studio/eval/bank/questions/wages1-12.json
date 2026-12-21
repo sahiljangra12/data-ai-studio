@@ -1,0 +1,21 @@
+{
+ "id": "wages1-12",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "test",
+ "question": "What is the correlation between exper and wage?",
+ "expected": {
+  "nums": [
+   [
+    0.0513805,
+    0.01
+   ]
+  ],
+  "p": [
+   0.00318052
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

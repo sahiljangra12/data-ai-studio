@@ -1,0 +1,23 @@
+{
+ "id": "txhousing-04",
+ "file": "txhousing.csv",
+ "file_id": "txhousing",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "city",
+   "year",
+   "month",
+   "sales",
+   "volume",
+   "median",
+   "listings",
+   "inventory",
+   "date"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,15 @@
+{
+ "id": "netflix-08",
+ "file": "netflix_titles.csv",
+ "file_id": "netflix",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which country has the most titles?",
+ "expected": {
+  "any": [
+   "United States"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

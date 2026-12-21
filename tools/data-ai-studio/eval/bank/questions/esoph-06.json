@@ -1,0 +1,18 @@
+{
+ "id": "esoph-06",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What percent of all ncases are in the 75+ age group?",
+ "expected": {
+  "nums": [
+   [
+    6.5,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

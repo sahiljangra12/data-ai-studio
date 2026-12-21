@@ -1,0 +1,18 @@
+{
+ "id": "spotify_tsv_semicolon-03",
+ "file": "spotify_eu.csv",
+ "file_id": "spotify_tsv_semicolon",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    5000.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": "spotify"
+}

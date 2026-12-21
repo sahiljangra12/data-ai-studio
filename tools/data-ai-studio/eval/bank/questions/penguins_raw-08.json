@@ -1,0 +1,18 @@
+{
+ "id": "penguins_raw-08",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "test",
+ "question": "Correlation between flipper length and body mass",
+ "expected": {
+  "nums": [
+   [
+    0.871202,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

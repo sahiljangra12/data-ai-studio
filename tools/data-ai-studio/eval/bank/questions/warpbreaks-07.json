@@ -1,0 +1,21 @@
+{
+ "id": "warpbreaks-07",
+ "file": "warpbreaks.csv",
+ "file_id": "warpbreaks",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is there a difference in breaks between wool A and B?",
+ "expected": {
+  "p": [
+   0.10983
+  ],
+  "nums": [
+   [
+    5.77778,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

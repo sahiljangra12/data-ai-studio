@@ -1,0 +1,15 @@
+{
+ "id": "stata_educ-02",
+ "file": "S4_EDUC1.dta",
+ "file_id": "stata_educ",
+ "type": "dta",
+ "kind": "lookup",
+ "question": "What does the variable psch_dis mean?",
+ "expected": {
+  "any": [
+   "distance"
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

@@ -1,0 +1,18 @@
+{
+ "id": "wages1-03",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "exper",
+   "sex",
+   "school",
+   "wage"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

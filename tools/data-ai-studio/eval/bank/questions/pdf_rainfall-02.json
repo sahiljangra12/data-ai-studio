@@ -1,0 +1,16 @@
+{
+ "id": "pdf_rainfall-02",
+ "file": "rainfall_distribution.pdf",
+ "file_id": "pdf_rainfall",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "Who published this and for what period?",
+ "expected": {
+  "any": [
+   "Meteorological",
+   "IMD"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

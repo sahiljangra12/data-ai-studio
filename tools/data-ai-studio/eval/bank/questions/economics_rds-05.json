@@ -1,0 +1,20 @@
+{
+ "id": "economics_rds-05",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "date",
+   "pce",
+   "pop",
+   "psavert",
+   "uempmed",
+   "unemploy"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

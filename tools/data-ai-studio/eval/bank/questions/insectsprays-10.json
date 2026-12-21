@@ -1,0 +1,19 @@
+{
+ "id": "insectsprays-10",
+ "file": "InsectSprays.csv",
+ "file_id": "insectsprays",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is count different across spray? Run a test.",
+ "expected": {
+  "p": [
+   3.18258e-17
+  ],
+  "method": [
+   "anova",
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

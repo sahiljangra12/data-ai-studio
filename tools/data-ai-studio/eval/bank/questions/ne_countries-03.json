@@ -1,0 +1,21 @@
+{
+ "id": "ne_countries-03",
+ "file": "ne_110m_admin_0_countries.geojson",
+ "file_id": "ne_countries",
+ "type": "geojson",
+ "kind": "summary",
+ "question": "Total POP_EST by CONTINENT",
+ "expected": {
+  "nums": [
+   [
+    4550280000.0,
+    0.001
+   ]
+  ],
+  "any": [
+   "Asia"
+  ]
+ },
+ "source_repo": "nvkelso/natural-earth-vector",
+ "derived_from": null
+}

@@ -1,0 +1,18 @@
+{
+ "id": "chinook_sqlite-02",
+ "file": "Chinook_Sqlite.sqlite",
+ "file_id": "chinook_sqlite",
+ "type": "sqlite",
+ "kind": "lookup",
+ "question": "How many invoices are there?",
+ "expected": {
+  "nums": [
+   [
+    412.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

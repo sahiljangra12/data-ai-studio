@@ -1,0 +1,18 @@
+{
+ "id": "pdf_health-06",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "summary",
+ "question": "What is the total Family Welfare revenue for Bihar?",
+ "expected": {
+  "nums": [
+   [
+    4332140.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

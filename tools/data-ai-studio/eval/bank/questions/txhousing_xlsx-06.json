@@ -1,0 +1,19 @@
+{
+ "id": "txhousing_xlsx-06",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "test",
+ "question": "Is median different across year? Run a test.",
+ "expected": {
+  "p": [
+   0.0
+  ],
+  "method": [
+   "anova",
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

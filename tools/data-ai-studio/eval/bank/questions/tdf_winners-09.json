@@ -1,0 +1,18 @@
+{
+ "id": "tdf_winners-09",
+ "file": "tdf_winners.csv",
+ "file_id": "tdf_winners",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the average age of winners?",
+ "expected": {
+  "nums": [
+   [
+    27.717,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

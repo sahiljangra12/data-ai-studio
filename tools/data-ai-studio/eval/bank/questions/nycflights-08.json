@@ -1,0 +1,18 @@
+{
+ "id": "nycflights-08",
+ "file": "flights.csv",
+ "file_id": "nycflights",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the average dep_delay?",
+ "expected": {
+  "nums": [
+   [
+    12.6391,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

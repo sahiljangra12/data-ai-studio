@@ -1,0 +1,17 @@
+{
+ "id": "grunfeld-11",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot inv over year by firm",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "inv",
+   "year"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

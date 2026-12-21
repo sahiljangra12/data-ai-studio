@@ -1,0 +1,18 @@
+{
+ "id": "pdf_population-04",
+ "file": "population_growth.pdf",
+ "file_id": "pdf_population",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What was Nagaland's growth in 2001-2011?",
+ "expected": {
+  "nums": [
+   [
+    -0.47,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

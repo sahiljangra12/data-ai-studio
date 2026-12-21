@@ -1,0 +1,21 @@
+{
+ "id": "salaries_sav-10",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "rank",
+ "question": "Which discipline has the highest average salary?",
+ "expected": {
+  "any": [
+   "B"
+  ],
+  "nums": [
+   [
+    118029.0,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "cps_dta-08",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

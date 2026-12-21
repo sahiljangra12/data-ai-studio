@@ -1,0 +1,33 @@
+{
+ "id": "nycflights-04",
+ "file": "flights.csv",
+ "file_id": "nycflights",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "year",
+   "month",
+   "day",
+   "dep_time",
+   "sched_dep_time",
+   "dep_delay",
+   "arr_time",
+   "sched_arr_time",
+   "arr_delay",
+   "carrier",
+   "flight",
+   "tailnum",
+   "origin",
+   "dest",
+   "air_time",
+   "distance",
+   "hour",
+   "minute",
+   "time_hour"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

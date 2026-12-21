@@ -1,0 +1,15 @@
+{
+ "id": "ne_places-04",
+ "file": "ne_110m_populated_places_simple.geojson",
+ "file_id": "ne_places",
+ "type": "geojson",
+ "kind": "summary",
+ "question": "How many places are in each adm0name? Which has the most?",
+ "expected": {
+  "any": [
+   "United States of America"
+  ]
+ },
+ "source_repo": "nvkelso/natural-earth-vector",
+ "derived_from": null
+}

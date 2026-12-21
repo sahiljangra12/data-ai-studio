@@ -1,0 +1,13 @@
+{
+ "id": "toothgrowth-05",
+ "file": "ToothGrowth.csv",
+ "file_id": "toothgrowth",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does dose cause len?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

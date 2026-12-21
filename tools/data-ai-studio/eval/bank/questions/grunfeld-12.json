@@ -1,0 +1,20 @@
+{
+ "id": "grunfeld-12",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "trend",
+ "question": "Is inv rising over year?",
+ "expected": {
+  "any": [
+   "rising",
+   "increas",
+   "rises",
+   "risen",
+   "grow",
+   "up"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

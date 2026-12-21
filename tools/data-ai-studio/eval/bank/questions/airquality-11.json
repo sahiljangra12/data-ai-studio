@@ -1,0 +1,29 @@
+{
+ "id": "airquality-11",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Run a regression of Ozone on Temp, Wind and Solar.R",
+ "expected": {
+  "nums": [
+   [
+    1.65209,
+    0.01
+   ],
+   [
+    -3.33359,
+    0.01
+   ],
+   [
+    0.605895,
+    0.01
+   ]
+  ],
+  "any": [
+   "111"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

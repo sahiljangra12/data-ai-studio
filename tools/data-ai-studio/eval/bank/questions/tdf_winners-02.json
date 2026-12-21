@@ -1,0 +1,18 @@
+{
+ "id": "tdf_winners-02",
+ "file": "tdf_winners.csv",
+ "file_id": "tdf_winners",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does full_name have?",
+ "expected": {
+  "nums": [
+   [
+    60.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

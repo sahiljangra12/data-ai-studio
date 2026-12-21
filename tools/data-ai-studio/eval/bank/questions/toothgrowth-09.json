@@ -1,0 +1,22 @@
+{
+ "id": "toothgrowth-09",
+ "file": "ToothGrowth.csv",
+ "file_id": "toothgrowth",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress len on dose",
+ "expected": {
+  "nums": [
+   [
+    9.76357,
+    0.01
+   ],
+   [
+    0.644313,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

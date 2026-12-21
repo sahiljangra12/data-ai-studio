@@ -1,0 +1,13 @@
+{
+ "id": "economics-05",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does psavert cause unemploy?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

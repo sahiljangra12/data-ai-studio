@@ -1,0 +1,22 @@
+{
+ "id": "diamonds-08",
+ "file": "diamonds.csv",
+ "file_id": "diamonds",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress price on carat",
+ "expected": {
+  "nums": [
+   [
+    7756.43,
+    0.01
+   ],
+   [
+    0.849331,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

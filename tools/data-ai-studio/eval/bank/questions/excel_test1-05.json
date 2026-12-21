@@ -1,0 +1,18 @@
+{
+ "id": "excel_test1-05",
+ "file": "test1.xlsx",
+ "file_id": "excel_test1",
+ "type": "xlsx",
+ "kind": "summary",
+ "question": "What is the correlation between A and B?",
+ "expected": {
+  "nums": [
+   [
+    0.202347,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

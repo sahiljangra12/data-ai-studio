@@ -1,0 +1,18 @@
+{
+ "id": "affairs_dta-03",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    601.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

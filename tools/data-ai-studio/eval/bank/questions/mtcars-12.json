@@ -1,0 +1,22 @@
+{
+ "id": "mtcars-12",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress mpg on wt and hp with robust standard errors. What is the standard error on wt?",
+ "expected": {
+  "nums": [
+   [
+    0.651204,
+    0.02
+   ]
+  ],
+  "method": [
+   "robust",
+   "HC"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

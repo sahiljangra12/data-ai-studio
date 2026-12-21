@@ -1,0 +1,21 @@
+{
+ "id": "banklist-06",
+ "file": "banklist.csv",
+ "file_id": "banklist",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which state (ST) had the most bank closures?",
+ "expected": {
+  "any": [
+   "GA"
+  ],
+  "nums": [
+   [
+    89.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

@@ -1,0 +1,18 @@
+{
+ "id": "co2-12",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "trend",
+ "question": "How did World co2 change between 1990 and 2020, in percent?",
+ "expected": {
+  "nums": [
+   [
+    54.065,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

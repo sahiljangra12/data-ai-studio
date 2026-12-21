@@ -1,0 +1,16 @@
+{
+ "id": "wages1-11",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average wage by sex",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "wage"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

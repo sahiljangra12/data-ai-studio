@@ -1,0 +1,18 @@
+{
+ "id": "pdf_budget-02",
+ "file": "budget.pdf",
+ "file_id": "pdf_budget",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What is the Plan total for the Ministry of Agriculture?",
+ "expected": {
+  "nums": [
+   [
+    28198.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

@@ -1,0 +1,18 @@
+{
+ "id": "plastics-02",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does pvc have?",
+ "expected": {
+  "nums": [
+   [
+    4328.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

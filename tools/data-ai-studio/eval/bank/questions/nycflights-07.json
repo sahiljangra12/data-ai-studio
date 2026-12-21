@@ -1,0 +1,26 @@
+{
+ "id": "nycflights-07",
+ "file": "flights.csv",
+ "file_id": "nycflights",
+ "type": "csv",
+ "kind": "summary",
+ "question": "How many flights left from each origin?",
+ "expected": {
+  "nums": [
+   [
+    120835.0,
+    0
+   ],
+   [
+    111279.0,
+    0
+   ],
+   [
+    104662.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

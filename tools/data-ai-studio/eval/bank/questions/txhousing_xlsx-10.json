@@ -1,0 +1,16 @@
+{
+ "id": "txhousing_xlsx-10",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "chart",
+ "question": "Plot median over date",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "median"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

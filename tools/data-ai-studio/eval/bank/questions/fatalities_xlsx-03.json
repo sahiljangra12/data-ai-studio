@@ -1,0 +1,18 @@
+{
+ "id": "fatalities_xlsx-03",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    336.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

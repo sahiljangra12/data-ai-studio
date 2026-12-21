@@ -1,0 +1,15 @@
+{
+ "id": "wage1-12",
+ "file": "wage1.csv",
+ "file_id": "wage1",
+ "type": "csv",
+ "kind": "persona",
+ "question": "Does education pay off in this data?",
+ "expected": {
+  "short": true,
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null,
+ "persona": "professional"
+}

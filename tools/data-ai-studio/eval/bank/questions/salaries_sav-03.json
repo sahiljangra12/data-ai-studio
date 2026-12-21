@@ -1,0 +1,22 @@
+{
+ "id": "salaries_sav-03",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "lookup",
+ "question": "How many men and women?",
+ "expected": {
+  "nums": [
+   [
+    358.0,
+    0
+   ],
+   [
+    39.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

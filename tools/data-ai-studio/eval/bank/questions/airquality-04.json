@@ -1,0 +1,20 @@
+{
+ "id": "airquality-04",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "Ozone",
+   "Solar.R",
+   "Wind",
+   "Temp",
+   "Month",
+   "Day"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

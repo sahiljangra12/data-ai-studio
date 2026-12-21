@@ -1,0 +1,18 @@
+{
+ "id": "spss_umlauts-02",
+ "file": "umlauts.sav",
+ "file_id": "spss_umlauts",
+ "type": "sav",
+ "kind": "lookup",
+ "question": "How many rows have var1 equal to 1?",
+ "expected": {
+  "nums": [
+   [
+    2.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "tidyverse/haven",
+ "derived_from": null
+}

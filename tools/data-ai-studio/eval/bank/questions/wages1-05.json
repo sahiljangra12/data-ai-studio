@@ -1,0 +1,13 @@
+{
+ "id": "wages1-05",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does school cause wage?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

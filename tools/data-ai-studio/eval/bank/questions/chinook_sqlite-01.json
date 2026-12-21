@@ -1,0 +1,17 @@
+{
+ "id": "chinook_sqlite-01",
+ "file": "Chinook_Sqlite.sqlite",
+ "file_id": "chinook_sqlite",
+ "type": "sqlite",
+ "kind": "lookup",
+ "question": "What tables are in this database?",
+ "expected": {
+  "all": [
+   "Invoice",
+   "Track",
+   "Customer"
+  ]
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

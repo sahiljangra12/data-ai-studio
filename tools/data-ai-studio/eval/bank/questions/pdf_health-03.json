@@ -1,0 +1,18 @@
+{
+ "id": "pdf_health-03",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What is the total for Kerala?",
+ "expected": {
+  "nums": [
+   [
+    33173600.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

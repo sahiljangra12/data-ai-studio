@@ -1,0 +1,22 @@
+{
+ "id": "salaries-10",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "persona",
+ "question": "Is there a gender pay gap here?",
+ "expected": {
+  "any": [
+   "this means",
+   "in other words",
+   "in plain",
+   "put simply",
+   "what this tells",
+   "in simple"
+  ],
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null,
+ "persona": "student"
+}

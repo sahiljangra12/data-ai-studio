@@ -1,0 +1,21 @@
+{
+ "id": "spotify-07",
+ "file": "spotify_songs.csv",
+ "file_id": "spotify",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which playlist_genre has the highest average track_popularity?",
+ "expected": {
+  "any": [
+   "pop"
+  ],
+  "nums": [
+   [
+    47.7449,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

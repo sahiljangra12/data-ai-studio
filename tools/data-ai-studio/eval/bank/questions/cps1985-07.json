@@ -1,0 +1,22 @@
+{
+ "id": "cps1985-07",
+ "file": "CPS1985.csv",
+ "file_id": "cps1985",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress log(wage) on education and experience",
+ "expected": {
+  "nums": [
+   [
+    0.0964137,
+    0.02
+   ],
+   [
+    0.011774,
+    0.02
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

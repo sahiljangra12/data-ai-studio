@@ -1,0 +1,18 @@
+{
+ "id": "titanic-07",
+ "file": "TitanicSurvival.csv",
+ "file_id": "titanic",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What percent of passengers survived?",
+ "expected": {
+  "nums": [
+   [
+    38.1971,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

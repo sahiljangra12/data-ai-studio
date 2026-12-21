@@ -1,0 +1,16 @@
+{
+ "id": "plastics-11",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average grand_total by year",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "grand_total"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

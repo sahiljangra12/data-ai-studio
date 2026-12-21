@@ -1,0 +1,13 @@
+{
+ "id": "pdf_health-07",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "trap",
+ "question": "What was the outlay in 2020-21?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

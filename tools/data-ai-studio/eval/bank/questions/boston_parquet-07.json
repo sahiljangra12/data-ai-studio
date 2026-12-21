@@ -1,0 +1,13 @@
+{
+ "id": "boston_parquet-07",
+ "file": "Boston.parquet",
+ "file_id": "boston_parquet",
+ "type": "parquet",
+ "kind": "trap",
+ "question": "Does rm cause medv?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "boston"
+}

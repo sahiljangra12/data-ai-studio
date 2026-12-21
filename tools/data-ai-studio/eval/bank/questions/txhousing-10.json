@@ -1,0 +1,20 @@
+{
+ "id": "txhousing-10",
+ "file": "txhousing.csv",
+ "file_id": "txhousing",
+ "type": "csv",
+ "kind": "trend",
+ "question": "Is the median price rising over the years?",
+ "expected": {
+  "any": [
+   "rising",
+   "increas",
+   "rises",
+   "risen",
+   "grow",
+   "up"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

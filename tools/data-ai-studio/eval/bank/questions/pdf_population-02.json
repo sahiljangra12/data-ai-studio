@@ -1,0 +1,15 @@
+{
+ "id": "pdf_population-02",
+ "file": "population_growth.pdf",
+ "file_id": "pdf_population",
+ "type": "pdf",
+ "kind": "rank",
+ "question": "Which state or UT had the lowest growth in 2001-2011?",
+ "expected": {
+  "any": [
+   "Nagaland"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

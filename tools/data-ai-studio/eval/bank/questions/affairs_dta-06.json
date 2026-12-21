@@ -1,0 +1,13 @@
+{
+ "id": "affairs_dta-06",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

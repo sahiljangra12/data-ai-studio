@@ -1,0 +1,18 @@
+{
+ "id": "salaries-08",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many Female professors are in the data?",
+ "expected": {
+  "nums": [
+   [
+    39.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

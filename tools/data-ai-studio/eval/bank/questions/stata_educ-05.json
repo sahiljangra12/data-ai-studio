@@ -1,0 +1,13 @@
+{
+ "id": "stata_educ-05",
+ "file": "S4_EDUC1.dta",
+ "file_id": "stata_educ",
+ "type": "dta",
+ "kind": "trap",
+ "question": "What is the average household income?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

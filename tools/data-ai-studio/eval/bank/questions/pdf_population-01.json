@@ -1,0 +1,18 @@
+{
+ "id": "pdf_population-01",
+ "file": "population_growth.pdf",
+ "file_id": "pdf_population",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What was Kerala's growth rate in 2001-2011?",
+ "expected": {
+  "nums": [
+   [
+    4.86,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

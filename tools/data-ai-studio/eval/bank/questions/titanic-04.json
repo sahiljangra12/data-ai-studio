@@ -1,0 +1,18 @@
+{
+ "id": "titanic-04",
+ "file": "TitanicSurvival.csv",
+ "file_id": "titanic",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "survived",
+   "sex",
+   "age",
+   "passengerClass"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

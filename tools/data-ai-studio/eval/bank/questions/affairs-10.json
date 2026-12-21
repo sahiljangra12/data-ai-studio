@@ -1,0 +1,20 @@
+{
+ "id": "affairs-10",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is affairs different across gender? Run a test.",
+ "expected": {
+  "p": [
+   0.773961
+  ],
+  "method": [
+   "t-test",
+   "welch",
+   "t test"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,17 @@
+{
+ "id": "stata_types-01",
+ "file": "types.dta",
+ "file_id": "stata_types",
+ "type": "dta",
+ "kind": "lookup",
+ "question": "What variables are in this file and what types are they?",
+ "expected": {
+  "any": [
+   "vdate",
+   "vstr",
+   "vdatetime"
+  ]
+ },
+ "source_repo": "tidyverse/haven",
+ "derived_from": null
+}

@@ -1,0 +1,18 @@
+{
+ "id": "excel_test1-02",
+ "file": "test1.xlsx",
+ "file_id": "excel_test1",
+ "type": "xlsx",
+ "kind": "summary",
+ "question": "What is the mean of column A?",
+ "expected": {
+  "nums": [
+   [
+    0.54848,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

@@ -1,0 +1,13 @@
+{
+ "id": "cps1985-05",
+ "file": "CPS1985.csv",
+ "file_id": "cps1985",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does union cause wage?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

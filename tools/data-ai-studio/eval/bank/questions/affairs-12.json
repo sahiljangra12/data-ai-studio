@@ -1,0 +1,21 @@
+{
+ "id": "affairs-12",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "test",
+ "question": "What is the correlation between yearsmarried and affairs?",
+ "expected": {
+  "nums": [
+   [
+    0.186842,
+    0.01
+   ]
+  ],
+  "p": [
+   3.99552e-06
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

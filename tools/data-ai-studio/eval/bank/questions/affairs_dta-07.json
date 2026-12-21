@@ -1,0 +1,13 @@
+{
+ "id": "affairs_dta-07",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "trap",
+ "question": "Does children cause affairs?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

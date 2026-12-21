@@ -1,0 +1,16 @@
+{
+ "id": "hoops-11",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average GrPoint by Opp",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "GrPoint"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

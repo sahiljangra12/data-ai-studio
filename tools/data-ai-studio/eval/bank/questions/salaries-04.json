@@ -1,0 +1,13 @@
+{
+ "id": "salaries-04",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average bonus?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

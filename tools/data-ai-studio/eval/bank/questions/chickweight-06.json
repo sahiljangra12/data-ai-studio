@@ -1,0 +1,18 @@
+{
+ "id": "chickweight-06",
+ "file": "ChickWeight.csv",
+ "file_id": "chickweight",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many different chicks are there?",
+ "expected": {
+  "nums": [
+   [
+    50.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

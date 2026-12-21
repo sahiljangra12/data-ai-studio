@@ -1,0 +1,18 @@
+{
+ "id": "economics-08",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "trend",
+ "question": "By what percent did average pce grow from 1990 to 2010?",
+ "expected": {
+  "nums": [
+   [
+    167.415,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

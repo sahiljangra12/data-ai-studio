@@ -1,0 +1,20 @@
+{
+ "id": "economics-03",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "date",
+   "pce",
+   "pop",
+   "psavert",
+   "uempmed",
+   "unemploy"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

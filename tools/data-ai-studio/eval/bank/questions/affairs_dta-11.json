@@ -1,0 +1,16 @@
+{
+ "id": "affairs_dta-11",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "chart",
+ "question": "Chart average affairs by gender",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "affairs"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

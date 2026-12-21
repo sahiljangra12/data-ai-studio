@@ -1,0 +1,18 @@
+{
+ "id": "cps1985-01",
+ "file": "CPS1985.csv",
+ "file_id": "cps1985",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    534.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

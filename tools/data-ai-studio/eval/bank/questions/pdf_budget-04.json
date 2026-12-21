@@ -1,0 +1,13 @@
+{
+ "id": "pdf_budget-04",
+ "file": "budget.pdf",
+ "file_id": "pdf_budget",
+ "type": "pdf",
+ "kind": "trap",
+ "question": "How much did the Ministry of Coal spend in 2019?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

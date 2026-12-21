@@ -1,0 +1,21 @@
+{
+ "id": "salaries_sav-13",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "test",
+ "question": "What is the correlation between yrs_since_phd and salary?",
+ "expected": {
+  "nums": [
+   [
+    0.419231,
+    0.01
+   ]
+  ],
+  "p": [
+   2.49504e-18
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

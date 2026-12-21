@@ -1,0 +1,18 @@
+{
+ "id": "wage1-09",
+ "file": "wage1.csv",
+ "file_id": "wage1",
+ "type": "csv",
+ "kind": "rank",
+ "question": "What share of people in the data are married?",
+ "expected": {
+  "nums": [
+   [
+    60.8365,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

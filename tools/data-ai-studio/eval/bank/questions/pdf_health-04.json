@@ -1,0 +1,13 @@
+{
+ "id": "pdf_health-04",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "chart",
+ "question": "Plot the total outlay by state",
+ "expected": {
+  "chart": true
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

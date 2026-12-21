@@ -1,0 +1,18 @@
+{
+ "id": "titanic-10",
+ "file": "TitanicSurvival.csv",
+ "file_id": "titanic",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the average age?",
+ "expected": {
+  "nums": [
+   [
+    29.8811,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

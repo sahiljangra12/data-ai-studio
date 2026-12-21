@@ -1,0 +1,13 @@
+{
+ "id": "diamonds-05",
+ "file": "diamonds.csv",
+ "file_id": "diamonds",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does carat cause price?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

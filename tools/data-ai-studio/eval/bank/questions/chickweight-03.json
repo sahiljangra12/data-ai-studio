@@ -1,0 +1,18 @@
+{
+ "id": "chickweight-03",
+ "file": "ChickWeight.csv",
+ "file_id": "chickweight",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "weight",
+   "Time",
+   "Chick",
+   "Diet"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

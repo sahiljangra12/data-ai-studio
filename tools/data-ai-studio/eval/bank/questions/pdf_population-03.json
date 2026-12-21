@@ -1,0 +1,13 @@
+{
+ "id": "pdf_population-03",
+ "file": "population_growth.pdf",
+ "file_id": "pdf_population",
+ "type": "pdf",
+ "kind": "trap",
+ "question": "What was the growth rate in 2011-2021?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

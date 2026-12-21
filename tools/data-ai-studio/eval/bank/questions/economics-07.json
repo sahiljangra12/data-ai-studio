@@ -1,0 +1,19 @@
+{
+ "id": "economics-07",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "trend",
+ "question": "Is psavert going up or down over time?",
+ "expected": {
+  "any": [
+   "fall",
+   "declin",
+   "down",
+   "decreas",
+   "lower"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

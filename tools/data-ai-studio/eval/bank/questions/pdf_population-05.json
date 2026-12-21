@@ -1,0 +1,13 @@
+{
+ "id": "pdf_population-05",
+ "file": "population_growth.pdf",
+ "file_id": "pdf_population",
+ "type": "pdf",
+ "kind": "chart",
+ "question": "Plot 2001-2011 growth by state",
+ "expected": {
+  "chart": true
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

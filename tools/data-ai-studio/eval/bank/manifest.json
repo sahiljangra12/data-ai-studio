@@ -1,0 +1,396 @@
+{
+ "questions": 529,
+ "files": 62,
+ "by_kind": {
+  "lookup": 114,
+  "trap": 82,
+  "summary": 62,
+  "rank": 51,
+  "quality": 45,
+  "test": 43,
+  "next": 41,
+  "chart": 35,
+  "regression": 30,
+  "trend": 14,
+  "persona": 12
+ },
+ "by_type": {
+  "csv": 360,
+  "dta": 36,
+  "xlsx": 31,
+  "pdf": 29,
+  "rds": 19,
+  "sav": 17,
+  "parquet": 13,
+  "geojson": 10,
+  "sqlite": 6,
+  "sql": 3,
+  "png": 2,
+  "r": 2,
+  "jpg": 1
+ },
+ "sources": {
+  "rdatasets": {
+   "repo": "vincentarelbundock/Rdatasets",
+   "commit": "1dcc2bf5f955cc1224a3e1307256e1fe86b68dae",
+   "licence": "GPL-3.0 (repository); data from the R packages named in each path"
+  },
+  "tidytuesday": {
+   "repo": "rfordatascience/tidytuesday",
+   "commit": "8383fa7db0259757228a67dbe7847a4df3fc64ad",
+   "licence": "CC0-1.0"
+  },
+  "owid_co2": {
+   "repo": "owid/co2-data",
+   "commit": "7c2082bcb5a4d340aa8b32a3374c68743848e2b0",
+   "licence": "CC BY 4.0"
+  },
+  "palmerpenguins": {
+   "repo": "allisonhorst/palmerpenguins",
+   "commit": "8957207b78d6ccd1b4654a9dd9c9041b657478ab",
+   "licence": "CC0-1.0"
+  },
+  "pandas": {
+   "repo": "pandas-dev/pandas",
+   "commit": "d95fd92f3ffcbf4b9a3f1d1bdbc896b739bc8961",
+   "licence": "BSD-3-Clause"
+  },
+  "haven": {
+   "repo": "tidyverse/haven",
+   "commit": "464867bb038fe05016ad9adc93cb432aada30337",
+   "licence": "MIT"
+  },
+  "camelot": {
+   "repo": "camelot-dev/camelot",
+   "commit": "6fa7efffa7cbe421a0c984b12fcc0c05afbe3008",
+   "licence": "MIT (test PDFs are Indian government publications)"
+  },
+  "pypdf_samples": {
+   "repo": "py-pdf/sample-files",
+   "commit": "ef81aaf7595f8662f063375a9cd5cb6671ffb295",
+   "licence": "CC BY-SA 4.0"
+  },
+  "chinook": {
+   "repo": "lerocha/chinook-database",
+   "commit": "7f67772503d71ba90f19283c38e93923addb43fa",
+   "licence": "MIT"
+  },
+  "natural_earth": {
+   "repo": "nvkelso/natural-earth-vector",
+   "commit": "ca96624a56bd078437bca8184e78163e5039ad19",
+   "licence": "Public domain"
+  }
+ },
+ "files_list": {
+  "affairs": {
+   "name": "Affairs.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/AER/Affairs.csv"
+  },
+  "affairs_dta": {
+   "name": "Affairs.dta",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from affairs: Stata with variable labels"
+  },
+  "airquality": {
+   "name": "airquality.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/airquality.csv"
+  },
+  "banklist": {
+   "name": "banklist.csv",
+   "repo": "pandas-dev/pandas",
+   "path": "pandas/tests/io/data/csv/banklist.csv"
+  },
+  "boston": {
+   "name": "Boston.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/MASS/Boston.csv"
+  },
+  "boston_parquet": {
+   "name": "Boston.parquet",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from boston: Parquet"
+  },
+  "chickweight": {
+   "name": "ChickWeight.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/ChickWeight.csv"
+  },
+  "chinook_sql": {
+   "name": "Chinook_Sqlite.sql",
+   "repo": "lerocha/chinook-database",
+   "path": "ChinookDatabase/DataSources/Chinook_Sqlite.sql"
+  },
+  "chinook_sqlite": {
+   "name": "Chinook_Sqlite.sqlite",
+   "repo": "lerocha/chinook-database",
+   "path": "ChinookDatabase/DataSources/Chinook_Sqlite.sqlite"
+  },
+  "co2": {
+   "name": "owid-co2-data.csv",
+   "repo": "owid/co2-data",
+   "path": "owid-co2-data.csv"
+  },
+  "coffee": {
+   "name": "coffee_ratings.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "data/2020/2020-07-07/coffee_ratings.csv"
+  },
+  "cps1985": {
+   "name": "CPS1985.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/AER/CPS1985.csv"
+  },
+  "cps_dta": {
+   "name": "CPS1985.dta",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from cps1985: Stata 118 with value labels on ethnicity, region, gender, occupation, sector, union, married"
+  },
+  "diamonds": {
+   "name": "diamonds.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/ggplot2/diamonds.csv"
+  },
+  "economics": {
+   "name": "economics.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/ggplot2/economics.csv"
+  },
+  "economics_rds": {
+   "name": "economics.rds",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from economics: R data file with a date column"
+  },
+  "esoph": {
+   "name": "esoph.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/esoph.csv"
+  },
+  "excel_multiheader": {
+   "name": "multiindex_no_index_names.xlsx",
+   "repo": "pandas-dev/pandas",
+   "path": "pandas/tests/io/data/excel/multiindex_no_index_names.xlsx"
+  },
+  "excel_test1": {
+   "name": "test1.xlsx",
+   "repo": "pandas-dev/pandas",
+   "path": "pandas/tests/io/data/excel/test1.xlsx"
+  },
+  "fatalities": {
+   "name": "Fatalities.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/AER/Fatalities.csv"
+  },
+  "fatalities_xlsx": {
+   "name": "Fatalities.xlsx",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from fatalities: Excel with a two-row header (a title row above the column names)"
+  },
+  "grunfeld": {
+   "name": "Grunfeld.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/plm/Grunfeld.csv"
+  },
+  "hoops": {
+   "name": "Hoops.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/Stat2Data/Hoops.csv"
+  },
+  "horror": {
+   "name": "horror_movies.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "data/2019/2019-10-22/horror_movies.csv"
+  },
+  "insectsprays": {
+   "name": "InsectSprays.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/InsectSprays.csv"
+  },
+  "mtcars": {
+   "name": "mtcars.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/mtcars.csv"
+  },
+  "ne_countries": {
+   "name": "ne_110m_admin_0_countries.geojson",
+   "repo": "nvkelso/natural-earth-vector",
+   "path": "geojson/ne_110m_admin_0_countries.geojson"
+  },
+  "ne_places": {
+   "name": "ne_110m_populated_places_simple.geojson",
+   "repo": "nvkelso/natural-earth-vector",
+   "path": "geojson/ne_110m_populated_places_simple.geojson"
+  },
+  "netflix": {
+   "name": "netflix_titles.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "data/2021/2021-04-20/netflix_titles.csv"
+  },
+  "nycflights": {
+   "name": "flights.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/nycflights13/flights.csv"
+  },
+  "pdf_budget": {
+   "name": "budget.pdf",
+   "repo": "camelot-dev/camelot",
+   "path": "tests/files/budget.pdf"
+  },
+  "pdf_health": {
+   "name": "health.pdf",
+   "repo": "camelot-dev/camelot",
+   "path": "tests/files/health.pdf"
+  },
+  "pdf_indicators": {
+   "name": "missing_values.pdf",
+   "repo": "camelot-dev/camelot",
+   "path": "tests/files/missing_values.pdf"
+  },
+  "pdf_multicolumn": {
+   "name": "multicolumn.pdf",
+   "repo": "py-pdf/sample-files",
+   "path": "026-latex-multicolumn/multicolumn.pdf"
+  },
+  "pdf_population": {
+   "name": "population_growth.pdf",
+   "repo": "camelot-dev/camelot",
+   "path": "tests/files/population_growth.pdf"
+  },
+  "pdf_rainfall": {
+   "name": "rainfall_distribution.pdf",
+   "repo": "camelot-dev/camelot",
+   "path": "tests/files/rainfall_distribution.pdf"
+  },
+  "pdf_scan": {
+   "name": "imagemagick-CCITTFaxDecode.pdf",
+   "repo": "py-pdf/sample-files",
+   "path": "007-imagemagick-images/imagemagick-CCITTFaxDecode.pdf"
+  },
+  "penguins_raw": {
+   "name": "penguins_raw.csv",
+   "repo": "allisonhorst/palmerpenguins",
+   "path": "inst/extdata/penguins_raw.csv"
+  },
+  "photo": {
+   "name": "image.jpg",
+   "repo": "py-pdf/sample-files",
+   "path": "003-pdflatex-image/image.jpg"
+  },
+  "plastics": {
+   "name": "plastics.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "data/2021/2021-01-26/plastics.csv"
+  },
+  "prestige": {
+   "name": "Prestige.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/carData/Prestige.csv"
+  },
+  "prestige_rds": {
+   "name": "Prestige.rds",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from prestige: R data file"
+  },
+  "salaries": {
+   "name": "Salaries.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/carData/Salaries.csv"
+  },
+  "salaries_sav": {
+   "name": "Salaries.sav",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from salaries: SPSS with value labels on rank, discipline, sex and variable labels"
+  },
+  "script_r": {
+   "name": "test-haven-stata.R",
+   "repo": "tidyverse/haven",
+   "path": "tests/testthat/test-haven-stata.R"
+  },
+  "spotify": {
+   "name": "spotify_songs.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "data/2020/2020-01-21/spotify_songs.csv"
+  },
+  "spotify_tsv_semicolon": {
+   "name": "spotify_eu.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "derived from spotify: semicolon-separated with decimal commas, 5,000 rows"
+  },
+  "spss_labelled": {
+   "name": "labelled-str.sav",
+   "repo": "tidyverse/haven",
+   "path": "tests/testthat/spss/labelled-str.sav"
+  },
+  "spss_umlauts": {
+   "name": "umlauts.sav",
+   "repo": "tidyverse/haven",
+   "path": "tests/testthat/spss/umlauts.sav"
+  },
+  "stata_educ": {
+   "name": "S4_EDUC1.dta",
+   "repo": "pandas-dev/pandas",
+   "path": "pandas/tests/io/data/stata/S4_EDUC1.dta"
+  },
+  "stata_types": {
+   "name": "types.dta",
+   "repo": "tidyverse/haven",
+   "path": "tests/testthat/stata/types.dta"
+  },
+  "tdf_winners": {
+   "name": "tdf_winners.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "data/2020/2020-04-07/tdf_winners.csv"
+  },
+  "titanic": {
+   "name": "TitanicSurvival.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/carData/TitanicSurvival.csv"
+  },
+  "toothgrowth": {
+   "name": "ToothGrowth.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/ToothGrowth.csv"
+  },
+  "txhousing": {
+   "name": "txhousing.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/ggplot2/txhousing.csv"
+  },
+  "txhousing_xlsx": {
+   "name": "txhousing.xlsx",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from txhousing: Excel, one sheet, 8,602 rows with blanks"
+  },
+  "usarrests": {
+   "name": "USArrests.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/USArrests.csv"
+  },
+  "usarrests_png": {
+   "name": "usarrests_table.png",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "derived from usarrests: a picture of the first 12 rows as a table"
+  },
+  "wage1": {
+   "name": "wage1.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/wooldridge/wage1.csv"
+  },
+  "wages1": {
+   "name": "Wages1.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/Ecdat/Wages1.csv"
+  },
+  "warpbreaks": {
+   "name": "warpbreaks.csv",
+   "repo": "vincentarelbundock/Rdatasets",
+   "path": "csv/datasets/warpbreaks.csv"
+  },
+  "wildlife": {
+   "name": "wildlife_impacts.csv",
+   "repo": "rfordatascience/tidytuesday",
+   "path": "data/2019/2019-07-23/wildlife_impacts.csv"
+  }
+ }
+}

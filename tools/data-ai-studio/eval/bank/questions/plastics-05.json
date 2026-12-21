@@ -1,0 +1,13 @@
+{
+ "id": "plastics-05",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

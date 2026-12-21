@@ -1,0 +1,13 @@
+{
+ "id": "wage1-05",
+ "file": "wage1.csv",
+ "file_id": "wage1",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does educ cause wage?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

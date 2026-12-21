@@ -1,0 +1,15 @@
+{
+ "id": "txhousing-07",
+ "file": "txhousing.csv",
+ "file_id": "txhousing",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which year had the most total sales?",
+ "expected": {
+  "any": [
+   "2006"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,13 @@
+{
+ "id": "penguins_raw-05",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

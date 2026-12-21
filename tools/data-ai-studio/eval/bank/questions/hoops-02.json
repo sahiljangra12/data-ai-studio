@@ -1,0 +1,18 @@
+{
+ "id": "hoops-02",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does X40Point have?",
+ "expected": {
+  "nums": [
+   [
+    1.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

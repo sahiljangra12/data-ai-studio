@@ -1,0 +1,18 @@
+{
+ "id": "txhousing_xlsx-03",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "summary",
+ "question": "Average volume by year",
+ "expected": {
+  "nums": [
+   [
+    171262000.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

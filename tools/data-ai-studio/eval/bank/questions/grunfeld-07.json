@@ -1,0 +1,26 @@
+{
+ "id": "grunfeld-07",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Pooled OLS of inv on value and capital",
+ "expected": {
+  "nums": [
+   [
+    0.115562,
+    0.01
+   ],
+   [
+    0.230678,
+    0.01
+   ],
+   [
+    0.812408,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

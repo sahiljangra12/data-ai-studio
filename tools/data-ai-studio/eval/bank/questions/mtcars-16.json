@@ -1,0 +1,20 @@
+{
+ "id": "mtcars-16",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "persona",
+ "question": "Is mpg different between manual and automatic cars (am)?",
+ "expected": {
+  "nums": [
+   [
+    7.24494,
+    0.01
+   ]
+  ],
+  "short": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null,
+ "persona": "professional"
+}

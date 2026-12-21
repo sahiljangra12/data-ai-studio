@@ -1,0 +1,18 @@
+{
+ "id": "chinook_sqlite-04",
+ "file": "Chinook_Sqlite.sqlite",
+ "file_id": "chinook_sqlite",
+ "type": "sqlite",
+ "kind": "summary",
+ "question": "sql: SELECT SUM(Total) FROM Invoice",
+ "expected": {
+  "nums": [
+   [
+    2328.6,
+    0.001
+   ]
+  ]
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

@@ -1,0 +1,21 @@
+{
+ "id": "esoph-12",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "test",
+ "question": "What is the correlation between ncases and ncontrols?",
+ "expected": {
+  "nums": [
+   [
+    0.10515,
+    0.01
+   ]
+  ],
+  "p": [
+   0.329562
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

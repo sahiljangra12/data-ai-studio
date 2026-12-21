@@ -1,0 +1,21 @@
+{
+ "id": "affairs_dta-09",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "rank",
+ "question": "Which gender has the highest average affairs?",
+ "expected": {
+  "any": [
+   "male"
+  ],
+  "nums": [
+   [
+    1.4965,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

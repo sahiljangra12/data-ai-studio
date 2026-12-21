@@ -1,0 +1,13 @@
+{
+ "id": "co2-11",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What was India's co2 in 2090?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

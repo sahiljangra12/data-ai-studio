@@ -1,0 +1,13 @@
+{
+ "id": "salaries_sav-08",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "trap",
+ "question": "Does yrs_service cause salary?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

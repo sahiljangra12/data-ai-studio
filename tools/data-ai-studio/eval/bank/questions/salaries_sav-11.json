@@ -1,0 +1,20 @@
+{
+ "id": "salaries_sav-11",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "test",
+ "question": "Is salary different across discipline? Run a test.",
+ "expected": {
+  "p": [
+   0.00188002
+  ],
+  "method": [
+   "t-test",
+   "welch",
+   "t test"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

@@ -1,0 +1,19 @@
+{
+ "id": "stata_types-02",
+ "file": "types.dta",
+ "file_id": "stata_types",
+ "type": "dta",
+ "kind": "lookup",
+ "question": "What date is in vdate in the second row?",
+ "expected": {
+  "any": [
+   "2015-12-01",
+   "1 Dec 2015",
+   "Dec 1, 2015",
+   "December 1, 2015",
+   "01dec2015"
+  ]
+ },
+ "source_repo": "tidyverse/haven",
+ "derived_from": null
+}

@@ -1,0 +1,25 @@
+{
+ "id": "mtcars-03",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "mpg",
+   "cyl",
+   "disp",
+   "hp",
+   "drat",
+   "wt",
+   "qsec",
+   "vs",
+   "am",
+   "gear",
+   "carb"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

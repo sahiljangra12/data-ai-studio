@@ -1,0 +1,18 @@
+{
+ "id": "spotify-09",
+ "file": "spotify_songs.csv",
+ "file_id": "spotify",
+ "type": "csv",
+ "kind": "test",
+ "question": "How strongly are energy and loudness correlated?",
+ "expected": {
+  "nums": [
+   [
+    0.676625,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

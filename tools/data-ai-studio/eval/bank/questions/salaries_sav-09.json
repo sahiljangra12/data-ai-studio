@@ -1,0 +1,22 @@
+{
+ "id": "salaries_sav-09",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "summary",
+ "question": "What is the mean and median of salary?",
+ "expected": {
+  "nums": [
+   [
+    113706.0,
+    0.005
+   ],
+   [
+    107300.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

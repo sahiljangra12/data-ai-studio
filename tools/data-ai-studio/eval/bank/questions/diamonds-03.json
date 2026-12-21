@@ -1,0 +1,24 @@
+{
+ "id": "diamonds-03",
+ "file": "diamonds.csv",
+ "file_id": "diamonds",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "carat",
+   "cut",
+   "color",
+   "clarity",
+   "depth",
+   "table",
+   "price",
+   "x",
+   "y",
+   "z"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

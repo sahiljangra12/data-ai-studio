@@ -1,0 +1,13 @@
+{
+ "id": "airquality-06",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does Temp cause Ozone?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

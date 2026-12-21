@@ -1,0 +1,30 @@
+{
+ "id": "boston-06",
+ "file": "Boston.csv",
+ "file_id": "boston",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress medv on rm, lstat and crim",
+ "expected": {
+  "nums": [
+   [
+    5.21695,
+    0.01
+   ],
+   [
+    -0.578486,
+    0.01
+   ],
+   [
+    -0.102941,
+    0.01
+   ],
+   [
+    0.645852,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

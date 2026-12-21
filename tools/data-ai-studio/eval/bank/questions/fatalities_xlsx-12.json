@@ -1,0 +1,16 @@
+{
+ "id": "fatalities_xlsx-12",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "chart",
+ "question": "Chart average fatal by year",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "fatal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

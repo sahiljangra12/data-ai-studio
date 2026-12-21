@@ -1,0 +1,13 @@
+{
+ "id": "banklist-04",
+ "file": "banklist.csv",
+ "file_id": "banklist",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

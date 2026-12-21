@@ -1,0 +1,15 @@
+{
+ "id": "airquality-09",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which month has the highest average Temp?",
+ "expected": {
+  "any": [
+   "8"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

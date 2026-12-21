@@ -1,0 +1,22 @@
+{
+ "id": "wage1-08",
+ "file": "wage1.csv",
+ "file_id": "wage1",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Same regression of lwage on educ, exper, tenure but with heteroskedasticity-robust standard errors. What is the SE on educ?",
+ "expected": {
+  "nums": [
+   [
+    0.0079212,
+    0.03
+   ]
+  ],
+  "method": [
+   "robust",
+   "HC"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

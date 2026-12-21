@@ -1,0 +1,21 @@
+{
+ "id": "txhousing_xlsx-08",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "test",
+ "question": "What is the correlation between listings and median?",
+ "expected": {
+  "nums": [
+   [
+    0.245101,
+    0.01
+   ]
+  ],
+  "p": [
+   1.50601e-98
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

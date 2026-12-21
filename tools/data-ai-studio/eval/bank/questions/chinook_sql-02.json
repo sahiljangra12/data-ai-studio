@@ -1,0 +1,18 @@
+{
+ "id": "chinook_sql-02",
+ "file": "Chinook_Sqlite.sql",
+ "file_id": "chinook_sql",
+ "type": "sql",
+ "kind": "lookup",
+ "question": "How many rows are in the Invoice table?",
+ "expected": {
+  "nums": [
+   [
+    412.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

@@ -1,0 +1,22 @@
+{
+ "id": "affairs-13",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress affairs on yearsmarried",
+ "expected": {
+  "nums": [
+   [
+    0.110629,
+    0.01
+   ],
+   [
+    0.0349098,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

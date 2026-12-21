@@ -1,0 +1,21 @@
+{
+ "id": "plastics-09",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which year has the highest average grand_total?",
+ "expected": {
+  "any": [
+   "2019"
+  ],
+  "nums": [
+   [
+    92.3475,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

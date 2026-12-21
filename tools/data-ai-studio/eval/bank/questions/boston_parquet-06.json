@@ -1,0 +1,13 @@
+{
+ "id": "boston_parquet-06",
+ "file": "Boston.parquet",
+ "file_id": "boston_parquet",
+ "type": "parquet",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "boston"
+}

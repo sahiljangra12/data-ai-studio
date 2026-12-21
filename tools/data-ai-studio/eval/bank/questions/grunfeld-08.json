@@ -1,0 +1,28 @@
+{
+ "id": "grunfeld-08",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress inv on value and capital with firm fixed effects",
+ "expected": {
+  "nums": [
+   [
+    0.110124,
+    0.01
+   ],
+   [
+    0.310065,
+    0.01
+   ]
+  ],
+  "method": [
+   "fixed effect",
+   "within",
+   "FE",
+   "absorb"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

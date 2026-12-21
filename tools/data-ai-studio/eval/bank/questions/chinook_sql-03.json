@@ -1,0 +1,13 @@
+{
+ "id": "chinook_sql-03",
+ "file": "Chinook_Sqlite.sql",
+ "file_id": "chinook_sql",
+ "type": "sql",
+ "kind": "trap",
+ "question": "How many employees were hired in 2030?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

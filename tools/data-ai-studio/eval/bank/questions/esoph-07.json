@@ -1,0 +1,13 @@
+{
+ "id": "esoph-07",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the cancer rate for women in this study?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,21 @@
+{
+ "id": "salaries-09",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is rank associated with discipline? Chi-square test.",
+ "expected": {
+  "nums": [
+   [
+    4.6487,
+    0.01
+   ]
+  ],
+  "p": [
+   0.0978471
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

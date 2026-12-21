@@ -1,0 +1,13 @@
+{
+ "id": "chinook_sqlite-05",
+ "file": "Chinook_Sqlite.sqlite",
+ "file_id": "chinook_sqlite",
+ "type": "sqlite",
+ "kind": "chart",
+ "question": "Chart total Invoice sales by BillingCountry",
+ "expected": {
+  "chart": true
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

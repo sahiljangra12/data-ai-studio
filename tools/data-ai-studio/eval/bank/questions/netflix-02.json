@@ -1,0 +1,18 @@
+{
+ "id": "netflix-02",
+ "file": "netflix_titles.csv",
+ "file_id": "netflix",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does director have?",
+ "expected": {
+  "nums": [
+   [
+    2389.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

@@ -1,0 +1,21 @@
+{
+ "id": "usarrests-08",
+ "file": "USArrests.csv",
+ "file_id": "usarrests",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is UrbanPop correlated with Assault?",
+ "expected": {
+  "nums": [
+   [
+    0.258872,
+    0.01
+   ]
+  ],
+  "p": [
+   0.0694804
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

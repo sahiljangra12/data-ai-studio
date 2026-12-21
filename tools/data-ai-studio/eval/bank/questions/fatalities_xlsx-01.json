@@ -1,0 +1,23 @@
+{
+ "id": "fatalities_xlsx-01",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "lookup",
+ "question": "How many rows and what are the first three column names?",
+ "expected": {
+  "nums": [
+   [
+    336.0,
+    0
+   ]
+  ],
+  "all": [
+   "state",
+   "year",
+   "spirits"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

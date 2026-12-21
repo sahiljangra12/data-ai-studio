@@ -1,0 +1,20 @@
+{
+ "id": "plastics-10",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is grand_total different across year? Run a test.",
+ "expected": {
+  "p": [
+   0.78435
+  ],
+  "method": [
+   "t-test",
+   "welch",
+   "t test"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

@@ -1,0 +1,26 @@
+{
+ "id": "penguins_raw-09",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many penguins on each Island?",
+ "expected": {
+  "nums": [
+   [
+    168.0,
+    0
+   ],
+   [
+    124.0,
+    0
+   ],
+   [
+    52.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

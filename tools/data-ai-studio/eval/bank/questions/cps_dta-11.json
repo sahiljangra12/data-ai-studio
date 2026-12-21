@@ -1,0 +1,21 @@
+{
+ "id": "cps_dta-11",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "rank",
+ "question": "Which occupation has the highest average wage?",
+ "expected": {
+  "any": [
+   "management"
+  ],
+  "nums": [
+   [
+    12.704,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

@@ -1,0 +1,22 @@
+{
+ "id": "affairs-08",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the mean and median of affairs?",
+ "expected": {
+  "nums": [
+   [
+    1.45591,
+    0.005
+   ],
+   [
+    0.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

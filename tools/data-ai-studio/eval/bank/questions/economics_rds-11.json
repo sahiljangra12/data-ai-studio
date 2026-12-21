@@ -1,0 +1,16 @@
+{
+ "id": "economics_rds-11",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "chart",
+ "question": "Plot unemploy over date",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "unemploy"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

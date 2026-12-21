@@ -1,0 +1,18 @@
+{
+ "id": "warpbreaks-01",
+ "file": "warpbreaks.csv",
+ "file_id": "warpbreaks",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    54.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

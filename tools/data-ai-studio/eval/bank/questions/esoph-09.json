@@ -1,0 +1,21 @@
+{
+ "id": "esoph-09",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which alcgp has the highest average ncontrols?",
+ "expected": {
+  "any": [
+   "0-39g/day"
+  ],
+  "nums": [
+   [
+    16.7826,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

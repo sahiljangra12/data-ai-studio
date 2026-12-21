@@ -1,0 +1,22 @@
+{
+ "id": "banklist-08",
+ "file": "banklist.csv",
+ "file_id": "banklist",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the mean and median of CERT?",
+ "expected": {
+  "nums": [
+   [
+    31948.9,
+    0.005
+   ],
+   [
+    32176.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

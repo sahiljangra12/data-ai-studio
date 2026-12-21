@@ -1,0 +1,18 @@
+{
+ "id": "fatalities-02",
+ "file": "Fatalities.csv",
+ "file_id": "fatalities",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does jail have?",
+ "expected": {
+  "nums": [
+   [
+    1.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

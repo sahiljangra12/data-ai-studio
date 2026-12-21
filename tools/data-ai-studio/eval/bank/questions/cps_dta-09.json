@@ -1,0 +1,13 @@
+{
+ "id": "cps_dta-09",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "trap",
+ "question": "Does education cause wage?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

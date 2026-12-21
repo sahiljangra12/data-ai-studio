@@ -1,0 +1,16 @@
+{
+ "id": "chinook_sql-01",
+ "file": "Chinook_Sqlite.sql",
+ "file_id": "chinook_sql",
+ "type": "sql",
+ "kind": "lookup",
+ "question": "What tables does this SQL file create?",
+ "expected": {
+  "all": [
+   "Invoice",
+   "Track"
+  ]
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

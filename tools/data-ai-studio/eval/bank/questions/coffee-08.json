@@ -1,0 +1,21 @@
+{
+ "id": "coffee-08",
+ "file": "coffee_ratings.csv",
+ "file_id": "coffee",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything odd in the altitude columns?",
+ "expected": {
+  "any": [
+   "altitude",
+   "text",
+   "mixed",
+   "units",
+   "outlier",
+   "extreme",
+   "missing"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

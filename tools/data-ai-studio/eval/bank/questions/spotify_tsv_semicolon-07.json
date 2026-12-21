@@ -1,0 +1,13 @@
+{
+ "id": "spotify_tsv_semicolon-07",
+ "file": "spotify_eu.csv",
+ "file_id": "spotify_tsv_semicolon",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does energy cause track_popularity?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": "spotify"
+}

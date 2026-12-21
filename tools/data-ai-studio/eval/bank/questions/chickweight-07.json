@@ -1,0 +1,21 @@
+{
+ "id": "chickweight-07",
+ "file": "ChickWeight.csv",
+ "file_id": "chickweight",
+ "type": "csv",
+ "kind": "rank",
+ "question": "At Time 21, which Diet has the highest average weight?",
+ "expected": {
+  "any": [
+   "3"
+  ],
+  "nums": [
+   [
+    270.3,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

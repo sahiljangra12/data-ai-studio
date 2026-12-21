@@ -1,0 +1,22 @@
+{
+ "id": "wage1-06",
+ "file": "wage1.csv",
+ "file_id": "wage1",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the average wage for female = 1 and female = 0?",
+ "expected": {
+  "nums": [
+   [
+    4.58766,
+    0.005
+   ],
+   [
+    7.09949,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

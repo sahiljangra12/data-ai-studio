@@ -1,0 +1,26 @@
+{
+ "id": "prestige-07",
+ "file": "Prestige.csv",
+ "file_id": "prestige",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress prestige on education, income and women",
+ "expected": {
+  "nums": [
+   [
+    4.18664,
+    0.01
+   ],
+   [
+    0.00131356,
+    0.01
+   ],
+   [
+    0.798177,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

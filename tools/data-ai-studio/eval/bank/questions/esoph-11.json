@@ -1,0 +1,16 @@
+{
+ "id": "esoph-11",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average ncontrols by alcgp",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "ncontrols"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

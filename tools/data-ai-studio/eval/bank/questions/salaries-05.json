@@ -1,0 +1,13 @@
+{
+ "id": "salaries-05",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does sex cause salary?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

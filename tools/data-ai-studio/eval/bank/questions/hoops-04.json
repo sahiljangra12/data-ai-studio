@@ -1,0 +1,36 @@
+{
+ "id": "hoops-04",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "Game",
+   "Opp",
+   "Home",
+   "OppAtt",
+   "GrAtt",
+   "Gr3Att",
+   "GrFT",
+   "OppFT",
+   "GrRB",
+   "GrOR",
+   "OppDR",
+   "OppPoint",
+   "GrPoint",
+   "GrAss",
+   "OppTO",
+   "GrTO",
+   "GrBlocks",
+   "GrSteal",
+   "X40Point",
+   "X30Point",
+   "WinLoss",
+   "PtDiff"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

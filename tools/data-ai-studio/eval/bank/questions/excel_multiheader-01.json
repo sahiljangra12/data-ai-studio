@@ -1,0 +1,18 @@
+{
+ "id": "excel_multiheader-01",
+ "file": "multiindex_no_index_names.xlsx",
+ "file_id": "excel_multiheader",
+ "type": "xlsx",
+ "kind": "lookup",
+ "question": "What are the column headers in this sheet?",
+ "expected": {
+  "any": [
+   "X",
+   "XX",
+   "A1",
+   "B1"
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

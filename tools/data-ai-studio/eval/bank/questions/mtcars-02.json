@@ -1,0 +1,25 @@
+{
+ "id": "mtcars-02",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "no missing",
+   "nothing",
+   "no empty",
+   "complete",
+   "0 missing",
+   "none missing",
+   "outside the usual range",
+   "outlier",
+   "duplicate",
+   "constant",
+   "extreme"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

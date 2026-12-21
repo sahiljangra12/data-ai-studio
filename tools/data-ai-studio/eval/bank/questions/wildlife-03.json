@@ -1,0 +1,18 @@
+{
+ "id": "wildlife-03",
+ "file": "wildlife_impacts.csv",
+ "file_id": "wildlife",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "cost_repairs_infl_adj"
+  ],
+  "all": [
+   "missing"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

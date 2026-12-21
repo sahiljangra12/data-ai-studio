@@ -1,0 +1,13 @@
+{
+ "id": "wildlife-05",
+ "file": "wildlife_impacts.csv",
+ "file_id": "wildlife",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

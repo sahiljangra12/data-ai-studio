@@ -1,0 +1,18 @@
+{
+ "id": "airquality-07",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many rows have no missing values at all?",
+ "expected": {
+  "nums": [
+   [
+    111.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

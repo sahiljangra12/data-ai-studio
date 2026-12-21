@@ -1,0 +1,15 @@
+{
+ "id": "affairs-07",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which marriage rating has the highest average affairs?",
+ "expected": {
+  "any": [
+   "2"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

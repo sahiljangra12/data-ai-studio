@@ -1,0 +1,18 @@
+{
+ "id": "ne_places-01",
+ "file": "ne_110m_populated_places_simple.geojson",
+ "file_id": "ne_places",
+ "type": "geojson",
+ "kind": "lookup",
+ "question": "How many places are in this file?",
+ "expected": {
+  "nums": [
+   [
+    243.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "nvkelso/natural-earth-vector",
+ "derived_from": null
+}

@@ -1,0 +1,19 @@
+{
+ "id": "spss_labelled-01",
+ "file": "labelled-str.sav",
+ "file_id": "spss_labelled",
+ "type": "sav",
+ "kind": "lookup",
+ "question": "What is in this file?",
+ "expected": {
+  "any": [
+   "var",
+   "label",
+   "1 row",
+   "2 rows",
+   "row"
+  ]
+ },
+ "source_repo": "tidyverse/haven",
+ "derived_from": null
+}

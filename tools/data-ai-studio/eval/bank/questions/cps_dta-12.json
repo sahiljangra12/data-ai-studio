@@ -1,0 +1,19 @@
+{
+ "id": "cps_dta-12",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "test",
+ "question": "Is wage different across occupation? Run a test.",
+ "expected": {
+  "p": [
+   4.12174e-21
+  ],
+  "method": [
+   "anova",
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

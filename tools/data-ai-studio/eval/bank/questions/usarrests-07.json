@@ -1,0 +1,22 @@
+{
+ "id": "usarrests-07",
+ "file": "USArrests.csv",
+ "file_id": "usarrests",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the mean and median of Assault?",
+ "expected": {
+  "nums": [
+   [
+    170.76,
+    0.005
+   ],
+   [
+    159.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

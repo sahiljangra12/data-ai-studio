@@ -1,0 +1,19 @@
+{
+ "id": "grunfeld-03",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "firm",
+   "year",
+   "inv",
+   "value",
+   "capital"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,16 @@
+{
+ "id": "insectsprays-11",
+ "file": "InsectSprays.csv",
+ "file_id": "insectsprays",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average count by spray",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "count"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

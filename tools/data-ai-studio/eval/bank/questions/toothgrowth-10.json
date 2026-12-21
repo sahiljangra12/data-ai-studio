@@ -1,0 +1,16 @@
+{
+ "id": "toothgrowth-10",
+ "file": "ToothGrowth.csv",
+ "file_id": "toothgrowth",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Chart average len by dose and supp",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "len"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,22 @@
+{
+ "id": "plastics-13",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress grand_total on volunteers",
+ "expected": {
+  "nums": [
+   [
+    0.173281,
+    0.01
+   ],
+   [
+    0.0278907,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

@@ -1,0 +1,13 @@
+{
+ "id": "affairs-05",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does children cause affairs?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

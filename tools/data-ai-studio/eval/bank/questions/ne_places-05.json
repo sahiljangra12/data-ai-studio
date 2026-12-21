@@ -1,0 +1,13 @@
+{
+ "id": "ne_places-05",
+ "file": "ne_110m_populated_places_simple.geojson",
+ "file_id": "ne_places",
+ "type": "geojson",
+ "kind": "chart",
+ "question": "Map the places by pop_max",
+ "expected": {
+  "chart": true
+ },
+ "source_repo": "nvkelso/natural-earth-vector",
+ "derived_from": null
+}

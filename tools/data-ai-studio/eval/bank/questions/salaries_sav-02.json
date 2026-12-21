@@ -1,0 +1,29 @@
+{
+ "id": "salaries_sav-02",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "summary",
+ "question": "Mean salary by rank",
+ "expected": {
+  "nums": [
+   [
+    93876.4,
+    0.005
+   ],
+   [
+    80776.0,
+    0.005
+   ],
+   [
+    126772.0,
+    0.005
+   ]
+  ],
+  "any": [
+   "Prof"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

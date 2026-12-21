@@ -1,0 +1,19 @@
+{
+ "id": "txhousing-06",
+ "file": "txhousing.csv",
+ "file_id": "txhousing",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Top 5 cities by total sales",
+ "expected": {
+  "all": [
+   "Houston",
+   "Dallas",
+   "Austin",
+   "San Antonio",
+   "Collin County"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

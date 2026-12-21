@@ -1,0 +1,22 @@
+{
+ "id": "salaries_sav-14",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "regression",
+ "question": "Regress salary on yrs_since_phd",
+ "expected": {
+  "nums": [
+   [
+    985.342,
+    0.01
+   ],
+   [
+    0.175755,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

@@ -1,0 +1,19 @@
+{
+ "id": "fatalities_xlsx-11",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "test",
+ "question": "Is fatal different across year? Run a test.",
+ "expected": {
+  "p": [
+   0.99889
+  ],
+  "method": [
+   "anova",
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

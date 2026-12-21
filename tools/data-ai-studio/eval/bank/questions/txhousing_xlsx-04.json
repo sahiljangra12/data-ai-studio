@@ -1,0 +1,22 @@
+{
+ "id": "txhousing_xlsx-04",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "summary",
+ "question": "What is the mean and median of median?",
+ "expected": {
+  "nums": [
+   [
+    128131.0,
+    0.005
+   ],
+   [
+    123800.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

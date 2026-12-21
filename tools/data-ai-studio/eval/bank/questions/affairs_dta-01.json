@@ -1,0 +1,16 @@
+{
+ "id": "affairs_dta-01",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "lookup",
+ "question": "What does the variable rating mean?",
+ "expected": {
+  "any": [
+   "marriage",
+   "Marriage"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

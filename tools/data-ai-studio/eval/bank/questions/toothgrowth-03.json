@@ -1,0 +1,17 @@
+{
+ "id": "toothgrowth-03",
+ "file": "ToothGrowth.csv",
+ "file_id": "toothgrowth",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "len",
+   "supp",
+   "dose"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

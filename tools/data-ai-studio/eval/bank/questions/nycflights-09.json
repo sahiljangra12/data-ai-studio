@@ -1,0 +1,16 @@
+{
+ "id": "nycflights-09",
+ "file": "flights.csv",
+ "file_id": "nycflights",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which month has the worst average dep_delay?",
+ "expected": {
+  "any": [
+   "7",
+   "July"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

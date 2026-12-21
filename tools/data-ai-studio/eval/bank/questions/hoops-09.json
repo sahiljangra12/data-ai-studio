@@ -1,0 +1,21 @@
+{
+ "id": "hoops-09",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which Opp has the highest average GrPoint?",
+ "expected": {
+  "any": [
+   "Carroll"
+  ],
+  "nums": [
+   [
+    127.067,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

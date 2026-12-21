@@ -1,0 +1,26 @@
+{
+ "id": "mtcars-06",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the average mpg by number of cylinders (cyl)?",
+ "expected": {
+  "nums": [
+   [
+    26.6636,
+    0.005
+   ],
+   [
+    19.7429,
+    0.005
+   ],
+   [
+    15.1,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

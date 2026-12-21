@@ -1,0 +1,17 @@
+{
+ "id": "pdf_population-06",
+ "file": "population_growth.pdf",
+ "file_id": "pdf_population",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What is this table about?",
+ "expected": {
+  "any": [
+   "growth",
+   "population",
+   "Population"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

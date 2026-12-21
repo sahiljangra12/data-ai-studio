@@ -1,0 +1,13 @@
+{
+ "id": "usarrests-05",
+ "file": "USArrests.csv",
+ "file_id": "usarrests",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does UrbanPop cause Assault?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

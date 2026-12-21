@@ -1,0 +1,22 @@
+{
+ "id": "prestige_rds-08",
+ "file": "Prestige.rds",
+ "file_id": "prestige_rds",
+ "type": "rds",
+ "kind": "regression",
+ "question": "Regress income on education",
+ "expected": {
+  "nums": [
+   [
+    898.813,
+    0.01
+   ],
+   [
+    0.333599,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "prestige"
+}

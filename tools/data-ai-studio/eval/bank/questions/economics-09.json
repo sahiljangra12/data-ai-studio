@@ -1,0 +1,17 @@
+{
+ "id": "economics-09",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot unemploy over date",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "unemploy",
+   "date"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

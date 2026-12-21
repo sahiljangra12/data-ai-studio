@@ -1,0 +1,18 @@
+{
+ "id": "excel_test1-03",
+ "file": "test1.xlsx",
+ "file_id": "excel_test1",
+ "type": "xlsx",
+ "kind": "lookup",
+ "question": "How many sheets does this workbook have?",
+ "expected": {
+  "nums": [
+   [
+    4.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

@@ -1,0 +1,22 @@
+{
+ "id": "wages1-08",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the mean and median of wage?",
+ "expected": {
+  "nums": [
+   [
+    5.75759,
+    0.005
+   ],
+   [
+    5.20578,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

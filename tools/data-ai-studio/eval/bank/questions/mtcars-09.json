@@ -1,0 +1,25 @@
+{
+ "id": "mtcars-09",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is mpg correlated with wt? Give the correlation and p-value.",
+ "expected": {
+  "nums": [
+   [
+    -0.867659,
+    0.005
+   ]
+  ],
+  "p": [
+   1.29396e-10
+  ],
+  "method": [
+   "correlation",
+   "pearson"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

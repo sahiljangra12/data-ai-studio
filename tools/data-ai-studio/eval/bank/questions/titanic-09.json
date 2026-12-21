@@ -1,0 +1,18 @@
+{
+ "id": "titanic-09",
+ "file": "TitanicSurvival.csv",
+ "file_id": "titanic",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is survival related to sex? chi-square",
+ "expected": {
+  "p": [
+   4.58992e-81
+  ],
+  "method": [
+   "chi"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

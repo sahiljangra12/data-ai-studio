@@ -1,0 +1,22 @@
+{
+ "id": "hoops-13",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress GrPoint on GrAss",
+ "expected": {
+  "nums": [
+   [
+    1.89218,
+    0.01
+   ],
+   [
+    0.307006,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

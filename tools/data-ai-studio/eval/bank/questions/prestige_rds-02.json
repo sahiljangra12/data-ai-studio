@@ -1,0 +1,26 @@
+{
+ "id": "prestige_rds-02",
+ "file": "Prestige.rds",
+ "file_id": "prestige_rds",
+ "type": "rds",
+ "kind": "summary",
+ "question": "Average prestige by type",
+ "expected": {
+  "nums": [
+   [
+    35.5273,
+    0.005
+   ],
+   [
+    67.8484,
+    0.005
+   ],
+   [
+    42.2435,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "prestige"
+}

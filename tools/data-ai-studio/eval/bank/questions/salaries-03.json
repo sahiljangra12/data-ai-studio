@@ -1,0 +1,20 @@
+{
+ "id": "salaries-03",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "rank",
+   "discipline",
+   "yrs.since.phd",
+   "yrs.service",
+   "sex",
+   "salary"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

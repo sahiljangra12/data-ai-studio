@@ -1,0 +1,15 @@
+{
+ "id": "plastics-06",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which country collected the most plastic (grand_total), leaving out 'Grand Total' rows?",
+ "expected": {
+  "any": [
+   "Taiwan_ Republic of China (ROC)"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

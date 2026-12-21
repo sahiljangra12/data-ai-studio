@@ -1,0 +1,21 @@
+{
+ "id": "prestige_rds-07",
+ "file": "Prestige.rds",
+ "file_id": "prestige_rds",
+ "type": "rds",
+ "kind": "test",
+ "question": "What is the correlation between education and income?",
+ "expected": {
+  "nums": [
+   [
+    0.57758,
+    0.01
+   ]
+  ],
+  "p": [
+   2.07919e-10
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "prestige"
+}

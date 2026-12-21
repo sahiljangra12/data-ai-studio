@@ -1,0 +1,18 @@
+{
+ "id": "wildlife-08",
+ "file": "wildlife_impacts.csv",
+ "file_id": "wildlife",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Are there typos or inconsistent labels in time_of_day?",
+ "expected": {
+  "any": [
+   "Day",
+   "Night",
+   "Dawn",
+   "Dusk"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

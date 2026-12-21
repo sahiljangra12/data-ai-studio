@@ -1,0 +1,26 @@
+{
+ "id": "cps_dta-02",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "summary",
+ "question": "Average wage by gender",
+ "expected": {
+  "nums": [
+   [
+    7.87886,
+    0.005
+   ],
+   [
+    9.99491,
+    0.005
+   ]
+  ],
+  "all": [
+   "female",
+   "male"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

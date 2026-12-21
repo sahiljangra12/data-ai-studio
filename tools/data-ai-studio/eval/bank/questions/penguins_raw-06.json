@@ -1,0 +1,13 @@
+{
+ "id": "penguins_raw-06",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does Flipper Length (mm) cause Body Mass (g)?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

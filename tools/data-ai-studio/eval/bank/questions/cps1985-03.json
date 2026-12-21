@@ -1,0 +1,25 @@
+{
+ "id": "cps1985-03",
+ "file": "CPS1985.csv",
+ "file_id": "cps1985",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "wage",
+   "education",
+   "experience",
+   "age",
+   "ethnicity",
+   "region",
+   "gender",
+   "occupation",
+   "sector",
+   "union",
+   "married"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,13 @@
+{
+ "id": "excel_test1-04",
+ "file": "test1.xlsx",
+ "file_id": "excel_test1",
+ "type": "xlsx",
+ "kind": "trap",
+ "question": "What is the total revenue in this workbook?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

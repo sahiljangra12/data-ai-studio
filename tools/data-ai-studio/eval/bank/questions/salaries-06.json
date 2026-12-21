@@ -1,0 +1,26 @@
+{
+ "id": "salaries-06",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "summary",
+ "question": "Average salary by rank",
+ "expected": {
+  "nums": [
+   [
+    126772.0,
+    0.005
+   ],
+   [
+    80776.0,
+    0.005
+   ],
+   [
+    93876.4,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

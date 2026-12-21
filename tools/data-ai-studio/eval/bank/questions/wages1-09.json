@@ -1,0 +1,21 @@
+{
+ "id": "wages1-09",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which sex has the highest average wage?",
+ "expected": {
+  "any": [
+   "male"
+  ],
+  "nums": [
+   [
+    6.31302,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

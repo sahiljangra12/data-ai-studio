@@ -1,0 +1,23 @@
+{
+ "id": "affairs-03",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "affairs",
+   "gender",
+   "age",
+   "yearsmarried",
+   "children",
+   "religiousness",
+   "education",
+   "occupation",
+   "rating"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

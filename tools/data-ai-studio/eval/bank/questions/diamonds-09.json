@@ -1,0 +1,18 @@
+{
+ "id": "diamonds-09",
+ "file": "diamonds.csv",
+ "file_id": "diamonds",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many diamonds have color D?",
+ "expected": {
+  "nums": [
+   [
+    6775.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

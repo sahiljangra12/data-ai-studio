@@ -1,0 +1,18 @@
+{
+ "id": "diamonds-07",
+ "file": "diamonds.csv",
+ "file_id": "diamonds",
+ "type": "csv",
+ "kind": "test",
+ "question": "Correlation between carat and price",
+ "expected": {
+  "nums": [
+   [
+    0.921591,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

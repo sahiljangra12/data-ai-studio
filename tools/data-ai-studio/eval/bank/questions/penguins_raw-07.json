@@ -1,0 +1,26 @@
+{
+ "id": "penguins_raw-07",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "summary",
+ "question": "Average Body Mass (g) by Species",
+ "expected": {
+  "nums": [
+   [
+    3700.66,
+    0.005
+   ],
+   [
+    3733.09,
+    0.005
+   ],
+   [
+    5076.02,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

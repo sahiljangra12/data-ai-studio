@@ -1,0 +1,18 @@
+{
+ "id": "penguins_raw-02",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does Comments have?",
+ "expected": {
+  "nums": [
+   [
+    290.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

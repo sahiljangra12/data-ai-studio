@@ -1,0 +1,18 @@
+{
+ "id": "penguins_raw-03",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "Comments"
+  ],
+  "all": [
+   "missing"
+  ]
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

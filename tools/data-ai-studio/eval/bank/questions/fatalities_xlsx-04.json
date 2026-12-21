@@ -1,0 +1,18 @@
+{
+ "id": "fatalities_xlsx-04",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "lookup",
+ "question": "How many missing values does jail have?",
+ "expected": {
+  "nums": [
+   [
+    1.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

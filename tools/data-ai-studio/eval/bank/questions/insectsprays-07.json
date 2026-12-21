@@ -1,0 +1,18 @@
+{
+ "id": "insectsprays-07",
+ "file": "InsectSprays.csv",
+ "file_id": "insectsprays",
+ "type": "csv",
+ "kind": "summary",
+ "question": "Total count by spray",
+ "expected": {
+  "nums": [
+   [
+    200.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

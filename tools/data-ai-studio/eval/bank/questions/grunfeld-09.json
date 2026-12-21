@@ -1,0 +1,35 @@
+{
+ "id": "grunfeld-09",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Firm fixed effects regression of inv on value and capital, standard errors clustered by firm",
+ "expected": {
+  "nums": [
+   [
+    0.110124,
+    0.03
+   ]
+  ],
+  "nums_any": [
+   [
+    [
+     0.0144144,
+     0.03
+    ]
+   ],
+   [
+    [
+     0.015271,
+     0.03
+    ]
+   ]
+  ],
+  "method": [
+   "cluster"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

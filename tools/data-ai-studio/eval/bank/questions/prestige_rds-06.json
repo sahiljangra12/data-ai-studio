@@ -1,0 +1,16 @@
+{
+ "id": "prestige_rds-06",
+ "file": "Prestige.rds",
+ "file_id": "prestige_rds",
+ "type": "rds",
+ "kind": "chart",
+ "question": "Chart average income by type",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "income"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "prestige"
+}

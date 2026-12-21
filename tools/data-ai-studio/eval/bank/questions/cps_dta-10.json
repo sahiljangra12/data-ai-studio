@@ -1,0 +1,22 @@
+{
+ "id": "cps_dta-10",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "summary",
+ "question": "What is the mean and median of wage?",
+ "expected": {
+  "nums": [
+   [
+    9.02406,
+    0.005
+   ],
+   [
+    7.78,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

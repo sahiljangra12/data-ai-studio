@@ -1,0 +1,19 @@
+{
+ "id": "esoph-10",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is ncontrols different across alcgp? Run a test.",
+ "expected": {
+  "p": [
+   7.63953e-06
+  ],
+  "method": [
+   "anova",
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,13 @@
+{
+ "id": "chinook_sqlite-06",
+ "file": "Chinook_Sqlite.sqlite",
+ "file_id": "chinook_sqlite",
+ "type": "sqlite",
+ "kind": "trap",
+ "question": "What is the profit margin per track?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

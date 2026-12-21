@@ -1,0 +1,20 @@
+{
+ "id": "wages1-10",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is wage different across sex? Run a test.",
+ "expected": {
+  "p": [
+   2.55428e-25
+  ],
+  "method": [
+   "t-test",
+   "welch",
+   "t test"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

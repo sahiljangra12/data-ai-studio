@@ -1,0 +1,21 @@
+{
+ "id": "esoph-05",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "summary",
+ "question": "Total ncases by agegp",
+ "expected": {
+  "nums": [
+   [
+    76.0,
+    0
+   ]
+  ],
+  "any": [
+   "55-64"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

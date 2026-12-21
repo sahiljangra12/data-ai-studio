@@ -1,0 +1,17 @@
+{
+ "id": "economics_rds-02",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "chart",
+ "question": "Plot pce over date",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "pce",
+   "date"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

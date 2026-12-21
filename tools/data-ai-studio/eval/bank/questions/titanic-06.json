@@ -1,0 +1,13 @@
+{
+ "id": "titanic-06",
+ "file": "TitanicSurvival.csv",
+ "file_id": "titanic",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does passengerClass cause survived?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,25 @@
+{
+ "id": "economics_rds-04",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "no missing",
+   "nothing",
+   "no empty",
+   "complete",
+   "0 missing",
+   "none missing",
+   "outside the usual range",
+   "outlier",
+   "duplicate",
+   "constant",
+   "extreme"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

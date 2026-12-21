@@ -1,0 +1,28 @@
+{
+ "id": "boston-03",
+ "file": "Boston.csv",
+ "file_id": "boston",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "crim",
+   "zn",
+   "indus",
+   "chas",
+   "nox",
+   "rm",
+   "age",
+   "dis",
+   "rad",
+   "tax",
+   "ptratio",
+   "black",
+   "lstat",
+   "medv"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

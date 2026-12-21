@@ -1,0 +1,16 @@
+{
+ "id": "wildlife-09",
+ "file": "wildlife_impacts.csv",
+ "file_id": "wildlife",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot the number of incidents per incident_year",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "incident_year"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

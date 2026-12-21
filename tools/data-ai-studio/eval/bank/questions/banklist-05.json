@@ -1,0 +1,15 @@
+{
+ "id": "banklist-05",
+ "file": "banklist.csv",
+ "file_id": "banklist",
+ "type": "csv",
+ "kind": "rank",
+ "question": "In which year did the most banks close?",
+ "expected": {
+  "any": [
+   "2010"
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

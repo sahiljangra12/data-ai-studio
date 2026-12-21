@@ -1,0 +1,18 @@
+{
+ "id": "chickweight-08",
+ "file": "ChickWeight.csv",
+ "file_id": "chickweight",
+ "type": "csv",
+ "kind": "trend",
+ "question": "How much did average weight change from Time 0 to Time 21?",
+ "expected": {
+  "nums": [
+   [
+    177.629,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

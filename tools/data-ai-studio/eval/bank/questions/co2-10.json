@@ -1,0 +1,17 @@
+{
+ "id": "co2-10",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot co2 over year for China, India and United States",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "co2",
+   "year"
+  ]
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

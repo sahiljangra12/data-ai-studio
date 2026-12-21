@@ -1,0 +1,25 @@
+{
+ "id": "cps_dta-07",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "wage",
+   "education",
+   "experience",
+   "age",
+   "ethnicity",
+   "region",
+   "gender",
+   "occupation",
+   "sector",
+   "union",
+   "married"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

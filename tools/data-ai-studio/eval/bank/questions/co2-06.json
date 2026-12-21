@@ -1,0 +1,13 @@
+{
+ "id": "co2-06",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does gdp cause co2?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

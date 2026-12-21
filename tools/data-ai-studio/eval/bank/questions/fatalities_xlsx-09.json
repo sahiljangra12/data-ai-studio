@@ -1,0 +1,22 @@
+{
+ "id": "fatalities_xlsx-09",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "summary",
+ "question": "What is the mean and median of fatal?",
+ "expected": {
+  "nums": [
+   [
+    928.664,
+    0.005
+   ],
+   [
+    701.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

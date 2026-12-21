@@ -1,0 +1,15 @@
+{
+ "id": "economics_rds-01",
+ "file": "economics.rds",
+ "file_id": "economics_rds",
+ "type": "rds",
+ "kind": "rank",
+ "question": "When was psavert lowest?",
+ "expected": {
+  "any": [
+   "2005"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "economics"
+}

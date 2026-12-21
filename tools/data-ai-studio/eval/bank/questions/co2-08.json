@@ -1,0 +1,18 @@
+{
+ "id": "co2-08",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "trend",
+ "question": "By what percent did India's co2 grow from 2000 to 2020?",
+ "expected": {
+  "nums": [
+   [
+    152.026,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

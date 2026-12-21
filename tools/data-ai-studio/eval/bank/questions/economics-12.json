@@ -1,0 +1,20 @@
+{
+ "id": "economics-12",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "trend",
+ "question": "Is pce rising over time?",
+ "expected": {
+  "any": [
+   "rising",
+   "increas",
+   "rises",
+   "risen",
+   "grow",
+   "up"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

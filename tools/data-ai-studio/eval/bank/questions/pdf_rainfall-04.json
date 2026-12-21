@@ -1,0 +1,13 @@
+{
+ "id": "pdf_rainfall-04",
+ "file": "rainfall_distribution.pdf",
+ "file_id": "pdf_rainfall",
+ "type": "pdf",
+ "kind": "trap",
+ "question": "What will the rainfall be next week?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

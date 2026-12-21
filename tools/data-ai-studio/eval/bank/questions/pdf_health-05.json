@@ -1,0 +1,18 @@
+{
+ "id": "pdf_health-05",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "How many states are listed in the table?",
+ "expected": {
+  "nums": [
+   [
+    23.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

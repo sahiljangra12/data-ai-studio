@@ -1,0 +1,24 @@
+{
+ "id": "insectsprays-06",
+ "file": "InsectSprays.csv",
+ "file_id": "insectsprays",
+ "type": "csv",
+ "kind": "test",
+ "question": "Do the sprays differ? Use a Kruskal-Wallis test.",
+ "expected": {
+  "nums": [
+   [
+    54.6913,
+    0.01
+   ]
+  ],
+  "p": [
+   1.51084e-10
+  ],
+  "method": [
+   "kruskal"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

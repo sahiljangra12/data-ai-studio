@@ -1,0 +1,13 @@
+{
+ "id": "banklist-07",
+ "file": "banklist.csv",
+ "file_id": "banklist",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot bank closures per year",
+ "expected": {
+  "chart": true
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

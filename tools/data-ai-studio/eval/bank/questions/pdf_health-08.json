@@ -1,0 +1,19 @@
+{
+ "id": "pdf_health-08",
+ "file": "health.pdf",
+ "file_id": "pdf_health",
+ "type": "pdf",
+ "kind": "next",
+ "question": "What should I look at next in this report?",
+ "expected": {
+  "any": [
+   "state",
+   "capital",
+   "revenue",
+   "total",
+   "health"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

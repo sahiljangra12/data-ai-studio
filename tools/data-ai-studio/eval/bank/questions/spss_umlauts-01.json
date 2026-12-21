@@ -1,0 +1,17 @@
+{
+ "id": "spss_umlauts-01",
+ "file": "umlauts.sav",
+ "file_id": "spss_umlauts",
+ "type": "sav",
+ "kind": "lookup",
+ "question": "What are the value labels of var1?",
+ "expected": {
+  "any": [
+   "ä",
+   "ü",
+   "ö"
+  ]
+ },
+ "source_repo": "tidyverse/haven",
+ "derived_from": null
+}

@@ -1,0 +1,21 @@
+{
+ "id": "insectsprays-05",
+ "file": "InsectSprays.csv",
+ "file_id": "insectsprays",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which spray has the lowest average count?",
+ "expected": {
+  "any": [
+   "C"
+  ],
+  "nums": [
+   [
+    2.08333,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

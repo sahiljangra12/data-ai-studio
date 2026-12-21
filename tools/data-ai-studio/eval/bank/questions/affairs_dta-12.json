@@ -1,0 +1,21 @@
+{
+ "id": "affairs_dta-12",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "test",
+ "question": "What is the correlation between age and affairs?",
+ "expected": {
+  "nums": [
+   [
+    0.0952372,
+    0.01
+   ]
+  ],
+  "p": [
+   0.019532
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

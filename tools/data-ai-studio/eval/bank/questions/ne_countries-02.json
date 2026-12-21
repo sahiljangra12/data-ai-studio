@@ -1,0 +1,17 @@
+{
+ "id": "ne_countries-02",
+ "file": "ne_110m_admin_0_countries.geojson",
+ "file_id": "ne_countries",
+ "type": "geojson",
+ "kind": "rank",
+ "question": "Which 3 countries have the largest POP_EST?",
+ "expected": {
+  "all": [
+   "China",
+   "India",
+   "United States of America"
+  ]
+ },
+ "source_repo": "nvkelso/natural-earth-vector",
+ "derived_from": null
+}

@@ -1,0 +1,15 @@
+{
+ "id": "pdf_indicators-02",
+ "file": "missing_values.pdf",
+ "file_id": "pdf_indicators",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "Which district is this about?",
+ "expected": {
+  "any": [
+   "Bhandara"
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

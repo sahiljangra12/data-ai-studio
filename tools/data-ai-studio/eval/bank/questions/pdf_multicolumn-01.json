@@ -1,0 +1,18 @@
+{
+ "id": "pdf_multicolumn-01",
+ "file": "multicolumn.pdf",
+ "file_id": "pdf_multicolumn",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What is this document?",
+ "expected": {
+  "any": [
+   "two-column",
+   "Two-Column",
+   "Lorem",
+   "sample"
+  ]
+ },
+ "source_repo": "py-pdf/sample-files",
+ "derived_from": null
+}

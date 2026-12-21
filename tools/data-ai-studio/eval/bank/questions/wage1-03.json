@@ -1,0 +1,38 @@
+{
+ "id": "wage1-03",
+ "file": "wage1.csv",
+ "file_id": "wage1",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "wage",
+   "educ",
+   "exper",
+   "tenure",
+   "nonwhite",
+   "female",
+   "married",
+   "numdep",
+   "smsa",
+   "northcen",
+   "south",
+   "west",
+   "construc",
+   "ndurman",
+   "trcommpu",
+   "trade",
+   "services",
+   "profserv",
+   "profocc",
+   "clerocc",
+   "servocc",
+   "lwage",
+   "expersq",
+   "tenursq"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

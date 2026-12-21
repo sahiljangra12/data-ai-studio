@@ -1,0 +1,13 @@
+{
+ "id": "pdf_multicolumn-02",
+ "file": "multicolumn.pdf",
+ "file_id": "pdf_multicolumn",
+ "type": "pdf",
+ "kind": "trap",
+ "question": "What is the total sales figure in this document?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "py-pdf/sample-files",
+ "derived_from": null
+}

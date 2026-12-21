@@ -1,0 +1,20 @@
+{
+ "id": "excel_multiheader-02",
+ "file": "multiindex_no_index_names.xlsx",
+ "file_id": "excel_multiheader",
+ "type": "xlsx",
+ "kind": "quality",
+ "question": "Is anything unusual about how this sheet is laid out?",
+ "expected": {
+  "any": [
+   "header",
+   "merged",
+   "two rows",
+   "multi",
+   "level",
+   "blank"
+  ]
+ },
+ "source_repo": "pandas-dev/pandas",
+ "derived_from": null
+}

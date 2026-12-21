@@ -1,0 +1,16 @@
+{
+ "id": "salaries_sav-01",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "lookup",
+ "question": "What does discipline mean?",
+ "expected": {
+  "any": [
+   "theoretical",
+   "applied"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

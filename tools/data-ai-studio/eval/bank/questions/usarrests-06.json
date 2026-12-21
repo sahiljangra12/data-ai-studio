@@ -1,0 +1,19 @@
+{
+ "id": "usarrests-06",
+ "file": "USArrests.csv",
+ "file_id": "usarrests",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Top 5 states by Murder rate",
+ "expected": {
+  "all": [
+   "Georgia",
+   "Mississippi",
+   "Louisiana",
+   "Florida",
+   "South Carolina"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

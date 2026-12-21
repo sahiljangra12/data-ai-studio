@@ -1,0 +1,22 @@
+{
+ "id": "titanic-08",
+ "file": "TitanicSurvival.csv",
+ "file_id": "titanic",
+ "type": "csv",
+ "kind": "summary",
+ "question": "Survival rate by passengerClass",
+ "expected": {
+  "nums": [
+   [
+    61.9195,
+    0.01
+   ],
+   [
+    25.5289,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,15 @@
+{
+ "id": "tdf_winners-07",
+ "file": "tdf_winners.csv",
+ "file_id": "tdf_winners",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which nationality has the most wins?",
+ "expected": {
+  "any": [
+   "France"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

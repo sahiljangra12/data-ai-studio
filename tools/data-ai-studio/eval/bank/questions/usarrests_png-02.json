@@ -1,0 +1,18 @@
+{
+ "id": "usarrests_png-02",
+ "file": "usarrests_table.png",
+ "file_id": "usarrests_png",
+ "type": "png",
+ "kind": "summary",
+ "question": "Turn this into a table and give the total of Assault",
+ "expected": {
+  "nums": [
+   [
+    2523.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "usarrests"
+}

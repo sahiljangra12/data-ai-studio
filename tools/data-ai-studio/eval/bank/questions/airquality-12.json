@@ -1,0 +1,17 @@
+{
+ "id": "airquality-12",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "chart",
+ "question": "Plot Ozone by Month as a box plot",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "Ozone",
+   "Month"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,26 @@
+{
+ "id": "toothgrowth-07",
+ "file": "ToothGrowth.csv",
+ "file_id": "toothgrowth",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is tooth length different between OJ and VC? t-test please",
+ "expected": {
+  "p": [
+   0.0606345
+  ],
+  "nums": [
+   [
+    3.7,
+    0.01
+   ]
+  ],
+  "method": [
+   "t-test",
+   "welch",
+   "t test"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

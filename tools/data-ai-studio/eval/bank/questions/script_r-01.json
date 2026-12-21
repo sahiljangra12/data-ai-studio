@@ -1,0 +1,18 @@
+{
+ "id": "script_r-01",
+ "file": "test-haven-stata.R",
+ "file_id": "script_r",
+ "type": "r",
+ "kind": "lookup",
+ "question": "What does this script do?",
+ "expected": {
+  "any": [
+   "test",
+   "Stata",
+   "dta",
+   "haven"
+  ]
+ },
+ "source_repo": "tidyverse/haven",
+ "derived_from": null
+}

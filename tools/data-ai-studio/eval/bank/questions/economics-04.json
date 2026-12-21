@@ -1,0 +1,13 @@
+{
+ "id": "economics-04",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,22 @@
+{
+ "id": "spotify_tsv_semicolon-12",
+ "file": "spotify_eu.csv",
+ "file_id": "spotify_tsv_semicolon",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress track_popularity on energy",
+ "expected": {
+  "nums": [
+   [
+    -12.6556,
+    0.01
+   ],
+   [
+    0.00712446,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": "spotify"
+}

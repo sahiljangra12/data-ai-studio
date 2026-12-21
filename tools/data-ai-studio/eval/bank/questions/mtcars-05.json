@@ -1,0 +1,13 @@
+{
+ "id": "mtcars-05",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does wt cause mpg?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

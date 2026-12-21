@@ -1,0 +1,21 @@
+{
+ "id": "salaries-07",
+ "file": "Salaries.csv",
+ "file_id": "salaries",
+ "type": "csv",
+ "kind": "test",
+ "question": "Do men and women earn different salaries? Test it.",
+ "expected": {
+  "p": [
+   0.00266362
+  ],
+  "nums": [
+   [
+    14088.0,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

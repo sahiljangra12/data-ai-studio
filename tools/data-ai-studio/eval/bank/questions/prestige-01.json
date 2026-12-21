@@ -1,0 +1,18 @@
+{
+ "id": "prestige-01",
+ "file": "Prestige.csv",
+ "file_id": "prestige",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many rows are in this file?",
+ "expected": {
+  "nums": [
+   [
+    102.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

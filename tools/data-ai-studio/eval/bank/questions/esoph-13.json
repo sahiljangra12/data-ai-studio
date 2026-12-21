@@ -1,0 +1,22 @@
+{
+ "id": "esoph-13",
+ "file": "esoph.csv",
+ "file_id": "esoph",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress ncontrols on ncases",
+ "expected": {
+  "nums": [
+   [
+    0.463468,
+    0.01
+   ],
+   [
+    0.0110565,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

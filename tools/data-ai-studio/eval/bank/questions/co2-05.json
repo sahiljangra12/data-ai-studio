@@ -1,0 +1,13 @@
+{
+ "id": "co2-05",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "trap",
+ "question": "What is the average salary_usd?",
+ "expected": {
+  "refuse": true
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

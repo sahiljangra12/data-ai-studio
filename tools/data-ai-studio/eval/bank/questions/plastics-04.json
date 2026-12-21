@@ -1,0 +1,28 @@
+{
+ "id": "plastics-04",
+ "file": "plastics.csv",
+ "file_id": "plastics",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "country",
+   "year",
+   "parent_company",
+   "empty",
+   "hdpe",
+   "ldpe",
+   "o",
+   "pet",
+   "pp",
+   "ps",
+   "pvc",
+   "grand_total",
+   "num_events",
+   "volunteers"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

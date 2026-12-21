@@ -1,0 +1,18 @@
+{
+ "id": "economics-11",
+ "file": "economics.csv",
+ "file_id": "economics",
+ "type": "csv",
+ "kind": "trend",
+ "question": "How much did unemploy change between January 2000 and January 2010?",
+ "expected": {
+  "nums": [
+   [
+    9338.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

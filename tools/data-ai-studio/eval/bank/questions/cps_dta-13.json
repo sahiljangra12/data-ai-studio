@@ -1,0 +1,16 @@
+{
+ "id": "cps_dta-13",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "chart",
+ "question": "Chart average wage by occupation",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "wage"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

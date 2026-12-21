@@ -1,0 +1,22 @@
+{
+ "id": "prestige_rds-03",
+ "file": "Prestige.rds",
+ "file_id": "prestige_rds",
+ "type": "rds",
+ "kind": "summary",
+ "question": "What is the mean and median of income?",
+ "expected": {
+  "nums": [
+   [
+    6797.9,
+    0.005
+   ],
+   [
+    5930.5,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "prestige"
+}

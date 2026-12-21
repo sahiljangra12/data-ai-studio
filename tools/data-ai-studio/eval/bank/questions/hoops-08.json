@@ -1,0 +1,22 @@
+{
+ "id": "hoops-08",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the mean and median of GrPoint?",
+ "expected": {
+  "nums": [
+   [
+    112.347,
+    0.005
+   ],
+   [
+    112.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

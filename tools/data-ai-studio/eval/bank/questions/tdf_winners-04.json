@@ -1,0 +1,33 @@
+{
+ "id": "tdf_winners-04",
+ "file": "tdf_winners.csv",
+ "file_id": "tdf_winners",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "edition",
+   "start_date",
+   "winner_name",
+   "winner_team",
+   "distance",
+   "time_overall",
+   "time_margin",
+   "stage_wins",
+   "stages_led",
+   "height",
+   "weight",
+   "age",
+   "born",
+   "died",
+   "full_name",
+   "nickname",
+   "birth_town",
+   "birth_country",
+   "nationality"
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

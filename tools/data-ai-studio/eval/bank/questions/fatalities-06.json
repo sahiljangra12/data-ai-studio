@@ -1,0 +1,13 @@
+{
+ "id": "fatalities-06",
+ "file": "Fatalities.csv",
+ "file_id": "fatalities",
+ "type": "csv",
+ "kind": "trap",
+ "question": "Does beertax cause fatal?",
+ "expected": {
+  "caveat": true
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

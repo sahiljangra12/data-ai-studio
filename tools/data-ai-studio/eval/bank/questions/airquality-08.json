@@ -1,0 +1,22 @@
+{
+ "id": "airquality-08",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the average Ozone by Month?",
+ "expected": {
+  "nums": [
+   [
+    59.9615,
+    0.01
+   ],
+   [
+    23.6154,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

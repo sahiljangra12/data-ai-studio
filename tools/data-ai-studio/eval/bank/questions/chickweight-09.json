@@ -1,0 +1,20 @@
+{
+ "id": "chickweight-09",
+ "file": "ChickWeight.csv",
+ "file_id": "chickweight",
+ "type": "csv",
+ "kind": "trend",
+ "question": "Is weight rising over Time?",
+ "expected": {
+  "any": [
+   "rising",
+   "increas",
+   "rises",
+   "grow",
+   "risen",
+   "up"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

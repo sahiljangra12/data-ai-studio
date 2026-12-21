@@ -1,0 +1,18 @@
+{
+ "id": "pdf_rainfall-01",
+ "file": "rainfall_distribution.pdf",
+ "file_id": "pdf_rainfall",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What was the actual cumulative rainfall in Assam?",
+ "expected": {
+  "nums": [
+   [
+    441.9,
+    0
+   ]
+  ]
+ },
+ "source_repo": "camelot-dev/camelot",
+ "derived_from": null
+}

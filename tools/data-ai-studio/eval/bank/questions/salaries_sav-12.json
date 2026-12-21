@@ -1,0 +1,16 @@
+{
+ "id": "salaries_sav-12",
+ "file": "Salaries.sav",
+ "file_id": "salaries_sav",
+ "type": "sav",
+ "kind": "chart",
+ "question": "Chart average salary by discipline",
+ "expected": {
+  "chart": true,
+  "chart_cols": [
+   "salary"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "salaries"
+}

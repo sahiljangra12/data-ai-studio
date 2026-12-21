@@ -1,0 +1,18 @@
+{
+ "id": "co2-02",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does share_global_cumulative_other_co2 have?",
+ "expected": {
+  "nums": [
+   [
+    54037.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

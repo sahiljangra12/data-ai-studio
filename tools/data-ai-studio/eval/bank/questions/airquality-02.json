@@ -1,0 +1,18 @@
+{
+ "id": "airquality-02",
+ "file": "airquality.csv",
+ "file_id": "airquality",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does Ozone have?",
+ "expected": {
+  "nums": [
+   [
+    37.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

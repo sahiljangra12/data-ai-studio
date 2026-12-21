@@ -1,0 +1,21 @@
+{
+ "id": "chinook_sqlite-03",
+ "file": "Chinook_Sqlite.sqlite",
+ "file_id": "chinook_sqlite",
+ "type": "sqlite",
+ "kind": "rank",
+ "question": "Which BillingCountry has the highest total sales in Invoice?",
+ "expected": {
+  "any": [
+   "USA"
+  ],
+  "nums": [
+   [
+    523.06,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "lerocha/chinook-database",
+ "derived_from": null
+}

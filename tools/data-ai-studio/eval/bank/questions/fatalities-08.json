@@ -1,0 +1,15 @@
+{
+ "id": "fatalities-08",
+ "file": "Fatalities.csv",
+ "file_id": "fatalities",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which state had the most fatal in 1988?",
+ "expected": {
+  "any": [
+   "ca"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

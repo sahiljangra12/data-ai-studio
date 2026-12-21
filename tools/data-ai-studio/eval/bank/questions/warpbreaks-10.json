@@ -1,0 +1,20 @@
+{
+ "id": "warpbreaks-10",
+ "file": "warpbreaks.csv",
+ "file_id": "warpbreaks",
+ "type": "csv",
+ "kind": "test",
+ "question": "Is breaks different across wool? Run a test.",
+ "expected": {
+  "p": [
+   0.10983
+  ],
+  "method": [
+   "t-test",
+   "welch",
+   "t test"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

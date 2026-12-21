@@ -1,0 +1,20 @@
+{
+ "id": "pdf_scan-01",
+ "file": "imagemagick-CCITTFaxDecode.pdf",
+ "file_id": "pdf_scan",
+ "type": "pdf",
+ "kind": "lookup",
+ "question": "What is in this file?",
+ "expected": {
+  "any": [
+   "image",
+   "picture",
+   "scan",
+   "smile",
+   "no text",
+   "face"
+  ]
+ },
+ "source_repo": "py-pdf/sample-files",
+ "derived_from": null
+}

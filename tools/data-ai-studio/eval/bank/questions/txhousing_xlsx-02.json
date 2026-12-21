@@ -1,0 +1,18 @@
+{
+ "id": "txhousing_xlsx-02",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "lookup",
+ "question": "How many missing values does listings have?",
+ "expected": {
+  "nums": [
+   [
+    1424.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

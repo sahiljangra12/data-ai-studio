@@ -1,0 +1,18 @@
+{
+ "id": "affairs-06",
+ "file": "Affairs.csv",
+ "file_id": "affairs",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What share of people report any affairs (affairs > 0)?",
+ "expected": {
+  "nums": [
+   [
+    24.9584,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

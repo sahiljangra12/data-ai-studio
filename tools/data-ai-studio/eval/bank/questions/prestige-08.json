@@ -1,0 +1,15 @@
+{
+ "id": "prestige-08",
+ "file": "Prestige.csv",
+ "file_id": "prestige",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Which occupation has the highest income?",
+ "expected": {
+  "any": [
+   "general.managers"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

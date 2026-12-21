@@ -1,0 +1,21 @@
+{
+ "id": "hoops-12",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "test",
+ "question": "What is the correlation between GrAss and GrPoint?",
+ "expected": {
+  "nums": [
+   [
+    0.554081,
+    0.01
+   ]
+  ],
+  "p": [
+   3.33727e-13
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

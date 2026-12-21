@@ -1,0 +1,22 @@
+{
+ "id": "grunfeld-06",
+ "file": "Grunfeld.csv",
+ "file_id": "grunfeld",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many firms and how many years are in this panel?",
+ "expected": {
+  "nums": [
+   [
+    10.0,
+    0
+   ],
+   [
+    20.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

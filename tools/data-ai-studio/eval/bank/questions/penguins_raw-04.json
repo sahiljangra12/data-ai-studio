@@ -1,0 +1,31 @@
+{
+ "id": "penguins_raw-04",
+ "file": "penguins_raw.csv",
+ "file_id": "penguins_raw",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "studyName",
+   "Sample Number",
+   "Species",
+   "Region",
+   "Island",
+   "Stage",
+   "Individual ID",
+   "Clutch Completion",
+   "Date Egg",
+   "Culmen Length (mm)",
+   "Culmen Depth (mm)",
+   "Flipper Length (mm)",
+   "Body Mass (g)",
+   "Sex",
+   "Delta 15 N (o/oo)",
+   "Delta 13 C (o/oo)",
+   "Comments"
+  ]
+ },
+ "source_repo": "allisonhorst/palmerpenguins",
+ "derived_from": null
+}

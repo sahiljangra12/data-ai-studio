@@ -1,0 +1,26 @@
+{
+ "id": "mtcars-10",
+ "file": "mtcars.csv",
+ "file_id": "mtcars",
+ "type": "csv",
+ "kind": "test",
+ "question": "Do manual cars (am = 1) get better mpg than automatic (am = 0)? Run a t-test.",
+ "expected": {
+  "nums": [
+   [
+    7.24494,
+    0.01
+   ]
+  ],
+  "p": [
+   0.00137364
+  ],
+  "method": [
+   "t-test",
+   "welch",
+   "t test"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

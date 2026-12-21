@@ -1,0 +1,22 @@
+{
+ "id": "hoops-06",
+ "file": "Hoops.csv",
+ "file_id": "hoops",
+ "type": "csv",
+ "kind": "summary",
+ "question": "Average GrPoint at home vs away (Home)",
+ "expected": {
+  "nums": [
+   [
+    107.0,
+    0.005
+   ],
+   [
+    117.48,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

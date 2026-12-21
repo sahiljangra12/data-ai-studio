@@ -1,0 +1,21 @@
+{
+ "id": "txhousing_xlsx-05",
+ "file": "txhousing.xlsx",
+ "file_id": "txhousing_xlsx",
+ "type": "xlsx",
+ "kind": "rank",
+ "question": "Which year has the highest average median?",
+ "expected": {
+  "any": [
+   "2015"
+  ],
+  "nums": [
+   [
+    168665.0,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "txhousing"
+}

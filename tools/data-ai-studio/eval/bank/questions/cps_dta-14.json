@@ -1,0 +1,21 @@
+{
+ "id": "cps_dta-14",
+ "file": "CPS1985.dta",
+ "file_id": "cps_dta",
+ "type": "dta",
+ "kind": "test",
+ "question": "What is the correlation between education and wage?",
+ "expected": {
+  "nums": [
+   [
+    0.381922,
+    0.01
+   ]
+  ],
+  "p": [
+   5.47384e-20
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "cps1985"
+}

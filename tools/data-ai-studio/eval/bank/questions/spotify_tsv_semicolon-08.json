@@ -1,0 +1,22 @@
+{
+ "id": "spotify_tsv_semicolon-08",
+ "file": "spotify_eu.csv",
+ "file_id": "spotify_tsv_semicolon",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the mean and median of track_popularity?",
+ "expected": {
+  "nums": [
+   [
+    49.1788,
+    0.005
+   ],
+   [
+    54.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": "spotify"
+}

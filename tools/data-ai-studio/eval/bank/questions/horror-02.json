@@ -1,0 +1,18 @@
+{
+ "id": "horror-02",
+ "file": "horror_movies.csv",
+ "file_id": "horror",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does budget have?",
+ "expected": {
+  "nums": [
+   [
+    2094.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

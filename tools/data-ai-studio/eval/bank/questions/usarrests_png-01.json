@@ -1,0 +1,18 @@
+{
+ "id": "usarrests_png-01",
+ "file": "usarrests_table.png",
+ "file_id": "usarrests_png",
+ "type": "png",
+ "kind": "lookup",
+ "question": "What is in this picture?",
+ "expected": {
+  "any": [
+   "Murder",
+   "Assault",
+   "table",
+   "Alabama"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "usarrests"
+}

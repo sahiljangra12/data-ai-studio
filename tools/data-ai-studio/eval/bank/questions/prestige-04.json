@@ -1,0 +1,20 @@
+{
+ "id": "prestige-04",
+ "file": "Prestige.csv",
+ "file_id": "prestige",
+ "type": "csv",
+ "kind": "next",
+ "question": "What should I look at next in this data?",
+ "expected": {
+  "any": [
+   "education",
+   "income",
+   "women",
+   "prestige",
+   "census",
+   "type"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

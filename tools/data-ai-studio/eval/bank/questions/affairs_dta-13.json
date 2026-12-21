@@ -1,0 +1,22 @@
+{
+ "id": "affairs_dta-13",
+ "file": "Affairs.dta",
+ "file_id": "affairs_dta",
+ "type": "dta",
+ "kind": "regression",
+ "question": "Regress affairs on age",
+ "expected": {
+  "nums": [
+   [
+    0.033822,
+    0.01
+   ],
+   [
+    0.00907013,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "affairs"
+}

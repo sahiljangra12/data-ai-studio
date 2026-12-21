@@ -1,0 +1,22 @@
+{
+ "id": "wages1-06",
+ "file": "Wages1.csv",
+ "file_id": "wages1",
+ "type": "csv",
+ "kind": "summary",
+ "question": "Average wage by sex",
+ "expected": {
+  "nums": [
+   [
+    6.31302,
+    0.005
+   ],
+   [
+    5.14692,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

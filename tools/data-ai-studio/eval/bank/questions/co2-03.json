@@ -1,0 +1,18 @@
+{
+ "id": "co2-03",
+ "file": "owid-co2-data.csv",
+ "file_id": "co2",
+ "type": "csv",
+ "kind": "quality",
+ "question": "Is anything wrong with this data?",
+ "expected": {
+  "any": [
+   "share_global_cumulative_other_co2"
+  ],
+  "all": [
+   "missing"
+  ]
+ },
+ "source_repo": "owid/co2-data",
+ "derived_from": null
+}

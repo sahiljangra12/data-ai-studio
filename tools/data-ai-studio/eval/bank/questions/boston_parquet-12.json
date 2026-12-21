@@ -1,0 +1,21 @@
+{
+ "id": "boston_parquet-12",
+ "file": "Boston.parquet",
+ "file_id": "boston_parquet",
+ "type": "parquet",
+ "kind": "test",
+ "question": "What is the correlation between rm and medv?",
+ "expected": {
+  "nums": [
+   [
+    0.69536,
+    0.01
+   ]
+  ],
+  "p": [
+   2.48723e-74
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "boston"
+}

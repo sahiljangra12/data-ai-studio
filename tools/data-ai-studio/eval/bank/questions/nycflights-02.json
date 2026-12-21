@@ -1,0 +1,18 @@
+{
+ "id": "nycflights-02",
+ "file": "flights.csv",
+ "file_id": "nycflights",
+ "type": "csv",
+ "kind": "lookup",
+ "question": "How many missing values does arr_delay have?",
+ "expected": {
+  "nums": [
+   [
+    9430.0,
+    0
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

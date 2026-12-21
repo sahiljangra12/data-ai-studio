@@ -1,0 +1,22 @@
+{
+ "id": "fatalities_xlsx-14",
+ "file": "Fatalities.xlsx",
+ "file_id": "fatalities_xlsx",
+ "type": "xlsx",
+ "kind": "regression",
+ "question": "Regress fatal on beertax",
+ "expected": {
+  "nums": [
+   [
+    98.0344,
+    0.01
+   ],
+   [
+    0.00251529,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "fatalities"
+}

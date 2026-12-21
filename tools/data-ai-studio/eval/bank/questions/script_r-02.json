@@ -1,0 +1,16 @@
+{
+ "id": "script_r-02",
+ "file": "test-haven-stata.R",
+ "file_id": "script_r",
+ "type": "r",
+ "kind": "lookup",
+ "question": "Which R package does it use?",
+ "expected": {
+  "any": [
+   "haven",
+   "testthat"
+  ]
+ },
+ "source_repo": "tidyverse/haven",
+ "derived_from": null
+}

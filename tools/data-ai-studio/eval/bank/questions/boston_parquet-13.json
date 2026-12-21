@@ -1,0 +1,22 @@
+{
+ "id": "boston_parquet-13",
+ "file": "Boston.parquet",
+ "file_id": "boston_parquet",
+ "type": "parquet",
+ "kind": "regression",
+ "question": "Regress medv on rm",
+ "expected": {
+  "nums": [
+   [
+    9.10211,
+    0.01
+   ],
+   [
+    0.483525,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": "boston"
+}

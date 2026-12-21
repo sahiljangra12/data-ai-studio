@@ -1,0 +1,30 @@
+{
+ "id": "wage1-07",
+ "file": "wage1.csv",
+ "file_id": "wage1",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Regress lwage on educ, exper and tenure",
+ "expected": {
+  "nums": [
+   [
+    0.092029,
+    0.01
+   ],
+   [
+    0.00412111,
+    0.01
+   ],
+   [
+    0.0220672,
+    0.01
+   ],
+   [
+    0.316013,
+    0.01
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

@@ -1,0 +1,17 @@
+{
+ "id": "cps1985-06",
+ "file": "CPS1985.csv",
+ "file_id": "cps1985",
+ "type": "csv",
+ "kind": "rank",
+ "question": "Top 3 occupations by average wage",
+ "expected": {
+  "all": [
+   "management",
+   "technical",
+   "worker"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

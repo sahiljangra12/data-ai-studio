@@ -1,0 +1,22 @@
+{
+ "id": "warpbreaks-08",
+ "file": "warpbreaks.csv",
+ "file_id": "warpbreaks",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the mean and median of breaks?",
+ "expected": {
+  "nums": [
+   [
+    28.1481,
+    0.005
+   ],
+   [
+    26.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

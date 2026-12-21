@@ -1,0 +1,21 @@
+{
+ "id": "fatalities-09",
+ "file": "Fatalities.csv",
+ "file_id": "fatalities",
+ "type": "csv",
+ "kind": "regression",
+ "question": "Create frate = fatal / pop * 10000 and regress frate on beertax with state fixed effects",
+ "expected": {
+  "nums": [
+   [
+    -0.655874,
+    0.02
+   ]
+  ],
+  "method": [
+   "fixed"
+  ]
+ },
+ "source_repo": "vincentarelbundock/Rdatasets",
+ "derived_from": null
+}

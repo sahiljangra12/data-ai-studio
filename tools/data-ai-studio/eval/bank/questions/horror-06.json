@@ -1,0 +1,18 @@
+{
+ "id": "horror-06",
+ "file": "horror_movies.csv",
+ "file_id": "horror",
+ "type": "csv",
+ "kind": "summary",
+ "question": "What is the median budget of the movies with a budget in US dollars?",
+ "expected": {
+  "nums": [
+   [
+    500000.0,
+    0.005
+   ]
+  ]
+ },
+ "source_repo": "rfordatascience/tidytuesday",
+ "derived_from": null
+}

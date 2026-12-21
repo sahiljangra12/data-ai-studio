@@ -1,0 +1,62 @@
+{
+ "overall": 28.6,
+ "passed": 24,
+ "answers": 84,
+ "by_kind": {
+  "chart": 50.0,
+  "lookup": 35.7,
+  "next": 37.5,
+  "persona": 50.0,
+  "quality": 14.3,
+  "rank": 10.0,
+  "regression": 0.0,
+  "summary": 9.1,
+  "test": 14.3,
+  "trap": 55.6,
+  "trend": 50.0
+ },
+ "by_type": {
+  "csv": 43.5,
+  "dta": 11.1,
+  "geojson": 40.0,
+  "jpg": 100.0,
+  "parquet": 0.0,
+  "pdf": 16.7,
+  "png": 50.0,
+  "r": 0.0,
+  "rds": 25.0,
+  "sav": 0.0,
+  "sql": 100.0,
+  "sqlite": 75.0,
+  "xlsx": 25.0
+ },
+ "by_mode": {
+  "cloud/desktop": 28.6
+ },
+ "passing_ids": [
+  "cloud/desktop/affairs-03",
+  "cloud/desktop/banklist-07",
+  "cloud/desktop/chinook_sql-01",
+  "cloud/desktop/chinook_sqlite-01",
+  "cloud/desktop/chinook_sqlite-04",
+  "cloud/desktop/chinook_sqlite-05",
+  "cloud/desktop/coffee-08",
+  "cloud/desktop/cps_dta-08",
+  "cloud/desktop/economics-03",
+  "cloud/desktop/economics-08",
+  "cloud/desktop/economics-09",
+  "cloud/desktop/economics_rds-02",
+  "cloud/desktop/economics_rds-06",
+  "cloud/desktop/fatalities-05",
+  "cloud/desktop/fatalities_xlsx-06",
+  "cloud/desktop/fatalities_xlsx-12",
+  "cloud/desktop/ne_countries-05",
+  "cloud/desktop/ne_places-02",
+  "cloud/desktop/pdf_health-07",
+  "cloud/desktop/penguins_raw-02",
+  "cloud/desktop/photo-01",
+  "cloud/desktop/salaries-09",
+  "cloud/desktop/salaries-12",
+  "cloud/desktop/usarrests_png-01"
+ ]
+}

@@ -225,7 +225,12 @@ if __name__ == "__main__":
     key = None
     if "--floor" in args:                       # fail when the score is under the floor kept in floor.json for this run
         i = args.index("--floor"); key = args[i + 1]; args = args[:i] + args[i + 2:]
-    runs = load_runs(args)
+    if "--subset" in args:                      # score only the questions of a subset (subsets.json), e.g. a full run read as the fast subset
+        i = args.index("--subset"); keep = set(json.load(open(HERE / "subsets.json"))[args[i + 1]]); args = args[:i] + args[i + 2:]
+        BANK_KEEP = keep
+    else:
+        BANK_KEEP = None
+    runs = [r for r in load_runs(args) if BANK_KEEP is None or r["q"]["id"] in BANK_KEEP]
     md, tot, n = report(runs, HERE / "results" / "scorecard.md")
     json.dump(summary(runs), open(HERE / "results" / "summary.json", "w"), indent=1)
     print(md)

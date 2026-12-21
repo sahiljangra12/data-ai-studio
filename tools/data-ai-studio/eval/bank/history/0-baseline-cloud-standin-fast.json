@@ -1,0 +1,45 @@
+{
+ "overall": 8.3,
+ "passed": 7,
+ "answers": 84,
+ "by_kind": {
+  "chart": 0.0,
+  "lookup": 21.4,
+  "next": 37.5,
+  "persona": 0.0,
+  "quality": 14.3,
+  "rank": 0.0,
+  "regression": 0.0,
+  "summary": 0.0,
+  "test": 0.0,
+  "trap": 0.0,
+  "trend": 0.0
+ },
+ "by_type": {
+  "csv": 17.4,
+  "dta": 0.0,
+  "geojson": 0.0,
+  "jpg": 100.0,
+  "parquet": 0.0,
+  "pdf": 0.0,
+  "png": 50.0,
+  "r": 0.0,
+  "rds": 0.0,
+  "sav": 0.0,
+  "sql": 0.0,
+  "sqlite": 0.0,
+  "xlsx": 12.5
+ },
+ "by_mode": {
+  "cloud/desktop": 8.3
+ },
+ "passing_ids": [
+  "cloud/desktop/affairs-03",
+  "cloud/desktop/coffee-08",
+  "cloud/desktop/economics-03",
+  "cloud/desktop/fatalities_xlsx-06",
+  "cloud/desktop/penguins_raw-02",
+  "cloud/desktop/photo-01",
+  "cloud/desktop/usarrests_png-01"
+ ]
+}

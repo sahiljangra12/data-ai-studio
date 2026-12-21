@@ -1,0 +1,51 @@
+name: Data AI Studio question bank
+# Real public files (tools/data-ai-studio/eval/bank) asked real questions whose answers were worked out in Python.
+# On every push: the fast subset on this commit's docs/, on the device only. Every Monday: the whole bank against the
+# live site. Either fails when the score falls below the floor in tools/data-ai-studio/eval/bank/floor.json.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "tools/data-ai-studio/**", ".github/workflows/studio-bank.yml"]
+  schedule: [{ cron: "41 6 * * 1" }]
+  workflow_dispatch:
+    inputs:
+      scope: { description: "fast or full", default: "fast" }
+jobs:
+  bank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    env:
+      SCOPE: ${{ github.event_name == 'schedule' && 'full' || github.event.inputs.scope || 'fast' }}
+      BASE: ${{ github.event_name == 'schedule' && 'https://sahiljangra12.github.io/data-ai-studio/' || 'http://localhost:8766/' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tools
+        run: |
+          pip install --quiet playwright pandas numpy scipy statsmodels linearmodels openpyxl pyarrow pyreadstat pyreadr pillow
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y -qq poppler-utils
+      - name: The bank's files, downloaded at their pinned commits, and the converted formats
+        working-directory: tools/data-ai-studio/eval/bank
+        run: python build.py fetch && python build.py derive
+      - name: Serve this commit's site
+        if: env.BASE == 'http://localhost:8766/'
+        run: (cd docs && python -m http.server 8766 >/dev/null 2>&1 &) && sleep 2
+      - name: Ask the studio (phone runs the fast subset only)
+        working-directory: tools/data-ai-studio/eval/bank
+        run: |
+          SUB=$([ "$SCOPE" = full ] && [ "${{ matrix.device }}" = desktop ] && echo "" || echo "--subset fast")
+          python run.py --mode device --device ${{ matrix.device }} --base "$BASE" $SUB --out ci_${{ matrix.device }}
+      - name: Score against the floor
+        working-directory: tools/data-ai-studio/eval/bank
+        run: |
+          KEY=$([ "$SCOPE" = full ] && [ "${{ matrix.device }}" = desktop ] && echo full_desktop || echo fast_${{ matrix.device }})
+          python score.py results/ci_${{ matrix.device }}.json --floor "$KEY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "bank-${{ matrix.device }}", path: tools/data-ai-studio/eval/bank/results/ }

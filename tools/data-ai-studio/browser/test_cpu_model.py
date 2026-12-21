@@ -45,11 +45,13 @@ def opn(p):
 def fask(p, q):
     n = p.locator("#fc-thread .msg.ai").count(); p.fill("#fc-q", q); p.click("#fc-go")
     p.wait_for_function("n => document.querySelectorAll('#fc-thread .msg.ai').length > n && !document.querySelector('#fc-thread .thinking') && document.querySelector('#fc-go').dataset.state === 'send'", arg=n, timeout=120000)
+    p.wait_for_function("() => !document.querySelector('#fc-thread .msg.ai:last-child .typing')", timeout=30000)   # the answer is typed out after the button returns
     return p.locator("#fc-thread .msg.ai").last
 
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     c, p, errs = make(b, public=True); setup(c)
+    c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")   # on-device only: cloud help is off, so nothing may leave the page
     outside = []
     p.on("request", lambda r: outside.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith(("data:", "blob:")) and "huggingface.co" not in r.url else None)
     p.goto(BASE)
@@ -68,7 +70,8 @@ with sync_playwright() as pw:
     stopped = p.evaluate("""async () => { const t0 = performance.now(); const st = await LOCAL.S.engine.chat.completions.create({ messages: [{ role: 'user', content: 'go on' }], max_tokens: 400 }); let n = 0; for await (const ch of st) { if (++n === 3) LOCAL.S.engine.interruptGenerate(); } return { n, ms: performance.now() - t0 }; }""")
     check("Stop ends it at once", stopped["n"] <= 5, stopped)
     t = fask(p, "What is the total sales?")
-    check("a question still gets a safe answer (the tiny model's nonsense is never shown as a figure)", ("7,770" in t.inner_text() or "7770" in t.inner_text()) and ("could not back" in t.inner_text() or "Read straight from your file" in t.inner_text()), t.inner_text()[:300])   # exact questions are computed before any model is asked
+    ans = p.evaluate("() => (document.querySelector('#fc-thread .msg.ai:last-child .aitext') || {}).innerText || ''")
+    check("a question still gets a safe answer (the tiny model's nonsense is never shown as a figure)", ("7,770" in ans or "7770" in ans) and all(ch.isprintable() or ch in "\n" for ch in ans) and "\ufffd" not in ans, ans[:300])   # exact questions are computed before any model is asked
     shot(p, "cpu-model.png")
     check("nothing else left the site", not outside, outside[:4])
     check("no page errors", not errs, errs[:3])

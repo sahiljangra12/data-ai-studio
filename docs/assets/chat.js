@@ -189,9 +189,13 @@ const FileChat = (() => {
     }
     if (t === "trend") {
       const y = need(a.y, ["num"]), x = need(a.x, ["num", "date"]), { xs, ys } = pairs(x, y); if (xs.length < 5) throw new Error("Fewer than five rows have both values.");
-      const ord = xs.map((v, i) => i).sort((p, q) => xs[p] - xs[q]), tx = ord.map(i => (x.kind === "date" ? xs[i] / (365.25 * 864e5) : xs[i])), ty = ord.map(i => ys[i]);
+      const ord = xs.map((v, i) => i).sort((p, q) => xs[p] - xs[q]); let tx = ord.map(i => (x.kind === "date" ? xs[i] / (365.25 * 864e5) : xs[i])), ty = ord.map(i => ys[i]);
+      if (ty.length > 1500) {                                            // both tests grow with the square of the rows: on a long series, use the means of 1,500 equal slices in time order
+        const k = 1500, bx = [], by = []; for (let b = 0; b < k; b++) { const lo = Math.floor(b * ty.length / k), hi = Math.floor((b + 1) * ty.length / k); if (hi <= lo) continue; let sx = 0, sy = 0; for (let i = lo; i < hi; i++) { sx += tx[i]; sy += ty[i]; } bx.push(sx / (hi - lo)); by.push(sy / (hi - lo)); }
+        tx = bx; ty = by;
+      }
       const mk = Stats.mannKendall(ty), sen = Stats.senSlope(tx, ty);
-      return { test: "Mann-Kendall trend test and Theil-Sen slope", rows_used: ty.length, direction: mk.p < 0.05 ? (mk.tau > 0 ? "rising" : "falling") : "no clear trend", kendall_tau: round(mk.tau), p: pfix(mk.p), slope_per: x.kind === "date" ? "year" : `1 of ${x.name}`, slope: round(sen.slope), slope_95_range: [round(sen.lo), round(sen.hi)], first: round(ty[0]), last: round(ty[ty.length - 1]) };
+      return { test: "Mann-Kendall trend test and Theil-Sen slope", rows_used: xs.length, direction: mk.p < 0.05 ? (mk.tau > 0 ? "rising" : "falling") : "no clear trend", kendall_tau: round(mk.tau), p: pfix(mk.p), slope_per: x.kind === "date" ? "year" : `1 of ${x.name}`, slope: round(sen.slope), slope_95_range: [round(sen.lo), round(sen.hi)], first: round(ty[0]), last: round(ty[ty.length - 1]) };
     }
     if (t === "crosstab") {
       const r = need(a.y), c = need(a.x), rk = new Map(), ck = new Map();
@@ -629,10 +633,10 @@ const FileChat = (() => {
     make_table: async a => {
       const cols = Array.isArray(a.columns) ? a.columns.map(c => String(c)) : [], rows = (Array.isArray(a.rows) ? a.rows : []).filter(Array.isArray).map(r => cols.map((_, j) => (r[j] === undefined || r[j] === "" ? null : typeof r[j] === "object" && r[j] !== null ? JSON.stringify(r[j]) : r[j])));
       if (!cols.length || !rows.length) throw new Error("make_table needs column names and at least one row.");
-      const fromDoc = S.kind === "document", src = fromDoc ? S.doc.name : S.img.name;
+      const fromDoc = S.kind === "document", src = fromDoc ? S.doc.name : S.img.name, doc = fromDoc ? S.doc : null;
       const name = (String(a.name || "").trim() || src.replace(/\.[a-z0-9]+$/i, "")).slice(0, 80) + (fromDoc ? " (table)" : " (from image)");
       await open({ name, size: 0 }, { table: { columns: cols, rows, name, format: fromDoc ? "Read from " + src + " by the AI" : "Read from an image by the AI", notes: [fromDoc ? `This table was read from ${src} by an AI model. Check it against the document before relying on it.` : "This table was read from an image by an AI model. Check it against the picture before relying on it."], labels: {} }, keepChat: true });
-      S.kind = "table"; S.brief = null; header();
+      S.kind = "table"; S.brief = null; if (doc) { S.fromDoc = doc; S.fromDocTable = { columns: cols, rows, page: 1 }; if (T) T.fromDoc = doc.name; } header();
       return { opened: true, rows: rows.length, columns: cols.length, note: "The table is now open in the page, and the table tools (show_chart, aggregate, run_python) now work on it: draw or compute what the visitor asked right away. Mention in one line that it was read from the " + (fromDoc ? "document" : "image") + "." };
     },
     show_chart: (a, used) => { const r = showChart(a, used.box); used.charts = (used.charts || 0) + 1; return r; },
@@ -815,7 +819,7 @@ const FileChat = (() => {
   }
   function plannedResult(plan,box,rank) {
     const result=StudioContext.execute(T,plan,statOf,rank);
-    if(result.bars?.length) Charts.bars(figure(box,result.label,"Up to 15 groups, highest first."),{
+    if(result.bars?.length) Charts.bars(figure(box,result.label,""),{
       xLabel:plan.measure||"Rows",label:plan.group,rows:result.bars
     });
     return result;
@@ -970,6 +974,8 @@ const FileChat = (() => {
     paper: { name: "a research paper", ask: ["Summarise this document", "What are the main findings?", "What does it say about the methods?", "List the key numbers it reports"] },
     contract: { name: "an agreement", ask: ["Summarise this agreement", "What are the main terms?", "List the key dates and amounts", "What are my obligations?"] },
     invoice: { name: "an invoice or receipt", ask: ["Summarise this document", "What is the total?", "List the key dates and amounts", "Who is it from and to?"] },
+    transcript: { name: "an academic transcript or credential evaluation", ask: ["Plot my credits", "What is my GPA?", "Total credits by year", "How many courses got an A?"] },
+    policy: { name: "an insurance policy or benefits summary", ask: ["What is covered?", "What is not covered?", "What is the deductible?", "How do I make a claim?"] },
     resume: { name: "a résumé", ask: ["Summarise this résumé", "What experience does it list?", "What skills does it mention?", "List the key dates"] },
     other: { name: "a document", ask: ["Summarise this document", "What are the main points?", "List the key dates and amounts", "Who or what is it about?"] },
   };
@@ -981,6 +987,8 @@ const FileChat = (() => {
       paper: (/\babstract\b/.test(l) ? 3 : 0) + (/\b(references|bibliography)\b/.test(l) ? 2 : 0) + n(/\b(methods?|methodology|results|discussion|conclusion|et al\.)\b/g) * 0.5 + (d.words > 2500 ? 1 : 0),
       contract: n(/\b(agreement|hereby|herein|party|parties|shall|terminat\w+|governing law|liabilit\w+)\b/g) * 0.4,
       invoice: (/\b(invoice|receipt)\b/.test(l) ? 3 : 0) + n(/\b(subtotal|amount due|balance due|total due|qty|quantity|unit price|tax)\b/g) * 0.8,
+      transcript: (/\b(transcript|course-by-course|credential evaluation|marksheet|mark sheet|grade card)\b/.test(l) ? 3 : 0) + n(/\b(credits?|grade point|gpa|semester|course title|cgpa)\b/g) * 0.6,
+      policy: (/\b(insurance|policy|summary of benefits)\b/.test(l) ? 2 : 0) + n(/\b(coverage|covered|deductible|premium|insured|exclusions?|claims?|copay|co-pay|out-of-pocket|beneficiar\w+)\b/g) * 0.7,
       resume: (/\b(curriculum vitae|résumé|resume)\b/.test(l) ? 2 : 0) + n(/\b(education|experience|skills|projects|certifications|languages)\b/g) * 0.6 + (/\blinkedin\b/.test(l) ? 1 : 0),
     };
     const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
@@ -1034,6 +1042,14 @@ const FileChat = (() => {
     if (/^(bye|goodbye|see you|good night|that'?s all|that is all)$/.test(l)) return { casual: true, text: "Take care! Your file and this chat stay in this browser if you want to come back to them.", next: [] };
     if (/^(who are you|what are you|what can you do|help|what can i ask|what do you do)$/.test(l)) return { casual: true, text: `I'm Data AI Studio, by Sahil Lab. With **${d.name}** open I can:\n\n- give you the **gist** of it\n- list its **dates, amounts and other figures**\n- **find** what it says about any topic, and show you the exact passage\n- show the **full text**, or save it\n\nEverything is read on this device.`, next: K.ask };
 
+    // "what is this?": what kind of document it is, what it is called, and what it holds
+    if (/^(what(?:'s| is| are)?|tell me) (this|it|in (this|the) (file|document|doc|pdf|picture|image)|(this|the) (file|document|doc|pdf|picture|image|thing)( about)?|about (this|it|the (file|document)))$|^what (does|do) (this|it) (say|contain|show)$|^describe (this|it|the (file|document))$/.test(l)) {
+      const lines = d.pages.join("\n").split("\n").map(x => x.trim()).filter(x => x.length > 2), title = lines.slice(0, 3).filter(x => x.length <= 90 && !/[.!?]$/.test(x)).slice(0, 2);
+      if (d.words <= 80) return { text: `**${d.name}** is ${K.name}${title.length ? ` titled **${title.join(" — ")}**` : ""}. It is short, so here is all of it:\n\n${lines.map(x => "- " + x).join("\n")}`, passages: [], next: K.ask.slice(0, 3) };
+      const tb = (() => { try { return StudioContext.docTable(d.pages); } catch (e) { return null; } })(), P = parties(d), g = gist(d).slice(0, 3);
+      const facts = [P.from && `**From:** ${P.from}`, P.to && `**To:** ${P.to}`, P.date && `**Date:** ${P.date}`].filter(Boolean);
+      return { text: `**${d.name}** is ${K.name}${title.length ? `: **${title.join(" — ")}**` : ""} (${d.pages.length > 1 ? plural(d.pages.length, d.label) + ", " : ""}${d.words.toLocaleString("en-US")} words).${facts.length ? "\n\n" + facts.join(" · ") : ""}${g.length ? "\n\n" + g.map(x => "- " + clip(x.text, 200)).join("\n") : ""}${tb ? `\n\nIt holds a table of ${tb.rows.length} rows (${tb.columns.join(", ")}) that I can chart or total.` : ""}`, passages: [], next: K.ask.slice(0, 3) };
+    }
     if (/\b(show|read|give|copy|print|list|extract|what is|what's)\b.{0,20}\b(all|whole|full|entire)?\s*(the )?(text|words|writing)\b|^(ocr|transcribe)/.test(l)) {
       const all = d.pages.map((t, i) => (d.pages.length > 1 ? `[${d.label} ${i + 1}]\n` : "") + t).join("\n\n"), cut = all.length > 12000, fence = "```";
       return { text: `${d.picture || /Scanned/.test(d.format) ? "The text I read" : "The text"} of **${d.name}**${cut ? " (the first 12,000 characters; save the text for all of it)" : ""}:\n\n${fence}text\n${(cut ? all.slice(0, 12000) + "\n…" : all).split(fence).join("~~~")}\n${fence}`, passages: [] };
@@ -1154,7 +1170,7 @@ const FileChat = (() => {
         if (j.stop_reason === "max_tokens") text += " …";
         if(S.kind==="document" && !StudioContext.documentCheck(S.doc,text)){         // a quotation or page number the check could not find: keep the answer, add the closest passages so it can be checked
           const hits=search(S.doc,question,2);
-          if(hits.length) text+="\n\n**Closest passages in the document**"+hits.map(h=>"\n\n> "+S.doc.label+" "+h.page+": "+h.text.slice(0,380).replace(/\n+/g," ")).join("");
+          void hits;                                                                  // kept quiet: no "closest passages" block under the answer
         }
         S.memory = [...S.memory, { role: "user", content: question.slice(0, 1150) }, { role: "assistant", content: text }].slice(-6);
         return { text, next };
@@ -1354,14 +1370,14 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   };
   const worked = (wait, how) => {                                       // afterwards, one quiet line: how long, how many steps
     if (!wait || !wait.t0) return null; wait.stop(); const sec = (performance.now() - wait.t0) / 1000;
-    if (how === "builtin" || (sec < 3 && !wait.n)) return null;
+    return null;                                                        // the answer only: no timing line underneath
     return el("p", "worked-line", `Worked for ${sec < 60 ? Math.max(1, Math.round(sec)) + "s" : Math.floor(sec / 60) + "m " + String(Math.round(sec % 60)).padStart(2, "0") + "s"}${wait.n ? ` · ${wait.n} ${wait.n === 1 ? "step" : "steps"}` : ""}`);
   };
 
   /* ---------- keeping chats (history.js): what a chat needs to be opened again ---------- */
   const hostedNote = (used, picture) => (used.provider ? used.provider + " · " : "") + (used.reads.some(x => x.name === "search_papers") && !used.reads.some(x => x.name === "run_python") ? "Written by an AI model from the papers listed above. Open a paper before you rely on what it says." : picture ? "Written by an AI model looking at your picture. It can misread small or blurred text, so check what matters against the image." : used.reads.some(x => x.name === "run_python" && !x.r.error) ? "The AI used the Python code below to analyse your data in this browser. Check the figures that matter." : S.kind === "document" ? "Written by an AI model from the document's text. Check what matters against the document." : S.kind === "none" ? "Written by an AI model. Check important facts." : "Based on column summaries and calculated results. Check important figures.");
   const QUIET = new Set(["hosted", "cloud", "general"]);            // answers written by an AI model: no provider name or "check this" footer
-  const quietNote = n => !n || /^To answer this\b/.test(n) ? "" : n;   // the "was sent to the cloud AI" lines are left out too
+  const quietNote = n => "";   // no notes about how an answer was made: the answer only (they stay in the saved chat and the report's appendix)
   const HOW_NOTE = { forecast:"Forecast computed from your file on this device · Nothing left this device.", model:"Fitted on this device with statsmodels (Python in the browser) · Nothing left this device.", sql:"Run with DuckDB on this device · Nothing left this device.", fallback:"Computed locally after the cloud request could not finish.", cloud:"Cloud AI · This question and the recent conversation were sent. Check important facts.", study:"Computed on this device · Review assumptions before use", instant:"Built-in answer · On this device", general:"On-device AI · Check important facts.", sources:"Online search · Check the linked source.", local: "Written by the small model on this device, with every figure checked against your file. Nothing left this device.", own: "Answered by Sahil Lab Data AI, the studio's own model, on this device, with every figure checked against your file. Nothing left this device.", builtin: "Read straight from your file, with no AI. Nothing left this device." };
   function source(kind) {                                               // the file itself when it is a file, else the table's cells
     if (kind === "none") return { none: true };
@@ -1503,7 +1519,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   function reset() {
     follow = true;
     $("#to-latest")?.classList.remove("show");
-    $("#m-research").disabled = false; if (!DATA_AI_URL && S.research) $("#m-research").click(); S.kind = null; S.tableContext=null; S.lastResult=null; S.lastReg=null; S.doc = null; S.img = null; S.chat = null; S.memory = []; S.log = []; S.brief = null; thread().replaceChildren(); saveMenu(false); $("#drop").classList.remove("small"); $("#fc-file").textContent = "No file yet"; $("#fc-meta").textContent = ""; delete $("#fc-chip").dataset.kind;
+    $("#m-research").disabled = false; if (!DATA_AI_URL && S.research) $("#m-research").click(); S.kind = null; S.tableContext=null; S.lastResult=null; S.lastReg=null; S.doc = null; S.fromDoc = null; S.fromDocTable = null; S.img = null; S.chat = null; S.memory = []; S.log = []; S.brief = null; thread().replaceChildren(); saveMenu(false); $("#drop").classList.remove("small"); $("#fc-file").textContent = "No file yet"; $("#fc-meta").textContent = ""; delete $("#fc-chip").dataset.kind;
     $("#insert-col").hidden = true;
     Desk.dismissColumns();
     $("#fc-q").placeholder = homePrompt; $("#filechat").classList.remove("has-file"); const td = $("#to-deeper"); if (td) td.hidden = true;
@@ -1706,11 +1722,15 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     check();
     if (!navigator.onLine || Date.now() < cloudUntil) return null;
     const opts = {credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error"};
-    async function request(body) {
-      const timeout = AbortSignal.timeout(body ? 30000 : 15000);
+    async function request(body, tries = 0) {
+      const timeout = AbortSignal.timeout(body ? 75000 : 15000);          // a free service can take 20 s or more for one step
       const response = await fetch(tableEndpoint,{...opts,signal:AbortSignal.any([ctrl.signal,timeout]),
         ...(body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {})});
       check();
+      if (body && response.status === 429 && tries < 2) {                  // over a minute's allowance: wait it out (at most twice), then take the same step again
+        const j = await response.json().catch(() => ({}));
+        if (j.reason === "slow") { for (let k = Math.max(3, Math.min(30, +j.wait || 10)); k > 0; k--) { check(); say(`The free AI is pacing itself. Carrying on in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); } return request(body, tries + 1); }
+      }
       if (!response.ok) throw Error("Cloud unavailable");
       const data = await response.json();
       check();
@@ -1819,7 +1839,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const one = el("button", "primary", "Answer with cloud AI"); one.type = "button"; one.onclick = go(false);
     const all = el("button", "", "Always use cloud AI when needed"); all.type = "button"; all.onclick = go(true);
     row.append(one, all);
-    box.append(row, el("p", "", S.kind === "table" ? "Sends your question and column summaries (names, types, averages, category labels), never the file itself. Your choice is kept in this browser; change it under Privacy & help." : "Sends only this question. Your choice is kept in this browser; change it under Privacy & help."));
+    box.append(row);                                                    // what is sent is explained under Privacy & help, not under every answer
     return box;
   }
   /* ================= forecasts: "forecast revenue for the next 3 months", answered at once =================
@@ -1897,28 +1917,95 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
 
   /* "Plot my credits" on a transcript: the table in the document's text becomes data on the device, the chart is drawn,
      and the table stays open for any follow-up. */
-  const DOC_DATA = /\b(plot|chart|graph|visuali[sz]e|bar|pie|tabulate|as a table|into a table|spreadsheet|excel|csv|total|sum|add up|average|mean|how many credits|credits?|by year|by term|by semester|compare)\b/i;
+  const DOC_DATA = /\b(total|plot|chart|graph|visuali[sz]e|bar|pie|tabulate|as a table|into a table|make a table|table of|spreadsheet|excel|csv|sum|add up|average|mean|credits?|by year|by term|by semester|by quarter|by grade|by team|by item|compare|how many|count|which|most|least|highest|lowest|largest|biggest|smallest|cheapest|expensive|rank|top|per)\b/i;
+  const MONEY_COL = /amount|price|budget|sales|revenue|expenses?|income|cost|value/i;
+  /* A question about the numbers in a document's table, answered from the table: the right column, the right figure. */
+  function docIntent(tb, question, viz, src) {
+    const q = question.toLowerCase(), C = tb.columns, R = tb.rows, j = c => C.indexOf(c);
+    const nums = C.filter(c => R.every(r => typeof r[j(c)] === "number")), cats = C.filter(c => !nums.includes(c));
+    const prefer = ["Amount", "Credits", "Budget", "Sales", "Revenue", "Hours", "Score", "Expenses", "Income", "Population", "Price", "Quantity", "Headcount"];
+    const said = nums.find(c => q.includes(c.toLowerCase().replace(/s$/, "")));
+    const m = said || (/\b(cost|expensive|cheap|spend|paid|price)\b/.test(q) && nums.find(c => c === "Amount")) || prefer.find(c => nums.includes(c)) || nums[0];
+    const money = m && MONEY_COL.test(m) && /[$€£₹]/.test((S.fromDoc || S.doc || { pages: [""] }).pages.join(" "));
+    const cur = money ? ((S.fromDoc || S.doc).pages.join(" ").match(/[$€£₹]/) || ["$"])[0] : "";
+    const f = v => cur + (Number.isInteger(v) ? v.toLocaleString("en-US") : (+v.toFixed(2)).toLocaleString("en-US", { minimumFractionDigits: money ? 2 : 0, maximumFractionDigits: 2 }));
+    const label = C.find(c => /^(Course|Item|Name|Team|Department|Region|Category)$/.test(c)) || cats[0] || C[0];
+    const groupCols = cats.filter(c => c !== label), from = src ? ` From ${src}.` : "";
+    const sum = rows => rows.reduce((a, r) => a + (r[j(m)] || 0), 0);
+    const bars = (title, rows, x) => Charts.bars(figure(viz, title, from.trim()), { xLabel: x, label: "", rows });
+    // how many got an A / how many courses
+    const code = /how many\b.*?\b(?:got|get|with|have|has|had|are|were|received|earned|scored|graded|at)?\s*(?:an?\s+|grade\s+)?([A-F][+-]?|P|F|NP|Pass|Fail)\b(?![\w+-])/i.exec(question);
+    if (code) { const v = code[1].replace(/^pass$/i, "P").replace(/^fail$/i, "F"), col = cats.find(c => R.some(r => r[j(c)] === v));
+      if (col) { const n = R.filter(r => r[j(col)] === v).length; return { text: `**${n}** of ${R.length} ${label.toLowerCase()}s ${n === 1 ? "has" : "have"} ${col.toLowerCase()} **${v}**${n ? ": " + R.filter(r => r[j(col)] === v).map(r => r[j(label)]).join(", ") : ""}.${from}`, next: [`Count by ${col.toLowerCase()}`, `${m} by ${col.toLowerCase()}`] }; } }
+    if (/how many\b/.test(q) && !/\b(credits?|hours?|units?|amount|budget)\b/.test(q)) return { text: `There are **${R.length}** ${label.toLowerCase()}s in the table.${from}`, next: [] };
+    // count by / total by a group
+    const byM = /\b(?:by|per|for each|each)\s+(\w+)/.exec(q), by = byM && C.find(c => c.toLowerCase().startsWith(byM[1].replace(/s$/, "")) || (byM[1].startsWith("sem") && c === "Term"));
+    if (by && by !== m) {
+      const g = new Map(), counting = /\bcount|how many|number of\b/.test(q) || !m;
+      R.forEach(r => g.set(r[j(by)], (g.get(r[j(by)]) || 0) + (counting ? 1 : r[j(m)])));
+      const rows = [...g].map(([k, v]) => ({ label: String(k), value: v })); if (!/year|term|quarter/i.test(by)) rows.sort((a, b) => b.value - a.value);
+      bars(`${counting ? "Count" : m} by ${by.toLowerCase()}`, rows, counting ? "Count" : m);
+      return { text: `${counting ? "Count" : m} by ${by.toLowerCase()}: ` + rows.map(r => `${r.label} **${counting ? r.value : f(r.value)}**`).join(" · ") + `.${from}`, next: [] };
+    }
+    // the largest or smallest row
+    const hi = /\b(most|highest|largest|biggest|max(?:imum)?|top|greatest|expensive)\b/.test(q), lo = /\b(least|lowest|smallest|min(?:imum)?|bottom|cheapest|fewest)\b/.test(q);
+    if ((hi || lo) && m) {
+      const sorted = R.slice().sort((a, b) => (hi ? b[j(m)] - a[j(m)] : a[j(m)] - b[j(m)])), top = sorted[0], ties = sorted.filter(r => r[j(m)] === top[j(m)]);
+      const extra = m === "Amount" && nums.includes("Quantity") && nums.includes("Unit price") ? ` (${top[j("Quantity")]} × ${f(top[j("Unit price")])})` : "";
+      bars(`${m} by ${label.toLowerCase()}`, sorted.map(r => ({ label: String(r[j(label)]), value: r[j(m)] })), m);
+      return { text: `**${ties.map(r => r[j(label)]).join(" and ")}** — ${m.toLowerCase()} ${f(top[j(m)])}${extra}.${from}`, next: [] };
+    }
+    if (/\b(average|mean)\b/.test(q) && m) return { text: `Average ${m.toLowerCase()}: **${f(sum(R) / R.length)}** per ${label.toLowerCase()} (${R.length} ${label.toLowerCase()}s).${from}`, next: [] };
+    return null;
+  }
+  /* "What is the total due?" in an invoice or statement: the document's own total line, not a sum worked out here */
+  function statedTotal(doc, question) {
+    if (!/\b(total|amount|balance)\b.*\b(due|owed?|payable|invoice|bill|pay)\b|\b(grand total|total due|how much (?:do i|to|should i) (?:owe|pay))\b|^what(?:'s| is) the total\??$/i.test(question.trim())) return null;
+    const lines = doc.pages.join("\n").split("\n"), want = /^(?:grand total|total due|amount due|balance due|total amount|invoice total|total)\b[^\d$€£₹]*([$€£₹]?\s?[\d,]+(?:\.\d+)?)/i;
+    const hits = lines.map(l => [l.trim(), want.exec(l.trim())]).filter(x => x[1]); if (!hits.length) return null;
+    const [line] = hits.find(x => /due|grand|balance/i.test(x[0])) || hits.at(-1), parts = lines.filter(l => /^(?:subtotal|tax|vat|gst|shipping|discount)\b/i.test(l.trim())).map(l => l.trim());
+    return { text: `**${line}**${parts.length ? "\n\nMade up of: " + parts.join(" · ") + "." : ""}\n\nFrom ${doc.name}.`, next: ["Plot the amounts by item", "Which item cost the most?", "When is it due?"] };
+  }
   async function docToTable(tb, question, viz) {
     const doc = S.doc, docName = doc.name, label = doc.label, base = docName.replace(/\.[a-z0-9]+$/i, "");
     const name = (base.length > 40 ? base.slice(0, 40) + "…" : base) + " (table)";
     await open({ name, size: 0 }, { table: { columns: tb.columns, rows: tb.rows, name, format: "Table read from " + docName, notes: [`Read on this device from ${label} ${tb.page} of ${docName}: ${tb.rows.length} rows.`], labels: {} }, keepChat: true });
-    S.kind = "table"; S.brief = null; header();
-    const q = question.toLowerCase(), nums = tb.columns.filter((c, j) => tb.rows.every(r => typeof r[j] === "number"));
-    const m = nums.find(c => q.includes(c.toLowerCase().replace(/s$/, ""))) || nums[0];
-    const groupCol = tb.columns.find(c => /^(Year|Term|Code)$/.test(c)), byGroup = groupCol && new RegExp(`\\b(by|per|each|every) (${groupCol.toLowerCase()}|year|term|semester)`).test(q);
-    const labelCol = byGroup ? groupCol : tb.columns.find(c => /^(Course|Item|Name)$/.test(c)) || tb.columns[0];
-    const mj = tb.columns.indexOf(m), lj = tb.columns.indexOf(labelCol), sums = new Map();
+    S.kind = "table"; S.brief = null; S.fromDoc = doc; S.fromDocTable = tb; if (T) T.fromDoc = docName; header();
+    const src = `${label} ${tb.page} of ${docName}`, direct = docIntent(tb, question, viz, src);
+    const made = `I turned the table on ${src} into data (${tb.rows.length} rows: ${tb.columns.join(", ")}). You can keep asking about the document or the table, or save it as Excel.`;
+    if (direct) return { text: direct.text + "\n\n" + made, next: [...direct.next, "Save the table as Excel"].slice(0, 3) };
+    const q = question.toLowerCase(), C = tb.columns, nums = C.filter((c, j) => tb.rows.every(r => typeof r[j] === "number"));
+    const prefer = ["Amount", "Credits", "Budget", "Sales", "Revenue", "Hours", "Score", "Expenses", "Income", "Population"];
+    const m = nums.find(c => q.includes(c.toLowerCase().replace(/s$/, ""))) || prefer.find(c => nums.includes(c)) || nums[0];
+    const groupCol = C.find(c => /^(Year|Term|Quarter|Code)$/.test(c));
+    const labelCol = C.find(c => /^(Course|Item|Name|Team|Department|Region|Category)$/.test(c)) || C[0];
+    const mj = C.indexOf(m), lj = C.indexOf(labelCol), sums = new Map();
     tb.rows.forEach(r => sums.set(r[lj], (sums.get(r[lj]) || 0) + r[mj]));
-    const total = tb.rows.reduce((a, r) => a + r[mj], 0), f = v => (Number.isInteger(v) ? v.toLocaleString("en-US") : String(+v.toFixed(2)));
-    Charts.bars(figure(viz, `${m} by ${labelCol.toLowerCase()}`, `From ${label} ${tb.page} of ${docName}.`), { xLabel: m, label: labelCol, rows: [...sums].map(([k, v]) => ({ label: String(k), value: v })) });
-    const perGroup = groupCol && !byGroup ? (() => { const g = new Map(); tb.rows.forEach(r => g.set(r[tb.columns.indexOf(groupCol)], (g.get(r[tb.columns.indexOf(groupCol)]) || 0) + r[mj])); return g.size > 1 ? `\n\nBy ${groupCol.toLowerCase()}: ` + [...g].map(([k, v]) => `${k} ${f(v)}`).join(", ") + "." : ""; })() : "";
-    return { text: `I found the table on ${label} ${tb.page} of **${docName}** and turned it into data: ${tb.rows.length} rows (${tb.columns.join(", ")}).\n\n**Total ${m.toLowerCase()}: ${f(total)}** · average ${f(total / tb.rows.length)} per ${labelCol.toLowerCase()}.${perGroup}\n\nThe table is now open, so you can ask anything about it or save it as Excel or CSV.`,
-      next: [groupCol && !byGroup ? `${m} by ${groupCol.toLowerCase()}` : `Average ${m.toLowerCase()}`, ...tb.columns.filter(c => /^(Grade|Status)$/.test(c)).map(c => `Count by ${c.toLowerCase()}`), "Save the table as Excel"].slice(0, 3) };
+    const total = tb.rows.reduce((a, r) => a + r[mj], 0);
+    const money = MONEY_COL.test(m) && /[$€£₹]/.test(doc.pages.join(" ")), cur = money ? (doc.pages.join(" ").match(/[$€£₹]/) || ["$"])[0] : "";
+    const f = v => cur + (Number.isInteger(v) ? v.toLocaleString("en-US") : (+v.toFixed(2)).toLocaleString("en-US", { minimumFractionDigits: money ? 2 : 0, maximumFractionDigits: 2 }));
+    Charts.bars(figure(viz, `${m} by ${labelCol.toLowerCase()}`, `From ${src}.`), { xLabel: m, label: labelCol, rows: [...sums].map(([k, v]) => ({ label: String(k), value: v })) });
+    const g = new Map(); if (groupCol) tb.rows.forEach(r => g.set(r[C.indexOf(groupCol)], (g.get(r[C.indexOf(groupCol)]) || 0) + r[mj]));
+    const st = tb.stated && Number.isFinite(tb.stated.value) ? (Math.abs(tb.stated.value - total) < 0.01 * Math.max(1, total) ? ` — matches the document's own "${tb.stated.label.replace(/:$/, "")}"` : /sub|^total/i.test(tb.stated.label) ? "" : "") : "";
+    return { text: `**Total ${m.toLowerCase()}: ${f(total)}**${st}.${g.size > 1 ? ` By ${groupCol.toLowerCase()}: ` + [...g].map(([k, v]) => `${k} ${f(v)}`).join(", ") + "." : ""}\n\n${made}`,
+      next: [groupCol ? `${m} by ${groupCol.toLowerCase()}` : `Which ${labelCol.toLowerCase()} has the most ${m.toLowerCase()}?`, ...C.filter(c => /^(Grade|Status)$/.test(c)).map(c => `Count by ${c.toLowerCase()}`), "Save the table as Excel"].slice(0, 3) };
   }
-
+  /* After a document's table became the open table, a question about the document (its GPA, its date, what it is) is still
+     answered from the document; a question about the numbers goes to the table. */
   async function ask(question) {
+    const q = String(question || "").trim(), back = S.fromDoc && S.kind === "table" && T && T.fromDoc === S.fromDoc.name && q && !S.busy;
+    const cols = back ? T.cols.map(c => c.name.toLowerCase().replace(/s$/, "")).filter(c => c.length > 3 && !/^(name|value \d|code \d)$/.test(c)) : [];
+    const aboutNumbers = back && (DOC_DATA.test(q) || cols.some(c => q.toLowerCase().includes(c)) || /\b(row|column|filter|sort|save|export|download)\b/i.test(q));
+    if (!back || aboutNumbers) return askCore(question);
+    const keep = T; S.kind = "document"; S.doc = S.fromDoc;
+    try { return await askCore(question); }
+    finally { if (S.doc === S.fromDoc && T === keep) { S.kind = "table"; S.doc = null; } }
+  }
+  async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
     const said = question; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
+    let fixedTypos = "";                                                     // "totl revenu by regon" read as "total revenue by region"
+    if (S.kind === "table" && T && typeof TableQuick !== "undefined" && !/^\s*(?:sql\s*:|select\b|with\b)|[=<>()*;`]/i.test(question)) { const f = TableQuick.fix(T, question); if (f !== question) { fixedTypos = f; question = f; } }
     if (S.kind === "table" && typeof Learn !== "undefined") { const r = Learn.rewrite(question, T); question = r.q; taught = r.used; }
     let everyday = null;                                                     // everyday wording read the way people mean it ("which region sells the most laptops")
     if (S.kind === "table" && T && !DATA_AI_URL) { try { everyday = StudioContext.rephrase(T, question); if (!everyday.plan) question = everyday.q; } catch (e) { everyday = null; } }
@@ -1931,10 +2018,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const basicReply=withTable && !bareStat ? Everyday.answer(question,S.deep) : null;
     const aboutLast = withTable && !!S.lastAnswer && /^(why|how come|why so|why is that|explain (that|this|it)|what does (that|this|it) mean|so what|is that (good|bad|significant)|what does that tell (me|us))\??$/i.test(question.trim());
     const concept=!context && withTable && !bareStat && !aboutLast && (basicReply!==null || Everyday.conceptual(question,T.cols));
-    const full=tableCloudOn() && /\b(run a full analysis|full analysis|analy[sz]e (my |this |the )?(dataset|data|table)|audit this dataset)\b/i.test(question) && !/\b(predict|regression|forecast|classify)\b/i.test(question);
+    const deepQ = withTable && typeof Deep !== "undefined" && /\b(?:run |do |give me )?(?:a |the )?(?:full|deep|complete|whole|thorough|in-depth) analysis\b|\banaly[sz]e (?:everything|it all|all of it|my data|this data|the data|my dataset|this dataset|the dataset|this table|my table|the table|this file)\b|\bdeep dive\b/i.test(question) && !/\b(predict|regression|forecast|classify)\b/i.test(question);
+    const full=!deepQ && tableCloudOn() && /\b(run a full analysis|full analysis|analy[sz]e (my |this |the )?(dataset|data|table)|audit this dataset)\b/i.test(question) && !/\b(predict|regression|forecast|classify)\b/i.test(question);
     const auditOnly=full || !concept && !DATA_AI_URL && S.kind==="table" && !regSpec(question) && !regFollow(question) && (Analyst.isAudit(question) || (T.n<40 && Analyst.wants(question)));
     const fcAsk = !DATA_AI_URL ? forecastAsk(question) : null;
-    if (!fcAsk && !context && !concept && !auditOnly && !DATA_AI_URL && S.kind==="table" && !regFollow(question) && !regSpec(question) && !/\b(differ\w*|difference|significant\w*|compare)\b[^?]*\b(by|across|between)\b/i.test(question) && Analyst.wants(question)) {
+    if (!deepQ && !fcAsk && !context && !concept && !auditOnly && !DATA_AI_URL && S.kind==="table" && !regFollow(question) && !regSpec(question) && !/\b(differ\w*|difference|significant\w*|compare)\b[^?]*\b(by|across|between)\b/i.test(question) && Analyst.wants(question)) {
       const table=T;
       const choose=/^let me choose the model setup\b/i.test(question);   // the follow-up chip: open the planning form
       if(choose)question=question.replace(/^let me choose the model setup(?: for)?:?\s*/i,"")||question;
@@ -1957,9 +2045,20 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const brain = ownSkill ? "own" : limited ? "builtin" : S.brain === "builtin" ? "builtin" : S.brain === "local" ? (AI.local && AI.local.ready() ? "local" : "builtin") : (await serviceCan()) ? "hosted" : AI.local && AI.local.ready() ? "local" : "builtin";
       // the built-in reader answers first, unless Sahil Lab Data AI is on and has passed its exam on this kind of question:
       // then the model answers (its figures checked against the file) and the reader is the fallback
+      if (!res && deepQ && T) { say("Analysing every column of your table."); try { const r = Deep.run(T, viz, figure); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("deep analysis", e); } }
+      /* save or export in plain words */
+      const saveQ = /\b(save|export|download|give me)\b.*\b(excel|xlsx|csv|spreadsheet|stata|dta|json|ods)\b|^(?:as |to )?(excel|csv)\??$/i.exec(question);
+      if (!res && saveQ && !DATA_AI_URL && S.kind === "table" && T) { const k = /csv/i.test(question) ? "csv" : /stata|dta/i.test(question) ? "dta" : /json/i.test(question) ? "json" : /ods/i.test(question) ? "ods" : "xlsx";
+        await exportAs(k); res = { text: `Saved **${T.name}** as ${{ xlsx: "an Excel workbook", csv: "a CSV file", dta: "a Stata file", json: "JSON", ods: "an OpenDocument sheet" }[k]} (${T.n.toLocaleString("en-US")} rows). It is in your downloads.`, next: [] }; how = "builtin"; }
+      /* a question about the numbers of a table that came from a document: answered from that table */
+      if (!res && !DATA_AI_URL && S.kind === "table" && S.fromDoc && T && T.fromDoc === S.fromDoc.name && S.fromDocTable) {
+        if (/\b(make|turn|put|show)\b.*\btable\b|\btable of\b|\bas a table\b/i.test(question)) { res = { text: `The table from ${S.fromDoc.name} is open: ${T.n} rows (${T.cols.map(c => c.name).join(", ")}). See it under **Rows** or **Sheet**, or save it as Excel.`, next: ["Save the table as Excel"] }; how = "builtin"; }
+        else { try { const d = docIntent(S.fromDocTable, question, viz, `${S.fromDoc.label} ${S.fromDocTable.page} of ${S.fromDoc.name}`); if (d) { res = d; how = "builtin"; } } catch (e) { console.warn("document table question", e); } }
+      }
+      if (!res && S.kind === "table" && T && typeof TableQuick !== "undefined") { try { const r = TableQuick.answer(T, question); if (r) { if (r.chart) Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); res = r; how = "builtin"; } } catch (e) { console.warn("quick answer", e); } }
       const sqlQ = S.kind === "table" && typeof SQL !== "undefined" && SQL.looksLike(question);
       if (sqlQ) { say("Running your SQL with DuckDB on this device."); const r = await runTool("run_sql", { sql: question }, used); if (r.error) { res = { text: `That SQL could not run: ${String(r.error).replace(/^(Binder|Parser|Catalog|Conversion|Invalid Input) Error: /, "")}`, next: [] }; how = "none"; } else { res = { text: `**${r.rows_total.toLocaleString("en-US")} ${r.rows_total === 1 ? "row" : "rows"}** from your query, run in ${r.ms} ms.${r.rows_total > r.rows_shown ? ` The first ${r.rows_shown} are above; open **Explore → SQL** to page through or save them all.` : ""}`, next: [] }; how = "sql"; } }
-      if (context && !ownSkill && !(context.text && !context.plan && !context.clarify && OPEN.test(question))) {      // Sahil Lab Data AI answers the kinds of question it has passed its exam on      // a plain description: the fuller first look below answers it
+      if (!res && context && !ownSkill && !(context.text && !context.plan && !context.clarify && OPEN.test(question))) {      // Sahil Lab Data AI answers the kinds of question it has passed its exam on      // a plain description: the fuller first look below answers it
         res=context.text ? context : plannedResult(context.plan,viz,context.rank);
         if(context.explanation)res.text=context.explanation+"\n\n"+res.text;
         how="builtin";
@@ -1979,6 +2078,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (!res && openQ && /\bwhy\b|\bhow come\b|\bshould\b|\brecommend/i.test(question) && (cloudAuto() || cloudOK()) && navigator.onLine) {
         try { say("Asking the cloud AI another way."); const r = await hostedTurn(question, used, say, live); if (r && r.text) { res = { text: r.text, next: r.next }; how = "hosted"; } } catch (e) { if (e.reason === "stopped") throw e; live(""); }
       }
+      if (!res && S.kind === "table" && T && typeof TableQuick !== "undefined" && /\bwhy\b|\bhow come\b|\bexplain\b/i.test(question)) { try { const r = TableQuick.why(T, question); if (r) { viz.replaceChildren(); Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); res = r; how = "builtin"; } } catch (e) { console.warn("why", e); } }
       if (!res && openQ && /\bwhy\b|\bhow come\b|\bshould\b|\brecommend/i.test(question)) { res = { text: (cloudAuto() || cloudOK()) ? "The free AI services are all busy right now, so I couldn't explain this yet. What the data itself shows is above; ask again in a minute." : "Explaining why needs the cloud AI, which is switched off under Privacy & help. What the data itself shows is above." }; how = "none"; }
       const reasoning=/^(?:why|explain|interpret|recommend|suggest|what (?:drives|causes|explains)|how (?:does|do|can))\b/i.test(question);
       const exact=!reasoning && !res && !sqlQ && !concept && !DATA_AI_URL && S.kind==="table" && !study && !auditOnly && !ownSkill && !(tableCloudOn() && /\b(where|only|excluding|among|when|if|between|above|below|except|greater than|less than|under|over \d+)\b/i.test(question)) ? builtinTable(question,viz) : null;
@@ -1999,6 +2099,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
       /* a document in the published studio: fixed-form facts from the text; anything else goes to the cloud AI with the
          document's text (the whole of a short one, the opening and the matching passages of a long one), when cloud use is on */
+      if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research) { const t = statedTotal(S.doc, question); if (t) { res = t; how = "builtin"; } }
       if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research && DOC_DATA.test(question)) {
         let tb = null; try { tb = StudioContext.docTable(S.doc.pages); } catch (e) { tb = null; }
         if (tb) { try { res = await docToTable(tb, question, viz); how = "builtin"; } catch (e) { console.warn("document table", e); res = null; } }
@@ -2088,14 +2189,15 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (study || auditOnly || how === "builtin" || how === "instant" || how === "model") ty.stop();
       else await ty.finish(res.text);
       const line = worked(wait, how); wait.remove(); if (line) ai.b.prepend(line);
+      if (fixedTypos && how !== "none") res.text = `_Read as: “${fixedTypos}”_\n\n` + res.text;
       if (taught.length && how !== "none") res.text += `\n\n_Read ${taught.map(([w, c]) => `"${w}" as **${c}**`).join(" and ")}, as you taught me._`;
       text.classList.remove("typing"); text.replaceChildren(mdLite(res.text)); if (res.cloudAsk) text.append(cloudChoice(said)); if (res.cloudAsk && S.kind === "table") teachBox(text, said);
       else if (S.kind === "table" && how === "builtin" && !taught.length && !study) teachBox(text, said, true);   /* answered, but a word may have been missed */
       linkCites(text, used.papers); if (res.after) text.append(res.after);
-      if (how === "hosted" && used.reads.length) { try { const fc = checkFigures(text, used, question); if (fc) text.after(fc); } catch (e) { console.warn("figure check", e); } }
+      if (how === "hosted" && used.reads.length) { try { checkFigures(text, used, question); } catch (e) { console.warn("figure check", e); } }
       if (note.startsWith("Cloud analysis unavailable") && how==="builtin") how="fallback";
       if (quietNote(note)) ai.b.prepend(el("p", "ainote", quietNote(note)));
-      if (how !== "none" && !QUIET.has(how)) ai.b.append(el("p", "ainote", how === "hosted" ? hostedNote(used, S.kind === "image" || used.reads.some(x => x.name === "make_table")) : (how === "builtin" && S.kind === "document" && S.doc.picture ? "Read from the text found in your picture, on this device. Nothing left this device." : HOW_NOTE[how] || HOW_NOTE.builtin)));
+      if (false && how !== "none" && !QUIET.has(how)) ai.b.append(el("p", "ainote", how === "hosted" ? hostedNote(used, S.kind === "image" || used.reads.some(x => x.name === "make_table")) : (how === "builtin" && S.kind === "document" && S.doc.picture ? "Read from the text found in your picture, on this device. Nothing left this device." : HOW_NOTE[how] || HOW_NOTE.builtin)));
       evidence(ai.col, used); chips(ai.b, (res.next && res.next.length ? res.next : S.turns < 2 && how !== "none" ? suggestions(how === "hosted").slice(1, 5) : []).filter(x => String(x).trim().toLowerCase() !== said.trim().toLowerCase()).slice(0, 3));
       if (S.kind === "table" && typeof Learn !== "undefined" && how !== "none" && !res.cloudAsk) Learn.asked(said, T);
       const contextState = res.plan && S.kind==="table" ? {schema:StudioContext.key(T),plan:res.plan,rank:context?.rank,clarify:!!res.clarify} :
@@ -2244,7 +2346,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     };
     // With cloud help off, "Run a full analysis" opens the prediction planner.
     // Offer a useful result first, even for a table with no prediction target.
-    const primary = tableCloudOn() ? "Run a full analysis" : "Summarise this data";
+    const primary = "Run a full analysis";
     task(primary, () => ask(primary), "primary");
     task("View rows", () => Desk.openRows());
     task("Audit this dataset", () => ask("Audit this dataset"));
@@ -2258,7 +2360,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       tasks.add(favourite);
     }
     const prompts = suggestions(false);
-    if (!tableCloudOn() && T.n >= 40) prompts.push("Run a full analysis");
+
     chips(more, [...new Set(prompts)].filter(q => !tasks.has(q)));
     more.addEventListener("click", event => { if (event.target.closest("button")) more.open = false; });
     host.querySelector(".table-actions")?.remove();
@@ -2286,7 +2388,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const name = fileName(), w = bubble("ai"); w.b.classList.add("roomy");
     if (kind === "image") { const im = el("img", "thumb"); im.src = S.img.url; im.alt = `The image ${name}`; w.b.append(im); }
     if (kind === "document" && S.doc.picture) { const im = el("img", "thumb"); im.src = S.doc.picture.url; im.alt = `The picture ${name}`; w.b.append(im); }
-    const hello = !DATA_AI_URL && kind === "image" && !cloudAuto() ? "I found no text in this picture to read. Attach a clearer photo, a scan with text, or a spreadsheet." : kind === "document" && S.doc.picture ? `I read the text in **${name}** on this device${S.doc.picture.languages && S.doc.picture.languages.length > 1 ? ` (in ${S.doc.picture.languages.join(" and ")})` : ""}: ${S.doc.words.toLocaleString("en-US")} words, about ${S.doc.picture.confidence}% sure of them. Ask about it, see all of it, or save it.${S.doc.picture.table ? " It looks like a table, too: I can turn it into data you can analyse." : ""}` : kind === "document" ? `I have read **${name}** (${plural(S.doc.pages.length, S.doc.label)}, ${S.doc.words.toLocaleString("en-US")} words). ${/^(Code file|Jupyter)/.test(S.doc.format) ? "Ask me what it does, where it could go wrong, or how to improve it." + (/\.(py|ipynb|r|do)$/i.test(name) ? " To run it, open your dataset first and then add this file again: it runs on the open table." : "") : `It looks like ${KINDS[docKind(S.doc)].name}. Ask me anything about it: the gist, ${docKind(S.doc) === "letter" ? "who it is from, its dates and amounts" : docKind(S.doc) === "paper" ? "its findings, its methods" : "its dates and amounts"}, or what it says on any topic.`}`
+    const hello = !DATA_AI_URL && kind === "image" && !cloudAuto() ? "I found no text in this picture to read. Attach a clearer photo, a scan with text, or a spreadsheet." : kind === "document" && S.doc.picture ? `I read the text in **${name}** on this device${S.doc.picture.languages && S.doc.picture.languages.length > 1 ? ` (in ${S.doc.picture.languages.join(" and ")})` : ""}: ${S.doc.words.toLocaleString("en-US")} words, about ${S.doc.picture.confidence}% sure of them. Ask about it, see all of it, or save it.${S.doc.picture.table ? " It looks like a table, too: I can turn it into data you can analyse." : ""}` : kind === "document" ? `I have read **${name}** (${plural(S.doc.pages.length, S.doc.label)}, ${S.doc.words.toLocaleString("en-US")} words). ${/^(Code file|Jupyter)/.test(S.doc.format) ? "Ask me what it does, where it could go wrong, or how to improve it." + (/\.(py|ipynb|r|do)$/i.test(name) ? " To run it, open your dataset next: this script then loads into its editor beside the chat, ready to run, and you can also ask for changes in plain English." : "") : `It looks like ${KINDS[docKind(S.doc)].name}. Ask me anything about it: the gist, ${docKind(S.doc) === "letter" ? "who it is from, its dates and amounts" : docKind(S.doc) === "paper" ? "its findings, its methods" : "its dates and amounts"}, or what it says on any topic.`}`
       : kind === "image" ? `I can see **${name}**. Ask me to describe it, read its text and numbers, explain a chart in it, or turn a table in it into data you can analyse and save.`
       : "**Dataset ready**";
     const body = el("div", "aitext"); body.append(mdLite(hello)); w.b.append(body);
@@ -2413,7 +2515,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   function showDocument(doc) {
     const st = t => { const s = $("#status"); s.hidden = !t; s.textContent = t || ""; s.classList.remove("blocked"); };
-    T = null; S.img = null; S.doc = doc; st("");
+    T = null; S.img = null; S.doc = doc; S.fromDoc = null; S.fromDocTable = null; st("");
     $("#work").hidden = true; $("#drop").classList.add("small");
     const dw = $("#docwork"); dw.hidden = false;
     $("#docbar").replaceChildren(el("strong", "", doc.name), el("span", "", [doc.format, doc.bytes ? size(doc.bytes) : "", plural(doc.pages.length, doc.label), doc.words.toLocaleString("en-US") + " words"].filter(Boolean).join(", ")));
@@ -2437,6 +2539,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       return;
     }
     start("table");
+    /* a deep analysis on its own, right after the first look (switch off with localStorage studio-auto-deep = off) */
+    let autoDeep = true; try { autoDeep = localStorage.getItem("studio-auto-deep") !== "off"; } catch (e) { /* on */ }
+    const table = T;
+    if (!DATA_AI_URL && autoDeep && typeof Deep !== "undefined" && T && T.n >= 20 && T.n <= 300000 && Deep.main(T))
+      setTimeout(() => { if (T === table && S.kind === "table" && !S.busy && S.turns === 0) ask("Run a full analysis"); }, 900);
   }
 
   (function wire() {

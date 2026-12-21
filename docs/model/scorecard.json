@@ -41,7 +41,7 @@
      "base_accuracy": 0.03125,
      "paired_tests": 32,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     },
     "compare_groups": {
      "name": "Do groups differ (t-test, ANOVA)",
@@ -50,7 +50,7 @@
      "base_accuracy": 0.0,
      "paired_tests": 35,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     },
     "count": {
      "name": "Counting rows",
@@ -59,7 +59,7 @@
      "base_accuracy": 0.0,
      "paired_tests": 27,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     },
     "group_stat": {
      "name": "Figures by group",
@@ -68,7 +68,7 @@
      "base_accuracy": 0.0,
      "paired_tests": 47,
      "paired_accuracy": 0.9787234042553191,
-     "graduated": true
+     "graduated": false
     },
     "no_column": {
      "name": "Saying when a column is not there",
@@ -86,7 +86,7 @@
      "base_accuracy": 0.0,
      "paired_tests": 29,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     },
     "stat": {
      "name": "Single figures (total, average, median, lowest, highest)",
@@ -95,7 +95,7 @@
      "base_accuracy": 0.0,
      "paired_tests": 37,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     },
     "top_rows": {
      "name": "Top and bottom rows",
@@ -104,7 +104,7 @@
      "base_accuracy": 0.06666666666666667,
      "paired_tests": 30,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     },
     "trend": {
      "name": "Trends over time",
@@ -113,7 +113,7 @@
      "base_accuracy": 0.0,
      "paired_tests": 21,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     },
     "two_step": {
      "name": "Two-step questions",
@@ -122,20 +122,10 @@
      "base_accuracy": 0.0,
      "paired_tests": 26,
      "paired_accuracy": 1.0,
-     "graduated": true
+     "graduated": false
     }
    },
-   "graduated": [
-    "chart",
-    "compare_groups",
-    "count",
-    "group_stat",
-    "relationship",
-    "stat",
-    "top_rows",
-    "trend",
-    "two_step"
-   ],
+   "graduated": [],
    "last_attempt": {
     "version": "v202612201348",
     "accuracy": 0.9646,

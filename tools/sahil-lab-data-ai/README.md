@@ -19,10 +19,10 @@ make_data.py ──► train.py ──► evaluate.py ──► export_webllm.py
    countries, energy use, school scores, program outcomes). `make_data.py` asks questions of them the way people ask
    ("average revenue by region", "is wait time related to satisfaction?") and works out the right answer **in code**: the right tool
    call, the tool's real result, and an answer that copies its figures. A third of the questions are asked of **real public tables**
-   (`real_tables.py`: 57 tables from Vega, FiveThirtyEight, datasets.io and Plotly, read exactly as the studio reads them; sources and
+   (`real_tables.py`: 56 tables from the **train repositories** Vega, FiveThirtyEight, datasets.io and Plotly, read exactly as the studio reads them; sources and
    licences in `real/SOURCES.md`), because real files are messier than made-up ones. No visitor data and no other company's AI output is used.
 2. **The same protocol as the browser.** `protocol.py` is a Python copy of the studio's on-device prompt, the table brief and the four
-   tools (`aggregate`, `get_rows`, `run_test`, `show_chart`). `check_protocol.py` opens made-up tables and all 57 real ones in the real studio and checks every
+   tools (`aggregate`, `get_rows`, `run_test`, `show_chart`). `check_protocol.py` opens made-up tables and all 89 real ones in the real studio and checks every
    brief and tool result against it; it runs on GitHub whenever the studio changes, so training data cannot drift from what the model sees.
 3. **Training.** `train.py`: LoRA on every layer for the 0.5B and 1.5B models, QLoRA (4-bit base) for the 7B, on a free Kaggle T4. The loss
    counts only the model's own turns. Each run uses fresh tables. The 7B gets only part of its training in one 12-hour run, so each run
@@ -30,11 +30,16 @@ make_data.py ──► train.py ──► evaluate.py ──► export_webllm.py
 4. **The exam.** `evaluate.py` plays every test question through the studio's own turn loop, including its figure check and two
    corrections. A question passes when the model called the right tool with the right columns **and** its answer states the right figures.
    The exam (1,300 questions, every skill equally often) uses tables and wordings training never saw: made-up tables of familiar kinds,
-   *kinds* of table training never saw (ride-share trips, river samples), and 19 real public tables training never saw.
+   *kinds* of table training never saw (ride-share trips, river samples), and 33 real tables from the **test repositories** of the studio's
+   question bank (`tools/data-ai-studio/eval/bank`: Rdatasets, TidyTuesday, Our World in Data, palmerpenguins, pandas). The split is by
+   repository: no repository, and no dataset under another name (vega's penguins is palmerpenguins), is on both sides; `real_tables.py`
+   checks it every time it runs. The bank's own 529 questions, asked of the whole studio, are the exam the scorecard answers to.
    The untrained base model sits the same whole exam once, and every skill is compared question by question.
 5. **Graduation** (`config.json`): a skill graduates when the trained model passes at least **90%** of at least 20 questions of that skill,
    at least **85%** of at least 10 of them on real tables, **and** beats the untrained model. Only graduated skills are answered by Sahil Lab Data AI; everything else still goes to the hosted AI.
-   A new version replaces the old one only if it scores at least as well overall.
+   A new version replaces the old one only if it scores at least as well overall, and the version it keeps must pass the rule in force
+   now (`scorecard.py --regate`). The 1.5B card of 17 December had no real-table exam, so under today's rule none of its skills is
+   graduated: the studio sends every question to the computed engine or the cloud until a run passes on the bank's tables.
 6. **A GGUF copy** (`export_gguf.py`): after the WebLLM conversion, the run also makes one GGUF file (Q4_K_M with llama.cpp's own converter and quantizer at a pinned commit; Q8_0 if the quantizer cannot be built) and publishes it beside the WebLLM files. The scorecard gets its address (`gguf_url`), and browsers without WebGPU run it on the processor with wllama. This step is optional: if it fails, the WebLLM copy is published as usual and `run.json` says why (`gguf_error`).
 7. **In the studio** (`docs/assets/own-model.js`): a table chat offers to download Sahil Lab Data AI (the size that fits the
    device: 0.5B on a phone, 1.5B on a computer) and shows its exam; a visitor who downloaded it before gets it back on by itself. Once it is

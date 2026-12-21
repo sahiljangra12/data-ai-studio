@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -65,11 +66,27 @@ def build(cfg, m, exam, base, train_log, version, hf_user, published, gguf=None)
     return entry
 
 
+def regate(entry, rule):
+    """Apply the graduation rule in force now to a model entry, from the numbers it already holds. A skill whose exam
+    lacks what the rule asks for (for example the real-table part, now the question bank's held-out tables) does not
+    stay graduated just because an older rule let it through."""
+    for k, v in (entry.get("skills") or {}).items():
+        real_ok = "min_real_accuracy" not in rule or ((v.get("real_tests") or 0) >= rule.get("min_real_tests", 10)
+                                                      and v.get("real_accuracy") is not None and v["real_accuracy"] >= rule["min_real_accuracy"])
+        base_ok = not rule.get("must_beat_base") or (v.get("paired_accuracy") is not None and v.get("base_accuracy") is not None
+                                                      and (v.get("paired_tests") or 0) >= rule["min_tests"] and v["paired_accuracy"] > v["base_accuracy"])
+        v["graduated"] = bool(v.get("graduated") and (v.get("tests") or 0) >= rule["min_tests"] and (v.get("accuracy") or 0) >= rule["min_accuracy"] and real_ok and base_ok)
+    entry["graduated"] = [k for k, v in (entry.get("skills") or {}).items() if v["graduated"]]
+    return entry
+
+
 def merge(path: Path, cfg, entry):
     card = json.loads(path.read_text()) if path.exists() else {}
     card.update(name=cfg["name"], about=cfg["about"], rule=cfg["graduation"], updated=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"))
     models = [x for x in card.get("models", []) if x.get("key") != entry["key"]]
     old = next((x for x in card.get("models", []) if x.get("key") == entry["key"]), None)
+    if old:
+        regate(old, cfg["graduation"])                   # the version kept on a tie must still pass today's rule
     # A higher average must not silently remove an existing skill or a downloadable version.
     if old and old.get("published") and (
         not entry.get("published") or entry["exam"]["accuracy"] is None
@@ -88,6 +105,17 @@ def merge(path: Path, cfg, entry):
 
 
 def main():
+    if sys.argv[1:2] == ["--regate"]:                    # python scorecard.py --regate ../../docs/model/scorecard.json
+        cfg = json.loads((HERE / "config.json").read_text())
+        path = Path(sys.argv[2])
+        card = json.loads(path.read_text())
+        card["rule"] = cfg["graduation"]
+        for m in card.get("models", []):
+            before = list(m.get("graduated", []))
+            regate(m, cfg["graduation"])
+            print(f"{m['label']} {m.get('version')}: graduated {before} -> {m['graduated']}")
+        path.write_text(json.dumps(card, indent=1, ensure_ascii=False) + "\n")
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--exam", required=True)

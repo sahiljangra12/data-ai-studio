@@ -220,12 +220,22 @@ def col_profile(c: Col):
     elif c.kind == "date":
         o.update({"from": date_text(p["min"]), "to": date_text(p["max"]), "distinct": p["unique"]})
     else:
-        o.update(distinct=p["unique"], most_common=[[k if len(k) <= 60 else k[:59] + "…", n] for k, n in p["top"][:8]])
+        o.update(distinct=p["unique"], most_common=[[k if _js_len(k) <= 60 else _js_slice(k, 59) + "…", n] for k, n in p["top"][:8]])
     return o
 
 
 def fmt_int(n):
     return f"{n:,}"
+
+
+def _js_len(s):
+    """The length JavaScript gives a string: UTF-16 units, so an emoji counts two."""
+    return len(s.encode("utf-16-le", "surrogatepass")) // 2
+
+
+def _js_slice(s, n):
+    """s.slice(0, n) as JavaScript does it, which can split an emoji in half."""
+    return s.encode("utf-16-le", "surrogatepass")[:2 * n].decode("utf-16-le", "surrogatepass")
 
 
 def brief(T: Table) -> str:
@@ -400,8 +410,8 @@ def _kendall_trend(x, y):
     if n < 2:
         return 0.0, 1.0
     tb = sps.kendalltau(x, y, variant="b").statistic
-    _, tx = np.unique(x, return_counts=True)
-    _, ty = np.unique(y, return_counts=True)
+    tx = np.unique(x, return_counts=True)[1].astype(float)
+    ty = np.unique(y, return_counts=True)[1].astype(float)
     n0 = n * (n - 1) / 2
     n1 = float((tx * (tx - 1) / 2).sum())
     n2 = float((ty * (ty - 1) / 2).sum())
@@ -409,7 +419,7 @@ def _kendall_trend(x, y):
     s = float(round(s))
     v = ((n * (n - 1) * (2 * n + 5) - (tx * (tx - 1) * (2 * tx + 5)).sum() - (ty * (ty - 1) * (2 * ty + 5)).sum()) / 18
          + (tx * (tx - 1)).sum() * (ty * (ty - 1)).sum() / (2 * n * (n - 1))
-         + ((tx * (tx - 1) * (tx - 2)).sum() * (ty * (ty - 1) * (ty - 2)).sum() / (9 * n * (n - 1) * (n - 2)) if n > 2 else 0))
+         + ((tx * (tx - 1) * (tx - 2)).sum() * (ty * (ty - 1) * (ty - 2)).sum() / (9 * n * (n - 1) * (n - 2)) if n > 2 else 0))   # in floating point, as JavaScript: int64 overflows with heavy ties
     z = ((s - np.sign(s)) / math.sqrt(v)) if v > 0 and s != 0 else 0.0
     return s / n0, min(1.0, 2 * sps.norm.sf(abs(z)))
 

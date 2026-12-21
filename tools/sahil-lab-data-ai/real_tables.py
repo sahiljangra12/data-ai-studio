@@ -29,7 +29,21 @@ V = "https://raw.githubusercontent.com/vega/vega-datasets/main/data/"
 F = "https://raw.githubusercontent.com/fivethirtyeight/data/master/"
 D = "https://raw.githubusercontent.com/datasets/"
 PL = "https://raw.githubusercontent.com/plotly/datasets/master/"
+RD = "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/1dcc2bf5f955cc1224a3e1307256e1fe86b68dae/csv/"
+TT = "https://raw.githubusercontent.com/rfordatascience/tidytuesday/8383fa7db0259757228a67dbe7847a4df3fc64ad/data/"
+OW = "https://raw.githubusercontent.com/owid/co2-data/7c2082bcb5a4d340aa8b32a3374c68743848e2b0/"
+PP = "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/"
+PD = "https://raw.githubusercontent.com/pandas-dev/pandas/d95fd92f3ffcbf4b9a3f1d1bdbc896b739bc8961/pandas/tests/io/data/csv/"
+# Train repositories: the model learns from these. Test repositories: the files of the question bank
+# (tools/data-ai-studio/eval/bank), never trained on. No repository, and no dataset, is on both sides (check_split).
+TRAIN_REPOS = ("vega/vega-datasets", "fivethirtyeight/data", "datasets/", "plotly/datasets")
+TEST_REPOS = ("vincentarelbundock/Rdatasets", "rfordatascience/tidytuesday", "owid/co2-data", "allisonhorst/palmerpenguins", "pandas-dev/pandas")
 LIC = {V: ("Vega Datasets", "BSD-3-Clause (repository); data from public sources", "https://github.com/vega/vega-datasets"),
+       RD: ("Rdatasets", "GPL-3.0 (repository); data from the R packages named in each path", "https://github.com/vincentarelbundock/Rdatasets"),
+       TT: ("TidyTuesday", "CC0-1.0", "https://github.com/rfordatascience/tidytuesday"),
+       OW: ("Our World in Data CO2", "CC BY 4.0", "https://github.com/owid/co2-data"),
+       PP: ("palmerpenguins", "CC0-1.0", "https://github.com/allisonhorst/palmerpenguins"),
+       PD: ("pandas test data", "BSD-3-Clause", "https://github.com/pandas-dev/pandas"),
        F: ("FiveThirtyEight", "CC BY 4.0", "https://github.com/fivethirtyeight/data"),
        D: ("datasets.io (Open Knowledge)", "ODC-PDDL (public domain) unless the package says otherwise", "https://github.com/datasets"),
        PL: ("Plotly datasets", "MIT", "https://github.com/plotly/datasets")}
@@ -40,61 +54,108 @@ REAL = {
     "gapminder_vega": (V + "gapminder.json", "gapminder.csv", "train"),
     "movies": (V + "movies.json", "movies.csv", "train"),
     "stocks": (V + "stocks.csv", "stocks.csv", "train"),
-    "disasters": (V + "disasters.csv", "disasters.csv", "test"),
+    "disasters": (V + "disasters.csv", "disasters.csv", "train"),
     "barley": (V + "barley.json", "barley.csv", "train"),
-    "iowa_electricity": (V + "iowa-electricity.csv", "iowa-electricity.csv", "test"),
+    "iowa_electricity": (V + "iowa-electricity.csv", "iowa-electricity.csv", "train"),
     "us_population": (V + "population.json", "population.csv", "train"),
-    "weather_two_cities": (V + "weather.csv", "weather.csv", "test"),
+    "weather_two_cities": (V + "weather.csv", "weather.csv", "train"),
     "jobs": (V + "jobs.json", "jobs.csv", "train"),
     "income": (V + "income.json", "income by state.csv", "train"),
     "co2_concentration": (V + "co2-concentration.csv", "co2-concentration.csv", "train"),
-    "penguins": (V + "penguins.json", "penguins.csv", "test"),
     "us_employment": (V + "us-employment.csv", "us-employment.csv", "train"),
     "flights": (V + "flights-2k.json", "flights.csv", "train"),
     "obesity": (V + "obesity.json", "obesity.csv", "train"),
     "driving": (V + "driving.json", "driving.csv", "train"),
     "airports": (V + "airports.csv", "airports.csv", "train"),
-    "budgets": (V + "budgets.json", "budgets.csv", "test"),
+    "budgets": (V + "budgets.json", "budgets.csv", "train"),
     "unemployment_industries": (V + "unemployment-across-industries.json", "unemployment.csv", "train"),
     "wheat": (V + "wheat.json", "wheat prices.csv", "train"),
-    "burtin": (V + "burtin.json", "antibiotics.csv", "test"),
+    "burtin": (V + "burtin.json", "antibiotics.csv", "train"),
     "recent_grads": (F + "college-majors/recent-grads.csv", "recent-grads.csv", "train"),
-    "women_stem": (F + "college-majors/women-stem.csv", "women-stem.csv", "test"),
+    "women_stem": (F + "college-majors/women-stem.csv", "women-stem.csv", "train"),
     "airline_safety": (F + "airline-safety/airline-safety.csv", "airline-safety.csv", "train"),
-    "bad_drivers": (F + "bad-drivers/bad-drivers.csv", "bad-drivers.csv", "test"),
+    "bad_drivers": (F + "bad-drivers/bad-drivers.csv", "bad-drivers.csv", "train"),
     "drinks": (F + "alcohol-consumption/drinks.csv", "drinks.csv", "train"),
-    "candy": (F + "candy-power-ranking/candy-data.csv", "candy-data.csv", "test"),
+    "candy": (F + "candy-power-ranking/candy-data.csv", "candy-data.csv", "train"),
     "fandango": (F + "fandango/fandango_score_comparison.csv", "fandango_score_comparison.csv", "train"),
-    "us_births": (F + "births/US_births_2000-2014_SSA.csv", "US_births_2000-2014.csv", "test"),
+    "us_births": (F + "births/US_births_2000-2014_SSA.csv", "US_births_2000-2014.csv", "train"),
     "avengers": (F + "avengers/avengers.csv", "avengers.csv", "train"),
-    "marvel": (F + "comic-characters/marvel-wikia-data.csv", "marvel-characters.csv", "test"),
+    "marvel": (F + "comic-characters/marvel-wikia-data.csv", "marvel-characters.csv", "train"),
     "congress": (F + "congress-age/congress-terms.csv", "congress-terms.csv", "train"),
     "biopics": (F + "biopics/biopics.csv", "biopics.csv", "train"),
     "unisex_names": (F + "unisex-names/unisex_names_table.csv", "unisex_names.csv", "train"),
-    "daily_show": (F + "daily-show-guests/daily_show_guests.csv", "daily_show_guests.csv", "test"),
+    "daily_show": (F + "daily-show-guests/daily_show_guests.csv", "daily_show_guests.csv", "train"),
     "nba_draft": (F + "nba-draft-2015/historical_projections.csv", "historical_projections.csv", "train"),
     "fifa_audience": (F + "fifa/fifa_countries_audience.csv", "fifa_countries_audience.csv", "train"),
     "covid": (D + "covid-19/main/data/countries-aggregated.csv", "countries-aggregated.csv", "train"),
-    "co2_mlo": (D + "co2-ppm/main/data/co2-mm-mlo.csv", "co2-mm-mlo.csv", "test"),
+    "co2_mlo": (D + "co2-ppm/main/data/co2-mm-mlo.csv", "co2-mm-mlo.csv", "train"),
     "global_temp": (D + "global-temp/main/data/annual.csv", "annual temperature.csv", "train"),
     "brent_oil": (D + "oil-prices/main/data/brent-monthly.csv", "brent-monthly.csv", "train"),
-    "gold": (D + "gold-prices/main/data/monthly.csv", "gold monthly.csv", "test"),
+    "gold": (D + "gold-prices/main/data/monthly.csv", "gold monthly.csv", "train"),
     "cpi_us": (D + "cpi-us/main/data/cpiai.csv", "cpiai.csv", "train"),
     "natural_gas": (D + "natural-gas/main/data/monthly.csv", "natural-gas-monthly.csv", "train"),
-    "world_population": (D + "population/main/data/population.csv", "population.csv", "test"),
+    "world_population": (D + "population/main/data/population.csv", "population.csv", "train"),
     "employment_us": (D + "employment-us/main/data/aat1.csv", "aat1.csv", "train"),
     "world_gdp": (D + "gdp/main/data/gdp.csv", "gdp.csv", "train"),
-    "gapminder_plotly": (PL + "gapminderDataFiveYear.csv", "gapminderDataFiveYear.csv", "test"),
+    "gapminder_plotly": (PL + "gapminderDataFiveYear.csv", "gapminderDataFiveYear.csv", "train"),
     "apple_2014": (PL + "2014_apple_stock.csv", "2014_apple_stock.csv", "train"),
-    "us_ag_exports": (PL + "2011_us_ag_exports.csv", "2011_us_ag_exports.csv", "test"),
+    "us_ag_exports": (PL + "2011_us_ag_exports.csv", "2011_us_ag_exports.csv", "train"),
     "world_gdp_2014": (PL + "2014_world_gdp_with_codes.csv", "2014_world_gdp.csv", "train"),
-    "volcanoes": (PL + "volcano_db.csv", "volcano_db.csv", "test"),
+    "volcanoes": (PL + "volcano_db.csv", "volcano_db.csv", "train"),
     "earthquakes": (PL + "earthquakes-23k.csv", "earthquakes.csv", "train"),
-    "apple_finance": (PL + "finance-charts-apple.csv", "finance-charts-apple.csv", "test"),
+    "apple_finance": (PL + "finance-charts-apple.csv", "finance-charts-apple.csv", "train"),
     "county_unemployment": (PL + "laucnty16.csv", "laucnty16.csv", "train"),
     "seattle_2016": (PL + "2016-weather-data-seattle.csv", "2016-weather-data-seattle.csv", "train"),
+    # test repositories: the question bank's tables (tools/data-ai-studio/eval/bank), for the exam only
+    "mtcars": (RD + "datasets/mtcars.csv", "mtcars.csv", "test"),
+    "airquality": (RD + "datasets/airquality.csv", "airquality.csv", "test"),
+    "toothgrowth": (RD + "datasets/ToothGrowth.csv", "ToothGrowth.csv", "test"),
+    "chickweight": (RD + "datasets/ChickWeight.csv", "ChickWeight.csv", "test"),
+    "insectsprays": (RD + "datasets/InsectSprays.csv", "InsectSprays.csv", "test"),
+    "warpbreaks": (RD + "datasets/warpbreaks.csv", "warpbreaks.csv", "test"),
+    "esoph": (RD + "datasets/esoph.csv", "esoph.csv", "test"),
+    "usarrests": (RD + "datasets/USArrests.csv", "USArrests.csv", "test"),
+    "grunfeld": (RD + "plm/Grunfeld.csv", "Grunfeld.csv", "test"),
+    "wage1": (RD + "wooldridge/wage1.csv", "wage1.csv", "test"),
+    "prestige": (RD + "carData/Prestige.csv", "Prestige.csv", "test"),
+    "salaries": (RD + "carData/Salaries.csv", "Salaries.csv", "test"),
+    "titanic_survival": (RD + "carData/TitanicSurvival.csv", "TitanicSurvival.csv", "test"),
+    "cps1985": (RD + "AER/CPS1985.csv", "CPS1985.csv", "test"),
+    "fatalities": (RD + "AER/Fatalities.csv", "Fatalities.csv", "test"),
+    "affairs": (RD + "AER/Affairs.csv", "Affairs.csv", "test"),
+    "boston": (RD + "MASS/Boston.csv", "Boston.csv", "test"),
+    "wages1": (RD + "Ecdat/Wages1.csv", "Wages1.csv", "test"),
+    "hoops": (RD + "Stat2Data/Hoops.csv", "Hoops.csv", "test"),
+    "economics": (RD + "ggplot2/economics.csv", "economics.csv", "test"),
+    "txhousing": (RD + "ggplot2/txhousing.csv", "txhousing.csv", "test"),
+    "diamonds": (RD + "ggplot2/diamonds.csv", "diamonds.csv", "test"),
+    "nycflights": (RD + "nycflights13/flights.csv", "nycflights13 flights.csv", "test"),
+    "spotify": (TT + "2020/2020-01-21/spotify_songs.csv", "spotify_songs.csv", "test"),
+    "wildlife": (TT + "2019/2019-07-23/wildlife_impacts.csv", "wildlife_impacts.csv", "test"),
+    "horror": (TT + "2019/2019-10-22/horror_movies.csv", "horror_movies.csv", "test"),
+    "tdf_winners": (TT + "2020/2020-04-07/tdf_winners.csv", "tdf_winners.csv", "test"),
+    "coffee": (TT + "2020/2020-07-07/coffee_ratings.csv", "coffee_ratings.csv", "test"),
+    "plastics": (TT + "2021/2021-01-26/plastics.csv", "plastics.csv", "test"),
+    "netflix": (TT + "2021/2021-04-20/netflix_titles.csv", "netflix_titles.csv", "test"),
+    "owid_co2": (OW + "owid-co2-data.csv", "owid-co2-data.csv", "test"),
+    "penguins_raw": (PP + "penguins_raw.csv", "penguins_raw.csv", "test"),
+    "banklist": (PD + "banklist.csv", "banklist.csv", "test"),
 }
 MAX_ROWS, MAX_COLS = 3000, 24
+
+
+def check_split():
+    """Every train table comes from a train repository and every test table from a test repository; no dataset twice."""
+    for k, (url, fname, split) in REAL.items():
+        repo = url.split("githubusercontent.com/", 1)[1]
+        if not (repo.startswith(TRAIN_REPOS) if split == "train" else repo.startswith(TEST_REPOS)):
+            raise SystemExit(f"{k}: a {split} table from {'/'.join(repo.split('/')[:2])}")
+    # the same dataset under two names (vega's penguins is palmerpenguins; gapminder is in vega and plotly). Topics that
+    # merely overlap are different datasets: vega's 2,000 US flights of 2001 are not nycflights13; Mauna Loa CO2 ppm is not OWID's emissions.
+    for d in ("gapminder", "penguins"):
+        splits = {split for k, (url, fname, split) in REAL.items() if d in k or d in fname.lower()}
+        if len(splits) > 1:
+            raise SystemExit(f"the dataset {d} is in both train and test")
 
 
 def source(url):
@@ -189,6 +250,7 @@ def load(key) -> Table:
 
 
 if __name__ == "__main__":
+    check_split()
     if sys.argv[1:] == ["fetch"]:
         fetch()
     else:

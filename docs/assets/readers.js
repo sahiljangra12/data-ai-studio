@@ -360,7 +360,13 @@ const Readers = (() => {
     let out;
     if (magic === "PAR1") out = await parquet(u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength));
     else if (magic === "$FL2" || magic === "$FL3") out = await sav(u8, notes);
-    else if (e === "dta" || String.fromCharCode(...u8.subarray(0, 11)) === "<stata_dta>") out = dta(u8, notes);
+    else if (e === "dta" || String.fromCharCode(...u8.subarray(0, 11)) === "<stata_dta>") {
+      try { out = dta(u8, notes); }
+      catch (err) {                                                          // an older Stata format (Stata 7 and before): pandas in the file worker reads it
+        if (typeof Formats === "undefined" || !/not supported|does not look like/.test(err.message)) throw err;
+        const r = await Formats.read(new File([u8], name), opt, u8); return Object.assign({ labels: {}, notes: [] }, r, { name: file.name || name });
+      }
+    }
     else if (SHEETS.has(e) || ole || (zip && !NOT_YET[e])) out = await sheet(u8, opt, notes);
     else if (NOT_YET[e]) throw new Error(`${NOT_YET[e][0].toUpperCase() + NOT_YET[e].slice(1)} cannot be read here yet. Export the table as CSV, Excel, Parquet, SPSS or Stata and open that instead.`);
     else if (e === "jsonl" || e === "ndjson") out = Object.assign(lines(decode(u8, notes), notes), { format: "JSON Lines" });

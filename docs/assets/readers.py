@@ -1626,6 +1626,14 @@ def read_any(path, name, choice=None):
     if ext == "avro": return r_avro(path, choice, notes)
     if ext == "xpt" or head.startswith(b"HEADER RECORD*******LIB"):
         return r_xport(path, choice, notes)
+    if ext == "dta":                                    # Stata formats the page's own reader does not take (Stata 7 and older: 104 to 112)
+        import pandas as pd
+        with pd.io.stata.StataReader(path) as rd:
+            df = rd.read(convert_categoricals=True)
+            labels = {k: v for k, v in rd.variable_labels().items() if v}
+        if labels:
+            notes.append("Variable labels: " + "; ".join(f"{k}: {v}" for k, v in list(labels.items())[:40]) + ".")
+        return _multi(f"Stata (old format {head[0]})", {"": df}, choice, notes)
     if ext == "sas7bdat":
         import pandas as pd
         return _multi("SAS data", {"": pd.read_sas(path, format="sas7bdat", encoding="latin-1")}, choice, notes)

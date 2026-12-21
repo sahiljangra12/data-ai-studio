@@ -110,6 +110,31 @@ with sync_playwright() as pw:
     check("two named groups and an abbreviated column (tooth length is len): a t-test on len", "len" in a and "Welch" in a and "dose" not in a.split(".")[0], a[:300])
     a = ask(p, "Does len differ across dose levels? Use ANOVA.")
     check("a measure across a small numeric code column (len by dose)", "len by dose" in a and "ANOVA" in a, a[:300])
+    a = ask(p, "What is the GDP growth rate of each country?")
+    check("a measure no column holds ('GDP growth rate of each country') is declined, with the columns", "no column for" in a, a[:200])
+    a = ask(p, "what is standard deviation")
+    check("a general question is not mistaken for a missing column", "no column" not in a, a[:200])
+    c.close()
+
+    # a government table printed in a PDF: a figure by row and column, a year it does not cover, a forecast it does not make
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+    pdf = os.path.join(tmp, "growth.pdf"); cv = canvas.Canvas(pdf, pagesize=A4); y0 = 800
+    cv.drawString(40, y0, "TABLE 4: STATE-WISE DECADAL GROWTH RATE OF POPULATION (Per cent)")
+    cv.drawString(40, y0 - 30, "States 1981-1991 1991-2001 2001-2011")
+    for k, (st, v) in enumerate([("Kerala", "14.32 9.43 4.86"), ("Nagaland", "56.08 64.53 -0.47"), ("Goa", "16.08 15.21 8.17")]):
+        cv.drawString(40, y0 - 60 - 20 * k, f"{st} {v}")
+    cv.save()
+    c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+    opn(p, pdf)
+    a = ask(p, "What was Kerala's growth rate in 2001-2011?")
+    check("a figure from a table in a PDF, by row and column heading", "4.86" in a and "Kerala" in a, a[:200])
+    a = ask(p, "What was the growth rate in 2011-2021?")
+    check("a period the document never mentions is declined", "does not mention 2011-2021" in a, a[:200])
+    a = ask(p, "What will the growth be next year?")
+    check("a forecast the document does not make is declined", "no forecast" in a, a[:200])
+    a = ask(p, "How much will Goa grow?")
+    check("'will' alone is not a forecast question", "no forecast" not in a, a[:200])
     c.close()
     b.close()
 print(f"{sum(res)} of {len(res)} bank-fix checks passed")

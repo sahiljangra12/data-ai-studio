@@ -869,7 +869,7 @@ const FileChat = (() => {
   function unknownColumn(q) {
     if (!T || !T.cols || !T.cols.length || T.fromDoc) return null;                 // a table read from a document has rough headers: leave it to the document reader
     const m = /\b(?:average|mean|median|total|sum|max(?:imum)?|min(?:imum)?|highest|lowest|standard deviation|variance|distribution|histogram|range)\s+(?:of\s+)?(?:the\s+|all\s+)?(?:column\s+|variable\s+)?["'`“]?([\p{L}_][\p{L}\p{N}_.\- ]{1,40}?)["'`”]?\s*(?:\b(?:by|per|for|in|over|across|between|and|vs|versus|among|from|on|of|at)\b|[?.!,]|$)/iu.exec(q);
-    if (!m) return null;
+    if (!m) return unknownPhrase(q);
     const phrase = m[1].trim().replace(/\s+/g, " "), ws = phrase.toLowerCase().split(/[\s.\-]+/).filter(Boolean);
     if (!ws.length || ws.every(w => GENERIC.test(w) || STOP.has(w)) || STOP.has(ws[0])) return null;   // "total for Kerala" names a row, not a column
     if (mentioned(phrase).length || mentioned(q).length || valuesIn(phrase).size) return null;
@@ -878,6 +878,52 @@ const FileChat = (() => {
     const near = close && close.d <= Math.max(1, Math.floor(key.length / 4)) ? close.c.name : null;
     const list = T.cols.slice(0, 25).map(c => c.name).join(", ") + (T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : "");
     return { text: `There is no column called **${phrase}** in ${T.name || "this table"}, so I can't give that figure without guessing.${near ? ` Did you mean **${near}**?` : ""}\n\nThe columns are: ${list}.`, next: near ? [q.replace(m[1], near)] : [] };
+  }
+  /* "What is the GDP growth rate of each country?" in a table with GDP but no growth: a measure made of words that no
+     column holds. Statistic words (rate, share, average) are left out of the test; they are worked out, not stored. */
+  const STATWORDS = new Set(["rate", "rates", "share", "percent", "percentage", "proportion", "average", "mean", "total", "sum", "median", "number", "count", "level", "value", "values", "amount", "figure", "ratio", "score"]);
+  function unknownPhrase(q) {
+    if (/\b(correlat|relationship|related|differ|trend|regress|distribution|forecast|predict|summar|overview|missing|wrong|meaning|mean\b|define|definition|p-value|significan)/i.test(q)) return null;
+    const m = /\bwhat (?:is|are|was|were) (?:the )?([\p{L}][\p{L}\p{N}_ \-]{2,40}?)\s+((?:of|for|per|in|by|among|across|at|on)\b.*?)[?.!]?\s*$/iu.exec(q);
+    if (!m) return null;
+    const tail = m[2].toLowerCase();                                    // it must be about this table: "of each country", "per track", "in this study", or a column or value named
+    if (!/\b(each|every|per|all)\b|\bin this (study|data|dataset|file|table|survey|sample)\b/.test(tail) && !mentioned(m[2]).length && !seriesValues(m[2], null)) return null;
+    const W = words(m[1]).filter(w => !STATWORDS.has(w));
+    if (!W.length || W.every(w => GENERIC.test(w))) return null;
+    const colWords = c => (c.name.replace(/([a-z])([A-Z])/g, "$1 $2") + " " + (c.label || "")).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(x => x.length > 1).map(stem);
+    const covered = c => { const cw = colWords(c); return W.filter(w => cw.some(x => x === w || (x.length >= 3 && w.startsWith(x)) || (w.length >= 3 && x.startsWith(w)))).length; };
+    const best = Math.max(0, ...T.cols.map(covered));
+    if (best * 2 > W.length || (W.length === 1 && best === 1)) return null;          // a column holds most of what was asked for
+    if (valuesIn(m[1]).size || seriesValues(m[1], null)) return null;
+    const list = T.cols.slice(0, 25).map(c => c.name).join(", ") + (T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : "");
+    return { text: `This table has no column for **${m[1].trim()}**, so I can't give that without guessing. The columns are: ${list}.` };
+  }
+  /* A figure from a table printed in a document: the row named in the question ("Kerala"), and the column named by a
+     heading in it ("2001-2011", "Non-Plan total") or, for "total", the last figure in the row. */
+  function docLookup(doc, q) {
+    if (!/\b(what|how much|how many|value|total|rate|growth|percent|share|figure|amount)\b/i.test(q)) return null;
+    const nq = " " + q.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ", NUMRE = /(?<![\w.])-?\d[\d,]*(?:\.\d+)?(?![\w.])|(?<![\w])-(?![\w\d])/g;
+    let best = null;
+    doc.pages.forEach((pg, pi) => { const text = typeof pg === "string" ? pg : (pg && pg.text) || "", lines = text.split(/\n/);
+      lines.forEach((line, li) => { const m = /^\s*(?:\d{1,3}\.?\s+)?([A-Za-z][A-Za-z&.,'()\- ]{2,80}?)[\s.]*((?:-?\d[\d,]*(?:\.\d+)?|-)(?:\s+(?:-?\d[\d,]*(?:\.\d+)?|-|\.\.\.|\d+-\d+))*)\s*$/.exec(line); if (!m) return;
+        const label = m[1].trim().replace(/\s+/g, " "), key = " " + label.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " "; if (key.trim().length < 4 || !nq.includes(key)) return;
+        if (!best || key.length > best.key.length) best = { label, key, nums: m[2].trim().split(/\s+/), page: pi + 1, lines, li }; }); });
+    if (!best) return null;
+    const vals = best.nums, heads = best.lines.slice(0, best.li).reverse();
+    let idx = -1, col = "";
+    const range = /\b((?:19|20)\d\d\s*[-–]\s*(?:19|20)?\d\d)\b/.exec(q);
+    if (range) { const r0 = range[1].replace(/\s/g, ""); for (const h of heads) { const toks = h.match(/\b(?:19|20)\d\d\s*[-–]\s*(?:19|20)?\d\d\b/g); if (toks && toks.length >= 2) { const k = toks.map(t => t.replace(/\s/g, "")).indexOf(r0); if (k >= 0) { idx = k + (vals.length - toks.length); col = r0; } break; } } }
+    if (idx < 0 && /\btotal\b/i.test(q)) {
+      const head = heads.find(h => (h.match(/\btotal\b/gi) || []).length >= 1 && !/\d{3}/.test(h)), all = head ? [...head.matchAll(/\b([A-Za-z]+)\b/g)].map(x => x[1].toLowerCase()) : [];
+      const f = all.findIndex((w, i) => all.indexOf(w, i + 1) > i), tots = f >= 0 ? all.slice(f) : all;   // the headings over the figures start at the first one that repeats (Revenue Capital Total Revenue Capital Total)
+      const occ = tots.map((w, i) => (w === "total" ? i : -1)).filter(i => i >= 0);
+      if (occ.length >= 2 && occ[occ.length - 1] < vals.length) { const sup = heads.find(h => /\bnon[- ]?plan\b/i.test(h) && /\bplan\b/i.test(h.replace(/non[- ]?plan/ig, ""))); idx = /\bnon[- ]?plan\b/i.test(q) || !sup ? occ[occ.length - 1] : /\bplan\b/i.test(q) ? occ[0] : occ[occ.length - 1]; col = /\bnon[- ]?plan\b/i.test(q) ? "Non-Plan total" : /\bplan\b/i.test(q) ? "Plan total" : "Total"; }
+      else { idx = vals.length - 1; col = "the last column (Total)"; }
+    }
+    if (idx < 0 && vals.length === 1) idx = 0;
+    if (idx < 0 || idx >= vals.length) return null;
+    const v = vals[idx]; if (!/\d/.test(v)) return { text: `The table on page ${best.page} of ${doc.name} gives no figure for **${best.label}**${col ? ` in ${col}` : ""} (it shows "${v}").` };
+    return { text: `**${best.label}**${col ? `, ${col}` : ""}: **${v}**. From the table on page ${best.page} of ${doc.name}; the whole row reads ${vals.join(", ")}.` };
   }
   /* "Does X cause Y?" The table can show how strongly they go together; it cannot show cause, and the answer says why. */
   function causalAnswer(q, box) {
@@ -2254,6 +2300,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const saveQ = /\b(save|export|download|give me)\b.*\b(excel|xlsx|csv|spreadsheet|stata|dta|json|ods)\b|^(?:as |to )?(excel|csv)\??$/i.exec(question);
       if (!res && saveQ && !DATA_AI_URL && S.kind === "table" && T) { const k = /csv/i.test(question) ? "csv" : /stata|dta/i.test(question) ? "dta" : /json/i.test(question) ? "json" : /ods/i.test(question) ? "ods" : "xlsx";
         await exportAs(k); res = { text: `Saved **${T.name}** as ${{ xlsx: "an Excel workbook", csv: "a CSV file", dta: "a Stata file", json: "JSON", ods: "an OpenDocument sheet" }[k]} (${T.n.toLocaleString("en-US")} rows). It is in your downloads.`, next: [] }; how = "builtin"; }
+      { const D = S.kind === "document" ? S.doc : S.kind === "table" && S.fromDoc && T && T.fromDoc === S.fromDoc.name ? S.fromDoc : null;   // a figure from a table printed in the document, by row and column
+        if (!res && D && D.pages && !S.research) { try { const t = docLookup(D, question); if (t) { res = t; how = "builtin"; } } catch (e) { console.warn("document lookup", e); } } }
       /* a question about the numbers of a table that came from a document: answered from that table */
       if (!res && !DATA_AI_URL && S.kind === "table" && S.fromDoc && T && T.fromDoc === S.fromDoc.name && S.fromDocTable) {
         if (/\b(make|turn|put|show)\b.*\btable\b|\btable of\b|\bas a table\b/i.test(question)) { res = { text: `The table from ${S.fromDoc.name} is open: ${T.n} rows (${T.cols.map(c => c.name).join(", ")}). See it under **Rows** or **Sheet**, or save it as Excel.`, next: ["Save the table as Excel"] }; how = "builtin"; }
@@ -2324,6 +2372,13 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
       /* a document in the published studio: fixed-form facts from the text; anything else goes to the cloud AI with the
          document's text (the whole of a short one, the opening and the matching passages of a long one), when cloud use is on */
+      if (!res && S.kind === "document" && S.doc && !S.research) {      // a year, or a future time, the document never covers: say so instead of quoting passages
+        const all = S.doc.pages.map(p => typeof p === "string" ? p : (p && p.text) || "").join(" "), yrs = [...question.matchAll(/\b((?:19|20)\d\d)(?:\s*[-–]\s*(\d{2,4}))?\b/g)];
+        const flat = all.replace(/\s*[-–]\s*/g, "-"), missing = yrs.filter(y => y[2] ? !flat.includes(y[1] + "-" + y[2]) : !all.includes(y[1]));   // a range must appear as a range
+        const found = [...new Set((all.match(/\b(?:19|20)\d\d(?:\s*[-–]\s*\d{2,4})?\b/g) || []).map(x => x.replace(/\s/g, "")))].slice(0, 6);
+        if (yrs.length && missing.length === yrs.length) { res = { text: `${S.doc.name} does not mention ${missing.map(y => y[0]).join(" or ")}, so it has no figure for ${missing.length > 1 ? "those years" : "that year"}.${found.length ? ` The years it does cover: ${found.join(", ")}.` : ""}` }; how = "builtin"; }
+        else if (/\b(next (?:week|month|year|season|quarter)|forecast\w*|predict\w*|projection|going to be|tomorrow|in (?:the )?future)\b/i.test(question) && !/\b(forecast|projection|outlook|expected)\b/i.test(all)) { res = { text: `${S.doc.name} reports what was measured; it holds no forecast, so I can't say what will happen. I can summarise what it does report.` }; how = "builtin"; }
+      }
       if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research) { const t = statedTotal(S.doc, question); if (t) { res = t; how = "builtin"; } }
       if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research && DOC_DATA.test(question)) {
         let tb = null; try { tb = StudioContext.docTable(S.doc.pages); } catch (e) { tb = null; }

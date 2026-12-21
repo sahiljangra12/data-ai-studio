@@ -62,7 +62,7 @@ def opened(p, path):
     t = time.time()
     p.set_input_files("#file", str(path))
     try:
-        p.wait_for_function("() => document.querySelectorAll('#fc-thread .msg.ai').length >= 1 || (document.querySelector('#status') && !document.querySelector('#status').hidden && /could not|not supported|cannot|empty|no text|no rows/i.test(document.querySelector('#status').textContent))", timeout=180000)
+        p.wait_for_function("() => document.querySelectorAll('#fc-thread .msg.ai').length >= 1 || (document.querySelector('#status') && !document.querySelector('#status').hidden && /could not|not supported|cannot|can't|can read|not look like|export|empty|no text|no rows/i.test(document.querySelector('#status').textContent))", timeout=180000)
     except Exception:
         return {"error": "file never opened (180 s)", "secs": round(time.time() - t, 1)}
     p.wait_for_timeout(1500)

@@ -1,13 +1,13 @@
 # Data AI Studio bank scorecard
 
-Overall: **266 of 529 answers pass (50.3%)**
+Overall: **269 of 529 answers pass (50.9%)**
 
 
 ## By mode and device
 
 | | pass | of | % |
 |---|---:|---:|---:|
-| device / desktop | 266 | 529 | 50.3 |
+| device / desktop | 269 | 529 | 50.9 |
 
 ## By question kind
 
@@ -19,7 +19,7 @@ Overall: **266 of 529 answers pass (50.3%)**
 | persona | 2 | 12 | 16.7 |
 | quality | 32 | 45 | 71.1 |
 | rank | 40 | 51 | 78.4 |
-| regression | 21 | 30 | 70.0 |
+| regression | 24 | 30 | 80.0 |
 | summary | 43 | 62 | 69.4 |
 | test | 25 | 43 | 58.1 |
 | trap | 0 | 82 | 0.0 |
@@ -29,7 +29,7 @@ Overall: **266 of 529 answers pass (50.3%)**
 
 | | pass | of | % |
 |---|---:|---:|---:|
-| csv | 181 | 360 | 50.3 |
+| csv | 183 | 360 | 50.8 |
 | dta | 19 | 36 | 52.8 |
 | geojson | 2 | 10 | 20.0 |
 | jpg | 1 | 1 | 100.0 |
@@ -41,13 +41,13 @@ Overall: **266 of 529 answers pass (50.3%)**
 | sav | 12 | 17 | 70.6 |
 | sql | 0 | 3 | 0.0 |
 | sqlite | 0 | 6 | 0.0 |
-| xlsx | 16 | 31 | 51.6 |
+| xlsx | 17 | 31 | 54.8 |
 
 ## By persona
 
 | | pass | of | % |
 |---|---:|---:|---:|
-| - | 264 | 517 | 51.1 |
+| - | 267 | 517 | 51.6 |
 | professional | 1 | 4 | 25.0 |
 | researcher | 1 | 4 | 25.0 |
 | student | 0 | 4 | 0.0 |
@@ -61,7 +61,7 @@ Overall: **266 of 529 answers pass (50.3%)**
 | clarity | 508 | 523 | 97.1 |
 | content | 140 | 178 | 78.7 |
 | method | 18 | 26 | 69.2 |
-| numbers | 140 | 256 | 54.7 |
+| numbers | 143 | 256 | 55.9 |
 | refusal | 1 | 88 | 1.1 |
 | uncertainty | 64 | 84 | 76.2 |
 
@@ -148,4 +148,4 @@ Overall: **266 of 529 answers pass (50.3%)**
   got: 'GrPoint by Opp (means: Carroll 127.1 (n = 15), Monmouth 123.3 (n = 18), Illinois College 117.3 (n = 20), St. Norbert 110 (n = 14), Beloit 117.4 (n = 16), Lawrence 108.1 (n = 13), Ripon 108 (n = 16), Knox 98.11 (n = 18), Lake Forest 101.5 (n = 17)). One-way ANOVA: F = 4.962, p = NaN, η² = 0.2234. Kru'  
   failed: numbers, clarity
 
-score 50.3% (floor 0%)
+score 50.9% (floor 0%)

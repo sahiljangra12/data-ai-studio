@@ -88,7 +88,7 @@ const Overview = (() => {
       if (c.p.caseClash) warn.push(["info", `${c.name} has ${plural(c.p.caseClash, "label")} written in different letter cases (e.g. "North" and "north").`]);
       for (const note of c.notes || []) warn.push(["info", `${c.name}: ${note}`]);
     }
-    if (dup.count) warn.unshift(["warn", `${plural(dup.count, "row")} exactly repeat${dup.count === 1 ? "s" : ""} an earlier row${dup.checked < t.n ? ` (in the first ${dup.checked.toLocaleString("en-US")} rows)` : ""}.`]);
+    if (dup.count) warn.unshift(["warn", `${plural(dup.count, "row")} ${dup.count === 1 ? "is a duplicate: it exactly repeats" : "are duplicates: they exactly repeat"} an earlier row${dup.checked < t.n ? ` (in the first ${dup.checked.toLocaleString("en-US")} rows)` : ""}.`]);
     const time = t.cols.filter(c => (c.kind === "date" || (c.kind === "num" && c.p.yearLike)) && c.p.n).map(c => ({ name: c.name, from: c.kind === "date" ? dt(c.p.min) : String(c.p.min), to: c.kind === "date" ? dt(c.p.max) : String(c.p.max), steps: c.p.unique }));
     const ids = t.cols.filter(c => c.p.n && (c.p.idLike || /^Identifier/.test(semantic(c)))).map(c => c.name);
     return { cells, miss, dup, warn, time, ids, links: links(t) };

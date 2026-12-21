@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     first = p.eval_on_selector("#fc-thread .ov-table tbody tr td", "td => td.textContent.trim()")
     check("dictionary: sorting by Missing puts the emptiest first", first == "health_score", first)
     text = p.inner_text("#fc-thread .ov")
-    check("quality: the 30% gap, the repeats and the far value are flagged", "health_score is missing in 30%" in text and "2 rows exactly repeat" in text and "income has 1 value far outside" in text, text[:600])
+    check("quality: the 30% gap, the repeats and the far value are flagged", "health_score is missing in 30%" in text and "2 rows are duplicates" in text and "income has 1 value far outside" in text, text[:600])
     check("structure: year coverage and the age–income link are reported", "year covers 2015 to 2023" in text and "age and income move together" in text and "Possible identifier: person_id" in text and "not a cause" in text, [l for l in text.splitlines() if "cover" in l or "move" in l or "identifier" in l])
     recs = p.eval_on_selector_all("#fc-thread .ov-rec b", "xs => xs.map(x => x.textContent)")
     check("recommendations: fit the columns", "Regression" in recs and "Correlation" in recs and any("ANOVA" in r for r in recs), recs)

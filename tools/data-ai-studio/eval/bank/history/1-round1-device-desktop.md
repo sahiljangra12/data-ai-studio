@@ -1,13 +1,13 @@
 # Data AI Studio bank scorecard
 
-Overall: **399 of 529 answers pass (75.4%)**
+Overall: **402 of 529 answers pass (76.0%)**
 
 
 ## By mode and device
 
 | | pass | of | % |
 |---|---:|---:|---:|
-| device / desktop | 399 | 529 | 75.4 |
+| device / desktop | 402 | 529 | 76.0 |
 
 ## By question kind
 
@@ -19,7 +19,7 @@ Overall: **399 of 529 answers pass (75.4%)**
 | persona | 3 | 12 | 25.0 |
 | quality | 32 | 45 | 71.1 |
 | rank | 40 | 51 | 78.4 |
-| regression | 25 | 30 | 83.3 |
+| regression | 28 | 30 | 93.3 |
 | summary | 45 | 62 | 72.6 |
 | test | 32 | 43 | 74.4 |
 | trap | 66 | 82 | 80.5 |
@@ -29,7 +29,7 @@ Overall: **399 of 529 answers pass (75.4%)**
 
 | | pass | of | % |
 |---|---:|---:|---:|
-| csv | 281 | 360 | 78.1 |
+| csv | 283 | 360 | 78.6 |
 | dta | 28 | 36 | 77.8 |
 | geojson | 3 | 10 | 30.0 |
 | jpg | 1 | 1 | 100.0 |
@@ -41,13 +41,13 @@ Overall: **399 of 529 answers pass (75.4%)**
 | sav | 14 | 17 | 82.4 |
 | sql | 1 | 3 | 33.3 |
 | sqlite | 5 | 6 | 83.3 |
-| xlsx | 22 | 31 | 71.0 |
+| xlsx | 23 | 31 | 74.2 |
 
 ## By persona
 
 | | pass | of | % |
 |---|---:|---:|---:|
-| - | 396 | 517 | 76.6 |
+| - | 399 | 517 | 77.2 |
 | professional | 1 | 4 | 25.0 |
 | researcher | 1 | 4 | 25.0 |
 | student | 1 | 4 | 25.0 |
@@ -61,7 +61,7 @@ Overall: **399 of 529 answers pass (75.4%)**
 | clarity | 515 | 523 | 98.5 |
 | content | 146 | 178 | 82.0 |
 | method | 19 | 26 | 73.1 |
-| numbers | 202 | 256 | 78.9 |
+| numbers | 205 | 256 | 80.1 |
 | refusal | 67 | 88 | 76.1 |
 | uncertainty | 69 | 84 | 82.1 |
 
@@ -148,4 +148,4 @@ Overall: **399 of 529 answers pass (75.4%)**
   got: 'affairs: 601 values from 0 to 12, middle value 0, average 1.456.  By "people", did you mean the column children? Yes, remember that No'  
   failed: numbers
 
-score 75.4% (floor 0%)
+score 76.0% (floor 0%)

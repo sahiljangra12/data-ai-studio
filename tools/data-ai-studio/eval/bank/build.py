@@ -528,7 +528,8 @@ def build_all():
     d = load("hoops")
     common("hoops", d, "GrPoint")
     ask("hoops", "summary", "Average GrPoint at home vs away (Home)", nums=list(d.groupby("Home").GrPoint.mean().values), tol=0.005)
-    ask("hoops", "rank", "How many games did Grinnell win (WinLoss)?", nums=[int(d.WinLoss.sum())], tol=0)
+    # WinLoss is coded 1 for a win and -1 for a loss (value_counts: {1: 77, -1: 70}), so wins are the count of 1s, not the sum
+    ask("hoops", "rank", "How many games did Grinnell win (WinLoss)?", nums=[int((d.WinLoss == 1).sum())], tol=0)
 
     # economics: monthly time series ---------------------------------------------
     d = load("economics")

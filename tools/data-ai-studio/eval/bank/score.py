@@ -12,6 +12,7 @@ wording is graded blind. Each answer gets up to six checks (only the ones that a
   refusal      a question the data cannot answer is declined plainly; a causal question gets "correlation is not cause"
   clarity      a real sentence, no raw error, no broken value, not a wall of text (under 220 words; under 120 for Professional)
   chart        a chart is drawn when one is asked for, labelled with the asked-for columns
+  (and on a phone, the page must not scroll sideways)
 
 An answer passes when every check that applies passes. Scores are the share of answers that pass.
 """
@@ -62,6 +63,8 @@ def has_num(found, v, tol):
                 return True
             if err <= unit / 2 + 1e-12 and unit / 2 <= max(0.02 * abs(v), 1e-9):   # a rounded figure counts if it was rounded to a sensible precision
                 return True
+            if abs(v) < 0.05 and unit <= 0.001 and err <= unit / 2 + 1e-12:          # a small figure (R² of 0.0025) written to three decimals
+                return True
     return False
 
 
@@ -97,7 +100,7 @@ METHODS = {"t-test": r"t-?\s?test|welch|student'?s t", "welch": r"welch", "t tes
            "fixed": r"fixed[- ]effect|within|absorb", "cluster": r"cluster", "F": r"\bF\s*[=(]"}
 
 
-def grade(q, a):
+def grade(q, a, device="desktop"):
     e = q["expected"]
     for k in ("prose", "full", "tables", "chart_text"):
         if a.get(k):
@@ -138,6 +141,8 @@ def grade(q, a):
         checks["chart"] = a.get("charts", 0) > 0 and all(c.lower() in ct or c.lower() in low for c in e.get("chart_cols", []))
     if a.get("console_errors"):
         checks["no_page_error"] = False
+    if device == "phone" and a.get("wide"):
+        checks["layout"] = False                         # on a phone the page must not scroll sideways
     return {"pass": all(checks.values()), "checks": checks, "why": ", ".join(k for k, v in checks.items() if not v)}
 
 
@@ -149,7 +154,7 @@ def load_runs(paths):
             q = BANK.get(a["id"])
             if not q:
                 continue
-            g = grade(q, a)
+            g = grade(q, a, r.get("device", "desktop"))
             runs.append({"mode": r["mode"], "device": r["device"], "q": q, "a": a, **g})
     return runs
 

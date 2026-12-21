@@ -1,6 +1,6 @@
 {
- "overall": 50.3,
- "passed": 266,
+ "overall": 50.9,
+ "passed": 269,
  "answers": 529,
  "by_kind": {
   "chart": 60.0,
@@ -9,14 +9,14 @@
   "persona": 16.7,
   "quality": 71.1,
   "rank": 78.4,
-  "regression": 70.0,
+  "regression": 80.0,
   "summary": 69.4,
   "test": 58.1,
   "trap": 0.0,
   "trend": 7.1
  },
  "by_type": {
-  "csv": 50.3,
+  "csv": 50.8,
   "dta": 52.8,
   "geojson": 20.0,
   "jpg": 100.0,
@@ -28,10 +28,10 @@
   "sav": 70.6,
   "sql": 0.0,
   "sqlite": 0.0,
-  "xlsx": 51.6
+  "xlsx": 54.8
  },
  "by_mode": {
-  "device/desktop": 50.3
+  "device/desktop": 50.9
  },
  "passing_ids": [
   "device/desktop/affairs-02",
@@ -132,6 +132,7 @@
   "device/desktop/fatalities_xlsx-10",
   "device/desktop/fatalities_xlsx-12",
   "device/desktop/fatalities_xlsx-13",
+  "device/desktop/fatalities_xlsx-14",
   "device/desktop/grunfeld-02",
   "device/desktop/grunfeld-03",
   "device/desktop/grunfeld-07",
@@ -240,6 +241,7 @@
   "device/desktop/spotify_tsv_semicolon-09",
   "device/desktop/spotify_tsv_semicolon-10",
   "device/desktop/spotify_tsv_semicolon-11",
+  "device/desktop/spotify_tsv_semicolon-12",
   "device/desktop/spss_umlauts-01",
   "device/desktop/spss_umlauts-02",
   "device/desktop/stata_types-01",
@@ -288,6 +290,7 @@
   "device/desktop/wages1-09",
   "device/desktop/wages1-11",
   "device/desktop/wages1-12",
+  "device/desktop/wages1-13",
   "device/desktop/warpbreaks-02",
   "device/desktop/warpbreaks-03",
   "device/desktop/warpbreaks-05",

@@ -116,6 +116,24 @@ with sync_playwright() as pw:
     check("a general question is not mistaken for a missing column", "no column" not in a, a[:200])
     c.close()
 
+    # pay questions in plain words, a top row named by its label, a capped maximum
+    pay = os.path.join(tmp, "pay.csv")
+    with open(pay, "w") as f:
+        f.write("name,sex,educ,wage,cap\n" + "".join(f"p{i},{'Female' if i % 2 else 'Male'},{10 + i % 8},{8 + (i % 8) * 1.5 - (1.2 if i % 2 else 0) + (i % 3) * 0.1:.2f},{min(50, 20 + i)}\n" for i in range(80)))
+    c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+    opn(p, pay)
+    a = ask(p, "Is there a gender pay gap here?")
+    check("'gender pay gap': wage by sex with a test, and why a raw gap is not proof", "gap" in a and "Welch" in a and "does not show" in a, a[:300])
+    a = ask(p, "Does education pay off in this data?")
+    check("'does education pay off': wage against educ, with an interval and the caveat", "educ" in a and "95% CI" in a and "not proof" in a, a[:300])
+    a = ask(p, "Which person has the highest wage?")
+    check("'which person has the highest wage' names the row, not a grouping", a.startswith("p") or "has the highest wage" in a, a[:200])
+    a = ask(p, "What is the highest cap and how many rows have it?")
+    check("the highest value and how many rows share it (capped data)", "50" in a and "rows have it" in a, a[:200])
+    a = ask(p, "Correlation between educ and wage")
+    check("a correlation answer gives its 95% interval", "95% CI" in a, a[:200])
+    c.close()
+
     # a government table printed in a PDF: a figure by row and column, a year it does not cover, a forecast it does not make
     from reportlab.lib.pagesizes import A4
     from reportlab.pdfgen import canvas

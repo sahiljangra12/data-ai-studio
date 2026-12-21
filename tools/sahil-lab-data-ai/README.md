@@ -60,7 +60,7 @@ The code is all here; three free accounts connect it. Nothing is paid.
 
 1. **Kaggle** (free GPU). Sign up at kaggle.com and **verify your phone number** (Kaggle only allows GPU and internet for verified accounts).
    Then *Settings → API → Create New Token*. It downloads `kaggle.json` with your `username` and `key`.
-2. **Hugging Face** (where the model is published). Sign up at huggingface.co, then *Settings → Access Tokens → New token*, type **Write**.
+2. **Hugging Face** (where the model is published). Sign up at huggingface.co, then *Settings → Access Tokens → New token*, select fine-grained write access to the three configured model repositories.
 3. **GitHub**: in this repository, *Settings → Secrets and variables → Actions → New repository secret*, add three secrets:
    - `KAGGLE_USERNAME`: the username from `kaggle.json`
    - `KAGGLE_KEY`: the key from `kaggle.json`
@@ -75,7 +75,7 @@ Kaggle may refuse to run notebooks for a brand-new account for a while ("Your ac
 
 ## Training on Google Colab instead
 
-[Open colab_train.ipynb in Colab](https://colab.research.google.com/github/sahiljangra12/sahiljangra12.github.io/blob/main/tools/sahil-lab-data-ai/colab_train.ipynb).
+[Open colab_train.ipynb in Colab](https://colab.research.google.com/github/sahiljangra12/data-ai-studio/blob/main/tools/sahil-lab-data-ai/colab_train.ipynb).
 Choose *Runtime → Change runtime type → T4 GPU*, then *Runtime → Run all*, paste your Hugging Face write token when asked, and keep the tab
 open for about four hours. It runs the same job as Kaggle (`kaggle_job.py`), then `colab_finish.py` publishes the model if it graduated and
 leaves the results in `runs/<version>/` of the model's Hugging Face repository. The collector reads them from there and updates the scorecard.
@@ -112,3 +112,14 @@ python check_protocol.py                          # from the repository root; ne
 | `colab_train.ipynb`, `colab_finish.py` | The same training run on Google Colab, by hand |
 | `check_protocol.py` | The training protocol against the real studio, in a browser |
 | `results/` | The exams of the published versions (written by the collector) |
+
+
+### Verify training without publishing
+
+Run **Sahil Lab Data AI · train** with **check-all**. This uses one private Kaggle T4
+session (90-minute cap), in a separate notebook called Data AI Studio check.
+It attempts two optimizer steps per configured model and writes checks.json.
+Check the Kaggle output for each result. A successful dispatch alone only confirms submission.
+No test adapters are published. Full runs use Data AI Studio training and the existing
+collector. Grant the Studio token write access only to the three model repositories
+listed in config.json. The collector expects those repositories to exist.

@@ -23,7 +23,7 @@ from pathlib import Path
 
 MODEL_KEY = "1.5b"                                   # filled in by the workflow
 MODEL_KEY = os.environ.get("SL_MODEL", MODEL_KEY)    # on Colab the notebook sets these three
-REPO = "https://github.com/sahiljangra12/sahiljangra12.github.io"
+REPO = "https://github.com/sahiljangra12/data-ai-studio"
 OUT = Path(os.environ.get("SL_OUT", "/kaggle/working"))
 TMP = Path(os.environ.get("SL_TMP", "/kaggle/temp" if Path("/kaggle/temp").exists() else "/tmp/sl"))
 OUT.mkdir(parents=True, exist_ok=True)
@@ -64,6 +64,28 @@ try:
     # an old torchao preinstalled on Kaggle and Colab makes peft refuse to load; nothing here uses it
     subprocess.run(f"{sys.executable} -m pip uninstall --quiet -y torchao", shell=True)
     cfg = json.loads((here / "config.json").read_text())
+    if MODEL_KEY == "check-all":
+        import torch
+        if not torch.cuda.is_available():
+            raise RuntimeError("No Kaggle GPU available")
+        data = TMP / "check-data"
+        sh(f"{sys.executable} make_data.py --out {data} --train 128 --val 16 --test 0 --seed 20261221001", cwd=here)
+        checks = {}
+        for item in cfg["models"]:
+            key = item["key"]
+            step(f"checking {key}")
+            dest = TMP / f"check-{key}"
+            try:
+                sh(f"{sys.executable} train.py --model {key} --data {data} --out {dest} --check-only", cwd=here)
+                checks[key] = {"ok": True, **json.loads((dest / "check.json").read_text())}
+            except Exception as exc:
+                checks[key] = {"ok": False, "error": str(exc)[:500]}
+            finally:
+                shutil.rmtree(dest, ignore_errors=True)
+            (OUT / "checks.json").write_text(json.dumps(checks, indent=2))
+            print(json.dumps(checks), flush=True)
+        status["ok"] = all(result["ok"] for result in checks.values())
+        raise SystemExit(0 if status["ok"] else 1)
     m = next(x for x in cfg["models"] if x["key"] == MODEL_KEY)
 
     step("making data")
@@ -130,6 +152,8 @@ except Exception as e:                                              # the collec
     print("\nFAILED:", e, flush=True)
     if status.get("error_tail"):
         print("The last lines before it failed:\n" + "\n".join(status["error_tail"][-25:]), flush=True)
+    if MODEL_KEY == "check-all":
+        raise
 finally:
     adapter = TMP / "run" / "adapter"                               # training finished but a later step failed: keep the adapter
     if (adapter / "adapter_config.json").exists() and not (OUT / "adapter" / "adapter_config.json").exists():

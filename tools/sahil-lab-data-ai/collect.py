@@ -23,9 +23,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-CARD = ROOT / "docs" / "data-ai-studio" / "model" / "scorecard.json"
+CARD = ROOT / "docs" / "model" / "scorecard.json"
 RESULTS = HERE / "results"
-SLUG = "sahil-lab-data-ai-training"
+SLUG = "data-ai-studio-training"
 sys.path.insert(0, str(HERE))
 import scorecard  # noqa: E402
 
@@ -70,7 +70,7 @@ Passed: **{entry['exam']['accuracy']:.0%}** (the untrained base model: {'' if en
 
 {cfg['graduation']['explain']}
 
-Code and data generator: https://github.com/sahiljangra12/sahiljangra12.github.io/tree/main/tools/sahil-lab-data-ai
+Code and data generator: https://github.com/sahiljangra12/data-ai-studio/tree/main/tools/sahil-lab-data-ai
 """
 
 
@@ -79,7 +79,7 @@ def publish(m, entry, mlc: Path, cfg):
     api = HfApi(token=os.environ["HF_TOKEN"])
     user = api.whoami()["name"]
     repo = f"{user}/{m['hf_repo']}"
-    api.create_repo(repo, repo_type="model", exist_ok=True, private=False)
+    api.model_info(repo)  # Only publish to preconfigured model repositories.
     entry_for_card = dict(entry, model_url=f"https://huggingface.co/{repo}/resolve/{entry['version']}/")
     (mlc / "README.md").write_text(model_card(cfg, m, entry_for_card, user))
     api.upload_folder(repo_id=repo, folder_path=str(mlc), commit_message=f"{m['label']} {entry['version']}")
@@ -131,7 +131,7 @@ def save_progress(m, out: Path, run):
     from huggingface_hub import HfApi
     api = HfApi(token=os.environ["HF_TOKEN"])
     repo = f"{api.whoami()['name']}/{m['hf_repo']}"
-    api.create_repo(repo, repo_type="model", exist_ok=True, private=False)
+    api.model_info(repo)  # Only publish to preconfigured model repositories.
     learned = json.loads(log.read_text()).get("examples") or 0
     state = {"examples_total": int(run.get("examples_before", 0)) + int(learned), "runs": int(run.get("runs_before", 0)) + 1,
              "last_version": run.get("version")}

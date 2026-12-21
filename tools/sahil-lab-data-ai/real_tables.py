@@ -120,7 +120,7 @@ def read_in_studio(paths):
     import threading
     from functools import partial
     from playwright.sync_api import sync_playwright
-    site = HERE.parent.parent / "docs" / "data-ai-studio"
+    site = HERE.parent.parent / "docs"
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8779), partial(http.server.SimpleHTTPRequestHandler, directory=str(site)))
     srv.RequestHandlerClass.log_message = lambda *a: None
     threading.Thread(target=srv.serve_forever, daemon=True).start()

@@ -40,7 +40,7 @@ def main(out: Path):
         run["published"] = True
         print(f"Published: https://huggingface.co/{repo}/tree/{run['version']}")
     else:
-        api.create_repo(repo, repo_type="model", exist_ok=True, private=False)
+        api.model_info(repo)  # Only publish to preconfigured model repositories.
         print("No skill reached 90% yet, so the model is not published; the studio keeps using the hosted AI.")
     (out / "run.json").write_text(json.dumps(run, indent=1))
     if (out / "mlc" / "gguf.json").exists() and run["published"]:     # the collector reads where the GGUF copy is from here
@@ -50,7 +50,7 @@ def main(out: Path):
             api.upload_file(path_or_fileobj=str(out / f), path_in_repo=f"runs/{run['version']}/{f}", repo_id=repo,
                             commit_message=f"Exam results of {run['version']}")
     print("Results saved for the studio. GitHub's collector picks them up within three hours, or now if you run it:")
-    print("https://github.com/sahiljangra12/sahiljangra12.github.io/actions/workflows/sahil-lab-model-collect.yml")
+    print("https://github.com/sahiljangra12/data-ai-studio/actions/workflows/sahil-lab-model-collect.yml")
 
 
 if __name__ == "__main__":

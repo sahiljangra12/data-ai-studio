@@ -8,12 +8,12 @@ on:
       model:
         description: "Which model to train"
         type: choice
-        options: ["1.5b", "0.5b", "7b"]
+        options: ["1.5b", "0.5b", "7b", "check-all"]
         default: "1.5b"
   schedule:
     # Every day at 07:23 UTC. Until a 1.5B model is published, every day tries the 1.5B (Kaggle may refuse a new account
-    # for a while). After that: Sundays the 1.5B (about 4 hours of Kaggle's 30 free GPU hours a week), Wednesdays the 7B
-    # (about 7 hours), and other days nothing.
+    # for a while). After that: Sundays the 1.5B and Fridays the 0.5B,
+    # Wednesdays the 7B. Other days do not launch a new job.
     - cron: "23 7 * * *"
 permissions:
   contents: read
@@ -60,7 +60,14 @@ jobs:
             elif [ "$(date -u +%u)" = "5" ]; then MODEL=0.5b
             else echo "::notice::No training today."; exit 0; fi
           fi
-          kernel="$KAGGLE_USERNAME/sahil-lab-data-ai-training"
+          title="Data AI Studio training"
+          timeout=41400
+          kernel="$KAGGLE_USERNAME/data-ai-studio-training"
+          if [ "$MODEL" = "check-all" ]; then
+            title="Data AI Studio check"
+            timeout=5400
+            kernel="$KAGGLE_USERNAME/data-ai-studio-check"
+          fi
           state="$(kaggle kernels status "$kernel" 2>&1 || true)"
           echo "$state"
           if echo "$state" | grep -qiE "running|queued"; then
@@ -72,7 +79,7 @@ jobs:
           cat > /tmp/push/kernel-metadata.json <<EOF
           {
             "id": "$kernel",
-            "title": "Sahil Lab Data AI training",
+            "title": "$title",
             "code_file": "kaggle_job.py",
             "language": "python",
             "kernel_type": "script",
@@ -84,7 +91,7 @@ jobs:
             "competition_sources": []
           }
           EOF
-          out="$(kaggle kernels push -p /tmp/push --accelerator NvidiaTeslaT4 --timeout 41400 2>&1)" || code=$?; echo "$out"
+          out="$(kaggle kernels push -p /tmp/push --accelerator NvidiaTeslaT4 --timeout "$timeout" 2>&1)" || code=$?; echo "$out"
           if echo "$out" | grep -qi "too new"; then
             echo "::notice::Kaggle says the account is still too new to run notebooks. Tomorrow's run tries again by itself."
             exit 0
@@ -93,4 +100,4 @@ jobs:
             echo "::error::Kaggle did not start the run: $(echo "$out" | grep -i error | head -1)"
             exit 1
           fi
-          echo "::notice::Training of the $MODEL model started on Kaggle: https://www.kaggle.com/code/$kernel"
+          echo "::notice::Job for $MODEL submitted on Kaggle: https://www.kaggle.com/code/$kernel"

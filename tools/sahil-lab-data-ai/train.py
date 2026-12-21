@@ -124,10 +124,13 @@ def main():
     ap.add_argument("--model", default="1.5b")
     ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="runs/model")
+    ap.add_argument("--check-only", action="store_true", help="Verify training without merging or exporting weights")
     ap.add_argument("--max-steps", type=int, default=0, help="stop early (testing)")
     ap.add_argument("--resume-adapter", default="", help="an adapter from an earlier run: keep training it instead of starting new")
     ap.add_argument("--max-minutes", type=float, default=0, help="stop training after this long, and save what it learned")
     a = ap.parse_args()
+    if a.check_only:
+        a.max_steps = 2
     cfg, m = load_config(a.model)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -169,8 +172,8 @@ def main():
         if not enc:
             raise ValueError(f"No usable {split} examples within this model's context window")
         return enc
-    train = read("train", m["train_examples"])
-    val = read("val", 120 if m["key"] != "tiny" else 6)
+    train = read("train", 2 * m["batch_size"] * m["grad_accum"] if a.check_only else m["train_examples"])
+    val = read("val", 4 if a.check_only else 120 if m["key"] != "tiny" else 6)
     print(f"{len(train)} training conversations, {len(val)} for validation; "
           f"{sum(sum(1 for x in r['labels'] if x != -100) for r in train):,} trained tokens of {sum(len(r['input_ids']) for r in train):,}")
 
@@ -241,6 +244,16 @@ def main():
 
     # ---- merge the adapters into the base and save the whole model
     model.save_pretrained(out / "adapter")
+    if a.check_only:
+        if step != 2 or not math.isfinite(final_val):
+            raise RuntimeError(f"Training check failed: steps={step}, validation={final_val}")
+        from safetensors.torch import load_file
+        weights = load_file(str(out / "adapter" / "adapter_model.safetensors"))
+        if not all(torch.isfinite(v).all() for v in weights.values()) or not any(
+                "lora_B" in k and torch.count_nonzero(v) for k, v in weights.items()):
+            raise RuntimeError("No finite LoRA update")
+        (out / "check.json").write_text(json.dumps({"steps": step, "validation_loss": final_val}))
+        return
     if m["method"] == "qlora":                            # merge into a full-precision copy of the base, not the 4-bit one
         del model
         torch.cuda.empty_cache()

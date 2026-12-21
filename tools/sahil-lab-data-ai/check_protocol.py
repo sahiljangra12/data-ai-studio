@@ -28,7 +28,7 @@ from tables import DOMAINS, make_table  # noqa: E402
 import real_tables as R  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-SITE = os.path.join(ROOT, "docs", "data-ai-studio")
+SITE = os.path.join(ROOT, "docs")
 PORT = 8776
 fails = []
 

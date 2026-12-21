@@ -5,7 +5,7 @@ import os, json, tempfile
 from playwright.sync_api import sync_playwright
 from lib import BASE, make, check, res
 
-BIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data-ai-studio", "data", "sample-shop-sales.csv")
+BIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data", "sample-shop-sales.csv")
 tmp = tempfile.mkdtemp(); SMALL = os.path.join(tmp, "stalls.csv")
 open(SMALL, "w").write("stall,region,revenue\n" + "\n".join(f"Stall {i},{['North','South','East'][i % 3]},{100 + i * 13}" for i in range(24)) + "\n")
 DONE = "n => document.querySelectorAll('#fc-thread .msg.ai').length > n && !document.querySelector('#fc-thread .thinking') && document.querySelector('#fc-go').dataset.state === 'send'"

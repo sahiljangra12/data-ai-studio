@@ -5,7 +5,7 @@ import os, json, tempfile
 from playwright.sync_api import sync_playwright
 from lib import BASE, make, check, res
 
-CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data-ai-studio", "data", "sample-shop-sales.csv")
+CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data", "sample-shop-sales.csv")
 tmp = tempfile.mkdtemp(); PY = os.path.join(tmp, "analysis.py"); NB = os.path.join(tmp, "book.ipynb")
 open(PY, "w").write('import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv("sales.csv")\nprint(df.shape)\nby = df.groupby("region")["revenue"].sum().sort_values(ascending=False)\nprint(by)\nby.plot(kind="bar", title="Revenue by region")\nplt.tight_layout()\nplt.show()\n')
 json.dump({"cells": [{"cell_type": "markdown", "source": ["# Notes"]}, {"cell_type": "code", "source": ["%matplotlib inline\n", "import pandas as pd\n", "df = pd.read_csv('data/shop.csv')\n"]}, {"cell_type": "code", "source": ["df.groupby('channel')['units'].sum()"]}], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}, open(NB, "w"))

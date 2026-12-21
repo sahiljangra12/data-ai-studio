@@ -5,7 +5,7 @@ import os, json
 from playwright.sync_api import sync_playwright
 from lib import BASE, make, check, res
 
-CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data-ai-studio", "data", "sample-shop-sales.csv")
+CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data", "sample-shop-sales.csv")
 DONE = "n => document.querySelectorAll('#fc-thread .msg.ai').length > n && !document.querySelector('#fc-thread .thinking') && document.querySelector('#fc-go').dataset.state === 'send'"
 def ask(p, q):
     n = p.locator("#fc-thread .msg.ai").count(); p.fill("#fc-q", q); p.click("#fc-go"); p.wait_for_function(DONE, arg=n, timeout=90000)

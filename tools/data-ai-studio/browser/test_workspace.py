@@ -125,7 +125,7 @@ with sync_playwright() as pw:
     assert "table.csv" in page.inner_text("#fc-file")
     page.click("#side-open")
     page.click("#side-new")
-    page.set_input_files("#file", {"name": "Sample shop sales.csv", "mimeType": "text/csv", "buffer": open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data-ai-studio", "data", "sample-shop-sales.csv"), "rb").read()})
+    page.set_input_files("#file", {"name": "Sample shop sales.csv", "mimeType": "text/csv", "buffer": open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "data", "sample-shop-sales.csv"), "rb").read()})
     page.wait_for_function("() => T && T.n > 3000")
     page.get_by_text("View rows",exact=True).click()
     page.click("#rows-next")

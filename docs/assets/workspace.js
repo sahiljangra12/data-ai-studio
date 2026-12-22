@@ -6,7 +6,7 @@
   const split = document.querySelector('#split-view'), tabs = document.querySelector('#viewtabs');
   let paired = false, frame;
   const divider = document.querySelector("#divider"), main = pane.querySelector("main");
-  const key = "studio-split-width", initial = 45;
+  const key = "studio-results-width", initial = 40;
   let width = initial;
   try { const n = Number(localStorage.getItem(key)); if (n > 0 && n < 100) width = n; } catch {}
   function resize(percent, persist = false) {
@@ -30,8 +30,9 @@
   };
   divider.onpointermove = event => {
     if (!divider.hasPointerCapture(event.pointerId)) return;
-    resize(100 * (event.clientX - main.getBoundingClientRect().left - divider.offsetWidth / 2) /
-      (main.clientWidth - divider.offsetWidth));
+    const at = 100 * (event.clientX - main.getBoundingClientRect().left - divider.offsetWidth / 2) /
+      (main.clientWidth - divider.offsetWidth);
+    resize(root.classList.contains('wb') ? 100 - at : at);                // in the workbench the results are on the right
   };
   divider.onlostpointercapture = () => {
     main.classList.remove("resizing");
@@ -40,13 +41,16 @@
   divider.ondblclick = () => resize(initial, true);
   divider.onkeydown = e => {
     const n = Number(divider.getAttribute("aria-valuenow"));
-    const value = {ArrowLeft:n-3, ArrowRight:n+3, Home:0, End:100, Enter:initial}[e.key];
+    const step = root.classList.contains('wb') ? -3 : 3;
+    const value = {ArrowLeft:n-step, ArrowRight:n+step, Home:0, End:100, Enter:initial}[e.key];
     if (typeof value === "number") { e.preventDefault(); resize(value, true); }
   };
   function layout() {
     if (tabs.hidden) paired = false;
     const available = pane.clientWidth >= 750 && !tabs.hidden;
-    split.hidden = !available;
+    /* the workbench: on a wide screen with a file open, the data and the results are always side by side */
+    const wb = available && wide.matches; root.classList.toggle('wb', wb); if (wb) paired = true;
+    split.hidden = !available || wb;
     const active = available && paired;
     split.setAttribute('aria-pressed', String(active));
     root.classList.toggle('paired', active);

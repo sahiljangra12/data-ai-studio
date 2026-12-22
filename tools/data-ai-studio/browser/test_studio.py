@@ -148,7 +148,7 @@ with sync_playwright() as pw:
     p.wait_for_function("() => /AI on/.test(document.querySelector('#fc-state').textContent)", timeout=10000)
     t = fask(p, "turn the table into data"); txt = t.inner_text()
     check("image: a table in the picture becomes a real table, in the same conversation", "3 rows" in txt and p.evaluate("T && T.n") == 3 and p.inner_text("#fc-file") == "Receipt (from image)" and p.locator("#fc-thread .msg.user").count() == 3 and not p.evaluate("document.querySelector('#work').hidden"), txt[:160])
-    check("image: the made table carries a warning to check it", "read from an image by an AI" in p.inner_text("#worth"))
+    check("image: the made table carries a warning to check it", "read from an image by an AI" in p.evaluate("document.querySelector('#worth').textContent"))   # folded away on the workbench, so its whole text is read
     brain(p, "builtin"); t = fask(p, "total amount"); check("image: the new table answers like any other", "14.75" in t.inner_text(), t.inner_text()[:160])
     # ---- a code file opens as a document ----
     p.evaluate("document.querySelector('#side-new').click()"); p.wait_for_function("() => !(typeof T !== 'undefined' && T && T.cols)", timeout=10000)      # with a table open a script would run on it (test_script.py)
@@ -187,8 +187,8 @@ with sync_playwright() as pw:
     p.click("#side-open"); p.wait_for_function("() => getComputedStyle(document.querySelector('#side')).visibility === 'visible'", timeout=5000); check("shell: the sidebar opens again", p.locator("#side").is_visible())
     # ---- the app: two views, research without a file ----
     opn(p, CSV); brain(p, "builtin")
-    check("views: Chat and Explore tabs appear for a table, Chat chosen", p.locator("#viewtabs").is_visible() and p.get_attribute("#v-chat", "aria-selected") == "true" and p.locator("#filechat").is_visible() and p.locator("#explore").is_hidden())
-    p.click("#v-explore"); check("views: Explore shows the column profile instead of the chat", p.locator("#coltable").is_visible() and p.locator("#filechat").is_hidden() and p.get_attribute("#v-explore", "aria-selected") == "true")
+    check("views: the tool rail appears for a table, with the data and the results side by side", p.locator("#viewtabs").is_visible() and p.get_attribute("#v-chat", "aria-selected") == "true" and p.locator("#filechat").is_visible() and p.locator("#explore").is_visible() and p.evaluate("document.querySelector('#explore').getBoundingClientRect().right <= document.querySelector('#filechat').getBoundingClientRect().left + 1"))   # the workbench: the data beside the results
+    p.click("#v-explore"); check("views: Explore shows the column profile, with the results still beside it", p.locator("#coltable").is_visible() and p.locator("#filechat").is_visible() and p.get_attribute("#v-explore", "aria-selected") == "true")
     p.keyboard.press("ArrowLeft"); check("views: arrow keys move between the tabs", p.locator("#filechat").is_visible() and p.get_attribute("#v-chat", "aria-selected") == "true")
     p.click("#side-new"); check("views: a new chat hides the tabs", p.locator("#viewtabs").is_hidden() and p.locator(".greet").is_visible())
     brain(p, "auto"); p.wait_for_timeout(300)

@@ -1793,7 +1793,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   /* a clean page: the greeting, no file */
   let exploreScroll = 0;
-  const TOOLTABS = { python: "pane-code", r: "pane-code", stata: "pane-code", excel: "pane-sheet", codechat: "pane-codechat" }, VIEWS = ["chat", "explore", "codechat", "python", "r", "stata", "excel"];
+  const TOOLTABS = { python: "pane-code", r: "pane-code", stata: "pane-code", excel: "pane-sheet", codechat: "pane-codechat", sql: "pane-sql", dash: "pane-dash" }, VIEWS = ["chat", "explore", "codechat", "python", "r", "stata", "excel"];
   function view(v) {
     if (document.documentElement.dataset.view === "explore" && !document.documentElement.classList.contains("paired"))
       exploreScroll = $(".pane > main").scrollTop;
@@ -1804,7 +1804,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (tool) {
       const b = $(`#ptabs button[data-t="${TOOLTABS[tool]}"]`); if (b) b.click();
       if (tool === "codechat") { if (typeof CodeChat !== "undefined") CodeChat.show(); }
-      else if (tool !== "excel" && typeof Code !== "undefined") requestAnimationFrame(() => Code.setMode(tool));
+      else if (/^(python|r|stata)$/.test(tool) && typeof Code !== "undefined") requestAnimationFrame(() => Code.setMode(tool));
       const sc = root.classList.contains("paired") ? $("#explore") : $(".pane > main"); if (sc) sc.scrollTop = 0;
       const tb = $("#v-" + tool); if (tb && tb.scrollIntoView) tb.scrollIntoView({ block: "nearest", inline: "nearest" });
       return;
@@ -2960,7 +2960,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
 
   (function wireViews() {
     VIEWS.forEach(k => { const b = $("#v-" + k); if (b) b.onclick = () => view(k); });
-    const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const open = VIEWS.filter(k => { const b = $("#v-" + k); return b && !b.hidden; }), now = document.documentElement.dataset.tool || document.documentElement.dataset.view || "chat"; const next = open[(open.indexOf(now) + (e.key === "ArrowRight" ? 1 : open.length - 1)) % open.length]; const tab = $("#v-" + next); tab.click(); tab.focus(); e.preventDefault(); } });
+    const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { const open = VIEWS.filter(k => { const b = $("#v-" + k); return b && !b.hidden; }), now = document.documentElement.dataset.tool || document.documentElement.dataset.view || "chat"; const next = open[(open.indexOf(now) + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : open.length - 1)) % open.length]; const tab = $("#v-" + next); tab.click(); tab.focus(); e.preventDefault(); } });
     view("chat");
   })();
   return { view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };

@@ -92,11 +92,17 @@ with sync_playwright() as pw:
     for width in (320, 390, 768, 820, 1024, 1440, 390):
         page.set_viewport_size({"width":width,"height":850})
         page.wait_for_timeout(450)  # sidebar transition
-        assert page.is_visible("#split-view") == (width >= 768), width
-        if width >= 768:
+        wb = width >= 901                                   # the workbench: rail, data, results and one command bar, always side by side
+        assert page.evaluate("document.documentElement.classList.contains('wb')") == wb, width
+        assert page.is_visible("#split-view") == (768 <= width < 901), width
+        if wb:
+            assert page.is_visible("#explore") and page.is_visible("#filechat") and page.is_visible("#rail-history") and page.is_visible("#wb-soft")
+            assert page.evaluate("(() => { const r = s => document.querySelector(s).getBoundingClientRect(), rail = r('#view-switch'), data = r('#explore'), res = r('#filechat'), bar = r('.askbar'); return rail.right <= data.left + 1 && data.right <= res.left + 1 && bar.top >= data.bottom - 1 && bar.top >= res.bottom - 1 && bar.width > data.width && rail.height > rail.width * 3; })()"), width
+        elif width >= 768:
             page.click("#split-view")
             assert page.is_visible("#explore") and page.is_visible("#filechat")
             assert page.evaluate("document.querySelector('#filechat').getBoundingClientRect().right <= document.querySelector('#explore').getBoundingClientRect().left")
+        if width >= 768:
             if width == 1440:
                 page.select_option("#col-type", "")
                 page.click("#coltable tbody:first-of-type button")
@@ -104,13 +110,13 @@ with sync_playwright() as pw:
                 page.select_option(".preview-heading select", label="price")
                 assert "price" in page.inner_text(".current-column")
                 before = int(page.get_attribute("#divider", "aria-valuenow"))
-                page.press("#divider", "ArrowRight")
+                page.press("#divider", "ArrowLeft")           # the divider moves left: the results on the right grow
                 assert int(page.get_attribute("#divider", "aria-valuenow")) > before
                 page.press("#divider", "Enter")
                 assert int(page.get_attribute("#divider", "aria-valuenow")) == before
         assert page.evaluate("['.ctools','.sbar','.pane'].every(s=>{const e=document.querySelector(s);return e.scrollWidth<=e.clientWidth+1})"), width
         page.click("#v-explore")
-        assert not page.is_visible("#filechat")
+        assert page.is_visible("#filechat") == wb
         page.click("#v-chat")
         assert page.is_visible("#fc-q")
     page.fill("#fc-q","how many rows are there?")

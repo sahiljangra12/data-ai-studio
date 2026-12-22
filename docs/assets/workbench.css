@@ -1,0 +1,67 @@
+/* The workbench: a tool rail, the data, the results, and one command bar. On when <html> has class "wb" (workspace.js). */
+#rail-more, #wb-soft { display:none }
+@media screen {
+  :root.wb .pane>main { grid-template-columns:72px minmax(0,1fr) 12px minmax(340px,var(--chat-width,40%)); padding-bottom:var(--ask-h,150px) }
+  :root.wb #explore { grid-column:2; grid-row:1; border-left:0; padding:14px 18px 24px }
+  :root.wb #divider { grid-column:3; grid-row:1 }
+  :root.wb #filechat { grid-column:4; grid-row:1; border-left:1px solid var(--line) }
+
+  /* the rail */
+  :root.wb #view-switch { grid-column:1; grid-row:1; display:flex; flex-direction:column; align-items:stretch; gap:4px; min-height:0; overflow-y:auto; scrollbar-width:none; padding:8px 6px 10px; margin:0; border:0; border-right:1px solid var(--line); border-radius:0; background:none; box-shadow:none; max-width:none; -webkit-backdrop-filter:none; backdrop-filter:none }
+  :root.wb #view-switch::-webkit-scrollbar { display:none }
+  :root.wb #viewtabs { display:flex; flex-direction:column; gap:4px; overflow:visible; max-width:none; padding:0; border:0; background:none }
+  :root.wb #rail-more:not([hidden]) { display:flex; flex-direction:column; gap:4px; flex:1 }
+  :root.wb #rail-history { margin-top:auto }
+  :root.wb #split-view { display:none }
+  :root.wb #viewtabs button, :root.wb #rail-more button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:52px; padding:7px 2px 6px; border:0; border-radius:12px; background:none; box-shadow:none; color:var(--ink3); font:600 10.5px/1.15 var(--body); text-align:center; white-space:normal; cursor:pointer }
+  :root.wb #viewtabs button[hidden], :root.wb #rail-more button[hidden] { display:none }
+  :root.wb #viewtabs button svg, :root.wb #rail-more button svg { display:block; width:20px; height:20px; flex:none }
+  :root.wb #viewtabs button span, :root.wb #rail-more button span { display:block }
+  :root.wb #viewtabs button:hover, :root.wb #rail-more button:hover { color:var(--ink); background:var(--wash) }
+  :root.wb #viewtabs button[aria-selected=true], :root.wb #rail-more button[aria-pressed=true] { color:var(--ink); background:var(--panel2,var(--wash)); box-shadow:inset 0 0 0 1px var(--line2) }
+  :root.wb:not([data-tool]) #v-chat[aria-selected=true] { background:none; box-shadow:none; color:var(--ink3) }
+  :root.wb #viewtabs button[data-ic]::before { content:attr(data-ic); display:grid; place-items:center; width:26px; height:20px; border:1.6px solid currentColor; border-radius:6px; font:700 10px/1 var(--body); font-style:normal; letter-spacing:.02em }
+  :root.wb #viewtabs button:focus-visible, :root.wb #rail-more button:focus-visible { outline:2px solid var(--ink2); outline-offset:-2px }
+
+  /* results on the right */
+  :root.wb .studio .msgs { padding-inline:14px }
+  :root.wb .studio.has-file .stage { padding-bottom:6px }
+  .wb-card .cc-body { min-width:0 }
+
+  /* the command bar */
+  :root.wb .studio .askbar { position:fixed; left:72px; right:0; bottom:0; width:auto; max-width:none; z-index:6; padding:8px 18px max(8px,env(safe-area-inset-bottom)); background:linear-gradient(to bottom,transparent,var(--bg) 16px) }
+  :root.wb .studio .askbar .composer { max-width:none; width:100% }
+  :root.wb #proof-note { display:none }
+  :root.wb .studio .analysis-info { justify-content:center }
+  :root.wb #wb-soft { display:inline-flex; gap:2px; padding:3px; margin-right:6px; border:1px solid var(--line2); border-radius:11px; background:var(--panel) }
+  :root.wb #wb-soft button { border:0; background:none; color:var(--ink2); padding:5px 11px; border-radius:8px; font:600 12.5px var(--body); cursor:pointer; min-width:0; min-height:0; width:auto }
+  :root.wb #wb-soft button[aria-checked=true] { background:var(--ink); color:var(--bg) }
+  :root.wb #wb-soft button:focus-visible { outline:2px solid var(--ink2); outline-offset:1px }
+  :root.wb .composer:not([data-soft=ai]) :is(#m-research,#m-deep,#mode-chip2,.brainpill) { display:none }
+  :root.wb .studio .ctools { flex-wrap:nowrap }
+}
+@media screen {
+  :root.wb #v-explore { order:-1 }
+  :root.wb #v-chat span, :root.wb #v-explore span { font-size:0 }
+  :root.wb #v-chat span::after { content:"Ask AI"; font-size:10.5px }
+  :root.wb #v-explore span::after { content:"Data"; font-size:10.5px }
+  :root.wb .studio.has-doc #v-explore span::after, :root.wb:has(#docwork:not([hidden])) #v-explore span::after { content:"Document" }
+}
+@media screen and (max-height:780px) {
+  :root.wb #viewtabs button, :root.wb #rail-more button { min-height:44px; padding-block:5px 4px; gap:2px }
+  :root.wb #view-switch, :root.wb #viewtabs, :root.wb #rail-more:not([hidden]) { gap:2px }
+}
+@media screen {
+  /* the data pane is narrower here, but its tools stay in one row (it scrolls sideways) instead of folding into "More" */
+  :root.wb #ptabs { justify-content:flex-start; gap:20px; overflow-x:auto; scrollbar-width:none }
+  :root.wb #ptabs::-webkit-scrollbar { display:none }
+  :root.wb #ptabs #more-tools { display:none }
+  :root.wb #ptabs #extra-tools { display:contents }
+  :root.wb #ptabs #extra-tools button { font:550 14px var(--body); color:var(--ink3); text-align:center; padding:10px 1px 12px; border:0; border-bottom:2px solid transparent; border-radius:0; margin:0 0 -1px; background:none }
+  :root.wb #ptabs #extra-tools button[aria-pressed=true] { color:var(--ink); border-color:var(--ink); background:none }
+  :root.wb #ptabs #extra-tools button:hover { color:var(--ink); background:none }
+}
+@media screen {
+  /* a dashboard needs width: while it is open the results column steps back */
+  :root.wb:has(#pane-dash:not([hidden])):has(#work:not([hidden])) .pane>main { grid-template-columns:72px minmax(0,1fr) 12px minmax(340px,30%) }
+}

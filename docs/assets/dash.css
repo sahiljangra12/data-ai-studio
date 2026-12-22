@@ -73,3 +73,5 @@
   .db-kpis .db-tools { margin-left:-6px }
   .db-kpis .db-tools button { width:26px; height:26px }
 }
+/* in a narrow pane (the workbench, or a split view) a wide card must not force a second column that squeezes the rest */
+@container desk (max-width:760px) { .db-card.wide { grid-column:auto } }

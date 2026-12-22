@@ -38,7 +38,7 @@ def run(p, text, timeout=300000):
     return p.locator("#cd-log .cd-entry").last
 
 with sync_playwright() as pw:
-    b = pw.chromium.launch(); c, p, errs = make(b, public=True)
+    b = pw.chromium.launch(); c, p, errs = make(b, public=True, side=False)
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'farms.csv'", timeout=30000)
     tabs = p.evaluate("() => [...document.querySelectorAll('#viewtabs button')].filter(b => !b.hidden).map(b => b.textContent.trim())")
@@ -121,6 +121,22 @@ with sync_playwright() as pw:
         check("an unusual request: the cloud AI writes the code (a busy reply is waited out), and code that fails is corrected from its error",
               len(seen) == 3 and "Corrected Python code" in t and f"{np.quantile(land_total, 0.9):.2f}" in t and e.locator(".cd-out.err:not(.soft)").count() == 0 and "land_total (num" in seen[0]["file"]["brief"] and "KeyError" in json.dumps(seen[2]["messages"]), f"{len(seen)} requests | {t[:300]}")
         c.unroute("https://open-data-ai.netlify.app/**")
+    # the workbench: the command bar gives a request to a software, and the answer is a card in the results on the right
+    if not only or "wb" in only:
+        st = p.evaluate("() => ({ wb: document.documentElement.classList.contains('wb'), side: document.documentElement.classList.contains('ns-off'), rail: document.querySelector('#view-switch').parentElement.tagName, soft: [...document.querySelectorAll('#wb-soft button')].map(b => b.textContent) })")
+        check("workbench: on with a table open, the switch is a rail beside the data, past work is tucked away, and the command bar offers AI, Python, R, Stata and Excel", st == {"wb": True, "side": True, "rail": "MAIN", "soft": ["AI", "Python", "R", "Stata", "Excel"]}, str(st))
+        def cmd(soft, text):
+            p.click(f'#wb-soft button[data-s="{soft}"]'); k = p.locator("#fc-thread .wb-card").count(); p.fill("#fc-q", text); p.press("#fc-q", "Enter")
+            p.wait_for_function("k => document.querySelectorAll('#fc-thread .wb-card').length > k && !document.querySelector('#fc-thread .wb-card:last-child .cc-status')", arg=k, timeout=300000)
+            return p.locator("#fc-thread .wb-card").last
+        m = cmd("stata", "mean of land_total by region"); t = m.inner_text()
+        check("workbench: a request given to Stata is answered as a result card with Stata code and its numbers", "tabstat land_total, by(region)" in t and f"{east:.2f}"[:5] in t and p.locator("#fc-thread .msg.user").last.inner_text().strip() == "mean of land_total by region", t[:300])
+        m = cmd("excel", "total of land_total"); check("workbench: a request given to Excel shows the formula it used", "=SUM(C:C)" in m.inner_text(), m.inner_text()[:200])
+        p.click("#rail-sql"); p.wait_for_timeout(300); v = p.evaluate("() => [document.documentElement.dataset.tool, !document.querySelector('#pane-sql').hidden, document.querySelector('#rail-sql').getAttribute('aria-pressed')]")
+        check("workbench: the rail opens SQL on its own", v == ["sql", True, "true"], str(v))
+        p.click("#rail-history"); p.wait_for_timeout(400); on = p.evaluate("() => document.documentElement.classList.contains('ns-on')"); p.click("#rail-history"); p.wait_for_timeout(400)
+        check("workbench: History opens past work and closes it again", on and p.evaluate("() => document.documentElement.classList.contains('ns-off')"))
+        p.click("#v-python"); p.wait_for_timeout(300); check("workbench: opening a software's tool points the command bar at it", p.evaluate("() => Workbench.soft()") == "python")
     p.click("#v-chat"); back = p.evaluate("() => [document.documentElement.dataset.tool || '', document.documentElement.dataset.view]"); check("Chat comes back as before", back == ["", "chat"], str(back))
     p.click("#v-explore"); shown = p.evaluate("() => getComputedStyle(document.querySelector('#ptabs')).display"); check("Explore still has its overview and panels", shown != "none", shown)
     check("no page errors", not errs, str(errs)[:400])

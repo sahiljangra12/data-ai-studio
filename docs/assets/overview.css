@@ -63,3 +63,5 @@
   .ov-table tr:not(.ov-open) td:nth-child(6),.ov-table tr:not(.ov-open) td:nth-child(5),.ov-table th:nth-child(5) { display:none }
   .ov-recs { grid-template-columns:1fr }
 }
+/* the four headline tiles fold to two by two when the results column is narrow */
+:root.wb .ov-kpis { grid-template-columns:repeat(auto-fit,minmax(118px,1fr)) }

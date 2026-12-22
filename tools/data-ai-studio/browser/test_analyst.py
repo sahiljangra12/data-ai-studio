@@ -41,6 +41,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     page.wait_for_function("Chats.list()[0].n===2")
     page.set_viewport_size(dict(width=1440,height=900))
     page.reload()
+    page.click("#side-open")                              # past work is tucked away until History is opened
     page.locator(".ns-go").first.click()
     page.get_by_text('Rebuild analysis downloads').click()
     page.get_by_text("Replay code").wait_for()

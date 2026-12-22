@@ -2020,12 +2020,21 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const opts = {credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error"};
     async function request(body, tries = 0) {
       const timeout = AbortSignal.timeout(body ? 75000 : 15000);          // a free service can take 20 s or more for one step
-      const response = await fetch(tableEndpoint,{...opts,signal:AbortSignal.any([ctrl.signal,timeout]),
-        ...(body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {})});
+      let response;
+      try {
+        response = await fetch(tableEndpoint,{...opts,signal:AbortSignal.any([ctrl.signal,timeout]),
+          ...(body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {})});
+      } catch (e) {                                                         // a gateway timeout arrives without CORS headers, as a network error: try the step once more
+        check();
+        if (!body || tries >= 1 || ctrl.signal.aborted || timeout.aborted || !navigator.onLine) throw e;
+        for (let k = 6; k > 0; k--) { check(); say(`The free AI is busy. Trying again in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); }
+        return request(body, tries + 1);
+      }
       check();
-      if (body && response.status === 429 && tries < 2) {                  // over a minute's allowance: wait it out (at most twice), then take the same step again
+      if (body && [429, 502, 503, 504].includes(response.status) && tries < 2) {   // over a minute's allowance, or every free service busy this moment: wait it out (at most twice), then take the same step again
         const j = await response.json().catch(() => ({}));
-        if (j.reason === "slow") { for (let k = Math.max(3, Math.min(30, +j.wait || 10)); k > 0; k--) { check(); say(`The free AI is pacing itself. Carrying on in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); } return request(body, tries + 1); }
+        if (j.reason === "slow" || j.reason === "busy" || response.status >= 502) {
+          if (j.reason !== "slow") j.wait = tries ? 12 : 6; for (let k = Math.max(3, Math.min(30, +j.wait || 10)); k > 0; k--) { check(); say(`The free AI is pacing itself. Carrying on in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); } return request(body, tries + 1); }
       }
       if (!response.ok) throw Error("Cloud unavailable");
       const data = await response.json();
@@ -2071,6 +2080,10 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       for (let i=0;i<ROUNDS;i++) {
         check();
         say(i ? "Interpreting the calculated results." : "Analysing the table with cloud AI.");
+        if (i===ROUNDS-1 && i>0) {                                          // the last step: answer from what has been calculated, no more tool calls
+          const last=messages[messages.length-1];
+          if (Array.isArray(last.content)) last.content=[...last.content,{type:"text",text:"That was the last calculation step. Answer the question now from the results above, without calling any more tools."}];
+        }
         const data=await request({mode:"file",file,messages,stream:false,options:{deep:false,research:false}});
         if (!Array.isArray(data.content)) throw Error("Missing response");
         const calls=data.content.filter(b=>b.type==="tool_use");
@@ -2119,7 +2132,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     } catch(e) {
       check();
       healthUntil=0;
-      cloudUntil=Date.now()+60000;
+      cloudUntil=Date.now()+15000;                                          // a short pause, not a minute: the next question tries the cloud again
     }
     return null;
   }
@@ -2512,7 +2525,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         else if (S.kind === "table" && !DATA_AI_URL && (cloudAuto() || S.forceCloud) && navigator.onLine) {
           const was = S.forceCloud; S.forceCloud = true;
           try { const reply = await tableTurn(question, used, say, null); if (reply) { res = { text: reply }; how = "hosted"; } } catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
-          if (!res) res = { text: `The built-in reader can't work this one out, and the cloud AI is unavailable right now. Try again in a minute, or ask something the reader handles, like ${suggestions().slice(1, 3).map(s => `"${s}"`).join(" or ")}.`, next: suggestions().slice(1, 4) };
+          if (!res) res = { text: `The built-in reader can't work this one out, and the free cloud AI services are all busy right now. Ask again in a few seconds, or ask something the reader handles, like ${suggestions().slice(1, 3).map(s => `"${s}"`).join(" or ")}.`, next: suggestions().slice(1, 4) };
         }
         else res = { cloudAsk: S.kind === "table" && !DATA_AI_URL, text: S.kind === "table" && !DATA_AI_URL ? `This question needs an AI model. The built-in reader answers counts, totals, averages, figures by group, top rows, trends, correlations and SQL straight from your file; for anything more open-ended, choose below.` : `I couldn’t calculate that locally. Try ${suggestions().slice(1, 3).map(s => `"${s}"`).join(" or ")}.`, next: S.kind === "table" && !DATA_AI_URL ? [] : suggestions().slice(1, 4) };
       }

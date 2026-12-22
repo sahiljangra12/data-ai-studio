@@ -187,6 +187,33 @@ with sync_playwright() as pw:
         top = p.evaluate("() => { const t = document.querySelector('#fc-thread'); return [t.scrollTop, t.scrollHeight - t.clientHeight]; }")
         check(f"a question the person asks still brings the chat down to the answer ({vp[0]} wide)", top[0] > 200, str(top))
         c.close()
+    # the free cloud AI: one busy reply or a dropped connection is waited out and the step taken again, and a model that
+    # keeps asking for calculations is told to answer on the last step (each used to end in "the cloud AI is unavailable")
+    import json
+    land = os.path.join(tmp, "land.csv")
+    with open(land, "w") as f: f.write("year,region,land_total\n" + "".join(f"{2000 + i % 20},{'AB'[i % 2]},{100 + i * 3}\n" for i in range(60)))
+    for mode in ["busy", "neterr", "tools"]:
+        c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'on')")
+        posts = []
+        def make_svc(mode, posts):
+          def svc(route):
+              r = route.request; h = {"access-control-allow-origin": "*", "content-type": "application/json"}
+              if r.method == "GET": return route.fulfill(status=200, headers=h, body=json.dumps({"ok": True, "ai": True, "file_chat": True, "free": ["Groq"], "left": {"day": 1, "month": 1}}))
+              body = json.loads(r.post_data or "{}")
+              if "short story" not in json.dumps(body["messages"][:1]): return route.fulfill(status=503, headers=h, body=json.dumps({"ok": False, "reason": "busy"}))   # the file overview: not part of this check
+              posts.append(body); n = len(posts)
+              done = {"ok": True, "provider": "Groq", "content": [{"type": "text", "text": "Land total rises over the years."}]}
+              if mode == "busy" and n == 1: return route.fulfill(status=503, headers=h, body=json.dumps({"ok": False, "reason": "busy"}))
+              if mode == "neterr" and n == 1: return route.abort()
+              if mode == "tools" and "last calculation step" not in json.dumps(body["messages"][-1]):
+                  return route.fulfill(status=200, headers=h, body=json.dumps({"ok": True, "content": [{"type": "tool_use", "id": f"t{n}", "name": "describe_columns", "input": {"columns": ["land_total"]}}]}))
+              return route.fulfill(status=200, headers=h, body=json.dumps(done))
+          return svc
+        c.route("https://open-data-ai.netlify.app/**", make_svc(mode, posts))
+        opn(p, land); p.wait_for_timeout(3000)
+        a = ask(p, "Write a short story that explains what this data tells about the land, in plain words")
+        check(f"free cloud AI {mode}: the answer still arrives", "Land total rises" in a and "unavailable" not in a, f"{len(posts)} requests | {a[:120]}")
+        c.close()
     b.close()
 print(f"{sum(res)} of {len(res)} bank-fix checks passed")
 sys.exit(0 if all(res) else 1)

@@ -1793,11 +1793,21 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   /* a clean page: the greeting, no file */
   let exploreScroll = 0;
+  const TOOLTABS = { python: "pane-code", r: "pane-code", stata: "pane-code", excel: "pane-sheet" }, VIEWS = ["chat", "explore", "python", "r", "stata", "excel"];
   function view(v) {
     if (document.documentElement.dataset.view === "explore" && !document.documentElement.classList.contains("paired"))
       exploreScroll = $(".pane > main").scrollTop;
-    const root = document.documentElement; if (v !== "explore") v = "chat"; root.dataset.view = v;
-    [["#v-chat", "chat"], ["#v-explore", "explore"]].forEach(([id, k]) => { const b = $(id); if (b) { b.setAttribute("aria-selected", String(v === k)); b.tabIndex = v === k ? 0 : -1; } });
+    /* Python, R, Stata and Excel are tabs of their own: each opens its console (or the sheet) on the open table, alone on the page */
+    const root = document.documentElement, tool = TOOLTABS[v] && T && S.kind === "table" ? v : null; if (!tool && v !== "explore") v = "chat"; root.dataset.view = tool ? "explore" : v;
+    if (tool) root.dataset.tool = tool; else delete root.dataset.tool;
+    VIEWS.forEach(k => { const b = $("#v-" + k); if (b) { const on = (tool || v) === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; } });
+    if (tool) {
+      const b = $(`#ptabs button[data-t="${TOOLTABS[tool]}"]`); if (b) b.click();
+      if (tool !== "excel" && typeof Code !== "undefined") requestAnimationFrame(() => Code.setMode(tool));
+      const sc = root.classList.contains("paired") ? $("#explore") : $(".pane > main"); if (sc) sc.scrollTop = 0;
+      const tb = $("#v-" + tool); if (tb && tb.scrollIntoView) tb.scrollIntoView({ block: "nearest", inline: "nearest" });
+      return;
+    }
     // Preserve the Explore scroll position when switching back to chat.
     const m = document.querySelector(".pane > main");
     if (v === "explore" && m && !document.documentElement.classList.contains("paired")) m.scrollTop = exploreScroll;
@@ -2674,7 +2684,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     $("#fc-file").textContent = name;
     $("#fc-file").title = name;
     questionHint();
-    const vt = $("#viewtabs"); if (vt) { vt.hidden = !(kind === "table" || kind === "document"); const ex = $("#v-explore"); if (ex) ex.lastChild.textContent = kind === "document" ? "Document" : "Explore"; ex.setAttribute("aria-label", ex.lastChild.textContent); }
+    const vt = $("#viewtabs"); if (vt) { vt.hidden = !(kind === "table" || kind === "document"); const ex = $("#v-explore"); if (ex) ex.lastChild.textContent = kind === "document" ? "Document" : "Explore"; ex.setAttribute("aria-label", ex.lastChild.textContent); $$("#viewtabs .v-tool").forEach(b => { b.hidden = kind !== "table"; }); if (kind !== "table" && document.documentElement.dataset.tool) view("chat"); }
     const py = $("#fc-py"); if (py && kind !== "table") py.hidden = true;
     let pick = $("#fc-sheet");                                            // a file with several sheets or tables: choose one here too
     const many = kind === "table" && T && T.sheets && T.sheets.length > 1;
@@ -2948,8 +2958,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   })();
 
   (function wireViews() {
-    [["#v-chat", "chat"], ["#v-explore", "explore"]].forEach(([id, k]) => { const b = $(id); if (b) b.onclick = () => view(k); });
-    const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const next = document.documentElement.dataset.view === "explore" ? "chat" : "explore"; const tab = $(next === "chat" ? "#v-chat" : "#v-explore"); tab.click(); tab.focus(); e.preventDefault(); } });
+    VIEWS.forEach(k => { const b = $("#v-" + k); if (b) b.onclick = () => view(k); });
+    const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const open = VIEWS.filter(k => { const b = $("#v-" + k); return b && !b.hidden; }), now = document.documentElement.dataset.tool || document.documentElement.dataset.view || "chat"; const next = open[(open.indexOf(now) + (e.key === "ArrowRight" ? 1 : open.length - 1)) % open.length]; const tab = $("#v-" + next); tab.click(); tab.focus(); e.preventDefault(); } });
     view("chat");
   })();
   return { view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };

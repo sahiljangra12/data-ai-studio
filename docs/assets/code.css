@@ -60,3 +60,6 @@
 .cd-next { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
 .cd-how { margin: 4px 0; font-size: .82rem; color: var(--ink3); }
 .cd-how summary { cursor: pointer; }
+.cd-askchip { border-color: var(--ink3); color: var(--ink); }
+.cd-askchip::before { content: "AI"; font: 700 9.5px var(--body); letter-spacing: .04em; background: var(--ink); color: var(--bg); border-radius: 4px; padding: 1px 4px; margin-right: 6px; vertical-align: 1px; }
+.cd-first-try { opacity: .75; }

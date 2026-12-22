@@ -38,4 +38,5 @@ python3 tools/data-ai-studio/browser/test_models.py; w=$?     # margins, surviva
 python3 tools/data-ai-studio/browser/test_charts_more.py; x=$? # maps, Sankey flows, chart PDF, ROC curve and forest plot
 python3 tools/data-ai-studio/browser/test_eval.py; y=$?       # the evaluation suite: 200+ cases (includes the 105-question routing benchmark)
 python3 tools/data-ai-studio/browser/test_bank_fixes.py; z5=$?  # one check for each fault the question bank found (eval/bank)
-exit $(( a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+python3 tools/data-ai-studio/browser/test_tabs.py; z6=$?       # Python, R, Stata and Excel as tabs of their own, each taking plain words
+exit $(( z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

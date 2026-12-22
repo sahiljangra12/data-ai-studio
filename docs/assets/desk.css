@@ -314,3 +314,14 @@
 @media print {
   #divider,#profile,#device-options,.data-preview { display:none!important }
 }
+
+/* Python, R, Stata and Excel as tabs of their own: the tool alone on the page, without Explore's overview above it. */
+#viewtabs:not([hidden]) { overflow-x:auto; scrollbar-width:none; max-width:100% }
+#viewtabs::-webkit-scrollbar { display:none }
+#viewtabs button { flex:none }
+:root[data-tool] #tiles, :root[data-tool] #worth, :root[data-tool] #ptabs, :root[data-tool] #filebar, :root[data-tool] #cd-modes { display:none }
+:root[data-tool] #explore { padding-top:14px }
+@media (max-width:760px) {
+  .sbar:has(#viewtabs:not([hidden])) { grid-template-columns:auto minmax(0,1fr) auto }
+  .sbar:has(#viewtabs:not([hidden])) #view-switch { min-width:0; max-width:100%; justify-self:center }
+}

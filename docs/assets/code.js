@@ -43,7 +43,13 @@ const Code = (() => {
     return [["info", "df.info()"], ["describe", "df.describe()"], all.allCats[0] && all.allNums[0] && ["groupby", `df.groupby(${JSON.stringify(all.allCats[0])})[${JSON.stringify(all.allNums[0])}].agg(["mean", "count"])`],
       all.allNums[1] && ["ols", `import statsmodels.formula.api as smf\nprint(smf.ols("Q('${all.allNums[0]}') ~ Q('${all.allNums[1]}')", data=df).fit().summary())`]].filter(Boolean);
   }
-  function drawChips() { chips.replaceChildren(...examples().map(([label, code]) => { const b = el("button", "cd-chip", label); b.type = "button"; b.title = code; b.onclick = () => { box.value = code; box.focus(); run(); }; return b; })); }
+  /* requests in plain words, made from this table's columns: the quickest way in */
+  function asks() {
+    if (!T || mode === "spss") return [];
+    const y = T.cols.find(c => c.kind === "num" && c.p && !c.p.idLike && !/\b(id|year|yr)\b/i.test(c.name)) || T.cols.find(c => c.kind === "num"), x = T.cols.find(c => c.kind === "num" && c !== y), g = T.cols.find(c => c.kind !== "num" && c.kind !== "date" && c.p && c.p.unique >= 2 && c.p.unique <= 12);
+    return [y && `Analyse ${y.name}`, y && g && `Mean of ${y.name} by ${g.name}`, y && x && `Regress ${y.name} on ${x.name}`].filter(Boolean);
+  }
+  function drawChips() { chips.replaceChildren(...asks().map(t => { const b = el("button", "cd-chip cd-askchip", t); b.type = "button"; b.title = "Ask in plain words"; b.onclick = () => { box.value = t; box.focus(); run(t); }; return b; }), ...examples().map(([label, code]) => { const b = el("button", "cd-chip", label); b.type = "button"; b.title = code; b.onclick = () => { box.value = code; box.focus(); run(); }; return b; })); }
 
   /* ---------- output ---------- */
   function entry(cmd) { const e = el("div", "cd-entry"); if (cmd) { const p = el("pre", "cd-cmd"); p.textContent = cmd; e.append(p); } log.append(e); log.scrollTop = log.scrollHeight; return e; }
@@ -123,17 +129,35 @@ const Code = (() => {
     else if ((m = /^graph of mean (\S+) by (\S+)$/i.exec(said))) r = CodeAssist.parse(T, `bar chart of ${m[1]} by ${m[2]}`);
     else r = CodeAssist.parse(T, said);
     if (r && r.kind === "unclear") { text(into, `I could not tell ${r.need} from that. Name the column as it is in the table, for example: regress ${(T.cols.find(c => c.kind === "num") || T.cols[0]).name} on ${(T.cols.filter(c => c.kind === "num")[1] || T.cols[1] || T.cols[0]).name}.`, "err soft"); return; }
-    let code = r ? CodeAssist.write(r, mode) : null;
+    let code = r ? CodeAssist.write(r, mode) : null, fromAI = false;
     if (!code) {
+      fromAI = true;
       note.textContent = "Writing the code with the AI…";
       try { code = await CodeAssist.cloud(said, mode, T, new AbortController().signal); }
       catch (e) { text(into, `I could not turn that into ${MODES[mode].label} code here: ${e.message} Try naming the command (regress, tabulate, summarize, ttest…) or the columns.`, "err soft"); return; }
     }
     if (r && r.kind === "reg") lastReq = r;
     const lab = el("p", "cd-label", `${MODES[mode].label} code for this, using your columns:`); const pre = el("pre", "cd-cmd cd-gen"); pre.textContent = code; into.append(lab, pre); into._code = code;
-    if (mode === "stata") await runStata(code, into); else if (mode === "spss") { const t = CodeAssist.spssToStata(T, code); if (t.stata) await runStata(t.stata, into); else text(into, "That SPSS code has no command the studio runs yet.", "err soft"); } else if (mode === "r") await runR(code, into); else await runPython(code, into);
+    const exec = async c => { if (mode === "stata") await runStata(c, into); else if (mode === "spss") { const t = CodeAssist.spssToStata(T, c); if (t.stata) await runStata(t.stata, into); else text(into, "That SPSS code has no command the studio runs yet.", "err soft"); } else if (mode === "r") await runR(c, into); else await runPython(c, into); };
+    await exec(code);
+    /* the code failed on this table: the AI sees the error and writes it again, once */
+    const bad = () => into.querySelector(".cd-out.err:not(.soft)");
+    if (bad() && mode !== "spss") {
+      const error = bad().textContent; note.textContent = "That failed; the AI is correcting the code…";
+      try {
+        const fixed = await CodeAssist.cloud(said, mode, T, new AbortController().signal, { code, error });
+        if (fixed && fixed.trim() !== code.trim()) {
+          [...into.children].forEach(k => { if (k !== q) k.classList.add("cd-first-try"); });
+          const fold = el("details", "cd-how"); fold.append(el("summary", "", "First try (failed)"), ...into.querySelectorAll(".cd-first-try")); into.append(fold);
+          const lab2 = el("p", "cd-label", `Corrected ${MODES[mode].label} code:`), pre2 = el("pre", "cd-cmd cd-gen"); pre2.textContent = fixed; into.append(lab2, pre2);
+          const before = new Set(into.querySelectorAll(".cd-out.err")); code = fixed; into._code = code; r = null; fromAI = true; await exec(code);
+          if ([...into.querySelectorAll(".cd-out.err:not(.soft)")].some(e => !before.has(e))) { box.value = code; return; }
+          before.forEach(e => e.classList.add("soft"));
+        }
+      } catch (e) { /* the first error stays on screen */ }
+    }
     box.value = code;                                                   // the code stays in the editor, to change and run again
-    if (into.querySelector(".cd-out.err:not(.soft)")) return;
+    if (bad()) return;
     const ex = CodeAssist.explain(r, [...into.querySelectorAll("pre.cd-out")].map(p => p.textContent).join("\n"), mode, T);
     if (ex.text) { const d = el("div", "cd-explain"); d.append(typeof Markdown !== "undefined" ? Markdown.render(ex.text) : document.createTextNode(ex.text)); into.append(d); }
     if (ex.next.length) { const row = el("div", "cd-next"); ex.next.forEach(tip => { const b = el("button", "cd-chip", tip); b.type = "button"; b.onclick = () => { box.value = tip; run(tip); }; row.append(b); }); into.append(row); }
@@ -261,7 +285,7 @@ rm(.f)
     history.push(s); if (history.length > 50) history.shift();
     const t0 = performance.now(); let into = null;
     try {
-      if (typeof CodeAssist !== "undefined" && (CodeAssist.isEnglish(s, mode) || /^\s*(same model|cluster the errors|add \S+ as a control|histogram of|graph of mean|compare \S+ across|regress \S+ on|scatter \S+ against|summarize \S+ in detail)\b/i.test(s))) { await assisted(s.trim()); note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; return; }
+      if (typeof CodeAssist !== "undefined" && (CodeAssist.isEnglish(s, mode) || CodeAssist.wordy(T, s, mode) || /^\s*(same model|cluster the errors|add \S+ as a control|histogram of|graph of mean|compare \S+ across|regress \S+ on|scatter \S+ against|summarize \S+ in detail)\b/i.test(s))) { await assisted(s.trim()); note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; return; }
       for (const part of cellsOf(s, mode)) {
         into = entry(mode === "stata" ? null : part.trim()); into.dataset.mode = mode; into._code = part.trim();
         if (mode === "stata") await runStata(part, into); else if (mode === "spss") await runSpss(part, into); else if (mode === "r") await runR(part, into); else await runPython(part, into);
@@ -269,12 +293,12 @@ rm(.f)
       }
       note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`;
     } catch (e) { text(into || entry(null), e.message || String(e), "err"); note.textContent = ""; }
-    finally { busy = false; runBtn.disabled = false; log.scrollTop = log.scrollHeight; }
+    finally { busy = false; runBtn.disabled = false; const last = log.lastElementChild; if (last && last.offsetHeight > log.clientHeight) log.scrollTop += last.getBoundingClientRect().top - log.getBoundingClientRect().top - 6; else log.scrollTop = log.scrollHeight; }   // a long answer starts at its question, not at its end
   }
   function setMode(m) {
     scripts[mode] = box.value; mode = m; box.value = scripts[m];
     $$("#cd-modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
-    box.placeholder = MODES[m].hint; $("#cd-lead").textContent = lead(); drawChips(); box.focus();
+    box.placeholder = (() => { const a = asks(); return a.length ? `Ask in plain words (“${a[a.length > 1 ? 1 : 0].toLowerCase()}”) or type ${MODES[m].label} code. Ctrl/⌘+Enter runs it.` : MODES[m].hint; })(); $("#cd-lead").textContent = lead(); drawChips(); box.focus();
     if (m === "r" && !rReady) note.textContent = "R starts the first time you run something (about 25 MB, then kept by the browser).";
   }
   const lead = () => mode === "spss" ? "SPSS syntax and plain-English requests run on the open table in this browser: DESCRIPTIVES, FREQUENCIES, CROSSTABS, CORRELATIONS, REGRESSION, LOGISTIC REGRESSION, T-TEST, ONEWAY, MEANS, EXAMINE, COMPUTE, SELECT IF and GRAPH are translated to the studio's Stata-compatible engine (shown under Run as). Confirm key models in licensed SPSS for published work." : mode === "stata" ? "Stata commands run on the open table in this browser by the studio's own Stata-compatible interpreter, not StataCorp's Stata: summarize, tabulate, regress, logit, ttest, generate, egen, collapse, graphs and more (type help). For published work, confirm key models in licensed Stata; Save script gives you the .do file." : mode === "r" ? "Real R, running in this browser (webR). The open table is the data frame data. Plots appear below." : "Python with pandas, statsmodels and scikit-learn. The open table is df; change df to change the table.";

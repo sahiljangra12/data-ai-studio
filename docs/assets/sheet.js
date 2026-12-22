@@ -373,6 +373,74 @@ const Sheet = (() => {
     [R, C, V, H].forEach(s => { s.onchange = run; }); run();
   }
 
+  /* ---------------- plain words -> the sheet does it, and shows the formula it used ---------------- */
+  /* the sheet as CodeAssist sees a table: names, number or text, how many different values */
+  function asTable() {
+    const n = nRows(), lim = Math.min(n, 3000);
+    return { n, cols: names.map((name, c) => { let num = 0, seen = new Map(), any = 0; for (let r = 0; r < lim; r++) { const v = value(r, c); if (v === null || v === "" || Formula.isErr(v)) continue; any++; if (typeof v === "number") num++; if (seen.size <= 200) seen.set(String(v), (seen.get(String(v)) || 0) + 1); }
+      const kind = any && num / any > 0.9 ? "num" : "cat"; return { name, c, kind, p: { unique: seen.size, top: [...seen].sort((a, b) => b[1] - a[1]).slice(0, 30).map(x => x[0]), idLike: kind === "num" && seen.size > 200 && /\bid\b|_id$|^id/i.test(name) } }; }) };
+  }
+  const colRef = c => `${L(c)}:${L(c)}`;
+  const once = f => { const tree = Formula.parse(f, 0, nCols(), colIndex); return Formula.evaluate(tree, 0, nCols(), ctx); };
+  function answer(title, lines, formula, extra) {
+    const out = $("#sh-answer"); out.hidden = false; out.replaceChildren();
+    const x = el("button", "sh-x", "×"); x.type = "button"; x.title = "Close"; x.setAttribute("aria-label", "Close"); x.onclick = () => { out.hidden = true; }; out.append(x);
+    out.append(el("p", "sh-atitle", title)); (lines || []).forEach(t => out.append(el("p", "sh-aline", t)));
+    if (formula) { const f = el("p", "sh-aform"); f.append(el("span", "sh-alab", "Formula "), el("code", "", formula)); out.append(f); }
+    if (extra) out.append(extra);
+    return out;
+  }
+  function nextChips(list) { const row = $("#sh-chips"); row.replaceChildren(...list.filter(Boolean).slice(0, 4).map(t => { const b = el("button", "cd-chip", t); b.type = "button"; b.onclick = () => { $("#sh-askin").value = t; ask(t); }; return b; })); }
+  function starters() { const t = asTable(), y = t.cols.find(c => c.kind === "num" && !c.p.idLike), y2 = t.cols.find(c => c.kind === "num" && c !== y && !c.p.idLike), g = t.cols.find(c => c.kind === "cat" && c.p.unique >= 2 && c.p.unique <= 30);
+    nextChips([y && `Total of ${y.name}`, y && g && `Average ${y.name} by ${g.name}`, y && `Sort by ${y.name} descending`, y && y2 && `Add a column ratio = ${y.name} / ${y2.name}`, !y && g && `Count by ${g.name}`]); }
+  function setPivot(rowsBy, colsBy, valueCol, how) { const box = $("#sh-pivot"); if (box.hidden) pivotPanel(); $("#pv-rows").value = String(rowsBy); $("#pv-cols").value = String(colsBy); $("#pv-val").value = String(valueCol); $("#pv-how").value = how; $("#pv-rows").onchange(); box.scrollIntoView({ block: "nearest" }); }
+  function newFormulaColumn(name, f) { const at = nCols(); change(() => { addColumnRaw(uniqueName(name), at); colF[at] = { tree: Formula.parse(f, 0, at, colIndex) }; sel = { r: 0, c: at, r2: 0, c2: at }; }, "add column"); scrollTo(0, at); draw(); return at; }
+  let asking = false;
+  async function ask(text) {
+    const q = String(text || "").trim(); if (!q || asking || !T) return; if (editing) commit(editing.box.value);
+    asking = true; const go = $("#sh-askgo"); go.disabled = true;
+    try {
+      const t = asTable(), find = s2 => (typeof CodeAssist !== "undefined" ? CodeAssist.col(t, s2) : null), low = " " + q.toLowerCase().replace(/[?!.]+$/, "").replace(/\s+/g, " ") + " ";
+      const FN = { sum: "SUM", total: "SUM", average: "AVERAGE", mean: "AVERAGE", avg: "AVERAGE", median: "MEDIAN", max: "MAX", maximum: "MAX", highest: "MAX", largest: "MAX", min: "MIN", minimum: "MIN", lowest: "MIN", smallest: "MIN", count: "COUNT", "standard deviation": "STDEV", sd: "STDEV" };
+      const HOW = { sum: "sum", mean: "mean", median: "median", max: "max", min: "min", count: "count", sd: "mean" };
+      let m, r = typeof CodeAssist !== "undefined" ? CodeAssist.parse(t, q) : null;
+      /* a formula typed as words is still a formula: "=B1*2" goes to a new column */
+      if (/^=/.test(q)) { const at = newFormulaColumn("Formula", q); answer(`Added column ${L(at)} (${names[at]}) with your formula in every row.`, [], formulaAt(0, at)); return; }
+      if ((m = /^\s*(sum|total|average|mean|avg|median|max|maximum|highest|largest|min|minimum|lowest|smallest|count|standard deviation|sd)\s+(?:value\s+)?(?:of\s+|in\s+)?(?:the\s+)?(.+?)\s*$/.exec(low)) && find(m[2]) && !/\b(by|per|for each|across)\b/.test(m[2])) {
+        const c = find(m[2]), f = `=${FN[m[1]]}(${colRef(c.c)})`, v = once(f); answer(`${FN[m[1]][0] + FN[m[1]].slice(1).toLowerCase()} of ${c.name}: ${fmtCell(v)}`, view ? ["This uses every row, not only the filtered ones."] : [], f); nextChips([`Average ${c.name}`, `Sort by ${c.name} descending`, t.cols.find(x => x.kind === "cat" && x.p.unique <= 30) && `Average ${c.name} by ${t.cols.find(x => x.kind === "cat" && x.p.unique <= 30).name}`]); return; }
+      if ((m = /^\s*(?:count|how many|number of)\s+(?:rows\s+|records\s+)?(?:by|per|for each|in each)\s+(.+?)\s*$/.exec(low)) && find(m[1])) { const g = find(m[1]); setPivot(g.c, -1, -1, "count"); answer(`Rows counted for each ${g.name}, in the pivot table below.`, [], `=COUNTIF(${colRef(g.c)}, value)`); return; }
+      if (r && r.kind === "agg") { setPivot(r.g.c, -1, r.y.c, HOW[r.stat] || "mean"); const fn = { mean: "AVERAGEIF", sum: "SUMIF", count: "COUNTIF", max: "MAXIFS", min: "MINIFS" }[r.stat];
+        answer(`${AGG[HOW[r.stat] || "mean"]} of ${r.y.name} for each ${r.g.name}, in the pivot table below.`, [], fn ? (fn === "COUNTIF" ? `=COUNTIF(${colRef(r.g.c)}, value)` : fn.endsWith("IFS") ? `=${fn}(${colRef(r.y.c)}, ${colRef(r.g.c)}, value)` : `=${fn}(${colRef(r.g.c)}, value, ${colRef(r.y.c)})`) : null); nextChips([`Sort by ${r.y.name} descending`, `Total of ${r.y.name}`]); return; }
+      if (r && (r.kind === "tab" || (r.kind === "col" && r.x.kind !== "num"))) { const a = r.a || r.x, b = r.b || r.g; setPivot(a.c, b ? b.c : -1, -1, "count"); answer(`Rows counted for each ${a.name}${b ? " and " + b.name : ""}, in the pivot table below.`, [], `=COUNTIF(${colRef(a.c)}, value)`); return; }
+      if (r && r.kind === "col" && r.g) { setPivot(r.g.c, -1, r.x.c, "mean"); answer(`Average ${r.x.name} for each ${r.g.name}, in the pivot table below.`, [], `=AVERAGEIF(${colRef(r.g.c)}, value, ${colRef(r.x.c)})`); return; }
+      if (r && (r.kind === "col" || r.kind === "sum") && (r.x || r.vs[0] || t.cols.find(c => c.kind === "num"))) { const c = r.x || r.vs[0] || t.cols.find(c2 => c2.kind === "num"), R = colRef(c.c), g = t.cols.find(x => x.kind === "cat" && x.p.unique >= 2 && x.p.unique <= 30);
+        const rows = [["Count", `=COUNT(${R})`], ["Blank", `=COUNTBLANK(${R})`], ["Average", `=AVERAGE(${R})`], ["Median", `=MEDIAN(${R})`], ["Std. deviation", `=STDEV(${R})`], ["Min", `=MIN(${R})`], ["Max", `=MAX(${R})`], ["Sum", `=SUM(${R})`]];
+        const tb = el("table", "sh-pt"); rows.forEach(([n2, f]) => { const tr = tb.insertRow(); tr.append(el("th", "", n2), el("td", "num", fmtCell(once(f))), Object.assign(el("td", "sh-fcell"), { textContent: f })); });
+        answer(`${c.name} at a glance`, [], null, tb); nextChips([g && `Average ${c.name} by ${g.name}`, `Sort by ${c.name} descending`, `Top 10 rows by ${c.name}`]); return; }
+      if (r && (r.kind === "sort" || r.kind === "top")) { const c = r.x || r.y, desc = r.kind === "top" ? !r.low : r.desc; sel = { r: 0, c: c.c, r2: 0, c2: c.c }; sort(desc); grid.scrollTop = 0; if (r.kind === "top") { sel = { r: 0, c: 0, r2: Math.min(r.n, shownRows()) - 1, c2: nCols() - 1 }; } draw();
+        answer(r.kind === "top" ? `Sorted by ${c.name}; the ${r.low ? "lowest" : "top"} ${r.n} rows are selected at the top.` : `Sorted by ${c.name}, ${desc ? "largest or Z first" : "smallest or A first"}.`, ["Undo (↶) puts the rows back."], r.kind === "top" ? `=${r.low ? "SMALL" : "LARGE"}(${colRef(c.c)}, 1)` : null); return; }
+      if (r && (r.kind === "keep" || r.kind === "show" || r.kind === "dropif")) { const op = r.kind === "dropif" ? { "==": "<>", "!=": "=", ">": "<=", "<": ">=", ">=": "<", "<=": ">" }[r.op] : { "==": "=", "!=": "<>" }[r.op] || r.op, v = r.v.num !== undefined ? String(r.v.num) : r.v.str;
+        showFilters = true; $("#sh-filter").setAttribute("aria-pressed", "true"); filters[r.c.c] = op + v; applyFilters(); grid.scrollTop = 0; draw();
+        answer(`Showing ${shownRows().toLocaleString("en-US")} of ${nRows().toLocaleString("en-US")} rows where ${r.c.name} ${op} ${v}.`, ["The other rows are hidden, not deleted. Clear the box above the column, or press Filter, to see them all."], `=COUNTIF(${colRef(r.c.c)}, "${op === "=" ? "" : op}${v}")`); nextChips([`Clear filters`, t.cols.find(x => x.kind === "num") && `Total of ${t.cols.find(x => x.kind === "num").name}`]); return; }
+      if (/^\s*(clear|remove|reset|show all)\s+(the\s+)?(filters?|rows)\s*$/.test(low)) { filters = filters.map(() => ""); view = null; draw(); answer(`All ${nRows().toLocaleString("en-US")} rows are showing again.`, []); return; }
+      if (r && r.kind === "calc") { const b = r.b.lit !== undefined ? String(r.b.lit) : `[${r.b.name}]`, f = `=[${r.a.name}]${r.op}${b}`, at = newFormulaColumn(r.name, f); answer(`Added column ${L(at)} (${names[at]}) to every row.`, [], formulaAt(0, at)); nextChips([`Total of ${names[at]}`, `Sort by ${names[at]} descending`]); return; }
+      if (r && r.kind === "gen") { const f = r.fn === "log" ? `=IF([${r.x.name}]>0,LOG([${r.x.name}],EXP(1)),"")` : `=[${r.x.name}]^2`, at = newFormulaColumn((r.fn === "log" ? "ln_" : "") + r.x.name + (r.fn === "sq" ? "_sq" : ""), f); answer(`Added column ${L(at)} (${names[at]}) to every row.`, [], formulaAt(0, at)); return; }
+      if (r && r.kind === "corr" && r.vs.length >= 2) { const f = `=CORREL(${colRef(r.vs[0].c)}, ${colRef(r.vs[1].c)})`, v = once(f); answer(`Correlation between ${r.vs[0].name} and ${r.vs[1].name}: ${fmtCell(typeof v === "number" ? Math.round(v * 1e4) / 1e4 : v)}`, ["From −1 (move opposite) through 0 (unrelated) to 1 (move together)."], f); return; }
+      if (r && r.kind === "rename") { const c = r.x.c; if (names.some((x, i) => i !== c && x.toLowerCase() === r.to.toLowerCase())) { answer(`There is already a column called ${r.to}.`, []); return; } change(() => { names[c] = r.to; }, "rename"); draw(); answer(`Renamed column ${L(c)} to ${r.to}.`, []); return; }
+      if (r && r.kind === "miss") { const tb = el("table", "sh-pt"); let any = 0; names.forEach((n2, c) => { const v = once(`=COUNTBLANK(${colRef(c)})`); if (v > 0) { any++; const tr = tb.insertRow(); tr.append(el("th", "", n2), el("td", "num", fmtCell(v)), Object.assign(el("td", "sh-fcell"), { textContent: `=COUNTBLANK(${colRef(c)})` })); } }); answer(any ? `Blank cells, by column` : "No column has a blank cell.", [], null, any ? tb : null); return; }
+      if (r && r.kind === "reg") { answer("A regression needs the Stata, R or Python tab.", [`Ask the same thing there: “${q}”. Here, =CORREL(…) gives the correlation between two columns.`]); return; }
+      /* anything else: the AI writes one formula for a new column */
+      answer("Writing a formula with the AI…", []);
+      const code = await CodeAssist.cloud(q, "excel", { n: t.n, cols: t.cols }, new AbortController().signal);
+      const lines = code.split("\n").map(x => x.trim()).filter(Boolean), f = lines.find(x => x.startsWith("=")), nm = (/name\s*[:=]\s*([\w ]{1,40})/i.exec(lines.find(x => /name\s*[:=]/i.test(x)) || "") || [0, "AI column"])[1].trim();
+      if (!f) throw new Error("The AI did not return a formula. Try naming the columns, for example: add a column total = price * units.");
+      const whole = !/\[[^\]]+\]/.test(f) && /^=\s*[A-Z.]+\(\s*[A-Z]+:[A-Z]+/.test(f);
+      if (whole) { answer(`${q}: ${fmtCell(once(f))}`, [], f); return; }
+      const at = newFormulaColumn(nm, f); answer(`Added column ${L(at)} (${names[at]}) to every row.`, ["Written by the AI from your column names; check a few rows."], formulaAt(0, at));
+    } catch (e) { answer("That did not work.", [e.message || String(e), "Try: add a column profit = price * units · sort by sales descending · average sales by region · show rows where region is East."]); }
+    finally { asking = false; go.disabled = false; }
+  }
+
   /* ---------------- the tab ---------------- */
   function build() {
     root = $("#pane-sheet"); if (!root || root.dataset.built) return; root.dataset.built = "1";
@@ -392,6 +460,9 @@ const Sheet = (() => {
   <button type="button" id="sh-csv">CSV</button><button type="button" id="sh-xlsx" title="Excel, with your formulas">Excel</button>
   <button type="button" id="sh-apply" class="primary" title="Use this version of the table in the chat, Explore and SQL">Use as the table</button>
 </div>
+<form class="sh-ask" id="sh-ask"><span class="sh-spark" aria-hidden="true">AI</span><input id="sh-askin" aria-label="Ask in plain words" autocomplete="off" placeholder="Ask in plain words: add a column, sort, filter, total, pivot…"><button type="submit" id="sh-askgo">Ask</button></form>
+<div class="sh-answer" id="sh-answer" aria-live="polite" hidden></div>
+<div class="sh-chips" id="sh-chips" aria-label="Things to ask"></div>
 <div class="sh-fx"><input id="sh-name" aria-label="Cell" readonly><span class="sh-fxl" aria-hidden="true">fx</span><input id="sh-fxin" aria-label="Value or formula of the selected cell" placeholder="Type a value or a formula such as =SUM(B:B) or =[price]*[units]" autocomplete="off" spellcheck="false"></div>
 <div id="sh-pivot" class="sh-pivot" hidden><div class="sh-pvrow"><label>Rows<select id="pv-rows"></select></label><label>Columns<select id="pv-cols"></select></label><label>Values<select id="pv-val"></select></label><label>Show<select id="pv-how"></select></label></div><div id="pv-out"></div></div>
 <div class="sh-grid" id="sh-grid" tabindex="0" role="grid" aria-label="Sheet"><div class="sh-inner" id="sh-inner"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div></div>
@@ -402,6 +473,7 @@ const Sheet = (() => {
     on("#sh-asc", () => sort(false)); on("#sh-desc", () => sort(true)); on("#sh-find", findNext); on("#sh-pv", pivotPanel);
     on("#sh-filter", () => { showFilters = !showFilters; $("#sh-filter").setAttribute("aria-pressed", String(showFilters)); if (!showFilters) { filters = filters.map(() => ""); view = null; } draw(); });
     on("#sh-delcol", deleteColumns); on("#sh-delrow", deleteRows); on("#sh-csv", () => download("csv")); on("#sh-xlsx", () => download("xlsx"));
+    $("#sh-ask").onsubmit = e => { e.preventDefault(); ask($("#sh-askin").value); };
     $("#sh-apply").onclick = () => apply().catch(e => say(e.message || "The table could not be updated.", true));
     let raf = 0; grid.addEventListener("scroll", () => { if (editing) commit(editing.box.value); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); });
     // mouse: click, shift-click and drag select
@@ -450,8 +522,8 @@ const Sheet = (() => {
     fx.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const r = rowAt(sel.r), c = sel.c; try { changeCells([[r, c]], () => putCell(r, c, fx.value), `${L(c)}${r + 1}`); say(""); move(1, 0); grid.focus(); } catch (x) { say(x.message, true); } } else if (e.key === "Escape") { fx.blur(); draw(); grid.focus(); } });
     new ResizeObserver(() => draw()).observe(grid);
   }
-  function show() { build(); if (!T) return; if (src !== T) load(); draw(); }
+  function show() { build(); if (!T) return; if (src !== T) { load(); $("#sh-answer").hidden = true; starters(); } draw(); }
   const tab = () => $('#ptabs button[data-t="pane-sheet"]');
   (function wire() { const t = tab(); if (t) t.addEventListener("click", () => requestAnimationFrame(show)); })();
-  return { show, value: (r, c) => value(r, c), put: (r, c, text) => changeCells([[r, c]], () => putCell(r, c, text), "edit"), table, pivot, undo, redo, apply, names: () => names.slice(), formulaAt, sort: d => sort(d), fill: fillDown, select: (r, c, r2 = r, c2 = c) => { sel = { r, c, r2, c2 }; draw(); }, isDirty: () => dirty, load };
+  return { show, ask, value: (r, c) => value(r, c), put: (r, c, text) => changeCells([[r, c]], () => putCell(r, c, text), "edit"), table, pivot, undo, redo, apply, names: () => names.slice(), formulaAt, sort: d => sort(d), fill: fillDown, select: (r, c, r2 = r, c2 = c) => { sel = { r, c, r2, c2 }; draw(); }, isDirty: () => dirty, load };
 })();

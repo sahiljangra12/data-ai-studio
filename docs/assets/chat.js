@@ -1793,7 +1793,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   /* a clean page: the greeting, no file */
   let exploreScroll = 0;
-  const TOOLTABS = { python: "pane-code", r: "pane-code", stata: "pane-code", excel: "pane-sheet" }, VIEWS = ["chat", "explore", "python", "r", "stata", "excel"];
+  const TOOLTABS = { python: "pane-code", r: "pane-code", stata: "pane-code", excel: "pane-sheet", codechat: "pane-codechat" }, VIEWS = ["chat", "explore", "codechat", "python", "r", "stata", "excel"];
   function view(v) {
     if (document.documentElement.dataset.view === "explore" && !document.documentElement.classList.contains("paired"))
       exploreScroll = $(".pane > main").scrollTop;
@@ -1803,7 +1803,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     VIEWS.forEach(k => { const b = $("#v-" + k); if (b) { const on = (tool || v) === k; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; } });
     if (tool) {
       const b = $(`#ptabs button[data-t="${TOOLTABS[tool]}"]`); if (b) b.click();
-      if (tool !== "excel" && typeof Code !== "undefined") requestAnimationFrame(() => Code.setMode(tool));
+      if (tool === "codechat") { if (typeof CodeChat !== "undefined") CodeChat.show(); }
+      else if (tool !== "excel" && typeof Code !== "undefined") requestAnimationFrame(() => Code.setMode(tool));
       const sc = root.classList.contains("paired") ? $("#explore") : $(".pane > main"); if (sc) sc.scrollTop = 0;
       const tb = $("#v-" + tool); if (tb && tb.scrollIntoView) tb.scrollIntoView({ block: "nearest", inline: "nearest" });
       return;

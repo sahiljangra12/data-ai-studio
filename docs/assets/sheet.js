@@ -382,15 +382,16 @@ const Sheet = (() => {
   }
   const colRef = c => `${L(c)}:${L(c)}`;
   const once = f => { const tree = Formula.parse(f, 0, nCols(), colIndex); return Formula.evaluate(tree, 0, nCols(), ctx); };
+  let chatHost = null, chatChips = [];                                   // Code chat: the answer goes into its message
   function answer(title, lines, formula, extra) {
-    const out = $("#sh-answer"); out.hidden = false; out.replaceChildren();
-    const x = el("button", "sh-x", "×"); x.type = "button"; x.title = "Close"; x.setAttribute("aria-label", "Close"); x.onclick = () => { out.hidden = true; }; out.append(x);
+    const out = chatHost || $("#sh-answer"); out.hidden = false; out.replaceChildren();
+    const x = el("button", "sh-x", "×"); if (chatHost) x.hidden = true; x.type = "button"; x.title = "Close"; x.setAttribute("aria-label", "Close"); x.onclick = () => { out.hidden = true; }; out.append(x);
     out.append(el("p", "sh-atitle", title)); (lines || []).forEach(t => out.append(el("p", "sh-aline", t)));
     if (formula) { const f = el("p", "sh-aform"); f.append(el("span", "sh-alab", "Formula "), el("code", "", formula)); out.append(f); }
     if (extra) out.append(extra);
     return out;
   }
-  function nextChips(list) { const row = $("#sh-chips"); row.replaceChildren(...list.filter(Boolean).slice(0, 4).map(t => { const b = el("button", "cd-chip", t); b.type = "button"; b.onclick = () => { $("#sh-askin").value = t; ask(t); }; return b; })); }
+  function nextChips(list) { if (chatHost) { chatChips = list.filter(Boolean).slice(0, 4); return; } const row = $("#sh-chips"); row.replaceChildren(...list.filter(Boolean).slice(0, 4).map(t => { const b = el("button", "cd-chip", t); b.type = "button"; b.onclick = () => { $("#sh-askin").value = t; ask(t); }; return b; })); }
   function starters() { const t = asTable(), y = t.cols.find(c => c.kind === "num" && !c.p.idLike), y2 = t.cols.find(c => c.kind === "num" && c !== y && !c.p.idLike), g = t.cols.find(c => c.kind === "cat" && c.p.unique >= 2 && c.p.unique <= 30);
     nextChips([y && `Total of ${y.name}`, y && g && `Average ${y.name} by ${g.name}`, y && `Sort by ${y.name} descending`, y && y2 && `Add a column ratio = ${y.name} / ${y2.name}`, !y && g && `Count by ${g.name}`]); }
   function setPivot(rowsBy, colsBy, valueCol, how) { const box = $("#sh-pivot"); if (box.hidden) pivotPanel(); $("#pv-rows").value = String(rowsBy); $("#pv-cols").value = String(colsBy); $("#pv-val").value = String(valueCol); $("#pv-how").value = how; $("#pv-rows").onchange(); box.scrollIntoView({ block: "nearest" }); }
@@ -526,5 +527,20 @@ const Sheet = (() => {
   function show() { build(); if (!T) return; if (src !== T) { load(); $("#sh-answer").hidden = true; starters(); } draw(); }
   const tab = () => $('#ptabs button[data-t="pane-sheet"]');
   (function wire() { const t = tab(); if (t) t.addEventListener("click", () => requestAnimationFrame(show)); })();
-  return { show, ask, value: (r, c) => value(r, c), put: (r, c, text) => changeCells([[r, c]], () => putCell(r, c, text), "edit"), table, pivot, undo, redo, apply, names: () => names.slice(), formulaAt, sort: d => sort(d), fill: fillDown, select: (r, c, r2 = r, c2 = c) => { sel = { r, c, r2, c2 }; draw(); }, isDirty: () => dirty, load };
+  /* Code chat: the sheet does what was asked and the message shows the answer, the formula, and the table or rows it made */
+  async function chat(text, host, onNext) {
+    show(); if (!T) return;
+    chatHost = host; chatChips = [];
+    try { await ask(text); } finally { chatHost = null; }
+    const title = host.querySelector(".sh-atitle"), said = title ? title.textContent : "";
+    if (/in the pivot table below/.test(said)) { const t = $("#pv-out table"); if (t) { title.textContent = said.replace(", in the pivot table below", ""); const w = el("div", "tablewrap"); w.append(t.cloneNode(true)); host.append(w); } }
+    else if (/^(Sorted|Showing|Added|Renamed|All )/.test(said)) {
+      const cs = [...Array(Math.min(6, nCols())).keys()]; if (!cs.includes(sel.c) && sel.c < nCols()) cs.push(sel.c);
+      const t = el("table", "sh-pt"), hr = t.createTHead().insertRow(); cs.forEach(c => hr.append(el("th", "", names[c])));
+      const b = t.createTBody(), n = Math.min(8, shownRows()); for (let i = 0; i < n; i++) { const tr = b.insertRow(); cs.forEach(c => { const v = value(rowAt(i), c); tr.append(el("td", typeof v === "number" ? "num" : "", fmtCell(v))); }); }
+      const w = el("div", "tablewrap"); w.append(t); host.append(w, el("p", "sh-aline", `The first ${n} of ${shownRows().toLocaleString("en-US")} rows. The whole sheet is in the Excel tab.`));
+    }
+    if (chatChips.length) { const row = el("div", "cd-next"); chatChips.forEach(tip => { const c = el("button", "cd-chip", tip); c.type = "button"; c.onclick = () => onNext(tip); row.append(c); }); host.append(row); }
+  }
+  return { show, ask, chat, value: (r, c) => value(r, c), put: (r, c, text) => changeCells([[r, c]], () => putCell(r, c, text), "edit"), table, pivot, undo, redo, apply, names: () => names.slice(), formulaAt, sort: d => sort(d), fill: fillDown, select: (r, c, r2 = r, c2 = c) => { sel = { r, c, r2, c2 }; draw(); }, isDirty: () => dirty, load };
 })();

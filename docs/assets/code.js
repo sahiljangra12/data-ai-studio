@@ -18,6 +18,7 @@ const Code = (() => {
   let mode = "stata", busy = false, built = false, scriptName = "";
   const scripts = { stata: "", r: "", python: "" }, history = [];
   let log, box, runBtn, note, chips;
+  let target = null, nextHook = null;                                   // Code chat: output goes into its message, and a next step is asked there
 
   /* ---------- examples made from the open table's columns ---------- */
   function cols() {
@@ -52,7 +53,7 @@ const Code = (() => {
   function drawChips() { chips.replaceChildren(...asks().map(t => { const b = el("button", "cd-chip cd-askchip", t); b.type = "button"; b.title = "Ask in plain words"; b.onclick = () => { box.value = t; box.focus(); run(t); }; return b; }), ...examples().map(([label, code]) => { const b = el("button", "cd-chip", label); b.type = "button"; b.title = code; b.onclick = () => { box.value = code; box.focus(); run(); }; return b; })); }
 
   /* ---------- output ---------- */
-  function entry(cmd) { const e = el("div", "cd-entry"); if (cmd) { const p = el("pre", "cd-cmd"); p.textContent = cmd; e.append(p); } log.append(e); log.scrollTop = log.scrollHeight; return e; }
+  function entry(cmd) { const e = el("div", "cd-entry"); if (cmd) { const p = el("pre", "cd-cmd"); p.textContent = cmd; e.append(p); } (target || log).append(e); if (!target) log.scrollTop = log.scrollHeight; return e; }
   function text(into, s, cls) { if (!s) return; const p = el("pre", "cd-out" + (cls ? " " + cls : "")); p.textContent = s; into.append(p); }
   function forest(into, g) {                                            // coefplot: estimates with 95% intervals, one row each
     const box = el("figure", "cd-chart"); if (g.title) box.append(el("figcaption", "", g.title));
@@ -160,7 +161,7 @@ const Code = (() => {
     if (bad()) return;
     const ex = CodeAssist.explain(r, [...into.querySelectorAll("pre.cd-out")].map(p => p.textContent).join("\n"), mode, T);
     if (ex.text) { const d = el("div", "cd-explain"); d.append(typeof Markdown !== "undefined" ? Markdown.render(ex.text) : document.createTextNode(ex.text)); into.append(d); }
-    if (ex.next.length) { const row = el("div", "cd-next"); ex.next.forEach(tip => { const b = el("button", "cd-chip", tip); b.type = "button"; b.onclick = () => { box.value = tip; run(tip); }; row.append(b); }); into.append(row); }
+    if (ex.next.length) { const row = el("div", "cd-next"); ex.next.forEach(tip => { const b = el("button", "cd-chip", tip), hook = nextHook; b.type = "button"; b.onclick = () => { if (hook) hook(tip); else { box.value = tip; run(tip); } }; row.append(b); }); into.append(row); }
   }
   /* ---------- Python ---------- */
   async function runPython(code, into) {
@@ -295,10 +296,10 @@ rm(.f)
     } catch (e) { text(into || entry(null), e.message || String(e), "err"); note.textContent = ""; }
     finally { busy = false; runBtn.disabled = false; const last = log.lastElementChild; if (last && last.offsetHeight > log.clientHeight) log.scrollTop += last.getBoundingClientRect().top - log.getBoundingClientRect().top - 6; else log.scrollTop = log.scrollHeight; }   // a long answer starts at its question, not at its end
   }
-  function setMode(m) {
+  function setMode(m, quiet) {
     scripts[mode] = box.value; mode = m; box.value = scripts[m];
     $$("#cd-modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
-    box.placeholder = (() => { const a = asks(); return a.length ? `Ask in plain words (“${a[a.length > 1 ? 1 : 0].toLowerCase()}”) or type ${MODES[m].label} code. Ctrl/⌘+Enter runs it.` : MODES[m].hint; })(); $("#cd-lead").textContent = lead(); drawChips(); box.focus();
+    box.placeholder = (() => { const a = asks(); return a.length ? `Ask in plain words (“${a[a.length > 1 ? 1 : 0].toLowerCase()}”) or type ${MODES[m].label} code. Ctrl/⌘+Enter runs it.` : MODES[m].hint; })(); $("#cd-lead").textContent = lead(); drawChips(); if (!quiet) box.focus();
     if (m === "r" && !rReady) note.textContent = "R starts the first time you run something (about 25 MB, then kept by the browser).";
   }
   const lead = () => mode === "spss" ? "SPSS syntax and plain-English requests run on the open table in this browser: DESCRIPTIVES, FREQUENCIES, CROSSTABS, CORRELATIONS, REGRESSION, LOGISTIC REGRESSION, T-TEST, ONEWAY, MEANS, EXAMINE, COMPUTE, SELECT IF and GRAPH are translated to the studio's Stata-compatible engine (shown under Run as). Confirm key models in licensed SPSS for published work." : mode === "stata" ? "Stata commands run on the open table in this browser by the studio's own Stata-compatible interpreter, not StataCorp's Stata: summarize, tabulate, regress, logit, ttest, generate, egen, collapse, graphs and more (type help). For published work, confirm key models in licensed Stata; Save script gives you the .do file." : mode === "r" ? "Real R, running in this browser (webR). The open table is the data frame data. Plots appear below." : "Python with pandas, statsmodels and scikit-learn. The open table is df; change df to change the table.";
@@ -380,5 +381,12 @@ rm(.f)
     note.textContent = `${f.name} is loaded and has not run. Read it, then press Run to run it on ${T.name} in this browser's sandbox (no internet, no files on your computer).`;
     runBtn.classList.add("cd-attention"); runBtn.focus({ preventScroll: true }); runBtn.addEventListener("click", () => runBtn.classList.remove("cd-attention"), { once: true });
   }
-  return { show, openFile, notebook, cells: cellsOf, run: (code, m) => { build(); if (m) setMode(m); box.value = code; return run(code); }, mode: () => mode, setMode: m => { build(); setMode(m); } };
+  /* Code chat: one message in words or code, answered inside `host` in language m */
+  async function chat(said, m, host, status, onNext) {
+    build(); if (mode !== m) setMode(m, true);
+    const keep = note; target = host; nextHook = onNext; note = status;
+    try { box.value = said; await run(said); } finally { target = null; nextHook = null; note = keep; }
+    return host.lastElementChild;
+  }
+  return { chat, asks: m => { build(); if (mode !== m) setMode(m, true); return asks(); }, show, openFile, notebook, cells: cellsOf, run: (code, m) => { build(); if (m) setMode(m); box.value = code; return run(code); }, mode: () => mode, setMode: m => { build(); setMode(m); } };
 })();

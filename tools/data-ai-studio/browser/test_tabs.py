@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'farms.csv'", timeout=30000)
     tabs = p.evaluate("() => [...document.querySelectorAll('#viewtabs button')].filter(b => !b.hidden).map(b => b.textContent.trim())")
-    check("the tab bar has Chat, Explore, Python, R, Stata and Excel", tabs == ["Chat", "Explore", "Python", "R", "Stata", "Excel"], str(tabs))
+    check("the tab bar has Chat, Explore, Code chat, Python, R, Stata and Excel", tabs == ["Chat", "Explore", "Code chat", "Python", "R", "Stata", "Excel"], str(tabs))
     for lang, label in [("python", "Python"), ("r", "R"), ("stata", "Stata")]:
         if only and lang not in only: continue
         p.click(f"#v-{lang}"); p.wait_for_selector("#cd-box"); p.wait_for_function("m => Code.mode() === m", arg=lang)
@@ -79,6 +79,32 @@ with sync_playwright() as pw:
         a = ask("show rows where region is East"); check("Excel tab: a filter in words", f"{int((region == 'East').sum())} of {n}" in a, a)
         a = ask("clear filters"); a = ask("correlation between land_total and crop_yield"); check("Excel tab: a correlation, with CORREL", "=CORREL(C:C, D:D)" in a and f"{np.corrcoef(land_total, crop_yield)[0, 1]:.4f}"[:5] in a, a)
         a = ask("run an analysis on land_total"); check("Excel tab: a column analysed in words", "median" in a.lower() and "=MEDIAN(C:C)" in a, a[:200])
+    # Code chat: one conversation, with the software picked at the top
+    if not only or "chat" in only:
+        p.click("#v-codechat"); p.wait_for_selector("#cc-q")
+        def say(text, soft=None):
+            if soft: p.click(f'#cc-pick button[data-s="{soft}"]')
+            k = p.locator("#cc-thread .cc-ai").count(); p.fill("#cc-q", text); p.click("#cc-send")
+            p.wait_for_function("k => document.querySelectorAll('#cc-thread .cc-ai').length > k && !document.querySelector('#cc-send').disabled", arg=k, timeout=300000)
+            return p.locator("#cc-thread .cc-ai").last
+        st = p.evaluate("() => ({ tool: document.documentElement.dataset.tool, sel: document.querySelector('#viewtabs [aria-selected=true]').textContent.trim(), picks: [...document.querySelectorAll('#cc-pick button')].map(b => b.textContent), chips: document.querySelectorAll('#cc-chips button').length, shown: !document.querySelector('#pane-codechat').hidden })")
+        check("Code chat tab: its own page with Python, R, Stata and Excel to talk to, and things to ask", st == {"tool": "codechat", "sel": "Code chat", "picks": ["Python", "R", "Stata", "Excel"], "chips": 3, "shown": True}, str(st))
+        m = say("mean of land_total by region", "python"); t = m.inner_text()
+        check("Code chat, Python: words become pandas code, run, in the conversation", "PYTHON" in t.upper()[:12] and 'df.groupby("region")["land_total"].mean()' in t and f"{east:.2f}"[:5] in t and p.locator("#cc-thread .cc-user").last.inner_text() == "mean of land_total by region" and p.locator("#cd-log .cd-entry").count() == p.locator("#cd-log .cd-entry").count(), t[:300])
+        m = say("regress land_total on year", "stata"); t = m.inner_text()
+        check("Code chat, Stata: the same conversation answers in Stata", "regress land_total year" in t and "R-squared" in t and m.locator(".cc-badge").inner_text().lower() == "stata", t[:300])
+        m = say("histogram of crop_yield", "r"); t = m.inner_text()
+        check("Code chat, R: a plot arrives in the conversation", "hist(data$crop_yield" in t and m.locator("canvas, img, svg").count() >= 1 and m.locator(".cd-out.err:not(.soft)").count() == 0, t[:300])
+        m = say("average land_total by region", "excel"); t = m.inner_text()
+        check("Code chat, Excel: the formula and the table it made", "AVERAGEIF" in t and f"{east:.2f}"[:5] in t and m.locator("table").count() == 1, t[:300])
+        m = say("total of land_total"); t = m.inner_text()
+        check("Code chat, Excel: a total with its formula", "=SUM(C:C)" in t, t[:200])
+        k = p.locator("#cc-thread .cc-ai").count(); m.locator(".cd-next .cd-chip").first.click()
+        p.wait_for_function("k => document.querySelectorAll('#cc-thread .cc-ai').length > k && !document.querySelector('#cc-send').disabled", arg=k, timeout=120000)
+        check("Code chat: a next step pressed is asked in the conversation", p.locator("#cc-thread .cc-user").count() == 6 and p.locator("#cc-thread .cc-ai").last.locator(".sh-atitle").count() == 1, p.locator("#cc-thread .cc-ai").last.inner_text()[:200])
+        m = say("df['land_total'].max()", "python"); check("Code chat: real code runs as code", f"{top:.2f}".rstrip("0").rstrip(".")[:5] in m.inner_text() and m.locator(".cd-gen").count() == 0, m.inner_text()[:200])
+        leak = p.evaluate("() => document.querySelectorAll('#cd-log .cd-entry').length"); p.click("#v-python"); p.wait_for_timeout(300); val = p.input_value("#cd-box")
+        check("Code chat: the code is waiting in that software's own tab", "land_total" in val, val[:100])
     # a request the rules do not cover goes to the cloud AI for code; code that fails is sent back with its error and corrected
     if not only or "cloud" in only:
         seen = []

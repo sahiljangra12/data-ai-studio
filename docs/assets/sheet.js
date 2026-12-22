@@ -437,7 +437,8 @@ const Sheet = (() => {
       const whole = !/\[[^\]]+\]/.test(f) && /^=\s*[A-Z.]+\(\s*[A-Z]+:[A-Z]+/.test(f);
       if (whole) { answer(`${q}: ${fmtCell(once(f))}`, [], f); return; }
       const at = newFormulaColumn(nm, f); answer(`Added column ${L(at)} (${names[at]}) to every row.`, ["Written by the AI from your column names; check a few rows."], formulaAt(0, at));
-    } catch (e) { answer("That did not work.", [e.message || String(e), "Try: add a column profit = price * units · sort by sales descending · average sales by region · show rows where region is East."]); }
+    } catch (e) { const t = asTable(), y = t.cols.find(c => c.kind === "num" && !c.p.idLike) || t.cols[0], g = t.cols.find(c => c.kind === "cat" && c.p.unique >= 2 && c.p.unique <= 30);
+      answer("I could not work that one out.", ["Say it with a column's name, like one of these:"]); nextChips([`Sort by ${y.name} descending`, `Total of ${y.name}`, g && `Average ${y.name} by ${g.name}`, `Analyse ${y.name}`]); }
     finally { asking = false; go.disabled = false; }
   }
 

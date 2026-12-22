@@ -74,6 +74,8 @@ with sync_playwright() as pw:
         a = ask("add a column ratio = land_total / crop_yield"); v = p.evaluate("() => [Sheet.names().at(-1), Sheet.value(7, Sheet.names().length - 1), Sheet.value(7, 2) / Sheet.value(7, 3)]")   # the rows may have been sorted in another tab
         check("Excel tab: a new column from words is a formula in every row", v[0] == "ratio" and abs(v[1] - v[2]) < 1e-9 and "=" in a, f"{v} | {a}")
         a = ask("sort by land_total descending"); v = p.evaluate("() => Sheet.value(0, 2)"); check("Excel tab: sorting in words", abs(v - top) < 1e-9, f"{v} {a}")
+        a = ask("clear filters"); a = ask("Sort with crop_yield"); v = p.evaluate("() => Sheet.value(0, 3)"); check("Excel tab: 'sort with <column>' sorts (no 'by' needed)", abs(v - crop_yield.min()) < 1e-9 and "Sorted by crop_yield" in a, f"{v} {a}")
+        a = ask("make it pretty somehow"); check("Excel tab: a request it cannot read offers things to ask from this table's columns", "could not work that one out" in a and p.locator("#sh-chips button").count() >= 3, a)
         a = ask("show rows where region is East"); check("Excel tab: a filter in words", f"{int((region == 'East').sum())} of {n}" in a, a)
         a = ask("clear filters"); a = ask("correlation between land_total and crop_yield"); check("Excel tab: a correlation, with CORREL", "=CORREL(C:C, D:D)" in a and f"{np.corrcoef(land_total, crop_yield)[0, 1]:.4f}"[:5] in a, a)
         a = ask("run an analysis on land_total"); check("Excel tab: a column analysed in words", "median" in a.lower() and "=MEDIAN(C:C)" in a, a[:200])

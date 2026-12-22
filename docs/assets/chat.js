@@ -1525,7 +1525,10 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   let follow = true;
   const gap = t => t.scrollHeight - t.scrollTop - t.clientHeight;
   function latestBtn() { const b = $("#to-latest"), t = thread(); if (b && t) b.classList.toggle("show", !follow && gap(t) > 120); }
-  function scrollDown(force) { const t = thread(); if (!t) return; if (force) follow = true; if (follow) t.scrollTop = t.scrollHeight; latestBtn(); }
+  /* A file just opened: the reader starts at the top (the first look and "About this file"), and the automatic full
+     analysis fills in below without pulling the page down. The first question the person asks ends this. */
+  let holdTop = false;
+  function scrollDown(force) { const t = thread(); if (!t) return; if (holdTop) { latestBtn(); return; } if (force) follow = true; if (follow) t.scrollTop = t.scrollHeight; latestBtn(); }
   function watchScroll() {
     const t = thread(); if (!t || t.dataset.watch) return; t.dataset.watch = "1";
     // A queued scroll event from rendering can arrive before the wheel movement.
@@ -2285,7 +2288,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   /* After a document's table became the open table, a question about the document (its GPA, its date, what it is) is still
      answered from the document; a question about the numbers goes to the table. */
-  async function ask(question) {
+  async function ask(question, auto) {
+    if (!auto) holdTop = false;                                              // the person asked: follow their question down again
+    try { return await askHold(question); } finally { if (holdTop) { follow = false; latestBtn(); } }   // still at the top: the round button takes the reader down to the new answer
+  }
+  async function askHold(question) {
     const q = String(question || "").trim(), back = S.fromDoc && S.kind === "table" && T && T.fromDoc === S.fromDoc.name && q && !S.busy;
     const cols = back ? T.cols.map(c => c.name.toLowerCase().replace(/s$/, "")).filter(c => c.length > 3 && !/^(name|value \d|code \d)$/.test(c)) : [];
     const aboutNumbers = back && (DOC_DATA.test(q) || cols.some(c => q.toLowerCase().includes(c)) || /\b(row|column|filter|sort|save|export|download)\b/i.test(q));
@@ -2546,7 +2553,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const t = thread();
       // On a small screen an entire answer can scroll past before it is read.
       // Keep the first line in view unless the reader has already moved away.
-      if (follow && ai.m.isConnected && t.clientHeight && ai.m.offsetHeight > t.clientHeight - 24) {
+      if (holdTop) { if (t) t.scrollTop = 0; follow = false; latestBtn(); }        // a file just opened: stay on the first look and About this file
+      else if (follow && ai.m.isConnected && t.clientHeight && ai.m.offsetHeight > t.clientHeight - 24) {
         follow = false;
         t.scrollTop += ai.m.getBoundingClientRect().top - t.getBoundingClientRect().top - 12;
         latestBtn();
@@ -2701,6 +2709,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     host.append(actions,more);
   }
   function start(kind) {
+    holdTop = !S.restoring && (kind === "table" || kind === "document");
     follow = true; $("#to-latest")?.classList.remove("show");
     if (!DATA_AI_URL) {
       const button = $("#m-research");
@@ -2877,7 +2886,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     let autoDeep = true; try { autoDeep = localStorage.getItem("studio-auto-deep") !== "off"; } catch (e) { /* on */ }
     const table = T;
     if (!DATA_AI_URL && autoDeep && typeof Deep !== "undefined" && T && T.n >= 20 && T.n <= 300000 && Deep.main(T))
-      setTimeout(() => { if (T === table && S.kind === "table" && !S.busy && S.turns === 0) ask("Run a full analysis"); }, 900);
+      setTimeout(() => { if (T === table && S.kind === "table" && !S.busy && S.turns === 0) ask("Run a full analysis", true); }, 900);
   }
 
   (function wire() {

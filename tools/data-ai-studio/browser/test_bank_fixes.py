@@ -175,6 +175,18 @@ with sync_playwright() as pw:
     a = ask(p, "How much will Goa grow?")
     check("'will' alone is not a forecast question", "no forecast" not in a, a[:200])
     c.close()
+    # opening a file: the first look and the automatic full analysis leave the reader at the top, not at the bottom
+    for vp in [(1280, 900), (390, 844)]:
+        c, p, errs = make(b, vp=vp, public=True, deep=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+        p.goto(BASE); p.wait_for_timeout(500); p.set_input_files("#file", cars)
+        p.wait_for_function("() => document.querySelectorAll('#fc-thread .msg.ai').length >= 2 && !document.querySelector('#fc-thread .thinking') && document.querySelector('#fc-go').dataset.state === 'send'", timeout=120000)
+        p.wait_for_timeout(1500)
+        top = p.evaluate("() => { const t = document.querySelector('#fc-thread'); return [t.scrollTop, t.scrollHeight - t.clientHeight]; }")
+        check(f"after the automatic analysis the chat stays at the top ({vp[0]} wide)", top[0] < 5 and top[1] > 200, str(top))
+        ask(p, "How many rows are in this file?")
+        top = p.evaluate("() => { const t = document.querySelector('#fc-thread'); return [t.scrollTop, t.scrollHeight - t.clientHeight]; }")
+        check(f"a question the person asks still brings the chat down to the answer ({vp[0]} wide)", top[0] > 200, str(top))
+        c.close()
     b.close()
 print(f"{sum(res)} of {len(res)} bank-fix checks passed")
 sys.exit(0 if all(res) else 1)

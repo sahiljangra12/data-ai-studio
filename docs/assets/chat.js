@@ -266,6 +266,21 @@ const FileChat = (() => {
     await open({ name: name || T.name, size: 0 }, { table: { ...Py.raw(table), name: name || T.name, format: format === undefined ? T.format : format, notes: [], labels: {} }, keepChat: true, edited });
     Py.adopt(); S.brief = null;
   }
+  /* "Create frate = fatal / pop * 10000 and regress frate on beertax": the new column is made with Stata's generate
+     on the open table (Undo puts it back), and the rest of the question is then answered as usual. */
+  const NEWCOL = /^\s*(?:please\s+)?(?:create|make|generate|gen|add|compute|define)\s+(?:a\s+)?(?:new\s+)?(?:column\s+|variable\s+)?(?:called\s+|named\s+)?([A-Za-z_][A-Za-z0-9_]{0,31})\s*=\s*(.+?)\s*(?:(?:,|;|\.)?\s*(?:and|then|,)\s+(?:then\s+)?(.+))?$/i;
+  async function makeColumn(m, box, say) {
+    const name = m[1], expr = m[2].replace(/\blog\s*\(/gi, "ln(").replace(/\*\*/g, "^");
+    if (!/^[\w\s.+\-*/^()]+$/.test(expr)) return { text: `I can make a column from other columns with + − × ÷, powers and ln(), log10(), sqrt(), exp() or abs(); "${m[2]}" has something else in it.` };
+    const known = new Set(T.cols.map(c => c.name)), refs = (expr.match(/[A-Za-z_][\w.]*/g) || []).filter(w => !/^(ln|log10|sqrt|exp|abs|round|floor|ceil)$/i.test(w));
+    const unknown = refs.filter(w => !known.has(w)); if (unknown.length) return { text: `There is no column called **${unknown[0]}**, so I can't make ${name}. The columns are: ${T.cols.slice(0, 25).map(c => c.name).join(", ")}.` };
+    say(`Making the column ${name}.`);
+    const r = await Py.stata(`${known.has(name) ? "replace" : "generate"} ${name} = ${expr}`, s => say(s));
+    if (r.error) return { text: `That column could not be made: ${String(r.error).slice(0, 200)}` };
+    if (r.table && r.table_changed) { await adopt(r.table, T.name, T.format, true); header(); changeNote(r.table_changed, box); }
+    const c = T.cols.find(x => x.name === name);
+    return { made: name, text: c && c.p ? `Made **${name}** = ${expr}: ${c.p.n.toLocaleString("en-US")} values from ${sig(c.p.min)} to ${sig(c.p.max)}, average ${sig(c.p.mean)}${c.missing ? ` (${c.missing.toLocaleString("en-US")} rows left empty where an input was missing or the formula had no value)` : ""}. Undo removes it.` : `Made **${name}**.` };
+  }
   function changeNote(ch, box) {
     const n = v => v.toLocaleString("en-US"), p = el("div", "changed"), extra = [ch.added.length ? `added ${ch.added.slice(0, 4).join(", ")}${ch.added.length > 4 ? "…" : ""}` : "", ch.removed.length ? `removed ${ch.removed.slice(0, 4).join(", ")}${ch.removed.length > 4 ? "…" : ""}` : ""].filter(Boolean).join("; ");
     p.append(el("b", "", "Your table was updated"), el("span", "", `${n(ch.rows)} rows × ${ch.columns} columns (was ${n(ch.rows_before)} × ${ch.columns_before})${extra ? "; " + extra : ""}.`));
@@ -762,6 +777,8 @@ const FileChat = (() => {
   function listCols(frag) {
     return String(frag || "").split(/,|;|\band\b|&|\+/i).map(f => f.trim()).filter(Boolean).map(f => mentioned(f)[0]).filter(Boolean);
   }
+  const LOGTERM = /\b(?:log|ln|natural log)\s*(?:\(\s*([A-Za-z_][\w.]*)\s*\)|of\s+(?:the\s+)?([A-Za-z_][\w.]*))/gi;
+  function logTerms(q) { const out = []; for (const m of q.matchAll(LOGTERM)) { const c = T.cols.find(x => x.name.toLowerCase() === (m[1] || m[2]).toLowerCase()) || mentioned(m[1] || m[2])[0]; if (c && c.kind === "num") out.push({ text: m[0], col: c }); } return out; }
   function regSpec(q) {
     const l = q.toLowerCase();
     if (!/\b(regress\w*|ols|logit|logistic|probit|linear model|dependent variable)\b/.test(l)) return null;
@@ -1215,7 +1232,7 @@ const FileChat = (() => {
     const grainWord = /\b(daily|day by day|per day|each day|by day)\b/.test(l) ? "day" : /\b(weekly|week by week|per week|each week|by week)\b/.test(l) ? "week" : /\b(monthly|month by month|per month|each month|by month|month[- ]on[- ]month)\b/.test(l) ? "month" : /\b(quarterly|per quarter|each quarter|by quarter)\b/.test(l) ? "quarter" : /\b(yearly|annual(ly)?|year by year|per year|each year|by year|year[- ]on[- ]year)\b/.test(l) ? "year" : null;
     const timeCol = grp.find(c => c.kind === "date" || c.p.yearLike || timeish(c)) || (grainWord || /\b(trends?|over time|history|chang\w*)\b/.test(l) ? T.cols.find(c => c.kind === "date" || (c.kind === "num" && c.p.yearLike)) : null);
     if (timeCol && num.length && (grainWord || /\b(trends?|over time|chang\w*|ris(?:e|es|ing|en)|rose|fall\w*|fell|grow\w*|grew|increas\w*|decreas\w*|history|line)\b/.test(l))) { const y = num[0], st = stat === "sum" || (!stat && additive(y)) ? "sum" : "mean", c = showChart({ kind: "line", y: y.name, x: timeCol.name, stat: st, ...(grainWord && timeCol.kind === "date" ? { time_bucket: grainWord } : {}) }, box), tr = (() => { try { return runTest({ test: "trend", y: y.name, x: timeCol.name }); } catch (e) { return null; } })(); return { text: `${st === "sum" ? "The total" : "The average"} of **${y.name}** went from **${sig(c.first.value)}** (${c.first.group}) to **${sig(c.last.value)}** (${c.last.group}); the highest was ${sig(c.highest.value)} in ${c.highest.group}.` + (tr ? ` Across all rows the trend is **${tr.direction}** (Mann-Kendall p ${typeof tr.p === "string" ? tr.p : "= " + tr.p}).` : "") }; }
-    const g = grp.find(c => c !== num[0] && !(c.kind === "date" || c.p.yearLike));
+    const g = grp.find(c => c !== num[0] && !(c.kind === "date" || c.p.yearLike)) || (/\b(differ\w*|test|anova|compare|comparison|vary|varies)\b/.test(l) && after ? grp.find(c => c.kind === "num" && c.p.yearLike && c.p.unique <= 30 && c.name.toLowerCase() === after) : null);   // "is fatal different across year": the years as groups, when asked for a test
     const cheap = /\b(cheapest|least expensive|bottom)\b/.test(l), dear = /\b(priciest|most expensive)\b/.test(l);
     if (topN && !num.length && (cheap || dear)) { const pc = T.cols.find(c => c.kind === "num" && /(price|cost|fee|amount|charge|rate)/i.test(c.name)); if (pc) num.push(pc); }
     if (topN && num.length && (!by || !g || /\brows?\b/.test(l))) { const y = num[0], lab = labelCol(y), low = stat === "min" || cheap, r = getRows({ sort_by: y.name, order: low ? "bottom" : "top", n: +topN, columns: [lab, y].filter(Boolean).map(c => c.name) }); return { text: `The ${r.rows.length} ${low ? "lowest" : "highest"} rows by **${y.name}**:\n` + r.rows.map((x, i) => `- ${lab ? x[lab.name] : "Row " + x.row}: **${sig(x[y.name])}**`).join("\n") }; }
@@ -2346,6 +2363,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
             question = question.replace(new RegExp(`\\s*\\b(?:in|from|of|on)\\s+(?:the\\s+)?${k}(?:s|es)?(?:\\s+${what})?\\b`, "i"), "").replace(new RegExp(`\\b${k}(?:s|es)?\\b(?:\\s+${what})?`, "i"), "rows").replace(/\s{2,}/g, " ").trim(); }
         }
       }
+      let madeNote = "";
+      { const nm = S.kind === "table" && T && Py.supported() ? NEWCOL.exec(question) : null;
+        if (nm) { try { const r = await makeColumn(nm, viz, say); if (!r.made || !nm[3]) { res = r; how = "builtin"; } else { madeNote = r.text; question = nm[3].replace(/^(?:it|that)\b/i, r.made); } } catch (e) { if (e.reason === "stopped") throw e; res = { text: "That column could not be made: " + (e.message || e) }; how = "none"; } } }
       if (!res && S.kind === "table" && T && !deepQ) { try { const u = unknownColumn(question); if (u) { res = u; how = "builtin"; } } catch (e) { console.warn("column check", e); } }
       if (!res && S.kind === "table" && T && !deepQ && !/^\s*(?:sql\s*:|select\b|with\b)/i.test(question)) { try { const r = quickIntents(question, viz); if (r) { res = r; how = "builtin"; if (r.parts) S.lastParts = r.parts; } } catch (e) { console.warn("quick intents", e); } }
       const sqlQ = S.kind === "table" && typeof SQL !== "undefined" && SQL.looksLike(question);
@@ -2362,7 +2382,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         how="builtin";
       }
       if (!res && fcAsk && !S.research) { try { res = forecastTurn(fcAsk, viz); how = "forecast"; } catch (e) { console.warn("forecast", e); } }
-      const reg = !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !S.research ? (regFollow(question) || regSpec(question)) : null;
+        if (!res && !sqlQ && !DATA_AI_URL && S.kind === "table" && T && /\b(regress\w*|ols|logit|logistic|probit|model)\b/i.test(question) && Py.supported()) {   // log(y) or log of x in a model: make ln_y first
+        const logs = logTerms(question);
+        for (const t of logs) { const nm = "ln_" + t.col.name.replace(/[^\w]/g, "_").slice(0, 28); if (!T.cols.some(c => c.name === nm)) { const r = await makeColumn([null, nm, `ln(${t.col.name})`], viz, say); if (!r.made) { res = r; how = "builtin"; break; } madeNote += (madeNote ? "\n" : "") + r.text; } question = question.split(t.text).join(nm); }
+      }
+    const reg = !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !S.research ? (regFollow(question) || regSpec(question)) : null;
       if (reg) { try { res = await regressionTurn(reg, viz, say, used); how = "model"; } catch (e) { if (e.reason === "stopped") throw e; res = { text: "The model could not be fitted on this device: " + (e.message || e) }; how = "none"; } }
       let insight = null;
       if (!res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !study && !auditOnly && !ownSkill) { try { insight = localInsight(question, viz); } catch (e) { console.warn("insight", e); insight = null; } }
@@ -2496,6 +2520,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       else await ty.finish(res.text);
       const line = worked(wait, how); wait.remove(); if (line) ai.b.prepend(line);
       if (res && res.text && ["builtin", "model", "study"].includes(how) && typeof StudioMode !== "undefined") res.text += modeLine(StudioMode.id(), res.text);   // the mode changes the wording of a computed answer, never its numbers
+      if (madeNote && res && res.text) res.text = madeNote + "\n\n" + res.text;
       if (fixedTypos && how !== "none") res.text = `_Read as: “${fixedTypos}”_\n\n` + res.text;
       if (taught.length && how !== "none") res.text += `\n\n_Read ${taught.map(([w, c]) => `"${w}" as **${c}**`).join(" and ")}, as you taught me._`;
       text.classList.remove("typing"); text.replaceChildren(mdLite(res.text)); if (res.cloudAsk) text.append(cloudChoice(said)); if (res.cloudAsk && S.kind === "table") teachBox(text, said);
@@ -2641,7 +2666,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   function warmPython() {                                                // fetch the Python engine while the visitor reads, so the first analysis is quick
     const py = $("#fc-py"); if (!py || !Py.supported() || S.brain !== "auto" || (navigator.connection && navigator.connection.saveData)) return;
     py.hidden = false; py.classList.remove("on"); py.textContent = "Starting the Python engine";
-    Py.warm().then(() => { py.textContent = "Python engine ready"; py.classList.add("on"); py.hidden = S.kind !== "table"; }).catch(() => { py.hidden = true; });
+    Py.warm().then(() => { py.textContent = "Python engine ready"; py.classList.add("on"); py.hidden = S.kind !== "table";
+      if (S.kind === "table" && !(navigator.deviceMemory && navigator.deviceMemory < 4)) Py.stats().catch(() => { /* loaded on first use instead */ }); }).catch(() => { py.hidden = true; });   // then the statistics library, so the first regression or test does not wait for it
   }
   function tableActions(host) {
     const actions = el("div","quick table-actions");
@@ -2709,6 +2735,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if ((DATA_AI_URL || cloudAuto()) && kind === "image") w.b.append(el("p", "ainote", "A picture is the one kind of file that has to be sent to the AI to be read. It goes with your question and is not stored."));
     header(); badge(); deviceBox();
     if (kind === "document" && S.doc.picture) pictureTools(w.b);
+    if (kind === "table" && !DATA_AI_URL && !(navigator.deviceMemory && navigator.deviceMemory < 4)) setTimeout(() => { if (S.kind === "table") warmPython(); }, 3000);   // the published studio: start Python a moment after the table opens, so the first model is quick
     if (kind === "document") chips(w.b, suggestions(false));
     else if (kind !== "table" || DATA_AI_URL) serviceCan().then(on => { if (!w.b.isConnected) return; const smart = on && S.brain === "auto"; const prompts=suggestions(smart);
 

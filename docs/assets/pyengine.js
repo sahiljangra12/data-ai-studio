@@ -2,11 +2,11 @@
    Py.run(code) sends the open table T to the worker once, runs the code on it and resolves to what engine.py returned.
    Py.stop() ends a run by ending the worker; the next run starts a fresh one. Needs analyse.js (T). */
 const Py = (() => {
-  let w = null, seq = 0, synced = null, ready = null, onStatus = null;
+  let w = null, seq = 0, synced = null, ready = null, statsReady = null, onStatus = null;
   const pending = new Map();
   const supported = () => typeof Worker === "function" && typeof WebAssembly === "object";
   function stop(why) {
-    if (w) w.terminate(); w = null; synced = null; ready = null;
+    if (w) w.terminate(); w = null; synced = null; ready = null; statsReady = null;
     pending.forEach(p => { clearTimeout(p.timer); p.no(Object.assign(new Error(why || "The analysis was stopped."), { stopped: true })); }); pending.clear();
   }
   function worker() {
@@ -22,6 +22,7 @@ const Py = (() => {
     try { worker().postMessage({ id, op, ...(data || {}) }, transfer || []); } catch (e) { pending.delete(id); clearTimeout(timer); no(e); }
   });
   const warm = () => ready || (ready = call("boot", null, null, 180000).catch(e => { ready = null; throw e; }));
+  const stats = () => statsReady || (statsReady = warm().then(() => call("stats", null, null, 300000)).catch(e => { statsReady = null; throw e; }));   // scipy and statsmodels, ahead of the first model
   async function sync() {
     await warm(); if (synced === T) return;
     const names = T.cols.map(c => c.name), kinds = T.cols.map(c => (c.kind === "num" ? "num" : c.kind === "date" ? "date" : "text"));
@@ -47,5 +48,5 @@ const Py = (() => {
     onStatus = status || null;
     try { await sync(); const m = await call("stata", { code: text }, null, 120000); return m.r; } finally { onStatus = null; }
   }
-  return { run, stata, undo, bytes, warm, stop, raw, supported, isSynced: () => synced === T, adopt: () => { synced = T; }, started: () => !!w };
+  return { run, stata, undo, bytes, warm, stats, stop, raw, supported, isSynced: () => synced === T, adopt: () => { synced = T; }, started: () => !!w };
 })();

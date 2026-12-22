@@ -26,6 +26,10 @@ x = rng.normal(0, 1, n); z = rng.normal(2, 1, n); g = rng.integers(0, 3, n)
 p = 1 / (1 + np.exp(-(-0.4 + 0.8 * x - 0.3 * z + 0.5 * (g == 2))))
 d = pd.DataFrame({"y": (rng.random(n) < p).astype(int), "x": x, "z": z, "g": g, "inc": 2 + 1.5 * x + 0.7 * z + 0.4 * x * z + rng.normal(0, 1, n)})
 import statsmodels.api as sm
+# --- gen with ln() and log10(): one value per row (was the whole column in every cell), then a regression on it
+o = run(d, "gen lninc = ln(inc + 10)\ngen l10 = log10(inc + 10)\nregress lninc x z")
+ref = sm.OLS(np.log(d.inc + 10), sm.add_constant(d[["x", "z"]])).fit()
+r = row(o, "x"); check("gen y = ln(x): a value per row, and regress on it matches statsmodels", r and close(r[0], ref.params["x"], 1e-4) and o.get("fit") and close(o["fit"]["r2"], ref.rsquared, 1e-6), (r, ref.params["x"]))
 # --- margins after logit: average marginal effects against statsmodels
 o = run(d, "logit y x z\nmargins, dydx(x z)")
 ref = sm.Logit(d.y, sm.add_constant(d[["x", "z"]])).fit(disp=0).get_margeff(at="overall", method="dydx")

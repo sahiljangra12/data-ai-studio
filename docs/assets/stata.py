@@ -325,9 +325,13 @@ class _Expr:
             if f in num1:
                 return num1[f](a[0])
             if f in ("ln", "log"):
-                return _np.log(_np.where(_asnum(a[0]) > 0, a[0], _np.nan)) if not _np.isscalar(a[0]) else (_math.log(a[0]) if a[0] > 0 else _np.nan)
+                if _np.isscalar(a[0]):
+                    return _math.log(a[0]) if a[0] > 0 else _np.nan
+                v = _asnum(a[0])                                   # a Series back, not a bare array: gen y = ln(x) must give one value per row
+                return _pd.Series(_np.log(_np.where(v > 0, v, _np.nan)), index=v.index if isinstance(v, _pd.Series) else idx)
             if f == "log10":
-                return _np.log10(a[0])
+                v = _asnum(a[0])
+                return _np.log10(v) if _np.isscalar(v) else _pd.Series(_np.log10(_np.where(v > 0, v, _np.nan)), index=v.index if isinstance(v, _pd.Series) else idx)
             if f in ("int", "trunc"):
                 return _np.trunc(a[0])
             if f == "round":

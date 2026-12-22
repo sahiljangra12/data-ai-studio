@@ -62,6 +62,7 @@ const HANDLERS = {
     if (r.table_changed) { const t = table(); r.table = t.out; return { r, transfer: t.transfer }; }
     return { r };
   },
+  stats: async () => { await py.loadPackage(["scipy", "statsmodels"], { messageCallback() {}, errorCallback() {} }); return {}; },   // fetched while the visitor reads, so the first model or test is quick
   undo: async () => { if (!fn("undo")()) return { r: null }; const t = table(); return { r: { table: t.out }, transfer: t.transfer }; },
   bytes: async m => { const b = fn("export_bytes")(m.fmt).toJs(); const u8 = Uint8Array.from(b); return { bytes: u8, transfer: [u8.buffer] }; },
 };

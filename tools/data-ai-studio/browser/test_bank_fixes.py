@@ -134,6 +134,27 @@ with sync_playwright() as pw:
     check("a correlation answer gives its 95% interval", "95% CI" in a, a[:200])
     c.close()
 
+    # make a column, then analyse it; log terms in a model; a test across years; Python started before the first model
+    pan = os.path.join(tmp, "states.csv")
+    with open(pan, "w") as f:
+        f.write("state,year,fatal,pop,beertax,wage,educ\n")
+        for i, st in enumerate(["al", "az", "ca", "co", "fl", "ga"]):
+            for yr in range(1982, 1989):
+                f.write(f"{st},{yr},{300 + 40 * i + 15 * (yr - 1982) + (i * yr) % 7},{1e6 * (1 + i)},{0.2 + 0.1 * i + 0.01 * (yr % 3)},{6 + i + (yr - 1982) * 0.4:.2f},{10 + (i + yr) % 6}\n")
+    c, p, errs = make(b, public=True); c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")
+    opn(p, pan)
+    p.wait_for_function("() => Py.started()", timeout=20000)
+    check("the published studio starts its Python engine soon after a table opens", p.evaluate("Py.started()"))
+    a = ask(p, "Create frate = fatal / pop * 10000 and regress frate on beertax with state fixed effects")
+    check("'create X = ... and regress X on ...': the column is made, then the model runs on it", "Made frate" in a and "frate" in p.evaluate("() => T.cols.map(c => c.name).join()") and "fixed effects" in a, a[:300])
+    a = ask(p, "Regress log(wage) on educ")
+    check("log(wage) in a model: ln_wage is made and used", "ln_wage" in a and "Linear regression of ln_wage" in a, a[:300])
+    a = ask(p, "Is fatal different across year? Run a test.")
+    check("a test across years treats the years as groups", "ANOVA" in a and "fatal by year" in a, a[:300])
+    a = ask(p, "Create z = nosuch * 2")
+    check("a formula with a column that does not exist is refused, nothing is added", "no column called" in a and "z" not in p.evaluate("() => T.cols.map(c => c.name)"), a[:200])
+    c.close()
+
     # a government table printed in a PDF: a figure by row and column, a year it does not cover, a forecast it does not make
     from reportlab.lib.pagesizes import A4
     from reportlab.pdfgen import canvas

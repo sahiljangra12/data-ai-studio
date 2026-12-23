@@ -50,7 +50,11 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 .composer::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--mid);background:radial-gradient(190px circle at var(--mx,50%) var(--my,0),rgba(255,255,255,.55),transparent)}:root[data-theme=dark] .composer::after{background:radial-gradient(190px circle at var(--mx,50%) var(--my,0),rgba(255,255,255,.1),transparent)}
 :root[data-fx=full] .composer:hover::after{opacity:1}
 .studio .composer>*{position:relative;z-index:1}.studio .composer:focus-within{border:0;box-shadow:0 0 0 2px color-mix(in srgb,#007AFF 55%,transparent),0 24px 60px -18px rgba(20,30,60,.3)}
-.composer>.mini-orb{position:absolute;left:18px;top:17px;z-index:2}.studio .composer textarea{padding-left:36px!important}
+/* the orb is the microphone button */
+.studio .composer .mic{position:relative;background:none;color:#0B3A78}:root[data-theme=dark] .studio .composer .mic{color:#fff}.studio .composer .mic svg{position:relative;z-index:1;width:20px;height:20px}
+.studio .composer .mic .mini-orb{position:absolute;inset:0;width:100%;height:100%}.studio .composer .mic .mini-orb[data-s=done]{--c:#007AFF}.studio .composer .mic:hover{background:none;transform:scale(1.05)}.studio .composer .mic.live{color:#fff}.studio .composer .mic.live .mini-orb{display:none}
+:root[data-theme=dark] .studio .composer .mic .mini-orb{background:radial-gradient(circle at 60% 96%,color-mix(in srgb,var(--c) 85%,#fff),transparent 70%),#1a2f4d}
+.studio .composer textarea{padding-left:8px!important}
 .studio .composer .attach,.mode,.starter,.ghost{box-shadow:none}
 :root[data-fx=lite] .studio .composer{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--solid) 78%,transparent)}
 :root[data-fx=solid].wb #filechat::before,:root[data-fx=solid] :is(.studio .composer,.navside,#view-switch,#os-tabs,dialog,.savemenu){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--solid)!important}
@@ -130,7 +134,6 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 @media screen and (max-width:740px){
   /* the bottom navigation has Analyst and Data, so the top keeps only what it does not */
   #viewtabs :is(#v-chat,#v-explore){display:none}
-  .composer>.mini-orb{left:14px;top:14px}.studio .composer textarea{padding-left:38px!important}
 }
 /* what is scrolled to stops above the command bar, never behind it */
 @media screen{:root.wb #explore{scroll-padding-block:60px calc(var(--ask-h,120px) + 24px)}}
@@ -146,12 +149,11 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
   /* the command bar rests as one line and opens when it is used; what is behind its foot fades out */
   :root.wb .studio .askbar{background:linear-gradient(to top,var(--bg) 30px,transparent 74px)}
   :root.wb .studio .askbar .composer{display:flex;flex-wrap:wrap;align-items:center;padding:7px 9px;gap:0 6px}
-  :root.wb .studio .askbar .composer>.mini-orb{position:relative;left:auto;top:auto;margin-left:7px}
-  :root.wb .studio .askbar .composer textarea{flex:1 1 180px;width:auto;min-width:0;height:40px;min-height:40px;margin:0;padding:8px 6px!important}
+  :root.wb .studio .askbar .composer textarea{flex:1 1 180px;width:auto;min-width:0;height:40px;min-height:40px;margin:0;padding:8px 6px 8px 14px!important}
   :root.wb .studio .askbar .ctools{flex:0 1 auto;margin:0;flex-wrap:nowrap}
   :root.wb .studio .askbar .cleft,:root.wb .studio .askbar .cright{flex-wrap:nowrap}
   :root.wb .studio .askbar .composer:not(.open) #wb-soft button:not([aria-checked=true]){display:none}
-  :root.wb .studio .askbar .composer.open textarea{flex-basis:calc(100% - 44px)}
+  :root.wb .studio .askbar .composer.open textarea{flex-basis:100%}
   :root.wb .studio .askbar .composer.open .ctools{flex:1 1 100%;margin-top:3px}
   :root.wb .studio .analysis-info{margin-top:4px;background:none}
   /* a console's own box takes code; the command bar beside it asks the AI, so it does not offer the software again */
@@ -216,7 +218,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
   .os-file .pane{padding-bottom:78px}
 }
 @media screen and (max-width:900px){
-  .os-file[data-view=explore] #os-ask{position:fixed;z-index:57;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;width:min(420px,calc(100% - 28px));height:46px;padding:0 16px 0 11px;border:0;border-radius:99px;background:color-mix(in srgb,var(--glass-strong) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 0 1px var(--glass-line),0 12px 30px -12px rgba(0,0,0,.35);color:var(--ink3);font:15px var(--body);cursor:pointer}
+  .os-file[data-view=explore] #os-ask{position:fixed;z-index:57;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;width:min(420px,calc(100% - 28px));height:46px;padding:0 18px;border:0;border-radius:99px;background:color-mix(in srgb,var(--glass-strong) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 0 1px var(--glass-line),0 12px 30px -12px rgba(0,0,0,.35);color:var(--ink3);font:15px var(--body);cursor:pointer}
   .os-file[data-view=explore] #explore{padding-bottom:70px}
   .os-file[data-view=explore]:has(:is(#pane-code,#pane-codechat):not([hidden])) #os-ask,.typing-mobile #os-ask,.typing-lifted #os-ask,:root.ns-on #os-ask{display:none!important}
 }

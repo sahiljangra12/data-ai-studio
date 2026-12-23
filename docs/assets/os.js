@@ -18,7 +18,7 @@
   try { cv.hidden = false; ok = Orb.init(cv); } catch (e) { console.warn("orb", e); }
   if (ok) sig.classList.add("orb-on"); else cv.hidden = true;                  // without WebGL the waves and the mark stay as they were
   const theme = () => Orb.theme(root.dataset.theme === "dark"); theme(); new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-  const mini = el("span", "mini-orb"); mini.setAttribute("aria-hidden", "true"); mini.dataset.orb = ""; $("#fc-form").prepend(mini);
+  const mini = el("span", "mini-orb"); mini.setAttribute("aria-hidden", "true"); mini.dataset.orb = ""; $("#fc-mic").prepend(mini);      // the orb is the microphone button; it turns while an answer is worked out
   /* the send button already knows when work is under way; the last answer says how it went */
   const go = $("#fc-go"); let was = "", tm; new MutationObserver(() => { const s = go.dataset.state; if (s === was) return; was = s; clearTimeout(tm); if (s === "stop") { Orb.set("think"); tm = setTimeout(() => Orb.set("run"), 700); } else { const last = $$("#fc-thread .msg.ai").pop(); Orb.set(last && last.querySelector(".note.blocked") ? "error" : "done"); } }).observe(go, { attributes: true, attributeFilter: ["data-state"] });
   Orb.set("idle");
@@ -77,7 +77,7 @@
   addEventListener("resize", sync); addEventListener("os-size", sync); sync();
 
   /* phone and tablet: ask from any screen */
-  { const a = el("button", ""); a.type = "button"; a.id = "os-ask"; a.setAttribute("aria-label", "Ask about this data"); a.append(Object.assign(el("span", "mini-orb"), { ariaHidden: "true" }), el("span", "", "Ask about this data…")); a.firstChild.dataset.orb = ""; a.onclick = () => { FileChat.view("chat"); $("#fc-q").focus(); }; document.body.append(a); }
+  { const a = el("button", ""); a.type = "button"; a.id = "os-ask"; a.setAttribute("aria-label", "Ask about this data"); a.append(el("span", "", "Ask about this data…")); a.onclick = () => { FileChat.view("chat"); $("#fc-q").focus(); }; document.body.append(a); }
   /* a question of more than one line keeps the command bar open */
   { const t = $("#fc-q"), f = $("#fc-form"), soft = $("#wb-soft"); let tm = 0; const open = () => { clearTimeout(tm); f.classList.add("open"); };
     t.addEventListener("focus", open); if (soft) soft.addEventListener("click", open);

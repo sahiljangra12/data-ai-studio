@@ -22,7 +22,7 @@ TABLES = {
     "sales.csv.xz": (["city", "sales"], 20), "sales.csv.zst": (["city", "sales"], 20), "sales.feather": (["city", "units"], 20), "sales.orc": (["city", "units"], 20),
     "seqs.fasta": (["id", "length", "gc_percent"], 2), "shop.db": (["city", "state"], 2), "shop.sqlite": (["city", "state"], 2), "shop.duckdb": (["id", "item", "price"], 40),
     "stars.fits": (["star", "mag"], 2), "tables.html": (["a", "b"], 2), "tas.nc": (["time", "lat", "lon", "tas"], 24), "tas3.nc": (["tas"], 24),
-    "tiny.onnx": (["operation"], 2), "tone.wav": (["time_s", "loudness_db"], 30), "track.gpx": (["ele", "time"], 5), "weights.safetensors": (["tensor", "shape"], 2),
+    "survey.por": (["MYCHAR", "MYNUM", "MYDATE", "MYLABL"], 5), "tiny.onnx": (["operation"], 2), "tone.wav": (["time_s", "loudness_db"], 30), "track.gpx": (["ele", "time"], 5), "weights.safetensors": (["tensor", "shape"], 2),
     "bundle.zip": (["city", "sales"], 20), "bundle.tar.gz": (["city", "sales"], 20),
 }
 
@@ -53,6 +53,10 @@ with sync_playwright() as pw:
     p.select_option("#fc-sheet", other)
     p.wait_for_function("s => T && T.sheet === s", arg=other, timeout=120000)
     check("several tables: choosing another opens it", "cities" not in p.evaluate("() => T.sheet"), p.evaluate("() => [T.sheet, T.cols.map(c => c.name)]"))
+    r = opened(p, "survey.por")
+    got = p.evaluate("() => T.cols.map(c => [c.name, c.kind, c.v ? Array.from(c.v).map(x => typeof x === 'number' && isNaN(x) ? null : x) : null])")
+    check("SPSS portable: SPSS 25's own file, with its dates as dates, value labels, and a missing date left empty",
+          "portable" in r["format"] and any(c[0] == "MYDATE" and c[1] == "date" for c in got) and "Female" in str(got) and "NaT" not in str(got), got)
     r = opened(p, "frame.pkl")
     check("pickles carry a warning that they can run code", any("run code" in x for x in r["notes"]), r["notes"])
 

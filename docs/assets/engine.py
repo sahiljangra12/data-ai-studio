@@ -26,11 +26,17 @@ ALLOWED = {
     "pandas", "numpy", "scipy", "statsmodels", "sklearn", "patsy", "dateutil", "math", "statistics", "re", "datetime", "collections",
     "itertools", "functools", "operator", "json", "string", "textwrap", "decimal", "fractions", "random", "calendar", "time", "typing",
     "dataclasses", "enum", "numbers", "bisect", "heapq", "copy", "unicodedata", "difflib", "warnings", "io",
-    "matplotlib", "mpl_toolkits", "csv", "seaborn", "pathlib", "glob", "os", "sys",
+    "matplotlib", "mpl_toolkits", "csv", "seaborn", "pathlib", "glob", "os", "sys", "duckdb", "pyreadstat",
 }
-SHIMMED = ("os", "sys")      # scripts import these out of habit; they get a small safe stand-in, never the real module
+SHIMMED = ("os", "sys", "pyreadstat")      # scripts import these out of habit; they get a small safe stand-in, never the real module
+INSTEAD = {"pyspark": "Spark needs a cluster or Java. For large tables here use DuckDB: import duckdb; duckdb.sql('select … from df').",
+           "polars": "Use pandas, or DuckDB for speed: import duckdb; duckdb.sql('select … from df')."}
 BANNED = {"eval", "exec", "compile", "__import__", "open", "input", "breakpoint", "globals", "locals", "vars", "getattr", "setattr",
           "delattr", "exit", "quit", "help", "memoryview"}
+
+
+def _missing(name):
+    return f"The module '{name}' is not available here. " + INSTEAD.get(str(name).split(".")[0], "Use pandas, numpy, scipy, statsmodels or sklearn.")
 
 
 def check(tree):
@@ -39,10 +45,10 @@ def check(tree):
         if isinstance(node, ast.Import):
             for a in node.names:
                 if a.name.split(".")[0] not in ALLOWED:
-                    return f"The module '{a.name}' is not available here. Use pandas, numpy, scipy, statsmodels or sklearn."
+                    return _missing(a.name)
         elif isinstance(node, ast.ImportFrom):
             if node.level or (node.module or "").split(".")[0] not in ALLOWED:
-                return f"The module '{node.module}' is not available here. Use pandas, numpy, scipy, statsmodels or sklearn."
+                return _missing(node.module)
         elif isinstance(node, ast.Name) and (node.id in BANNED or (node.id.startswith("__") and node.id != "__name__")):
             return f"'{node.id}' may not be used here."
         elif isinstance(node, ast.Attribute) and node.attr.startswith("__"):
@@ -71,7 +77,22 @@ def _shims():
     y.exit = lambda *a: None
     y.getsizeof = real_sys.getsizeof
     y.stdout = y.stderr = type("Out", (), {"write": staticmethod(lambda t: print(t, end="")), "flush": staticmethod(lambda: None)})()
-    return {"os": o, "sys": y, "os.path": posixpath}
+    # pyreadstat has no browser build. The studio's own readers open SPSS, Stata and SAS files, so a script's read_sav()
+    # and the rest hand over the open table, with the parts of the metadata that can be known from it.
+    r = types.ModuleType("pyreadstat")
+
+    def reader(kind):
+        def read(path=None, *a, **k):
+            d = NS.get("df")
+            if not isinstance(d, pd.DataFrame):
+                raise FileNotFoundError(f"Open {path} in the studio first; {kind} then hands over that table.")
+            print(f"[{posixpath.basename(str(path))}: the studio reads this kind of file itself, so the open table was used]")
+            cols = [str(c) for c in d.columns]
+            return d.copy(), types.SimpleNamespace(column_names=cols, column_labels=[None] * len(cols), column_names_to_labels={}, variable_value_labels={}, number_rows=len(d), number_columns=len(cols))
+        return read
+    for kind in ("read_sav", "read_por", "read_dta", "read_sas7bdat", "read_xport"):
+        setattr(r, kind, reader(kind))
+    return {"os": o, "sys": y, "os.path": posixpath, "pyreadstat": r}
 
 
 _SHIM = _shims()
@@ -82,6 +103,8 @@ def _import(name, globals=None, locals=None, fromlist=(), level=0):
         if name in _SHIM:
             return _SHIM[name] if (fromlist or "." not in name) else _SHIM[name.split(".")[0]]
         raise ImportError(f"The module '{name}' is not available here.")
+    if name == "inspect" and "duckdb" in _sys.modules:           # DuckDB looks up `df` in the script's variables with it; check() still refuses a script that imports it
+        return _b.__import__(name, globals, locals, fromlist, level)
     if level or name.split(".")[0] not in ALLOWED:
         raise ImportError(f"The module '{name}' is not available here.")
     return _b.__import__(name, globals, locals, fromlist, level)

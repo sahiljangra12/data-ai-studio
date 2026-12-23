@@ -47,7 +47,7 @@ const HANDLERS = {
   boot: async () => ({}),
   load: async m => ({ shape: fn("load")(m.names, m.kinds, m.cols, m.name).toJs() }),
   run: async m => {
-    try { await py.loadPackagesFromImports(m.code, { messageCallback: t => { const names = /^Loading (.+)$/.exec(t), big = names ? names[1].split(", ").filter(n => /^(scipy|statsmodels|scikit-learn)$/.test(n)) : []; if (big.length) note("Loading " + big.join(", ")); }, errorCallback() {} }); } catch (e) { /* an unknown module: engine.py reports it */ }
+    try { await py.loadPackagesFromImports(m.code, { messageCallback: t => { const names = /^Loading (.+)$/.exec(t), big = names ? names[1].split(", ").filter(n => /^(scipy|statsmodels|scikit-learn|duckdb)$/.test(n)) : []; if (big.length) note("Loading " + big.join(", ")); }, errorCallback() {} }); } catch (e) { /* an unknown module: engine.py reports it */ }
     note("Running the analysis");
     const t0 = performance.now(), r = JSON.parse(fn("run")(m.code)); r.ms = Math.round(performance.now() - t0);
     if (r.table_changed) { const t = table(); r.table = t.out; return { r, transfer: t.transfer }; }

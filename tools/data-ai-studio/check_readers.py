@@ -85,4 +85,24 @@ for zone in ("UTC", "Asia/Kolkata", "America/Los_Angeles"):        # dates must 
               if not ok and len(bad) < 30: bad.append((name, i, frame.columns[j], repr(h)[:60], repr(w)[:60]))
 print(f"{len(files)} files in {len({f.rsplit('.', 1)[-1] for f in files})} formats read back in 3 time zones; {cells} cells compared")
 for b in bad: print("  MISMATCH", b)
-sys.exit(1 if bad else 0)
+
+# SPSS portable files go through readers.py: a table pyreadstat writes, and SPSS 25's own sample (pyreadstat's test data, Apache-2.0)
+import importlib.util
+here = Path(__file__).resolve().parent; spec = importlib.util.spec_from_file_location("readers", here.parents[1] / "docs" / "assets" / "readers.py"); rd = importlib.util.module_from_spec(spec); spec.loader.exec_module(rd)
+rng = np.random.default_rng(3)
+made = pd.DataFrame({"INCOME": rng.lognormal(10, 1, 500), "TINY": rng.normal(0, 1e-9, 500), "BIG": rng.normal(0, 1e15, 500), "CITY": [["Baltimore", "Pune, India", 'A/B * "q" (x)', ""][i % 4] for i in range(500)]}); made.loc[5, "INCOME"] = np.nan
+pyreadstat.write_por(made, str(tmp / "made.por"), column_labels=["Yearly income", "t", "b", "City"])
+por_bad = []
+for f in (tmp / "made.por", here / "browser" / "fixtures" / "survey.por"):
+    want, meta = pyreadstat.read_por(str(f)); g = rd.read_any(str(f), f.name); have = pd.DataFrame(g["rows"], columns=g["columns"])
+    if list(want.columns) != list(have.columns) or len(want) != len(have) or g["labels"] != {k: v for k, v in meta.column_names_to_labels.items() if v}: por_bad.append((f.name, "shape or labels"))
+    for c in want.columns:
+        w, h = want[c], have[c]
+        if c in meta.variable_value_labels: w = w.map(meta.variable_value_labels[c])
+        if meta.original_variable_types[c].startswith("TIME"): w = pd.Series([None if pd.isna(x) else x.hour * 3600 + x.minute * 60 + x.second for x in w])      # times are kept as seconds
+        for i, (x, y) in enumerate(zip(w, h)):
+            x = None if pd.isna(x) or x == "" else x; y = None if pd.isna(y) else y
+            ok = (x is None and y is None) or (x is not None and y is not None and (abs(float(x) - float(y)) <= 1e-12 * abs(float(x)) if isinstance(x, (int, float)) else str(y).replace("T", " ").startswith(str(x))))
+            if not ok: por_bad.append((f.name, c, i, x, y))
+print("SPSS portable files:", "match pyreadstat" if not por_bad else por_bad[:10])
+sys.exit(1 if bad or por_bad else 0)

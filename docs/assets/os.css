@@ -57,7 +57,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.studio .composer,.navside,#os-tabs{background:var(--solid)!important}}
 
 /* ---------- home ---------- */
-:root .studio .studio-signature.orb-on{height:clamp(156px,28dvh,264px);margin-bottom:2px}.studio-signature.orb-on>:is(svg,.dmark){display:none}
+:root .studio .studio-signature.orb-on{height:clamp(120px,20dvh,190px);margin-bottom:2px}.studio-signature.orb-on>:is(svg,.dmark){display:none}
 #orb{position:absolute;left:50%;top:0;width:min(980px,94vw);height:100%;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}#orb[hidden]{display:none}
 .studio .welcome .greet{font-size:clamp(27px,3vw,38px);letter-spacing:-.026em;margin-bottom:8px}.studio .welcome .sub{font-size:15px;color:var(--ink3)}
 .studio:not(.has-file){--home-width:min(720px,100% - 32px);justify-content:flex-start;padding-top:0}
@@ -194,7 +194,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 /* more files, opened together */
 .morefiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px/1.4 var(--body);color:var(--ink2)}.morefiles button{border:1px solid var(--line2);border-radius:99px;background:none;color:var(--ink);padding:5px 12px;font:550 12.5px var(--body);cursor:pointer}
 /* home on a short laptop screen: everything fits */
-@media (max-height:780px) and (min-width:741px){:root .studio .studio-signature.orb-on{height:clamp(112px,19dvh,148px)}.studio:not(.has-file) .modecard{padding:9px 12px}.studio:not(.has-file) .modecard small{display:none}.studio .welcome .sub{margin-bottom:0}}
+@media (max-height:780px) and (min-width:741px){:root .studio .studio-signature.orb-on{height:clamp(92px,15dvh,116px)}.studio:not(.has-file) .modecard{padding:9px 12px}.studio:not(.has-file) .modecard small{display:none}.studio .welcome .sub{margin-bottom:0}}
 #os-ask{display:none}
 /* phone and upright tablet: one row of data tools that scrolls, the rest in the bottom bar */
 @media screen and (max-width:900px){
@@ -221,9 +221,10 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
   .os-file[data-view=explore]:has(:is(#pane-code,#pane-codechat):not([hidden])) #os-ask,.typing-mobile #os-ask,.typing-lifted #os-ask,:root.ns-on #os-ask{display:none!important}
 }
 @media screen and (max-width:740px){
-  :root .studio:not(.has-file) .studio-signature.orb-on{height:clamp(104px,17dvh,146px)}
+  :root .studio:not(.has-file) .studio-signature.orb-on{height:clamp(84px,13dvh,110px)}
   .studio:not(.has-file) #os-quick{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;max-width:100%}.studio:not(.has-file) #os-quick button{flex:none}
   .studio:not(.has-file) #mode-cards{grid-template-columns:1fr 1fr!important;gap:8px}.studio:not(.has-file) .modecard{padding:10px 12px}.studio:not(.has-file) .modecard small{display:none}
 }
 
 .studio #fc-thread .dataset-start .ov{padding-top:10px}.studio .aitext:has(+.ov){margin-bottom:0}
+@media screen and (min-width:741px){.studio:not(.has-file) .stage{padding-top:clamp(12px,5dvh,72px)}}

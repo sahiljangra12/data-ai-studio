@@ -228,3 +228,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 
 .studio #fc-thread .dataset-start .ov{padding-top:10px}.studio .aitext:has(+.ov){margin-bottom:0}
 @media screen and (min-width:741px){.studio:not(.has-file) .stage{padding-top:clamp(24px,12dvh,130px)}}
+/* past work sits in the middle, under the question box: the heading, and one or two cards */
+#quick #pickup-wrap{width:min(720px,100%);margin-inline:auto}#quick #pickup-wrap .homehead{text-align:center}
+#quick #pickup{display:flex;flex-wrap:wrap;justify-content:center}#quick .pk{flex:0 1 calc(50% - 5px)}
+@media screen and (max-width:740px){#quick .pk{flex-basis:100%}}

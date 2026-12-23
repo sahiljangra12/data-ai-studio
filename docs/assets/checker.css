@@ -1,0 +1,9 @@
+/* the check line under a regression (checker.js) */
+.chk{margin:12px 0 2px;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.chk summary{cursor:pointer;width:fit-content;max-width:100%;padding:6px 0;border-radius:6px}
+.chk summary:focus-visible{outline:2px solid var(--ink2);outline-offset:3px}
+.chk.has summary{color:var(--warn)}
+.chk ul{margin:4px 0 0;padding:0;list-style:none}
+.chk li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;color:var(--ink)}
+.chk li button{display:block;margin-top:6px;min-height:36px;padding:7px 12px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.chk li button:hover{background:var(--wash)}

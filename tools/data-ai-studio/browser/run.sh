@@ -42,4 +42,6 @@ python3 tools/data-ai-studio/browser/test_bank_fixes.py; z5=$?  # one check for 
 python3 tools/data-ai-studio/browser/test_tabs.py; z6=$?       # Python, R, Stata and Excel as tabs of their own, each taking plain words
 node tools/data-ai-studio/check_discover.mjs >/dev/null; z7=$?  # Explore and Models against statsmodels and SciPy
 python3 tools/data-ai-studio/browser/test_os.py; z8=$?         # the Intelligence Workspace: orb, panels, Explore, Models, phone navigation
-exit $(( z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+node tools/data-ai-studio/check_checker.mjs >/dev/null; z9=$?  # the answer checker: 20 planted mistakes, 20 correct answers
+python3 tools/data-ai-studio/browser/test_checker.py; z10=$?     # the answer checker in the studio
+exit $(( z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

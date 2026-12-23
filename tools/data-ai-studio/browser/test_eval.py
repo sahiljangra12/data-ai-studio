@@ -206,7 +206,7 @@ with sync_playwright() as pw:
     case("regression", "rows left out for missing values are disclosed", f"{len(D) - len(Dc)} rows with a missing value" in t, t[:300])
     case("regression", "association, not cause, is said", "not proof of cause" in t, "")
     case("regression", "reproducible code is given (Stata and Python)", "regress bmi age income i.sex" in t and "smf.ols(" in t, "")
-    case("regression", "nothing went to the cloud", not s_, len(s_))
+    case("regression", "nothing went to the cloud but the second read of the results", all((x.get("file") or {}).get("name") == "Second read" for x in s_), len(s_))
     rob = smf.ols("bmi ~ age + income + C(sex)", Dc).fit(cov_type="HC1")
     t, s_, m = ask(p, "Use the same model but with robust standard errors"); r2 = coef_row(m, "age")
     case("follow-ups", "same model, robust SEs: matches HC1", r2 and abs(r2[1] - rob.bse["age"]) < 5e-3 and abs(r2[0] - ref.params["age"]) < 5e-3, (r2, rob.bse["age"]))

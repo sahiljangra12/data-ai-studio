@@ -117,6 +117,24 @@ the question text, column names and the rating. Checked by `tools/data-ai-studio
 - **Reports hold findings, not the conversation.** Small talk, unanswered questions, answers with no figure or chart, and
   earlier repeats of a question start unticked; section headings are the finding ("Total sales by month"), not the question.
 
+## Checking a regression before it is trusted
+
+`assets/checker.js` (with `checker.css`) checks every regression in the chat and adds one line under the answer, such as
+"Checked by code and a second AI · 1 thing to know". The line opens to show what was found.
+
+- **Code checks** run in the page, always, at no cost: figures in the words against the results, direction and
+  significance said rightly, rows used and left out, columns asked for but missing, rows per estimate, overlapping
+  predictors, a yes/no outcome in a straight-line model, ID columns, uneven scatter, and wording that claims a cause.
+- **A second reader**: one request to the free cloud AI, which has not seen the conversation. It gets the question, column
+  names, the command and the results; never a row. No retries, and the same analysis again reuses its reply. If it is
+  busy, cloud AI is switched off, or it wrote the answer itself, the line says "Checked by code" only. A reply holding a
+  figure that is not in the results is ignored.
+- **What is corrected**: only the wording, once, and the line says so. A different model is offered as a button.
+
+It does not prove an answer right. On 20 planted mistakes the code checks find 18; the other two (outcome and predictor
+reversed, advice the model cannot support) need judgement. Checked by `tools/data-ai-studio/check_checker.mjs` and
+`tools/data-ai-studio/browser/test_checker.py`, where the second reader is a stand-in.
+
 ## Sharing an analysis as a link
 
 `assets/share.js` adds **Save → Link**. The link's fragment (after `#s=`, which browsers never send to a server) carries the

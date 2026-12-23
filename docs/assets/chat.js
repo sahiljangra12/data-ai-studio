@@ -814,8 +814,10 @@ const FileChat = (() => {
   }
   const LOGTERM = /\b(?:log|ln|natural log)\s*(?:\(\s*([A-Za-z_][\w.]*)\s*\)|of\s+(?:the\s+)?([A-Za-z_][\w.]*))/gi;
   function logTerms(q) { const out = []; for (const m of q.matchAll(LOGTERM)) { const c = T.cols.find(x => x.name.toLowerCase() === (m[1] || m[2]).toLowerCase()) || mentioned(m[1] || m[2])[0]; if (c && c.kind === "num") out.push({ text: m[0], col: c }); } return out; }
-  function regSpec(q) {
-    const l = q.toLowerCase();
+  function regSpec(asked) {
+    // how the errors are clustered is read on its own, so its column never lands among the predictors
+    const cluster = /,?\s*(?:and\s+)?(?:with\s+)?(?:standard errors\s+|errors\s+)?cluster(?:ed)?\s+(?:standard errors\s+)?(?:by|on|at)\s+(?:the\s+)?([\w.]+)(?:\s+level)?/i, cl = cluster.exec(asked), q = asked.replace(cluster, "");
+    const l = asked.toLowerCase();
     if (!/\b(regress\w*|ols|logit|logistic|probit|linear model|dependent variable)\b/.test(l)) return null;
     let y = null, xs = [];
     const dep = /(?:^|[\s,])([\w ]+?)\s+(?:is|as)\s+(?:the\s+)?(?:dependent variable|outcome|response)\b/i.exec(q);
@@ -833,12 +835,14 @@ const FileChat = (() => {
     xs = [...new Set(xs)].filter(c => c !== y);
     if (!xs.length) return null;
     const logit = /\b(logit|logistic)\b/.test(l) || (y.kind === "num" && y.p.unique === 2 && !/\blinear\b/.test(l)), probit = /\bprobit\b/.test(l);
-    const cl = /cluster(?:ed)?\s+(?:standard errors\s+)?(?:by|on|at)\s+(?:the\s+)?([\w.]+)/i.exec(q), clc = cl ? mentioned(cl[1])[0] : null;
+    const clc = cl ? mentioned(cl[1])[0] : null;
     const fx = /([\w.]+)\s+fixed[- ]effects?|fixed[- ]effects?\s+(?:for|by|on|of)\s+(?:the\s+)?([\w.]+)|absorb(?:ing)?\s+([\w.]+)/i.exec(q), fec = fx ? mentioned(fx[1] || fx[2] || fx[3])[0] : null;
     const xs2 = fec ? xs.filter(c => c !== fec) : xs;
     if (!xs2.length) return null;
     return { y, xs: xs2, kind: probit ? "probit" : logit ? "logit" : "regress", robust: /\b(robust|heteroskedasticity|heteroscedasticity|huber|white)\b/.test(l), cluster: clc, fe: fec && fec !== y ? fec : null };
   }
+  /* "regress y on x, clustered by g" names its own outcome and predictors: it is a new model, whatever was fitted before */
+  const ownModel = q => (/\b(?:regress\w*|ols|logit|logistic|probit)\b.+\s(?:on|against)\s/i.test(q) && !/\b(same|that|this|previous|last|the) model\b|\binstead\b/i.test(q) ? regSpec(q) : null);
   function regFollow(q) {
     const last = S.lastReg, l = q.toLowerCase(); if (!last || T !== last.table) return null;
     if (!/\b(same model|that model|the model|this model|it|previous|instead|add|remove|drop|without|robust|cluster|control)\b/.test(l)) return null;
@@ -855,6 +859,15 @@ const FileChat = (() => {
     : `${sp.kind} ${sp.y.name} ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? "i." : "") + c.name).join(" ")}${sp.cluster ? `, vce(cluster ${sp.cluster.name})` : sp.robust ? ", robust" : ""}`;
   const pyName = n => (okName(n) ? n : `Q("${n}")`);
   const regPy = sp => `import statsmodels.formula.api as smf\n\nm = smf.${sp.kind === "regress" ? "ols" : sp.kind}("${pyName(sp.y.name)} ~ ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? `C(${pyName(c.name)})` : pyName(c.name))).join(" + ")}${sp.fe ? ` + C(${pyName(sp.fe.name)})` : ""}", data=df).fit(${sp.cluster ? `cov_type="cluster", cov_kwds={"groups": df["${sp.cluster.name}"]}` : sp.robust ? `cov_type="HC1"` : sp.kind === "regress" ? "" : "disp=0"})\nprint(m.summary())`;
+  const regCol = c => ({ name: c.name, kind: c.kind, v: c.v, unique: c.p.unique, idLike: !!c.p.idLike });
+  /* a regression the cloud AI ran with run_test, in the shape the checker reads */
+  function hostedModel(used) {
+    const runs = used.reads.filter(x => x.name === "run_test" && x.args && x.args.test === "regression" && x.r && !x.r.error); if (runs.length !== 1) return null;      // several models in one answer: figures are matched by checkFigures instead
+    try { const { args: a, r } = runs[0], y = need(a.y, ["num"]), xs = [].concat(a.xs || a.x || []).map(n => need(n, ["num"]));
+      return { rows: T.n, y: regCol(y), xs: xs.map(regCol), fe: null, cluster: null, robust: false, kind: "regress", cmd: `regress ${[y, ...xs].map(c => c.name).join(" ")}`, columns: T.cols.map(c => c.name), writer: used.provider || "", extra: numbersIn([used.reads.filter(x => x !== runs[0]).map(x => x.r)], []),
+        fit: { n: r.rows_used, dropped: T.n - r.rows_used, r2: r.r_squared, adj_r2: r.adj_r_squared }, coef: r.coefficients.map(k => ({ name: k.name, b: k.b, se: k.se, p: pNum(k.p), lo: k.ci95[0], hi: k.ci95[1] })) };
+    } catch (e) { return null; }
+  }
   async function regressionTurn(sp, box, say, used) {
     const bad = [sp.y, ...sp.xs, ...(sp.cluster ? [sp.cluster] : []), ...(sp.fe ? [sp.fe] : [])].find(c => !stataName(c.name));
     if (bad) return { text: `The column **${bad.name}** has a name with spaces or symbols, which the model syntax cannot use. Rename it (Explore → Sheet) or run the model in Explore → Stata · R · Python, where you can refer to it as you like.` };
@@ -885,7 +898,9 @@ const FileChat = (() => {
       `Holding the other variables in the model constant:\n${lines.join("\n")}\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.` +
       `\n\n**Reproduce it**\n\n\`\`\`stata\n${cmd}\n\`\`\`\n\n\`\`\`python\n${regPy(sp)}\n\`\`\``;
     const others = T.cols.filter(c2 => c2 !== sp.y && !sp.xs.includes(c2) && c2.p.n && !c2.p.idLike && okName(c2.name) && (c2.kind === "num" || (c2.kind === "cat" && c2.p.unique <= 12)));
-    return { text, next: [sp.robust || sp.cluster ? null : "Same model with robust standard errors", others[0] ? `Add ${others[0].name} as a control` : null, sp.xs.length > 1 ? `Remove ${sp.xs[sp.xs.length - 1].name} from the model` : null].filter(Boolean) };
+    const model = { rows: T.n, y: regCol(sp.y), xs: sp.xs.map(regCol), fe: sp.fe ? regCol(sp.fe) : null, cluster: sp.cluster ? regCol(sp.cluster) : null, robust: sp.robust, kind: sp.kind, cmd, columns: T.cols.map(c2 => c2.name),
+      fit: Object.fromEntries(["n", "dropped", "r2", "adj_r2", "pseudo_r2", "within_r2"].filter(k => typeof f[k] === "number").map(k => [k, f[k]])), coef: c.names.map((name, i) => ({ name, b: c.b[i], se: c.se[i], stat: c.stat[i], p: c.p[i], lo: c.lo[i], hi: c.hi[i] })) };
+    return { model, text, next: [sp.robust || sp.cluster ? null : "Same model with robust standard errors", others[0] ? `Add ${others[0].name} as a control` : null, sp.xs.length > 1 ? `Remove ${sp.xs[sp.xs.length - 1].name} from the model` : null].filter(Boolean) };
   }
   function plannedResult(plan,box,rank) {
     const result=StudioContext.execute(T,plan,statOf,rank);
@@ -1744,7 +1759,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   const hostedNote = (used, picture) => (used.provider ? used.provider + " · " : "") + (used.reads.some(x => x.name === "search_papers") && !used.reads.some(x => x.name === "run_python") ? "Written by an AI model from the papers listed above. Open a paper before you rely on what it says." : picture ? "Written by an AI model looking at your picture. It can misread small or blurred text, so check what matters against the image." : used.reads.some(x => x.name === "run_python" && !x.r.error) ? "The AI used the Python code below to analyse your data in this browser. Check the figures that matter." : S.kind === "document" ? "Written by an AI model from the document's text. Check what matters against the document." : S.kind === "none" ? "Written by an AI model. Check important facts." : "Based on column summaries and calculated results. Check important figures.");
   const QUIET = new Set(["hosted", "cloud", "general"]);            // answers written by an AI model: no provider name or "check this" footer
   const quietNote = n => "";   // no notes about how an answer was made: the answer only (they stay in the saved chat and the report's appendix)
-  const HOW_NOTE = { forecast:"Forecast computed from your file on this device · Nothing left this device.", model:"Fitted on this device with statsmodels (Python in the browser) · Nothing left this device.", sql:"Run with DuckDB on this device · Nothing left this device.", fallback:"Computed locally after the cloud request could not finish.", cloud:"Cloud AI · This question and the recent conversation were sent. Check important facts.", study:"Computed on this device · Review assumptions before use", instant:"Built-in answer · On this device", general:"On-device AI · Check important facts.", sources:"Online search · Check the linked source.", local: "Written by the small model on this device, with every figure checked against your file. Nothing left this device.", own: "Answered by Sahil Lab Data AI, the studio's own model, on this device, with every figure checked against your file. Nothing left this device.", builtin: "Read straight from your file, with no AI. Nothing left this device." };
+  const HOW_NOTE = { forecast:"Forecast computed from your file on this device · Nothing left this device.", model:"Fitted on this device with statsmodels (Python in the browser) · Your rows did not leave this device.", sql:"Run with DuckDB on this device · Nothing left this device.", fallback:"Computed locally after the cloud request could not finish.", cloud:"Cloud AI · This question and the recent conversation were sent. Check important facts.", study:"Computed on this device · Review assumptions before use", instant:"Built-in answer · On this device", general:"On-device AI · Check important facts.", sources:"Online search · Check the linked source.", local: "Written by the small model on this device, with every figure checked against your file. Nothing left this device.", own: "Answered by Sahil Lab Data AI, the studio's own model, on this device, with every figure checked against your file. Nothing left this device.", builtin: "Read straight from your file, with no AI. Nothing left this device." };
   function source(kind) {                                               // the file itself when it is a file, else the table's cells
     if (kind === "none") return { none: true };
     const BIG = 60e6, f = kind === "document" ? S.doc.file : kind === "image" ? S.img.file : T.file;
@@ -1785,6 +1800,17 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     }).catch(() => { if (!quiet) manual(); });
   }
   /* Copy and Regenerate under an answer, as chat apps have them */
+  /* the line under a regression: what the code checks found at once, then the second reader's word when it arrives */
+  function checkLine(ai, turn, model) {
+    const box = el("details", "chk"), text = ai.b.querySelector(".aitext"), go = q => { if (!S.busy) ask(q); }, chat = S.chat; (text || ai.b).after(box);
+    const read = model && !S.research && !DATA_AI_URL && (cloudAuto() || cloudOK()) && navigator.onLine && Date.now() >= cloudUntil;
+    Checker.draw(box, turn.check, read, go); if (!read) return;
+    Checker.second(model, tableEndpoint).then(v => {                      // no retries: when the free AI is busy, the code checks stand
+      if (v && v.by && v.by === model.writer) v = null;                    // the AI that wrote the answer does not count as a second reader
+      if (v) turn.check.second = v; if (box.isConnected) Checker.draw(box, turn.check, false, go);
+      if (v && chat === S.chat && S.log.includes(turn)) persist();
+    });
+  }
   function actions(ai, turn, used) {
     thread().querySelectorAll(".mact .regen").forEach(b => b.remove());      // only the latest answer can be asked again
     const row = el("div", "mact"), icon = d => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1852,7 +1878,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         used.provider = t.provider;
         text.append(mdLite(t.a)); linkCites(text, t.papers); if (quietNote(t.note)) ai.b.prepend(el("p", "ainote", quietNote(t.note)));
         if (t.how !== "none" && !QUIET.has(t.how)) ai.b.append(el("p", "ainote", t.how === "hosted" ? hostedNote(used, !!t.picture) : HOW_NOTE[t.how] || HOW_NOTE.builtin));
-        evidence(ai.col, used); S.log.push(t); actions(ai, t, used);
+        evidence(ai.col, used); S.log.push(t); actions(ai, t, used); if (t.check && typeof Checker !== "undefined") checkLine(ai, t, null);
       }
       wait.stop(); wait.remove(); S.turns = S.log.length;
       S.memory = S.log.slice(-3).flatMap(t => [{ role: "user", content: t.q.slice(0, 1150) }, { role: "assistant", content: String(t.a).slice(0, 7000) }]).slice(-6);
@@ -2495,7 +2521,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         const logs = logTerms(question);
         for (const t of logs) { const nm = "ln_" + t.col.name.replace(/[^\w]/g, "_").slice(0, 28); if (!T.cols.some(c => c.name === nm)) { const r = await makeColumn([null, nm, `ln(${t.col.name})`], viz, say); if (!r.made) { res = r; how = "builtin"; break; } madeNote += (madeNote ? "\n" : "") + r.text; } question = question.split(t.text).join(nm); }
       }
-    const reg = !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !S.research ? (regFollow(question) || regSpec(question)) : null;
+    const reg = !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !S.research ? (ownModel(question) || regFollow(question) || regSpec(question)) : null;
       if (reg) { try { res = await regressionTurn(reg, viz, say, used); how = "model"; } catch (e) { if (e.reason === "stopped") throw e; res = { text: "The model could not be fitted on this device: " + (e.message || e) }; how = "none"; } }
       let insight = null;
       if (!res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !study && !auditOnly && !ownSkill) { try { insight = plain ? null : localInsight(question, viz); } catch (e) { console.warn("insight", e); insight = null; } }
@@ -2638,6 +2664,14 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (madeNote && res && res.text) res.text = madeNote + "\n\n" + res.text;
       if (fixedTypos && how !== "none") res.text = `_Read as: “${fixedTypos}”_\n\n` + res.text;
       if (taught.length && how !== "none") res.text += `\n\n_Read ${taught.map(([w, c]) => `"${w}" as **${c}**`).join(" and ")}, as you taught me._`;
+      let chk = null;                                                       // a regression is checked before it is shown (checker.js)
+      const model = how === "none" || S.kind !== "table" || !T || typeof Checker === "undefined" ? null : res.model || (how === "hosted" ? hostedModel(used) : null);
+      if (model) { try {
+        Object.assign(model, { question: said, text: res.text, extra: [...(model.extra || []), ...(madeNote.match(/-?\d[\d,]*(?:\.\d+)?/g) || []).map(x => +x.replace(/,/g, ""))] }); let issues = Checker.code(model); const fixed = [];
+        const mended = Checker.repair(res.text, issues, model);
+        if (mended.did.length) { fixed.push(...issues.filter(i => mended.did.includes(i.id)).map(i => i.id === "cause" ? "wording that claimed a cause now says association." : "it now says how many rows were left out for empty cells.")); res.text = model.text = mended.text; issues = Checker.code(model); }   // once, then checked again
+        model.found = issues.map(i => i.text); chk = { issues, fixed };
+      } catch (e) { console.warn("checker", e); } }
       text.classList.remove("typing"); text.replaceChildren(mdLite(res.text)); if (res.cloudAsk) text.append(cloudChoice(said)); if (res.cloudAsk && S.kind === "table") teachBox(text, said);
       else if (S.kind === "table" && how === "builtin" && !taught.length && !study && !plain && !salesRead) teachBox(text, said, true);   /* answered, but a word may have been missed */
       linkCites(text, used.papers); if (res.after) text.append(res.after);
@@ -2651,7 +2685,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         res.topic ? {topic:res.topic} : null;
       const turn = { q: said, context:contextState, study, a: res.text, provider: used.provider, how, note, picture: S.kind === "image" || used.reads.some(x => x.name === "make_table"), code: used.reads.filter(x => x.name === "run_python" && !x.r.error).map(x => String(x.args.code || "").trim()), steps: used.reads.filter(x => !x.r.error).map(x => (x.name === "search_papers" ? { name: x.name, args: x.args, r: { query: x.r.searched, matches: x.r.matches, papers: (x.r.papers || []).map(({ abstract, ...p }) => p) } } : { name: x.name, args: x.args })), papers: (used.papers || []).map(p => ({ title: p.title, authors: p.authors, year: p.year, link: p.link })) };
       if (answering !== S.chat) return;
+      if (chk) turn.check = chk;
       S.log.push(turn); actions(ai, turn, used); persist();
+      if (chk) checkLine(ai, turn, model);
     } catch (e) {
       ty.stop(); text.classList.remove("typing"); wait.stop(); wait.remove();
       if (e.reason === "stopped") { if (!text.textContent) text.replaceChildren(el("p", "hint", "Stopped.")); else text.append(el("p", "hint", "Stopped.")); }

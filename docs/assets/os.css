@@ -234,3 +234,8 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 #quick #pickup-wrap{width:min(720px,100%);margin-inline:auto}#quick #pickup-wrap .homehead{text-align:center}
 #quick #pickup{display:flex;flex-wrap:wrap;justify-content:center}#quick .pk{flex:0 1 calc(50% - 5px)}
 @media screen and (max-width:740px){#quick .pk{flex-basis:100%}}
+/* the five quick actions are rounded boxes, like the buttons in the question box */
+.studio #os-quick{gap:8px}
+.studio #os-quick button{padding:8px 15px 8px 12px;border:1px solid var(--line);background:var(--glass-strong);box-shadow:0 1px 2px rgba(15,30,60,.05);white-space:nowrap;transition:border-color .16s,background .16s,transform .16s}
+.studio #os-quick button:hover{border-color:var(--accent-text);background:var(--glass-strong)}
+@media screen and (max-width:740px){.studio:not(.has-file) #os-quick{padding:3px 2px}.studio #os-quick button{min-height:44px}}

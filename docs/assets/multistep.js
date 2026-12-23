@@ -29,7 +29,7 @@ const MultiStep = (() => {
     for (let i = 0; i < Math.min(3, conditions); i++) out.push("condition");
     if (/ (combination|combinations|pair|pairs) /.test(q)) out.push("two groupings");
     if (/ how many /.test(q) && / (more|less|fewer|higher|lower|better|worse) .*than /.test(q)) out.push("count of comparisons");
-    if (/ (above|below|over|under|than) (the |its |their )?(overall |group |own )?(average|mean|median) /.test(q)) out.push("against an average", "against an average", "against an average");
+    if (/ (above|below|over|under|than) (the |its |their )?(overall |group |own )?(average|mean|median) | relative to /.test(q)) out.push("against an average", "against an average", "against an average");
     if (/ (median) /.test(q) && conditions) out.push("figure per unit");
     return out;
   }

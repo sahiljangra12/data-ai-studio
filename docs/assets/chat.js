@@ -2084,6 +2084,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   const cloudOK = () => !!($("#cloud-help")?.checked || S.forceCloud);
   const tableCloudOn = () => cloudOK() && !S.research && S.kind === "table";      // on by default: the studio picks cloud AI itself when a table question needs it
   const readOnly = new Set(["aggregate","describe_columns","run_test","show_chart"]);
+  const EDITS = /^\s*(?:please\s+)?(?:delete|remove|drop|keep|rename|replace|fill|sort|add|undo|clean|convert|change|merge|split)\b/i;      // changes to the table are done here or not at all
   const SENT = "To answer this, your question, the column summaries and summary results computed on this device were sent to the cloud AI. Single records, contact details and personal names were filtered out.";
   /* A tool the cloud AI asked for on an open table. SQL and Python run here over every row and the visitor sees the whole
      result; the AI gets it through CloudGuard, which holds back single records and personal values. The table is never changed. */
@@ -2662,6 +2663,13 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
       if (res && res.text && how !== "none" && S.kind === "table") S.lastAnswer = `Q: ${said}\nA: ${res.text.replace(/\n+/g, " ").slice(0, 1200)}`;
 
+      /* the reader gave up on a table question (a condition it could not read, a column it could not place): the cloud AI gets it before the visitor is sent away */
+      if (res && res.text && how === "builtin" && !manySteps && !DATA_AI_URL && S.kind === "table" && T && !S.research && !(plain && ["edit", "undo", "say", "simple"].includes(plain.kind)) && !EDITS.test(said) && (/^I could not verify “/.test(res.text) || /^(This table has no column for|Which (column|measure) should I)/.test(res.text) && MultiStep.score(T, said) >= 1)
+        && (cloudAuto() || cloudOK()) && navigator.onLine && Date.now() >= cloudUntil) {
+        const was = S.forceCloud; S.forceCloud = true;
+        try { say("Working this one out step by step."); const reply = await tableTurn(said, used, say, null); if (reply) { res = { text: reply, next: used.next }; how = "hosted"; note = SENT; } }
+        catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
+      }
       if (simpler && res && res.text && ["builtin", "fallback"].includes(how)) res.text += `\n\n_This question takes several steps, and the cloud AI ${cloudAuto() || cloudOK() ? "was not available just now" : "is switched off under Privacy & help"}. The figures above are correct for a simpler reading; check that they answer what you asked._`;
       if (!res?.text?.trim()) res={text:"I couldn’t verify that result. Try a shorter question or name one column to analyse."};
       if (res.text) res.text = res.text.replace(/\s?【[^】]{0,80}】/g, "");                 // stray source markers some free models add

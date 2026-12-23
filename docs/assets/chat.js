@@ -2670,7 +2670,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         try { say("Working this one out step by step."); const reply = await tableTurn(said, used, say, null); if (reply) { res = { text: reply, next: used.next }; how = "hosted"; note = SENT; } }
         catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
       }
-      if (simpler && res && res.text && ["builtin", "fallback"].includes(how)) res.text += `\n\n_This question takes several steps, and the cloud AI ${cloudAuto() || cloudOK() ? "was not available just now" : "is switched off under Privacy & help"}. The figures above are correct for a simpler reading; check that they answer what you asked._`;
+      if (simpler && res && how === "builtin" && /^(I could not verify “|This table has no column for|Which (column|measure) should I)/.test(res.text || "")) res.text = `This question takes several steps, and the cloud AI that works them out ${cloudAuto() || cloudOK() ? "did not finish just now. Ask it again in a minute." : "is switched off under Privacy & help."}`;
+      else if (simpler && res && res.text && ["builtin", "fallback"].includes(how)) res.text += `\n\n_This question takes several steps, and the cloud AI ${cloudAuto() || cloudOK() ? "was not available just now" : "is switched off under Privacy & help"}. The figures above are correct for a simpler reading; check that they answer what you asked._`;
       if (!res?.text?.trim()) res={text:"I couldn’t verify that result. Try a shorter question or name one column to analyse."};
       if (res.text) res.text = res.text.replace(/\s?【[^】]{0,80}】/g, "");                 // stray source markers some free models add
       wait.hidden = true;

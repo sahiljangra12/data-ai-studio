@@ -120,7 +120,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 #os-tabs{display:none}
 @media screen and (max-width:740px){
   #os-tabs{position:fixed;z-index:58;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:60px;display:flex;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--glass-strong) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 0 0 1px var(--glass-line),0 14px 34px -12px rgba(0,0,0,.32)}
-  #os-tabs>i{position:absolute;left:0;top:5px;bottom:5px;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
+  #os-tabs>i{position:absolute;left:0;top:0;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
   #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11px var(--body);cursor:pointer}#os-tabs button[hidden]{display:none}#os-tabs button:disabled{opacity:.4}#os-tabs button[aria-current=page]{color:var(--accent-text)}#os-tabs svg{width:22px;height:22px}
   .pane{padding-bottom:calc(74px + env(safe-area-inset-bottom))}.typing-mobile .pane,.typing-lifted .pane{padding-bottom:0}.typing-mobile #os-tabs,.typing-lifted #os-tabs,:root.ns-on #os-tabs{display:none}
   :root .studio .studio-signature.orb-on{height:clamp(170px,29dvh,240px);margin-top:4px}#orb{width:100vw}
@@ -213,7 +213,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 }
 @media screen and (min-width:741px) and (max-width:900px){
   .os-file #os-tabs{position:fixed;z-index:58;left:50%;width:min(520px,calc(100% - 40px));transform:translateX(-50%);bottom:12px;height:58px;display:flex;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--glass-strong) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 0 0 1px var(--glass-line),0 14px 34px -12px rgba(0,0,0,.32)}
-  .os-file #os-tabs>i{position:absolute;left:0;top:5px;bottom:5px;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
+  .os-file #os-tabs>i{position:absolute;left:0;top:0;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
   .os-file #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11px var(--body);cursor:pointer}.os-file #os-tabs button[hidden]{display:none}.os-file #os-tabs button[aria-current=page]{color:var(--accent-text)}.os-file #os-tabs svg{width:22px;height:22px}
   .os-file .pane{padding-bottom:78px}
 }
@@ -239,3 +239,28 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 .studio #os-quick button{padding:8px 15px 8px 12px;border:1px solid var(--line);background:var(--glass-strong);box-shadow:0 1px 2px rgba(15,30,60,.05);white-space:nowrap;transition:border-color .16s,background .16s,transform .16s}
 .studio #os-quick button:hover{border-color:var(--accent-text);background:var(--glass-strong)}
 @media screen and (max-width:740px){.studio:not(.has-file) #os-quick{padding:3px 2px}.studio #os-quick button{min-height:44px}}
+/* phone: the question box sits at the foot of the screen. The menu stays away until its button in the header is tapped,
+   then drops down the right side; with no file open there is nowhere else to go, so there is no menu at all */
+#os-menu{display:none}
+@media screen and (max-width:740px){
+  .os-file #os-menu{display:inline-flex;align-items:center;gap:6px;height:38px;margin-right:2px;padding:0 9px 0 11px;border:1px solid var(--line);border-radius:99px;background:var(--glass-strong);color:var(--ink);font:550 13.5px var(--body);cursor:pointer}
+  #os-menu svg{width:18px;height:18px;color:var(--accent-text)}#os-menu .chev{width:14px;height:14px;color:var(--ink3);transition:transform var(--mid)}.menu-open #os-menu .chev{transform:rotate(180deg)}
+  .sbar #view-switch{display:none!important}
+  #os-tabs{display:none}
+  .os-file.menu-open:not(.ns-on) #os-tabs{display:flex;left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:58px;width:64px;height:auto;flex-direction:column;gap:2px;padding:5px;border-radius:30px;background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:85% 0;animation:os-drop .2s var(--ease)}
+  #os-tabs button{flex:none;width:100%;height:54px}#os-tabs svg{width:21px;height:21px}#os-tabs>i{border-radius:25px}
+  .pane{padding-bottom:env(safe-area-inset-bottom)}
+  .os-file[data-view=explore] #os-ask{bottom:calc(12px + env(safe-area-inset-bottom));background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .studio.has-file{padding-bottom:4px!important}
+  .os-file[data-view=explore]:not(.typing-mobile):not(.typing-lifted):not(:has(:is(#pane-code,#pane-codechat):not([hidden]))) .pane::after{content:"";position:fixed;z-index:56;left:0;right:0;bottom:0;height:76px;pointer-events:none;background:linear-gradient(to top,var(--bg) 45%,transparent)}
+  /* home: greeting, past work, quick actions, then the question box */
+  :root:not(.typing-mobile):not(.typing-lifted) .studio:not(.has-file){padding-bottom:12px}
+  .studio:not(.has-file) .stage{flex:none;margin-block:auto!important}
+  .studio:not(.has-file) #quick{order:1;margin:0 auto 10px!important}
+  .studio:not(.has-file) .askbar{order:2}
+  #quick #pickup-wrap{order:-1}
+}
+@keyframes os-drop{from{opacity:0;transform:scale(.92) translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#os-tabs{animation:none!important}}
+/* narrow phones: with a file open the logo stands alone, leaving room for the menu button */
+@media screen and (max-width:389px){:root.os-file .sbar:has(#viewtabs) .brand>span:not(.dmark){display:none!important}}

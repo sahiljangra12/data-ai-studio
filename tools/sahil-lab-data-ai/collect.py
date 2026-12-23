@@ -44,6 +44,7 @@ def model_card(cfg, m, entry, hf_user):
     return f"""---
 license: apache-2.0
 base_model: {m['base']}
+datasets: [OpenAssistant/oasst2]
 tags: [sahil-lab, data-analysis, webllm, mlc-llm, tool-use]
 ---
 
@@ -55,7 +56,8 @@ Made by [Sahil Lab](https://sahiljangra12.github.io/) for [Data AI Studio](https
 inside the visitor's browser with [WebLLM](https://github.com/mlc-ai/web-llm): the visitor's file never leaves their device.
 
 - Base model: [{m['base']}](https://huggingface.co/{m['base']}) (Apache 2.0), fine-tuned with LoRA, then quantised to 4 bits (q4f16_1) for WebGPU.
-- Version: `{entry['version']}`, trained {entry['trained']} on {entry['trained_on']} made-up conversations.
+- Version: `{entry['version']}`, trained {entry['trained']} on {entry['trained_on']} conversations: computed table questions, and everyday questions from
+  [OpenAssistant Conversations 2](https://huggingface.co/datasets/OpenAssistant/oasst2) (Apache 2.0).
 - It answers by asking the studio's tools for figures (aggregate, get_rows, run_test, show_chart) and copying them; the studio checks
   every figure in its answer against what the tools returned.
 
@@ -68,7 +70,7 @@ Passed: **{entry['exam']['accuracy']:.0%}** (the untrained base model: {'' if en
 |---|---|---|---|---|
 {rows}
 
-{cfg['graduation']['explain']}
+{cfg['graduation']['explain']} {cfg['everyday']['explain']}
 
 Code and data generator: https://github.com/sahiljangra12/data-ai-studio/tree/main/tools/sahil-lab-data-ai
 """
@@ -87,7 +89,7 @@ def publish(m, entry, mlc: Path, cfg):
     return user
 
 
-RUN_FILES = ("run.json", "exam.json", "exam_base.json", "train_log.json", "gguf.json")
+RUN_FILES = ("run.json", "exam.json", "exam_base.json", "exam_everyday.json", "exam_everyday_base.json", "train_log.json", "gguf.json")
 
 
 def seen_versions():
@@ -184,7 +186,8 @@ def process_run(out: Path, cfg, may_publish: bool, already_published_by: str = "
             shutil.copy(out / f, dest / f)
     rd = lambda f: json.loads((out / f).read_text()) if (out / f).exists() else None
     exam, base, log = rd("exam.json"), rd("exam_base.json"), rd("train_log.json")
-    entry = scorecard.build(cfg, m, exam, base, log, run["version"], "", False)
+    everyday = dict(everyday=rd("exam_everyday.json"), everyday_base=rd("exam_everyday_base.json"))
+    entry = scorecard.build(cfg, m, exam, base, log, run["version"], "", False, **everyday)
     hf_user, published = already_published_by, bool(already_published_by)
     if not published and entry["graduated"] and may_publish and os.environ.get("HF_TOKEN") and (out / "mlc" / "mlc-chat-config.json").exists():
         hf_user = publish(m, entry, out / "mlc", cfg)
@@ -193,7 +196,7 @@ def process_run(out: Path, cfg, may_publish: bool, already_published_by: str = "
         print("No skill reached the graduation rule yet, so this version is not published; the studio keeps what it had.")
     gf = next((f for f in (out / "mlc" / "gguf.json", out / "gguf.json") if f.exists()), None)        # Kaggle: in mlc/; Colab: beside the exams
     gguf = json.loads(gf.read_text()) if gf and published else None
-    entry = scorecard.build(cfg, m, exam, base, log, run["version"], hf_user, published, gguf)
+    entry = scorecard.build(cfg, m, exam, base, log, run["version"], hf_user, published, gguf, **everyday)
     if published or not CARD.exists() or not any(x.get("key") == key and x.get("published") for x in json.loads(CARD.read_text()).get("models", [])):
         scorecard.merge(CARD, cfg, entry)
     print(f"{m['label']} {run['version']} ({run.get('where', 'kaggle')}): {entry['exam']['accuracy']} overall; "

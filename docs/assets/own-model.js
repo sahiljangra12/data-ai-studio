@@ -79,7 +79,16 @@ const OWN = (() => {
   /* the skill, when the loaded model has graduated in it; otherwise null */
   function covers(modelId, q) { const m = about(modelId), k = skillOf(q); return m && k && m.graduated.includes(k) ? k : null; }
 
+  /* An everyday question without a file ("how do I stop pasta sticking"): only when the loaded version passed the everyday
+     exam (tools/sahil-lab-data-ai/everyday.py), and only the kind that exam covers. Anything that changes with time, could
+     hurt someone if answered wrongly, or needs a long piece of writing goes on to the stronger cloud AI. */
+  const NOT_EVERYDAY = /\b(today|tonight|tomorrow|yesterday|now|right now|current(ly)?|latest|recent(ly)?|news|this (week|month|year)|live|score|price|stock|weather|forecast|president|prime minister|minister|ceo|election|vote|20[2-9]\d|dos(e|es|age)|mg|medicines?|medications?|tablets?|pills?|drugs?|symptoms?|pregnan\w*|chest pain|diagnos\w*|suicid\w*|self.?harm|kill\w*|legal|lawyer|lawsuit|visa|tax(es)?|invest\w*|loan|write|essay|poem|story|code|script|function|translate|summari[sz]e|papers?|study|studies|research)\b/i;
+  function everyday(modelId, q) {
+    const m = about(modelId), s = String(q || "").trim();
+    return !!(m && m.graduated.includes("everyday") && s.length >= 6 && s.length <= 200 && !/\n|https?:/.test(s) && !NOT_EVERYDAY.test(s));
+  }
+
   card();
-  return { S, card, install, isOwn, about, skillOf, covers, models };
+  return { S, card, everyday, install, isOwn, about, skillOf, covers, models };
 })();
 if (typeof LOCAL !== "undefined") OWN.install(LOCAL).then(n => { if (n && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("own-model-ready")); });

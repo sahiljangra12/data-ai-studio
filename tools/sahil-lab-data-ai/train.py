@@ -6,6 +6,8 @@ lines and its answers, never the prompt or the tool results it reads. At the end
 and the whole model is saved, ready for evaluate.py and export_webllm.py.
 
     python train.py --model 1.5b --data data --out runs/1.5b
+    python train.py --model 1.5b --data data --out runs/1.5b --engine unsloth --no-merge   # Unsloth's faster kernels
+    python train.py --model 1.5b --out runs/1.5b --merge-only                              # then merge, in the plain environment
     python train.py --model tiny --data data --out /tmp/tiny     # a few steps on a tiny random model, for testing
 """
 from __future__ import annotations
@@ -21,6 +23,7 @@ from pathlib import Path
 import torch
 
 HERE = Path(__file__).resolve().parent
+TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 
 def load_config(key):
@@ -77,6 +80,29 @@ def load_base(m, for_training=True):
     return model, tok
 
 
+def load_unsloth(m):
+    """The same base and the same LoRA through Unsloth (https://github.com/unslothai/unsloth, Apache 2.0): hand-written
+    kernels that need less memory and time. use_exact_model_name keeps it on Qwen's own weights."""
+    from unsloth import FastLanguageModel
+    from transformers import AutoTokenizer
+    model, _ = FastLanguageModel.from_pretrained(model_name=m["base"], max_seq_length=m["max_len"], dtype=None,
+                                                 load_in_4bit=m["method"] == "qlora", use_exact_model_name=True)
+    model = FastLanguageModel.get_peft_model(model, r=m["lora_r"], lora_alpha=m["lora_r"] * 2, lora_dropout=0.0, bias="none",
+                                             target_modules=TARGETS, use_gradient_checkpointing="unsloth", random_state=3407)
+    return model, AutoTokenizer.from_pretrained(m["base"])
+
+
+def merge_adapter(m, out):
+    """The trained adapters merged into a full-precision copy of the base on the CPU, saved as a whole model."""
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    base = AutoModelForCausalLM.from_pretrained(m["base"], dtype=torch.float16, device_map={"": "cpu"})
+    merged = PeftModel.from_pretrained(base, out / "adapter").merge_and_unload()
+    merged.save_pretrained(out / "merged", safe_serialization=True)
+    AutoTokenizer.from_pretrained(m["base"]).save_pretrained(out / "merged")
+    print(f"saved {out / 'merged'}")
+
+
 def chat_ids(tok, msgs, gen=False):
     text = tok.apply_chat_template(msgs, tokenize=False, add_generation_prompt=gen)
     return tok(text, add_special_tokens=False)["input_ids"]
@@ -128,36 +154,49 @@ def main():
     ap.add_argument("--max-steps", type=int, default=0, help="stop early (testing)")
     ap.add_argument("--resume-adapter", default="", help="an adapter from an earlier run: keep training it instead of starting new")
     ap.add_argument("--max-minutes", type=float, default=0, help="stop training after this long, and save what it learned")
+    ap.add_argument("--engine", choices=["peft", "unsloth"], default="peft")
+    ap.add_argument("--no-merge", action="store_true", help="save the adapters only; merge later with --merge-only")
+    ap.add_argument("--merge-only", action="store_true", help="merge the adapters already in --out, without training")
     a = ap.parse_args()
     if a.check_only:
         a.max_steps = 2
     cfg, m = load_config(a.model)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.merge_only:
+        merge_adapter(m, out)
+        return
+    if a.engine == "unsloth":
+        if a.resume_adapter:
+            raise SystemExit("Carrying on from an earlier adapter uses the standard trainer.")
+        import unsloth                                   # noqa: F401  (it must be imported before transformers and peft)
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 
-    model, tok = load_base(m)
+    model, tok = load_unsloth(m) if a.engine == "unsloth" else load_base(m)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    if m["method"] == "qlora":
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-    elif torch.cuda.is_available():
-        model.gradient_checkpointing_enable()
-        model.enable_input_require_grads()
-    lora = LoraConfig(r=m["lora_r"], lora_alpha=m["lora_r"] * 2, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",
-                      target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
-    if a.resume_adapter and (Path(a.resume_adapter) / "adapter_config.json").exists():
-        from peft import PeftModel                       # a big model learns over several runs: each one carries on from the last
-        model = PeftModel.from_pretrained(model, a.resume_adapter, is_trainable=True)
-        print(f"carrying on from the adapter in {a.resume_adapter}")
-    else:
-        model = get_peft_model(model, lora)
+    if a.engine != "unsloth":
+        if m["method"] == "qlora":
+            model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+        elif torch.cuda.is_available():
+            model.gradient_checkpointing_enable()
+            model.enable_input_require_grads()
+        lora = LoraConfig(r=m["lora_r"], lora_alpha=m["lora_r"] * 2, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",
+                          target_modules=TARGETS)
+        if a.resume_adapter and (Path(a.resume_adapter) / "adapter_config.json").exists():
+            from peft import PeftModel                       # a big model learns over several runs: each one carries on from the last
+            model = PeftModel.from_pretrained(model, a.resume_adapter, is_trainable=True)
+            print(f"carrying on from the adapter in {a.resume_adapter}")
+        else:
+            model = get_peft_model(model, lora)
     for prm in model.parameters():                       # the adapters train in 32-bit: fp16 gradients cannot be unscaled
         if prm.requires_grad:
             prm.data = prm.data.float()
     model.print_trainable_parameters()
 
     def read(split, limit):
+        if limit <= 0 or not (Path(a.data) / f"{split}.jsonl").exists():
+            return []
         rows = [json.loads(l) for l in open(Path(a.data) / f"{split}.jsonl")]
         random.Random(1).shuffle(rows)
         # Replace examples that exceed the context window with fresh examples
@@ -174,6 +213,9 @@ def main():
         return enc
     train = read("train", 2 * m["batch_size"] * m["grad_accum"] if a.check_only else m["train_examples"])
     val = read("val", 4 if a.check_only else 120 if m["key"] != "tiny" else 6)
+    everyday = read("everyday", 8 if a.check_only else m.get("everyday_examples", 0))     # everyday questions (everyday.py), when they were downloaded
+    train += everyday
+    print(f"{len(everyday)} of them everyday questions; engine: {a.engine}")
     print(f"{len(train)} training conversations, {len(val)} for validation; "
           f"{sum(sum(1 for x in r['labels'] if x != -100) for r in train):,} trained tokens of {sum(len(r['input_ids']) for r in train):,}")
 
@@ -184,6 +226,8 @@ def main():
     warm = max(1, int(total * 0.05))
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warm) * max(0.05, 0.5 * (1 + math.cos(math.pi * min(1.0, s / total)))))
     use_amp = torch.cuda.is_available() and m["method"] != "qlora" and not torch.cuda.is_bf16_supported()
+    if a.engine == "unsloth":                             # it loads a T4's model in 16-bit floats, whatever PyTorch says it can emulate
+        use_amp = next(p.dtype for n, p in model.named_parameters() if "lora_" not in n and p.is_floating_point()) == torch.float16
     scaler = torch.amp.GradScaler("cuda") if use_amp else None
     log, step, t0 = [], 0, time.time()
 
@@ -192,7 +236,8 @@ def main():
         tot, n = 0.0, 0
         with torch.no_grad():
             for ids, lab, att in batches(val, max(1, m["batch_size"]), tok.pad_token_id):
-                l = model(input_ids=ids.to(dev), attention_mask=att.to(dev), labels=lab.to(dev)).loss
+                with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                    l = model(input_ids=ids.to(dev), attention_mask=att.to(dev), labels=lab.to(dev)).loss
                 tot += l.item() * ids.shape[0]
                 n += ids.shape[0]
         model.train()
@@ -252,21 +297,21 @@ def main():
         if not all(torch.isfinite(v).all() for v in weights.values()) or not any(
                 "lora_B" in k and torch.count_nonzero(v) for k, v in weights.items()):
             raise RuntimeError("No finite LoRA update")
-        (out / "check.json").write_text(json.dumps({"steps": step, "validation_loss": final_val}))
+        (out / "check.json").write_text(json.dumps({"engine": a.engine, "steps": step, "validation_loss": final_val, "everyday_examples": len(everyday),
+                                                    "seconds": round(time.time() - t0, 1), "gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if torch.cuda.is_available() else None}))
         return
-    if m["method"] == "qlora":                            # merge into a full-precision copy of the base, not the 4-bit one
+    (out / "train_log.json").write_text(json.dumps({"model": m, "engine": a.engine, "everyday_examples": len(everyday), "steps": step, "planned_steps": total, "examples": min(len(train), step * m["batch_size"] * m["grad_accum"]), "val_loss": final_val,
+                                                     "minutes": round((time.time() - t0) / 60, 1), "log": log}, indent=1))
+    if a.no_merge:
+        return
+    if m["method"] == "qlora" or a.engine == "unsloth":   # merge into a full-precision copy of the base, not the 4-bit one
         del model
         torch.cuda.empty_cache()
-        from peft import PeftModel
-        from transformers import AutoModelForCausalLM
-        base = AutoModelForCausalLM.from_pretrained(m["base"], dtype=torch.float16, device_map={"": "cpu"})
-        merged = PeftModel.from_pretrained(base, out / "adapter").merge_and_unload()
-    else:
-        merged = model.merge_and_unload()
+        merge_adapter(m, out)
+        return
+    merged = model.merge_and_unload()
     merged.save_pretrained(out / "merged", safe_serialization=True)
     tok.save_pretrained(out / "merged")
-    (out / "train_log.json").write_text(json.dumps({"model": m, "steps": step, "planned_steps": total, "examples": min(len(train), step * m["batch_size"] * m["grad_accum"]), "val_loss": final_val,
-                                                     "minutes": round((time.time() - t0) / 60, 1), "log": log}, indent=1))
     print(f"saved {out / 'merged'}")
 
 

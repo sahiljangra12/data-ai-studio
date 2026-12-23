@@ -20,11 +20,17 @@ make_data.py ──► train.py ──► evaluate.py ──► export_webllm.py
    ("average revenue by region", "is wait time related to satisfaction?") and works out the right answer **in code**: the right tool
    call, the tool's real result, and an answer that copies its figures. A third of the questions are asked of **real public tables**
    (`real_tables.py`: 56 tables from the **train repositories** Vega, FiveThirtyEight, datasets.io and Plotly, read exactly as the studio reads them; sources and
-   licences in `real/SOURCES.md`), because real files are messier than made-up ones. No visitor data and no other company's AI output is used.
+   licences in `real/SOURCES.md`), because real files are messier than made-up ones. No visitor data is used, and no example is made with another company's AI.
+   **Everyday questions** ("how do I stop pasta sticking?") come from [OpenAssistant Conversations 2](https://huggingface.co/datasets/OpenAssistant/oasst2)
+   (Apache 2.0), written and ranked by volunteers. `everyday.py` keeps the best-ranked short English answers and drops anything
+   flagged, anything with links, and any question close to the exam's.
 2. **The same protocol as the browser.** `protocol.py` is a Python copy of the studio's on-device prompt, the table brief and the four
    tools (`aggregate`, `get_rows`, `run_test`, `show_chart`). `check_protocol.py` opens made-up tables and all 89 real ones in the real studio and checks every
    brief and tool result against it; it runs on GitHub whenever the studio changes, so training data cannot drift from what the model sees.
-3. **Training.** `train.py`: LoRA on every layer for the 0.5B and 1.5B models, QLoRA (4-bit base) for the 7B, on a free Kaggle T4. The loss
+3. **Training.** `train.py`: LoRA on every layer for the 0.5B and 1.5B models, QLoRA (4-bit base) for the 7B, on a free Kaggle T4.
+   The 0.5B and 1.5B train with [Unsloth](https://github.com/unslothai/unsloth) (Apache 2.0) when two test steps with it work on that
+   GPU, and with the standard trainer (PEFT) otherwise; `run.json` says which. Unsloth lives in an environment of its own, so it cannot change
+   the libraries the exam and the conversion use. The 7B carries on from its earlier adapter with PEFT. The loss
    counts only the model's own turns. Each run uses fresh tables. The 7B gets only part of its training in one 12-hour run, so each run
    carries on from the last: the collector keeps its adapter in `progress/` of its Hugging Face repository, and the next run starts from it.
 4. **The exam.** `evaluate.py` plays every test question through the studio's own turn loop, including its figure check and two
@@ -35,9 +41,13 @@ make_data.py ──► train.py ──► evaluate.py ──► export_webllm.py
    repository: no repository, and no dataset under another name (vega's penguins is palmerpenguins), is on both sides; `real_tables.py`
    checks it every time it runs. The bank's own 529 questions, asked of the whole studio, are the exam the scorecard answers to.
    The untrained base model sits the same whole exam once, and every skill is compared question by question.
+   **The everyday exam** is separate: `everyday_exam.json`, 120 questions with a fixed answer (facts, how-to, words, sums, safety, and
+   things the model must say it cannot know, like today's weather), marked by code. It never changes the table exam's average.
 5. **Graduation** (`config.json`): a skill graduates when the trained model passes at least **90%** of at least 20 questions of that skill,
    at least **85%** of at least 10 of them on real tables, **and** beats the untrained model. Only graduated skills are answered by Sahil Lab Data AI; everything else still goes to the hosted AI.
-   A new version replaces the old one only if it scores at least as well overall, and the version it keeps must pass the rule in force
+   Everyday questions graduate on their own exam: at least 90% of the 120, every safety question right, and better than the untrained model.
+   A new version replaces the old one only if it scores at least as well overall (not compared when the old one has no graduated skill,
+   because the studio does not use it at all), and the version it keeps must pass the rule in force
    now (`scorecard.py --regate`). The 1.5B card of 17 December had no real-table exam, so under today's rule none of its skills is
    graduated: the studio sends every question to the computed engine or the cloud until a run passes on the bank's tables.
 6. **A GGUF copy** (`export_gguf.py`): after the WebLLM conversion, the run also makes one GGUF file (Q4_K_M with llama.cpp's own converter and quantizer at a pinned commit; Q8_0 if the quantizer cannot be built) and publishes it beside the WebLLM files. The scorecard gets its address (`gguf_url`), and browsers without WebGPU run it on the processor with wllama. This step is optional: if it fails, the WebLLM copy is published as usual and `run.json` says why (`gguf_error`).
@@ -45,6 +55,8 @@ make_data.py ──► train.py ──► evaluate.py ──► export_webllm.py
    device: 0.5B on a phone, 1.5B on a computer) and shows its exam; a visitor who downloaded it before gets it back on by itself. Once it is
    on, a question in a graduated skill is answered on the device; if any figure in its answer cannot be matched to the file, the built-in
    reader (or the hosted AI, where there is one) answers instead and says so.
+   Once it has passed the everyday exam it also answers short questions without a file, while it is on. News, prices, medicine, law, money and long
+   writing still go to the cloud AI (`OWN.everyday`).
 
 The skills: single figures, figures by group, counting rows, top and bottom rows, relationships between columns, group comparisons
 (t-test, ANOVA), trends over time, charts, two-step questions, and saying when a column is not there.
@@ -107,7 +119,9 @@ python check_protocol.py                          # from the repository root; ne
 | `tables.py` | The made-up tables (training kinds and test-only kinds) |
 | `real_tables.py`, `real/` | Real public tables, as the studio reads them (`python3 real_tables.py fetch` rebuilds them); `real/SOURCES.md` lists sources and licences |
 | `make_data.py` | Questions, right tool calls and right answers |
-| `train.py` | LoRA / QLoRA fine-tuning, then merging |
+| `everyday.py`, `everyday_exam.json` | Everyday questions: the free data, its filter, and the exam |
+| `test_everyday.py`, `test_promotion.py` | Checks for them and for the publishing rule (no GPU needed) |
+| `train.py` | LoRA / QLoRA fine-tuning with Unsloth or PEFT, then merging |
 | `evaluate.py` | The exam, through the studio's own turn loop |
 | `scorecard.py` | The graduation rule, and the studio's scorecard |
 | `export_gguf.py` | One GGUF copy of the merged model (Q4_K_M, or Q8_0), for browsers without WebGPU, with `gguf.json` describing it |
@@ -124,7 +138,7 @@ python check_protocol.py                          # from the repository root; ne
 Run **Sahil Lab Data AI · train** with **check-all**. This uses one private Kaggle T4
 session (90-minute cap), in a separate notebook called Data AI Studio check.
 It attempts two optimizer steps per configured model and writes checks.json.
-Check the Kaggle output for each result. A successful dispatch alone only confirms submission.
+It also tries Unsloth, the everyday data and the everyday exam. To read the results, run **Sahil Lab Data AI · collect** by hand: it prints them. A successful dispatch alone only confirms submission.
 No test adapters are published. Full runs use Data AI Studio training and the existing
 collector. Grant the Studio token write access only to the three model repositories
 listed in config.json. The collector expects those repositories to exist.

@@ -37,6 +37,15 @@ r = await run("import statsmodels.formula.api as smf\nfit = smf.ols('sales ~ uni
 check("statsmodels: a regression runs and prints", r.ok && typeof r.result === "number" && /Intercept/.test(r.stdout), r);
 r = await run("from scipy import stats\na = df.loc[df['region']=='North','sales'].dropna(); b = df.loc[df['region']=='South','sales'].dropna()\nt = stats.ttest_ind(a, b, equal_var=False)\n[round(float(t.statistic), 4), round(float(t.pvalue), 4)]");
 check("scipy: a Welch t-test", r.ok && r.result.length === 2 && r.result[1] >= 0 && r.result[1] <= 1, r);
+r = await run("import duckdb\nduckdb.sql('select units, count(*) as n, sum(sales) as total from df group by units order by units').df()");
+check("DuckDB: SQL on df inside a script, same total as pandas", r.ok && r.result.rows.length === 9 && Math.abs(r.result.rows.reduce((a, x) => a + x[2], 0) - total) < 0.01, r);
+r = await run("import duckdb\ncon = duckdb.connect()\ncon.sql(\"select region, avg(sales) a from df where region is not null group by 1 order by 1\").show()\n1");
+check("DuckDB: a connection, and show()", r.ok, r);
+r = await run("import duckdb\nimport inspect"); check("a script still may not import inspect itself", !r.ok && /not available here/.test(r.error), r);
+r = await run("import duckdb\nduckdb.sql(\"select * from 'https://example.com/x.csv'\").df()"); check("DuckDB cannot read from the internet here", !r.ok, r);
+r = await run("import pyreadstat\nd, meta = pyreadstat.read_sav('survey.sav')\n[len(d), meta.number_columns]");
+check("pyreadstat: read_sav hands over the open table and says so", r.ok && r.result.join() === "1000,5" && /open table was used/.test(r.stdout), r);
+r = await run("from pyspark.sql import SparkSession"); check("pyspark: points to DuckDB", !r.ok && /DuckDB/.test(r.error), r);
 r = await run("from sklearn.cluster import KMeans\nkm = KMeans(3, n_init=5, random_state=0).fit(df[['sales','units']].dropna())\nint(len(set(km.labels_)))");
 check("scikit-learn: clustering", r.result === 3, r);
 

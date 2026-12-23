@@ -42,8 +42,8 @@ def _cell(v):
     if isinstance(v, (float, np.floating)):
         v = float(v)
         return None if (math.isnan(v) or math.isinf(v)) else v
-    if isinstance(v, (_dt.datetime, _dt.date)):
-        return v.isoformat()
+    if isinstance(v, (_dt.datetime, _dt.date)):          # pandas' missing date is a datetime too, and never equals itself
+        return v.isoformat() if v == v else None
     if isinstance(v, np.datetime64):
         return None if np.isnat(v) else str(np.datetime_as_string(v, unit="s"))
     if isinstance(v, bytes):
@@ -1598,6 +1598,112 @@ def r_dicom(path, choice, notes):
     return _multi("DICOM", tables, choice, notes)
 
 
+# ---------------------------------------------------------------- SPSS portable files (.por)
+def r_por(path, choice, notes):
+    """SPSS's old exchange format: text in lines of 80, numbers in base 30, and a table saying which byte is which character."""
+    import datetime
+    import pandas as pd
+    raw = open(path, "rb").read()
+    raw = b"".join(l.ljust(80) for l in raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n").split(b"\n"))      # a short line lost its trailing spaces
+    if len(raw) < 470:
+        raise Unreadable("This does not look like an SPSS portable file.")
+    known = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz .<(+|&[]!$*);^-/|,%_>?`:#@'=\""
+    trans, seen = bytearray(range(256)), set()
+    for i, ch in enumerate(known):
+        b = raw[200 + 64 + i]
+        if b not in seen and (i == 0 or b != raw[264]):          # places a file does not use are filled with its zero
+            seen.add(b); trans[b] = ord(ch)
+    body = raw[456:].translate(bytes(trans))
+    if body[:8] != b"SPSSPORT":
+        raise Unreadable("This does not look like an SPSS portable file.")
+    digit = {c: k for k, c in enumerate(b"0123456789ABCDEFGHIJKLMNOPQRST")}
+    pos = 8
+    cut = "This SPSS portable file is damaged or cut short."
+
+    def number():
+        nonlocal pos
+        while body[pos] == 32: pos += 1
+        if body[pos] == 42:                                      # "*." is a missing number
+            pos += 2
+            return None
+        end = body.index(b"/", pos)
+        t, pos = body[pos:end], end + 1
+        neg = t[:1] == b"-"
+        if neg: t = t[1:]
+        exp, cutat = 0, max(t.find(b"+"), t.find(b"-"))
+        if cutat >= 0:
+            for c in t[cutat + 1:]: exp = exp * 30 + digit[c]
+            if t[cutat] == 45: exp = -exp
+            t = t[:cutat]
+        whole, _, frac = t.partition(b".")
+        m = 0
+        for c in whole + frac: m = m * 30 + digit[c]
+        exp -= len(frac)
+        if abs(exp) > 400: raise Unreadable(cut)
+        v = m * 30 ** exp if exp >= 0 else m / 30 ** -exp         # whole-number arithmetic, rounded once
+        return float(-v if neg else v)
+
+    def integer():
+        v = number()
+        if v is None or v != int(v) or v < 0: raise Unreadable(cut)
+        return int(v)
+
+    def text():
+        nonlocal pos
+        n = integer()
+        if pos + n > len(body): raise Unreadable(cut)
+        s, pos = body[pos:pos + n], pos + n
+        try: return s.decode("utf-8")
+        except UnicodeDecodeError: return s.decode("cp1252", "replace")
+
+    names, widths, fmts, labels, values = [], [], [], {}, {}
+    try:
+        pos += 1                                                 # the version letter
+        text(); text()                                           # the day and time it was written
+        value = lambda j: text() if widths[j] else number()
+        while True:
+            tag = chr(body[pos]); pos += 1
+            if tag in "123": text()
+            elif tag in "45": integer()
+            elif tag == "6": text()
+            elif tag == "7":
+                widths.append(integer()); names.append(text()); f = [integer() for _ in range(6)][0]
+                fmts.append(f - 82 if 102 <= f <= 123 else f)    # SPSS itself writes its date formats 82 higher here than in a .sav file
+            elif tag in "89A": value(-1)                         # values the file calls missing: kept as they are, like the .sav reader
+            elif tag == "B": value(-1); value(-1)
+            elif tag == "C":
+                label = text().strip()
+                if label: labels[names[-1]] = label
+            elif tag == "D":
+                on = [names.index(text()) for _ in range(integer())]
+                pairs = [(value(on[0]), text()) for _ in range(integer())]
+                for j in on: values[j] = {(k.rstrip() if isinstance(k, str) else k): v for k, v in pairs}
+            elif tag == "E":
+                for _ in range(integer()): text()
+            elif tag == "F": break
+            else: raise Unreadable("This SPSS portable file has a part this reader does not know.")
+        rows = []
+        if not names: raise Unreadable("This SPSS portable file holds no variables.")
+        while body[pos:pos + 1] not in (b"Z", b""):
+            rows.append([(text().rstrip() or None) if w else number() for w in widths])
+    except (IndexError, ValueError, KeyError) as e:
+        raise e if isinstance(e, Unreadable) else Unreadable(cut)
+    epoch, dates, coded, data = datetime.datetime(1582, 10, 14), {20, 22, 23, 24, 28, 29, 30, 38, 39, 41}, 0, {}
+    for j, name in enumerate(names):
+        col = [r[j] for r in rows]
+        have = {v for v in col if v is not None}
+        if values.get(j) and have and have <= set(values[j]):
+            col = [None if v is None else values[j][v] for v in col]; coded += 1
+        elif not widths[j] and fmts[j] in dates:
+            col = pd.to_datetime([None if v is None else epoch + datetime.timedelta(seconds=v) for v in col], errors="coerce")
+        data[name] = col
+    if coded:
+        notes.append(f"{coded} coded column{'s were' if coded > 1 else ' was'} shown with {'their' if coded > 1 else 'its'} value labels.")
+    out = _multi("SPSS portable (.por)", {"": pd.DataFrame(data, columns=names)}, choice, notes)
+    out["labels"] = labels
+    return out
+
+
 # ---------------------------------------------------------------- dispatch
 GEO = {"gpkg": "GeoPackage", "fgb": "FlatGeobuf", "gpx": "GPX track", "topojson": "TopoJSON", "gml": "GML", "geojson": "GeoJSON"}
 RASTER = ("tif", "tiff", "geotiff", "img", "jp2", "vrt", "dem", "grib", "grb", "grb2", "grib2", "hgt", "bil", "nc_raster")
@@ -1634,6 +1740,7 @@ def read_any(path, name, choice=None):
         if labels:
             notes.append("Variable labels: " + "; ".join(f"{k}: {v}" for k, v in list(labels.items())[:40]) + ".")
         return _multi(f"Stata (old format {head[0]})", {"": df}, choice, notes)
+    if ext == "por": return r_por(path, choice, notes)
     if ext == "sas7bdat":
         import pandas as pd
         return _multi("SAS data", {"": pd.read_sas(path, format="sas7bdat", encoding="latin-1")}, choice, notes)

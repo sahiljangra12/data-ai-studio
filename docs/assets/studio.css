@@ -520,6 +520,14 @@ mark.unchecked{background:none;color:inherit;text-decoration:underline wavy #e5a
 .ns-mem small:empty{display:none}
 .memdlg{width:min(480px,calc(100vw - 32px));max-height:min(620px,calc(100dvh - 40px));padding:18px 18px 14px;border:1px solid var(--line2);border-radius:18px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
 .memdlg::backdrop{background:rgba(0,0,0,.5)}
+.osstools{margin:0 0 14px;border:1px solid var(--line2);border-radius:14px;padding:0 14px}
+.osstools summary{padding:12px 0;font:600 14px/1.4 var(--body);color:var(--ink);cursor:pointer}
+.osstools ul{list-style:none;margin:0 0 14px;padding:0}
+.osstools li{padding:7px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45;max-width:none}
+.osstools li a{font-weight:600;color:var(--ink);text-underline-offset:2px}
+.osstools li span{display:block;color:var(--ink2)}
+.osstools code{font-size:12px}
+.memdlg .osstools .hint{margin:0 0 6px}
 .memhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
 .memhead h2{margin:0;font:600 18px/1.2 var(--body);letter-spacing:-.01em;text-transform:none}
 .memhead .ghost{width:32px;height:32px;padding:0;border-radius:50%}

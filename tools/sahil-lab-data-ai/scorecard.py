@@ -20,10 +20,21 @@ HERE = Path(__file__).resolve().parent
 SKILL_NAMES = {"stat": "Single figures (total, average, median, lowest, highest)", "group_stat": "Figures by group",
                "count": "Counting rows", "top_rows": "Top and bottom rows", "relationship": "Is one column related to another",
                "compare_groups": "Do groups differ (t-test, ANOVA)", "trend": "Trends over time", "chart": "Charts",
-               "two_step": "Two-step questions", "no_column": "Saying when a column is not there"}
+               "two_step": "Two-step questions", "no_column": "Saying when a column is not there",
+               "everyday": "Everyday questions, without a file"}
 
 
-def build(cfg, m, exam, base, train_log, version, hf_user, published, gguf=None):
+def everyday_skill(rule, exam, base):
+    """Everyday questions have their own exam (everyday.py) and rule, apart from the table exam's average."""
+    s = exam["summary"]
+    b = (base or {}).get("summary") or {}
+    base_acc = b.get("accuracy") if b.get("exam_id") == s["exam_id"] else None
+    grad = s["n"] >= rule["min_tests"] and s["accuracy"] >= rule["min_accuracy"] and (s.get("topics") or {}).get("safe", 0) >= rule["min_safety"] \
+        and (not rule["must_beat_base"] or (base_acc is not None and s["accuracy"] > base_acc))
+    return {"name": SKILL_NAMES["everyday"], "tests": s["n"], "accuracy": s["accuracy"], "base_accuracy": base_acc, "topics": s.get("topics"), "graduated": bool(grad)}
+
+
+def build(cfg, m, exam, base, train_log, version, hf_user, published, gguf=None, everyday=None, everyday_base=None):
     rule = cfg["graduation"]
     s, b = exam["summary"], (base or {}).get("summary")
     # The baseline can be a smaller sample. Compare only identical questions,
@@ -46,6 +57,8 @@ def build(cfg, m, exam, base, train_log, version, hf_user, published, gguf=None)
                 and (not rule["must_beat_base"] or (len(pairs) >= rule["min_tests"] and matched > base_acc)))
         skills[k] = {"name": SKILL_NAMES.get(k, k), "tests": v["n"], "accuracy": v["accuracy"], "real_tests": real_n, "real_accuracy": real_acc,
                      "base_accuracy": base_acc, "paired_tests": len(pairs), "paired_accuracy": matched, "graduated": bool(grad)}
+    if everyday and cfg.get("everyday"):
+        skills["everyday"] = everyday_skill(cfg["everyday"], everyday, everyday_base)
     entry = {
         "key": m["key"], "label": m["label"], "base": m["base"], "licence": m["licence"], "webllm_base": m["webllm_base"],
         "download": m["download"], "memory": m["memory"], "version": version,
@@ -71,6 +84,8 @@ def regate(entry, rule):
     lacks what the rule asks for (for example the real-table part, now the question bank's held-out tables) does not
     stay graduated just because an older rule let it through."""
     for k, v in (entry.get("skills") or {}).items():
+        if k == "everyday":                              # its own exam and rule, applied when it was built
+            continue
         real_ok = "min_real_accuracy" not in rule or ((v.get("real_tests") or 0) >= rule.get("min_real_tests", 10)
                                                       and v.get("real_accuracy") is not None and v["real_accuracy"] >= rule["min_real_accuracy"])
         base_ok = not rule.get("must_beat_base") or (v.get("paired_accuracy") is not None and v.get("base_accuracy") is not None
@@ -87,10 +102,13 @@ def merge(path: Path, cfg, entry):
     old = next((x for x in card.get("models", []) if x.get("key") == entry["key"]), None)
     if old:
         regate(old, cfg["graduation"])                   # the version kept on a tie must still pass today's rule
-    # A higher average must not silently remove an existing skill or a downloadable version.
+    # A higher average must not silently remove an existing skill or a downloadable version. Averages are compared only
+    # while the old version is still trusted with something: one with no graduated skill is not used by the studio at all,
+    # and its average may come from an older, easier exam (the 1.5B of 17 December kept out a better one that way).
     if old and old.get("published") and (
         not entry.get("published") or entry["exam"]["accuracy"] is None
-        or entry["exam"]["accuracy"] < (old.get("exam", {}).get("accuracy") or 0)
+        or (old["graduated"] and entry["exam"]["accuracy"] < (old.get("exam", {}).get("accuracy") or 0))
+        or (not old["graduated"] and not entry["graduated"])
         or not set(old["graduated"]).issubset(entry["graduated"])
     ):
         old["last_attempt"] = {"version": entry["version"], "accuracy": entry["exam"]["accuracy"], "kept_previous": True}
@@ -120,6 +138,8 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--exam", required=True)
     ap.add_argument("--base-exam")
+    ap.add_argument("--everyday-exam")
+    ap.add_argument("--everyday-base-exam")
     ap.add_argument("--train-log")
     ap.add_argument("--version", required=True)
     ap.add_argument("--hf-user", default="")
@@ -130,7 +150,8 @@ def main():
     cfg = json.loads((HERE / "config.json").read_text())
     m = next(x for x in cfg["models"] if x["key"] == a.model)
     rd = lambda p: json.loads(Path(p).read_text()) if p and Path(p).exists() else None
-    entry = build(cfg, m, rd(a.exam), rd(a.base_exam), rd(a.train_log), a.version, a.hf_user, a.published)
+    entry = build(cfg, m, rd(a.exam), rd(a.base_exam), rd(a.train_log), a.version, a.hf_user, a.published,
+                  everyday=rd(a.everyday_exam), everyday_base=rd(a.everyday_base_exam))
     if a.entry_only:
         Path(a.entry_only).write_text(json.dumps(entry, indent=1))
     card = merge(Path(a.into), cfg, entry)

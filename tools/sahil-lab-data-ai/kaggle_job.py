@@ -8,6 +8,7 @@ code from this repository, which is public. What it leaves in /kaggle/working is
     1. get the code and the libraries
     2. make fresh training data (new tables every run) and the exam
     3. take the base model's exam, once per base model (later runs reuse it)
+       everyday questions: free human-written data and an exam of their own (everyday.py); without them the run goes on
     4. train, then take the exam again
     5. convert the trained model for the browser (WebLLM)
 """
@@ -51,6 +52,45 @@ def sh(cmd, cwd=None):
         raise RuntimeError(f"{cmd.split()[1] if len(cmd.split()) > 1 else cmd} failed: " + (next((l for l in reversed(tail) if "Error" in l), tail[-1] if tail else "")))
 
 
+def optional(name, what, *a):
+    """A part the run can do without: if it fails, say so in run.json and carry on."""
+    try:
+        return what(*a)
+    except Exception as e:
+        status.setdefault("skipped", {})[name] = str(e)[:500]
+        status.pop("error_tail", None)
+        print(f"Going on without {name}: {str(e)[:500]}", flush=True)
+        return None
+
+
+def everyday_data(here, data, seed):
+    sh(f"{sys.executable} everyday.py data --out {data} --seed {seed}", cwd=here)
+
+
+def everyday_exam(here, model, out, four_bit):
+    sh(f"{sys.executable} everyday.py exam --model {model} --out {out}{' --four-bit' if four_bit else ''}", cwd=here)
+
+
+def unsloth_python(here):
+    """Unsloth in an environment of its own, which sees the machine's PyTorch but cannot change the libraries the exam
+    and the conversion use. Returns its Python."""
+    env = TMP / "unsloth"
+    sh(f"{sys.executable} -m pip install --quiet virtualenv")
+    sh(f"{sys.executable} -m virtualenv --quiet --system-site-packages {env}")
+    sh(f"timeout 1500 {env}/bin/python -m pip install --quiet unsloth", cwd=here)
+    return f"{env}/bin/python"
+
+
+def check_unsloth(here, key, data):
+    """Two real training steps with Unsloth on this GPU. Only if they work does the run use it."""
+    py = unsloth_python(here)
+    dest = TMP / "check-unsloth"
+    sh(f"{py} train.py --model {key} --data {data} --out {dest} --engine unsloth --check-only", cwd=here)
+    status["unsloth_check"] = json.loads((dest / "check.json").read_text())
+    shutil.rmtree(dest, ignore_errors=True)
+    return py
+
+
 try:
     TMP.mkdir(parents=True, exist_ok=True)
     step("getting the code")
@@ -70,6 +110,7 @@ try:
             raise RuntimeError("No Kaggle GPU available")
         data = TMP / "check-data"
         sh(f"{sys.executable} make_data.py --out {data} --train 128 --val 16 --test 0 --seed 20261221001", cwd=here)
+        optional("everyday questions", everyday_data, here, data, 1)
         checks = {}
         for item in cfg["models"]:
             key = item["key"]
@@ -84,6 +125,17 @@ try:
                 shutil.rmtree(dest, ignore_errors=True)
             (OUT / "checks.json").write_text(json.dumps(checks, indent=2))
             print(json.dumps(checks), flush=True)
+        step("checking unsloth")
+        small = cfg["models"][0]["key"]
+        checks["unsloth"] = {"ok": bool(optional("unsloth", check_unsloth, here, small, data)), **status.get("unsloth_check", {})}
+        if not checks["unsloth"]["ok"]:
+            checks["unsloth"]["error"] = status["skipped"]["unsloth"]
+        step("checking the everyday exam")
+        optional("everyday exam", everyday_exam, here, cfg["models"][0]["base"], OUT / "exam_everyday_base.json", False)
+        if (OUT / "exam_everyday_base.json").exists():
+            checks["everyday_exam"] = {"ok": True, **json.loads((OUT / "exam_everyday_base.json").read_text())["summary"]}
+        checks["skipped"] = {"ok": True, **status.get("skipped", {})}
+        (OUT / "checks.json").write_text(json.dumps(checks, indent=2))
         status["ok"] = all(result["ok"] for result in checks.values())
         raise SystemExit(0 if status["ok"] else 1)
     m = next(x for x in cfg["models"] if x["key"] == MODEL_KEY)
@@ -95,6 +147,7 @@ try:
     sh(f"{sys.executable} make_data.py --out {data} --train {cfg['data']['train']} --val {cfg['data']['val']} --test 0 --seed {seed}", cwd=here)
     sh(f"{sys.executable} make_data.py --out {TMP / 'exam'} --train 0 --val 0 --test {cfg['data']['test']} --test-real {cfg['data'].get('test_real', 400)} --seed {cfg['data']['seed']}", cwd=here)
     shutil.copy(TMP / "exam" / "test.jsonl", data / "test.jsonl")
+    optional("everyday questions", everyday_data, here, data, seed)
 
     step("quick check: two training steps on the real model, so a problem shows in minutes, not hours")
     sh(f"{sys.executable} train.py --model {MODEL_KEY} --data {data} --out {TMP / 'check'} --max-steps 2", cwd=here)
@@ -105,6 +158,9 @@ try:
     step("base model exam")
     saved = OUT / "exam_base.json" if (OUT / "exam_base.json").exists() else here / "results" / MODEL_KEY / "exam_base.json"
     sh(f"{sys.executable} evaluate.py --model {m['base']} --data {data} --out {OUT / 'exam_base.json'} --limit {m['eval_limit']} --reuse {saved}{' --four-bit' if m.get('exam_4bit') else ''}", cwd=here)
+
+    four = bool(m.get("exam_4bit"))
+    optional("the base model's everyday exam", everyday_exam, here, m["base"], OUT / "exam_everyday_base.json", four)
 
     resume = ""
     if m.get("continue") and cfg.get("hf_user"):
@@ -122,18 +178,43 @@ try:
         except Exception as e:                                      # nothing yet: start fresh
             print("no earlier training found:", str(e)[:200])
 
+    python, engine = sys.executable, "peft"
+    if m.get("engine") == "unsloth" and not resume:
+        step("Unsloth: two training steps on this GPU")
+        got = optional("unsloth", check_unsloth, here, MODEL_KEY, data)
+        if got:
+            python, engine = got, "unsloth"
+    status["engine"] = engine
+
     step("training" + (f" (carrying on: {status.get('examples_before', 0)} examples learned before)" if resume else ""))
     run = TMP / "run"
     # Kaggle stops a run at 12 hours (690 minutes to be safe): training gets what is left after keeping time for
     # merging, the exam and conversion
     budget = max(30, 690 - (time.time() - t0) / 60 - m.get("after_training_minutes", 100))
     status["training_budget_minutes"] = round(budget)
-    sh(f"{sys.executable} train.py --model {MODEL_KEY} --data {data} --out {run} --max-minutes {budget:.0f}" + (f" --resume-adapter {resume}" if resume else ""), cwd=here)
+    def learn(python, engine, minutes):
+        sh(f"{python} train.py --model {MODEL_KEY} --data {data} --out {run} --engine {engine} --no-merge --max-minutes {minutes:.0f}" + (f" --resume-adapter {resume}" if resume else ""), cwd=here)
+
+    try:
+        learn(python, engine, budget)
+    except Exception as e:
+        left = 690 - (time.time() - t0) / 60 - m.get("after_training_minutes", 100)
+        if engine == "peft" or left < 60:
+            raise
+        print(f"Unsloth stopped ({e}); training with the standard trainer instead.", flush=True)
+        status.setdefault("skipped", {})["unsloth"] = str(e)[:500]
+        status["engine"] = "peft"
+        status.pop("error_tail", None)
+        shutil.rmtree(run, ignore_errors=True)
+        learn(sys.executable, "peft", left)
+    sh(f"{sys.executable} train.py --model {MODEL_KEY} --out {run} --merge-only", cwd=here)
     shutil.copytree(run / "adapter", OUT / "adapter", dirs_exist_ok=True)     # keep what it learned before anything else can fail
     shutil.copy(run / "train_log.json", OUT / "train_log.json")
 
     step("exam after training")
     sh(f"{sys.executable} evaluate.py --model {run / 'merged'} --data {data} --out {OUT / 'exam.json'} --limit {m['eval_limit']}{' --four-bit' if m.get('exam_4bit') else ''}", cwd=here)
+
+    optional("the everyday exam", everyday_exam, here, run / "merged", OUT / "exam_everyday.json", four)
 
     step("converting for the browser")
     sh(f"{sys.executable} export_webllm.py --model {run / 'merged'} --base {m['webllm_base']} --out {OUT / 'mlc'}", cwd=here)

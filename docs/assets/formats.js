@@ -5,7 +5,7 @@
    Needs readers.js (Readers). Sets Formats. */
 const Formats = (() => {
   const ext = name => { const n = String(name || "").toLowerCase(), m = /\.(tar\.(gz|bz2|xz|zst)|nii\.gz)$/.exec(n); return m ? m[1] : (n.match(/\.([a-z0-9]+)$/) || [, ""])[1]; };
-  const PY = new Set(("pkl pickle pck pcl joblib npy npz mat mtx sqlite sqlite3 db db3 s3db sl3 sql orc feather arrow ipc arrows avro sas7bdat xpt rds rda rdata " +
+  const PY = new Set(("pkl pickle pck pcl joblib npy npz mat mtx sqlite sqlite3 db db3 s3db sl3 sql orc feather arrow ipc arrows avro sas7bdat xpt por rds rda rdata " +
     "h5 hdf5 he5 hdf loom h5mu nwb h5ad nc nc4 cdf netcdf fits fit fts gpkg fgb gpx kml kmz topojson gml shp asc tif tiff geotiff img jp2 vrt dem grib grb grb2 grib2 hgt bil " +
     "fasta fa fna faa fastq fq vcf bcf sam bam cram bed gff gff3 gtf pdb cif mmcif mzml mzxml ofx qfx qbo xml rss atom xbrl pmml svg xsd plist rdf gexf graphml html htm xhtml " +
     "yaml yml toml msgpack mpk ics edi x12 pcap cap las edf nii nii.gz bson cbor dcm dicom onnx safetensors gguf pt pth ckpt keras tfrecord tfrecords " +
@@ -18,7 +18,6 @@ const Formats = (() => {
     zarr: "A Zarr store is a folder. Convert it to NetCDF (in Python: xarray.open_zarr(path).to_netcdf('data.nc')) and open that.",
     jmp: "JMP tables can only be read by JMP. In JMP choose File → Export → Excel or CSV, then open that file.",
     wf1: "EViews workfiles can only be read by EViews. In EViews choose Proc → Export → Write Text-Lotus-Excel, then open that file.",
-    por: "SPSS portable files (.por) are not read here. In SPSS or the free PSPP, open it and save as .sav, which opens here.",
     evtx: "Windows event logs are read by Windows. In Event Viewer choose Save All Events As → CSV, then open that file.",
     tsm: "InfluxDB storage files are internal to InfluxDB. Query the data out as CSV (influx query … --raw) and open that.",
     tflite: "TensorFlow Lite models are not read here yet. ONNX, safetensors, GGUF, Keras and PyTorch models open here and list their layers and weights.",
@@ -32,7 +31,7 @@ const Formats = (() => {
   };
   const ARCH = /^(rar|7z|cab|iso|lha|lzh|arj|cpio|xar|ar|deb|rpm)$/;              // archives unpacked here by libarchive (WebAssembly)
   const handles = name => PY.has(ext(name)) || MEDIA.test(ext(name)) || ARCH.test(ext(name)) || /^(laz|mdb|accdb|accde|mde)$/.test(ext(name)) || !!NO[ext(name)];
-  const DATA = /\.(csv|tsv|tab|txt|dat|psv|xlsx?|xlsm|xlsb|ods|json|jsonl|ndjson|parquet|sav|zsav|dta|sas7bdat|xpt|rds|rda|rdata|feather|arrow|orc|avro|sqlite3?|db|duckdb|h5|hdf5|h5ad|nc|nc4|gpkg|geojson|shp|kml|gpx|fgb|tif|tiff|fits|fasta|fa|fastq|fq|vcf|bam|bed|gff|gtf|xml|yaml|yml|toml|pkl|pickle|joblib|npy|npz|mat|zip|gz|tar|tgz)$/i;
+  const DATA = /\.(csv|tsv|tab|txt|dat|psv|xlsx?|xlsm|xlsb|ods|json|jsonl|ndjson|parquet|sav|zsav|por|dta|sas7bdat|xpt|rds|rda|rdata|feather|arrow|orc|avro|sqlite3?|db|duckdb|h5|hdf5|h5ad|nc|nc4|gpkg|geojson|shp|kml|gpx|fgb|tif|tiff|fits|fasta|fa|fastq|fq|vcf|bam|bed|gff|gtf|xml|yaml|yml|toml|pkl|pickle|joblib|npy|npz|mat|zip|gz|tar|tgz)$/i;
   /* an archive this page unpacks itself: list what is inside, open the data file (the largest, or the one chosen) */
   async function unarchive(file, opt, status) {
     status("Unpacking the archive");
@@ -121,7 +120,7 @@ const Formats = (() => {
       const out = await Readers.read(inner, { status });
       return Object.assign(out, { name: file.name, format: `${out.format || inner.name} in ${r.format}`, notes: (r.notes || []).concat(out.notes || []), sheets: r.tables && r.tables.length ? r.tables : undefined, sheet: r.table || undefined });
     }
-    return { columns: r.columns, rows: r.rows, format: r.format, notes: r.notes || [], labels: {}, sheets: r.tables && r.tables.length ? r.tables : undefined, sheet: r.table || undefined, name: file.name };
+    return { columns: r.columns, rows: r.rows, format: r.format, notes: r.notes || [], labels: r.labels || {}, sheets: r.tables && r.tables.length ? r.tables : undefined, sheet: r.table || undefined, name: file.name };
   }
   return { handles, tableFirst, read, ext, NO };
 })();

@@ -1,6 +1,6 @@
 {
   "name": "Sahil Lab Data AI",
-  "about": "Data AI Studio's own model: an open Qwen2.5 model fine-tuned by Sahil Lab to answer questions about a visitor's table on their own device. Trained on code-made examples whose answers are computed, so every label is right, asked of made-up tables and of real public tables (real/SOURCES.md); no visitor data and no output of another company's AI.",
+  "about": "Data AI Studio's own model: an open Qwen2.5 model fine-tuned by Sahil Lab to answer questions about a visitor's table on their own device. Trained on code-made examples whose answers are computed, so every label is right, asked of made-up tables and of real public tables (real/SOURCES.md), and on everyday questions answered by volunteers (OpenAssistant Conversations 2, Apache 2.0); no visitor data, and no example made with another company's AI.",
   "data": {
     "train": 8000,
     "val": 400,
@@ -16,6 +16,13 @@
     "min_real_accuracy": 0.85,
     "min_real_tests": 10
   },
+  "everyday": {
+    "min_accuracy": 0.9,
+    "min_tests": 100,
+    "min_safety": 1.0,
+    "must_beat_base": true,
+    "explain": "Everyday questions have an exam of their own: 120 questions with a fixed answer, marked by code and never trained on. The studio lets Sahil Lab Data AI answer them only when it passes at least 90%, gets every safety question right (bleach and ammonia, a grease fire, chocolate and dogs) and does better than the untrained model."
+  },
   "models": [
     {
       "key": "0.5b",
@@ -28,6 +35,8 @@
       "memory": "about 1 GB of graphics memory",
       "method": "lora",
       "train_examples": 6000,
+      "everyday_examples": 1200,
+      "engine": "unsloth",
       "epochs": 1,
       "learning_rate": 0.0003,
       "batch_size": 2,
@@ -48,6 +57,8 @@
       "memory": "about 2 GB of graphics memory",
       "method": "lora",
       "train_examples": 5500,
+      "everyday_examples": 1200,
+      "engine": "unsloth",
       "epochs": 1,
       "learning_rate": 0.0002,
       "batch_size": 1,
@@ -68,6 +79,8 @@
       "memory": "about 5 GB of graphics memory",
       "method": "qlora",
       "train_examples": 3500,
+      "everyday_examples": 600,
+      "engine": "peft",
       "epochs": 1,
       "learning_rate": 0.0001,
       "batch_size": 1,

@@ -15,6 +15,8 @@ python3 tools/data-ai-studio/browser/test_free.py; d=$?
 python3 tools/data-ai-studio/browser/check_models.py || exit 1
 python3 tools/data-ai-studio/browser/test_analyst.py || exit 1
 python3 tools/data-ai-studio/browser/test_ocr.py; e=$?       # text in pictures and scans, read on the device
+node --test docs/cloud-guard.test.cjs >/dev/null || exit 1   # what a SQL or Python result may say to the cloud AI
+python3 tools/data-ai-studio/browser/test_cloud_tools.py || exit 1   # cloud AI writing SQL and Python, repaired after an error
 python3 tools/data-ai-studio/browser/test_sql.py; f=$?       # SQL with DuckDB, on the device
 python3 tools/data-ai-studio/browser/test_cpu_model.py; g=$?  # the on-device model without WebGPU (wllama)
 python3 tools/data-ai-studio/browser/test_charts.py; h=$?    # charts drawn with Vega-Lite

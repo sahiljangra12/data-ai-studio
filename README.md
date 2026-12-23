@@ -40,9 +40,9 @@ Checked by `tools/data-ai-studio/browser/test_os.py`.
 
 Enable **Cloud help** in **Privacy & help** for this session. Ask for a full analysis, an interpretation of a model or a comparison. **Deep** requests cloud interpretation even for a simple calculation when cloud help is on. Uncheck Cloud help or reload to turn it off.
 
-The service receives the question, column names, profiles, category labels, calculated results and limited previous cloud context. Even aggregate results may identify individuals in small groups. Avoid sensitive data. The spreadsheet, file name, memory notes and document contents are excluded from the table request. Chats and files may be kept locally unless saving is disabled.
+The service receives the question, column names, profiles, category labels, calculated results and limited previous cloud context. Even aggregate results may identify individuals in small groups. Avoid sensitive data. The spreadsheet file, file name, memory notes and document contents are excluded from the table request. SQL and Python results pass through `assets/cloud-guard.js` first, which holds back rows that repeat a single record, contact details and personal names. It is a careful filter, not a formal privacy guarantee. Chats and files may be kept locally unless saving is disabled.
 
-The shared Data AI endpoint accepts file-mode requests. The browser permits only column summaries, aggregates, statistical tests and charts. It does not run model-generated code for this integration. A question can use up to three model requests with no automatic retries. Limits or outages leave local analysis available. Numerical results should be checked before use.
+The shared Data AI endpoint accepts file-mode requests. The cloud AI can ask for column summaries, aggregates, statistical tests, charts, one reading SQL query (DuckDB) or Python (pandas). Everything runs in the browser over every row, and the table is never changed by it. A query is checked before it runs; an error goes back to the AI with the column names so it can put it right. A question uses up to four model steps, and up to six when a query had to be fixed. Limits or outages leave local analysis available. Numerical results should be checked before use. Checked by `docs/cloud-guard.test.cjs` and `tools/data-ai-studio/browser/test_cloud_tools.py`.
 
 ## Local tools
 

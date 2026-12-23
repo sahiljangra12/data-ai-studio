@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     check("follow-ups never repeat the question just asked", all(x.strip().lower() != "has revenue increased over time?" for x in a.locator(".chips button, .chip").all_inner_texts()))
 
     # ---- the SQL tab ----
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-sql"]')
+    p.click("#v-explore"); p.click("#rail-sql")
     check("sql tab: shows the table as data, examples and an editor", p.locator("#pane-sql").is_visible() and "data" in p.inner_text("#sql-tables") and "120 rows" in p.inner_text("#sql-tables") and p.locator(".sql-ex").count() >= 3)
     run_sql(p, "SELECT region, round(sum(revenue), 2) AS total FROM data GROUP BY region ORDER BY region")
     rows = p.locator("#sql-out tbody tr").all_inner_texts()

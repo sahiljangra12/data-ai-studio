@@ -113,7 +113,7 @@ const Overview = (() => {
   function kpi(label, value, sub) { const d = el("div", "ov-kpi"); d.append(el("span", "", label), el("b", "", value)); if (sub) d.append(el("small", "", sub)); return d; }
 
   function dictionary(t) {
-    const wrap = el("details", "ov-sec ov-dict"); wrap.open = true;
+    const wrap = el("details", "ov-sec ov-dict"); wrap.open = !matchMedia("(min-width: 901px)").matches;   // on a wide screen the columns are already beside it: folded there
     const sum = el("summary"); sum.append(el("b", "", "Data dictionary"), el("span", "", `${t.cols.length} variables`)); wrap.append(sum);
     const tools = el("div", "ov-tools"), find = el("input"); find.type = "search"; find.placeholder = "Find a variable"; find.setAttribute("aria-label", "Find a variable");
     tools.append(find); wrap.append(tools);

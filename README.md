@@ -4,6 +4,28 @@
 
 Upload a table and ask a question. Simple calculations, charts, missing-value checks, model fitting and exports run in the browser. Open Explore to inspect columns or run a statistical analysis. For prediction, review the outcome, available inputs and validation split before fitting a model.
 
+## The Intelligence Workspace (22 Dec 2026)
+
+The studio's design since December 2026: `assets/os.css` and `assets/os.js`, loaded last, over the same modules as before.
+Nothing in this layer answers a question or computes a number, and it makes no network request.
+
+- **Home**: `assets/orb.js` draws a glass sphere with the studio's mark inside it and the dotted data waves passing through
+  (one WebGL shader; the mark is drawn from its outline at 2048 px, so it is sharp on a 4K screen). The orb follows the
+  work: idle, thinking, analysing, done, error. It stops when out of sight or when less motion is asked for; without WebGL
+  the earlier waves and mark stay. Quick actions that need data open a file first, then go where they say.
+- **With a file open**: Workspace (tools and variables; folds and resizes), the canvas, and AI Analyst, with one floating
+  command bar (Ctrl or Cmd + K). Consoles, the sheet, SQL and dashboards end above the bar.
+- **Explore and Models** (`assets/discover.js`, `assets/discover.css`): two tabs of the data pane. Explore: linked
+  distributions, what stands out, any pair of variables, a correlation matrix, gaps and outliers. Models: a linear
+  regression built by pressing predictors, HC3 errors, diagnostics and a cross-validated comparison. Computed in the page;
+  tables over 30,000 rows are thinned evenly and it says so. Checked against statsmodels and SciPy by
+  `tools/data-ai-studio/check_discover.mjs`.
+- **Phones**: bottom navigation (Home, Data, Explore, Models, Analyst).
+- **Materials**: clear glass (command bar, phone navigation), frosted glass (panels, menus, dialogs), solid (tables, charts,
+  code, reports). The bent rim is Chromium only; other browsers get blurred glass, and reduced transparency gets solid panels.
+
+Checked by `tools/data-ai-studio/browser/test_os.py`.
+
 ## Working with a table
 
 - Paste spreadsheet cells into an empty question box on the home screen. Check the table and press Ctrl+Enter or Cmd+Enter to open it. **Try sample data** opens the included shop sales CSV. **Resume** reopens your latest saved conversation when chat saving is on.

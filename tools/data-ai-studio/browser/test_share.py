@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     # ---- a big table: the link carries questions and the dashboard, not the data
     c, p, errs = page(b, sent); p.goto(BASE); p.set_input_files("#file", BIG); p.wait_for_function(READY, timeout=30000)
     ask(p, "revenue by region"); ask(p, "average unit_price by category"); ask(p, "sql: SELECT count(*) FROM data"); ask(p, "hello")
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-dash"]'); p.wait_for_function("() => Dash.cards().length > 0", timeout=10000); p.wait_for_timeout(400); p.evaluate("() => { Dash.clear(); Dash.add({ type: 'bar', x: 'region', y: 'revenue', agg: 'sum', hue: 3 }); }"); p.click("#v-chat")
+    p.click("#v-explore"); p.click("#rail-dash"); p.wait_for_function("() => Dash.cards().length > 0", timeout=10000); p.wait_for_timeout(400); p.evaluate("() => { Dash.clear(); Dash.add({ type: 'bar', x: 'region', y: 'revenue', agg: 'sum', hue: 3 }); }"); p.click("#v-chat")
     link_from_menu(p)
     link = p.input_value("#share-link"); note = p.inner_text(".sharedlg")
     check("the Save menu makes a link, and a big table cannot go inside it", "#s=" in link and p.is_disabled(".share-opt input[value=d]") and "too large" in note, note[:300])
@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     p.click(".sharebar button.primary"); p.wait_for_function("n => document.querySelectorAll('#fc-thread .msg.ai').length >= n + 2 && !document.querySelector('.sharebar')", arg=n0, timeout=60000)
     txt = p.inner_text("#fc-thread")
     check("one tap runs them on the reader's file", "Total revenue by region" in txt and "Average unit_price by category" in txt, txt[-300:])
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-dash"]'); p.wait_for_function("() => Dash.cards().length === 1", timeout=10000)
+    p.click("#v-explore"); p.click("#rail-dash"); p.wait_for_function("() => Dash.cards().length === 1", timeout=10000)
     check("the dashboard came with it", p.evaluate("() => { const c = Dash.cards()[0]; return c.x + c.y + c.hue; }") == "regionrevenue3")
     check("no page errors", not errs and not errs2, (errs[:2], errs2[:2])); c.close()
     # ---- a small table can travel inside the link, and opens anywhere

@@ -28,8 +28,12 @@ with sync_playwright() as pw:
     # Home: one line saying any format is taken, three questions to try, and no sample-data link.
     assert page.locator("#try-sample").count() == 0 and "all analysed here" in page.inner_text("#quick-line")
     assert page.locator("#mode-cards .modecard:visible").count() == 4
-    d0 = page.get_attribute(".studio-signature svg path", "d"); page.wait_for_timeout(400)
-    assert page.get_attribute(".studio-signature svg path", "d") != d0, "the waves behind the logo should move"
+    if page.locator(".studio-signature.orb-on").count():                     # the orb: its picture changes from one moment to the next
+        d0 = page.locator("#orb").screenshot(); page.wait_for_timeout(700)
+        assert page.locator("#orb").screenshot() != d0, "the waves through the orb should move"
+    else:
+        d0 = page.get_attribute(".studio-signature svg path", "d"); page.wait_for_timeout(400)
+        assert page.get_attribute(".studio-signature svg path", "d") != d0, "the waves behind the logo should move"
     page.click("#analysis-settings")
     assert page.is_visible("#privacy-dialog") and not page.is_checked("#cloud-help")
     page.keyboard.press("Escape")
@@ -88,7 +92,7 @@ with sync_playwright() as pw:
     page.click("#filebar summary")
     assert page.locator("#filebar .exports button:visible").count() == 6
     page.click("#filebar summary")
-    page.click("#v-chat")
+    page.click("#os-tabs [data-k=chat]" if page.locator("#os-tabs").is_visible() else "#v-chat")
     for width in (320, 390, 768, 820, 1024, 1440, 390):
         page.set_viewport_size({"width":width,"height":850})
         page.wait_for_timeout(450)  # sidebar transition
@@ -97,7 +101,7 @@ with sync_playwright() as pw:
         assert page.is_visible("#split-view") == (768 <= width < 901), width
         if wb:
             assert page.is_visible("#explore") and page.is_visible("#filechat") and page.is_visible("#rail-history") and page.is_visible("#wb-soft")
-            assert page.evaluate("(() => { const r = s => document.querySelector(s).getBoundingClientRect(), rail = r('#view-switch'), data = r('#explore'), res = r('#filechat'), bar = r('.askbar'); return rail.right <= data.left + 1 && data.right <= res.left + 1 && bar.top >= data.bottom - 1 && bar.top >= res.bottom - 1 && bar.width > data.width && rail.height > rail.width * 3; })()"), width
+            assert page.evaluate("(() => { const r = s => document.querySelector(s).getBoundingClientRect(), rail = r('#view-switch'), data = r('#explore'), res = r('#filechat'), bar = r('.askbar'); return rail.right <= data.left + 1 && data.right <= res.left + 1 && bar.left >= rail.right - 1 && bar.right <= res.left + 1 && bar.bottom <= innerHeight && rail.height > rail.width * 3; })()"), width
         elif width >= 768:
             page.click("#split-view")
             assert page.is_visible("#explore") and page.is_visible("#filechat")
@@ -115,9 +119,9 @@ with sync_playwright() as pw:
                 page.press("#divider", "Enter")
                 assert int(page.get_attribute("#divider", "aria-valuenow")) == before
         assert page.evaluate("['.ctools','.sbar','.pane'].every(s=>{const e=document.querySelector(s);return e.scrollWidth<=e.clientWidth+1})"), width
-        page.click("#v-explore")
+        page.click("#os-tabs [data-k=data]" if page.locator("#os-tabs").is_visible() else "#v-explore")
         assert page.is_visible("#filechat") == wb
-        page.click("#v-chat")
+        page.click("#os-tabs [data-k=chat]" if page.locator("#os-tabs").is_visible() else "#v-chat")
         assert page.is_visible("#fc-q")
     page.fill("#fc-q","how many rows are there?")
     page.click("#fc-go")

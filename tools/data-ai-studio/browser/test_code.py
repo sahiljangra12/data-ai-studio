@@ -26,6 +26,7 @@ with sync_playwright() as pw:
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'shop.csv'", timeout=30000)
     p.click("#v-explore"); p.click('#ptabs button[data-t="pane-code"]'); p.wait_for_selector("#cd-box")
+    p.wait_for_function("() => document.querySelector('#cd-modes button[data-m=\"spss\"]').getAttribute('aria-pressed') === 'true'"); check("the console tab opens on SPSS", True); p.click('#cd-modes button[data-m="stata"]')
     check("code tab: Stata, SPSS, R and Python, with examples from the columns", p.locator("#cd-modes button").count() == 4 and p.locator(".cd-chip").count() >= 5)
 
     e = run(p, "* a do-file\nsummarize revenue\ntab region\nregress revenue units price")

@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")   # on-device work only; the AI overview is tested in test_about
     outside = []; p.on("request", lambda r: outside.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith(("data:", "blob:")) else None)
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'trade.csv'", timeout=30000)
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-dash"]'); p.wait_for_function("() => document.querySelectorAll('#db-grid .db-card svg').length >= 2", timeout=60000)
+    p.click("#v-explore"); p.click("#rail-dash"); p.wait_for_function("() => document.querySelectorAll('#db-grid .db-card svg').length >= 2", timeout=60000)
     check("a country column gets a map in the first draft", "map" in p.evaluate("() => Dash.cards().map(c => c.type)"))
     def build(ty, x, y=None, color=None, title=""):
         n = p.locator("#db-grid .db-card").count()
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     info = subprocess.run(["pdfinfo", path], capture_output=True, text=True).stdout
     check("chart PDF: a valid one-page PDF", head.startswith(b"%PDF-1.4") and re.search(r"Pages:\s+1\b", info) is not None, info[:200])
     # console: lroc and coefplot
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-code"]'); p.wait_for_selector("#cd-box")
+    p.click("#v-explore"); p.click("#v-stata"); p.wait_for_selector("#cd-box")
     k0 = p.locator("#cd-log .cd-entry").count(); p.fill("#cd-box", "logit late tons i.mode\nlroc\ncoefplot"); p.click("#cd-run")
     p.wait_for_function("k => document.querySelectorAll('#cd-log .cd-entry').length > k && !document.querySelector('#cd-run').disabled", arg=k0, timeout=300000); p.wait_for_timeout(1500)
     e = p.locator("#cd-log .cd-entry").last; out = e.inner_text()

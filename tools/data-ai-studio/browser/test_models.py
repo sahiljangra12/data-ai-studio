@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")   # on-device work only; the AI overview is tested in test_about
     outside = []; p.on("request", lambda r: outside.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith(("data:", "blob:")) else None)
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'study.csv'", timeout=30000)
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-code"]'); p.wait_for_selector("#cd-box")
+    p.click("#v-explore"); p.click("#v-stata"); p.wait_for_selector("#cd-box")
     check("console says it is the studio's own Stata-compatible interpreter", "not StataCorp" in p.inner_text("#pane-code"))
     out = run(p, "logit passed hours age\nmargins, dydx(hours)").inner_text()
     check("margins after logit: average marginal effect table", "Average marginal effects" in out and "Delta-method" in out and re.search(r"hours \|\s+\.\d", out), out[-400:])

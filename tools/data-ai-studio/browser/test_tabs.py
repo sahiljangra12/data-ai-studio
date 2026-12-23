@@ -65,7 +65,7 @@ with sync_playwright() as pw:
         e3 = run(p, real); check(f"{label} tab: real {label} code still runs as code", e3.locator(".cd-gen").count() == 0 and e3.locator(".cd-out.err").count() == 0 and f"{top:.2f}".rstrip("0").rstrip(".")[:5] in e3.inner_text(), e3.inner_text()[:200])
         if lang != "r": p.evaluate("() => Code.run({python: \"df = df.drop(columns=[c for c in ['ratio'] if c in df.columns])\", stata: 'capture drop ratio'}[Code.mode()])"); p.wait_for_function("() => !document.querySelector('#cd-run').disabled", timeout=60000); p.wait_for_timeout(500)
     if not only or "excel" in only:
-        p.click("#v-excel"); p.wait_for_selector("#sh-askin")
+        p.add_style_tag(content="#sh-ask{display:flex!important}"); p.click("#v-excel"); p.wait_for_selector("#sh-askin")   # its own ask row shows on narrow screens; the command bar takes its place on wide ones
         alone = p.evaluate("() => ({ tool: document.documentElement.dataset.tool, sel: document.querySelector('#viewtabs [aria-selected=true]').textContent.trim(), sheet: !document.querySelector('#pane-sheet').hidden, chips: document.querySelectorAll('#sh-chips button').length })")
         check("Excel tab: the sheet on its own page with an ask box and things to ask", alone["tool"] == "excel" and alone["sel"] == "Excel" and alone["sheet"] and alone["chips"] >= 2, str(alone))
         def ask(q): p.fill("#sh-askin", q); p.click("#sh-askgo"); p.wait_for_function("() => !document.querySelector('#sh-askgo').disabled && !document.querySelector('#sh-answer').hidden"); return p.inner_text("#sh-answer")

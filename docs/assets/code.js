@@ -47,7 +47,7 @@ const Code = (() => {
   /* requests in plain words, made from this table's columns: the quickest way in */
   function asks() {
     if (!T || mode === "spss") return [];
-    const y = T.cols.find(c => c.kind === "num" && c.p && !c.p.idLike && !/\b(id|year|yr)\b/i.test(c.name)) || T.cols.find(c => c.kind === "num"), x = T.cols.find(c => c.kind === "num" && c !== y), g = T.cols.find(c => c.kind !== "num" && c.kind !== "date" && c.p && c.p.unique >= 2 && c.p.unique <= 12);
+    const y = T.cols.find(c => c.kind === "num" && c.p && !c.p.idLike && !/\b(id|year|yr)\b/i.test(c.name)) || T.cols.find(c => c.kind === "num"), x = T.cols.find(c => c.kind === "num" && c !== y && c.p && !c.p.idLike), g = T.cols.find(c => c.kind !== "num" && c.kind !== "date" && c.p && c.p.unique >= 2 && c.p.unique <= 12);
     return [y && `Analyse ${y.name}`, y && g && `Mean of ${y.name} by ${g.name}`, y && x && `Regress ${y.name} on ${x.name}`].filter(Boolean);
   }
   function drawChips() { chips.replaceChildren(...asks().map(t => { const b = el("button", "cd-chip cd-askchip", t); b.type = "button"; b.title = "Ask in plain words"; b.onclick = () => { box.value = t; box.focus(); run(t); }; return b; }), ...examples().map(([label, code]) => { const b = el("button", "cd-chip", label); b.type = "button"; b.title = code; b.onclick = () => { box.value = code; box.focus(); run(); }; return b; })); }

@@ -1,6 +1,7 @@
 /* Data AI Studio: open a file in the browser, see what is in it, run analyses on it, and chat with it (chat.js).
    Needs core.js (helpers, picker), readers.js (file formats), stats.js (validated statistics) and charts.js. */
 let T = null, tool = null, seq = 0;
+const grouped = v => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : sig(v));   // 4,687 in a sentence, so it is not read as a year
 const sig = v => (v === null || v === undefined || !isFinite(v) ? "–" : Math.abs(v) >= 10000 ? Math.round(v).toLocaleString("en-US") : String(+(+v).toPrecision(4)));
 const pv = p => (p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
 const chance = p => (p < 0.001 ? "This is very unlikely to be chance alone" : p < 0.05 ? "This is unlikely to be chance alone" : p < 0.1 ? "The evidence is weak: chance could plausibly produce this" : "The data do not show a clear pattern: chance alone could easily produce this");
@@ -77,7 +78,7 @@ function profile(c) {
       p.mean = Stats.mean(s); p.sd = p.n > 1 ? Stats.sd(s) : 0; p.skew = p.n > 2 ? Stats.skewness(s) : 0; p.ints = ok.every(Number.isInteger);
       const iqr = p.q3 - p.q1; p.far = iqr > 0 ? ok.filter(x => x < p.q1 - 3 * iqr || x > p.q3 + 3 * iqr).length : 0;
       p.yearLike = p.ints && p.min >= 1500 && p.max <= 2200 && (/year|yr|anio|año|jahr/i.test(c.name) || (u <= 400 && p.max - p.min <= 400 && p.min >= 1800));
-      p.idLike = p.ints && p.unique === p.n && p.n > 20 && (p.max - p.min + 1 === p.n || /(^|[_ ])(id|no|nr|num|key|code|index|serial)($|[_ ])/i.test(c.name));       // a running number or a code, not a measure
+      p.idLike = p.ints && p.n > 20 && /(^|[_ ])id$/i.test(c.name) && p.unique >= p.n * 0.95 || p.ints && p.unique === p.n && p.n > 20 && (p.max - p.min + 1 === p.n || /(^|[_ ])(id|no|nr|num|key|code|index|serial)($|[_ ])/i.test(c.name));       // a running number or a code, not a measure
     }
   } else {
     const m = new Map(); let present = 0, spaces = 0; for (const x of c.v) if (x !== null) { present++; m.set(x, (m.get(x) || 0) + 1); }

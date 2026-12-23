@@ -13,7 +13,7 @@ num = lambda s: float(re.sub(r"[^\d.\-]", "", s))
 with sync_playwright() as pw:
     b = pw.chromium.launch(); c, p, errs = make(b, public=True)
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'orders.csv'", timeout=30000)
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-dash"]')
+    p.click("#v-explore"); p.click("#rail-dash")
     p.wait_for_function("() => document.querySelectorAll('#db-grid .db-card svg').length >= 4", timeout=60000)
     types = p.evaluate("() => Dash.cards().map(c => c.type)")
     check("a first dashboard is drafted from the columns", types.count("kpi") >= 2 and "bar" in types and ("line" in types or "area" in types) and "hist" in types, types)
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
 
     # kept in this browser for this table
     p.reload(); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'orders.csv'", timeout=30000)
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-dash"]'); p.wait_for_function("() => Dash.cards().length > 0")
+    p.click("#v-explore"); p.click("#rail-dash"); p.wait_for_function("() => Dash.cards().length > 0")
     got = p.evaluate("() => Dash.cards().map(c => c.type)"); check("the dashboard is remembered for this table", got == types, (got, p.evaluate("() => Object.keys(localStorage).filter(k => k.startsWith('studio-dash'))")))
     # ---- chart options: date grouping, top N, side-by-side series, colour, value labels
     cols = p.evaluate("() => T.cols.map(c => [c.name, c.kind])"); D = next(n for n, k in cols if k == "date"); N = [n for n, k in cols if k == "num"][-1]; C = [n for n, k in cols if k == "cat"]
@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     check("no page errors", not errs, errs[:3])
     # ---- on a phone: the builder fits the screen with its buttons in reach, and figures sit two to a row
     c2, p2, errs2 = make(b, public=True, vp=(390, 760)); p2.goto(BASE); p2.set_input_files("#file", F); p2.wait_for_function("() => typeof T !== 'undefined' && T && T.cols && T.cols.length", timeout=30000)
-    p2.click("#v-explore"); p2.evaluate("document.querySelector('#ptabs button[data-t=\"pane-dash\"]').click()"); p2.wait_for_function("() => Dash.cards().length > 0 && document.querySelector('#db-grid .db-card')", timeout=20000); p2.wait_for_timeout(600)
+    p2.click("#os-tabs [data-k=data]"); p2.evaluate("document.querySelector('#ptabs button[data-t=\"pane-dash\"]').click()"); p2.wait_for_function("() => Dash.cards().length > 0 && document.querySelector('#db-grid .db-card')", timeout=20000); p2.wait_for_timeout(600)
     k = p2.evaluate("() => [...document.querySelectorAll('.db-kpis .db-card')].map(c => Math.round(c.getBoundingClientRect().top))")
     check("phone: figure cards sit two to a row", len(k) < 2 or k[0] == k[1], k)
     p2.click("#db-add"); p2.wait_for_selector("#db-builder[open]"); p2.evaluate("document.querySelector('#db-more').open = true"); p2.wait_for_timeout(400)

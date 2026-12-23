@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); c, p, errs = make(b, public=True)
     c.grant_permissions(["clipboard-read", "clipboard-write"])
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'orders.csv'", timeout=30000)
-    p.click("#v-explore"); p.click('#ptabs button[data-t="pane-sheet"]'); p.wait_for_selector(".sh-c")
+    p.click("#v-explore"); p.click("#v-excel"); p.wait_for_selector(".sh-c")
     check("sheet: the table's rows and columns, A to D", cell(p, 0, 1) == "East" and cell(p, 0, 2) == "1" and p.inner_text(".sh-h >> nth=3").startswith("D"))
 
     # type a value and a formula in the grid

@@ -1231,7 +1231,7 @@ const FileChat = (() => {
     const additive = c => !!c && /(revenue|sales|amount|total|units?|qty|quantity|count|cost|spend|spent|profit|income|expense|volume|orders|visits|clicks|views|population|deaths|cases|emissions|production|budget|payment|donation|hours|kwh|tonnes?|tons?)/i.test(c.name) && !/(price|rate|avg|average|mean|median|pct|percent|ratio|share|score|index|rank|age|temp|per[_ ]|_per|margin|rating)/i.test(c.name);
     const grainWord = /\b(daily|day by day|per day|each day|by day)\b/.test(l) ? "day" : /\b(weekly|week by week|per week|each week|by week)\b/.test(l) ? "week" : /\b(monthly|month by month|per month|each month|by month|month[- ]on[- ]month)\b/.test(l) ? "month" : /\b(quarterly|per quarter|each quarter|by quarter)\b/.test(l) ? "quarter" : /\b(yearly|annual(ly)?|year by year|per year|each year|by year|year[- ]on[- ]year)\b/.test(l) ? "year" : null;
     const timeCol = grp.find(c => c.kind === "date" || c.p.yearLike || timeish(c)) || (grainWord || /\b(trends?|over time|history|chang\w*)\b/.test(l) ? T.cols.find(c => c.kind === "date" || (c.kind === "num" && c.p.yearLike)) : null);
-    if (timeCol && num.length && (grainWord || /\b(trends?|over time|chang\w*|ris(?:e|es|ing|en)|rose|fall\w*|fell|grow\w*|grew|increas\w*|decreas\w*|history|line)\b/.test(l))) { const y = num[0], st = stat === "sum" || (!stat && additive(y)) ? "sum" : "mean", c = showChart({ kind: "line", y: y.name, x: timeCol.name, stat: st, ...(grainWord && timeCol.kind === "date" ? { time_bucket: grainWord } : {}) }, box), tr = (() => { try { return runTest({ test: "trend", y: y.name, x: timeCol.name }); } catch (e) { return null; } })(); return { text: `${st === "sum" ? "The total" : "The average"} of **${y.name}** went from **${sig(c.first.value)}** (${c.first.group}) to **${sig(c.last.value)}** (${c.last.group}); the highest was ${sig(c.highest.value)} in ${c.highest.group}.` + (tr ? ` Across all rows the trend is **${tr.direction}** (Mann-Kendall p ${typeof tr.p === "string" ? tr.p : "= " + tr.p}).` : "") }; }
+    if (timeCol && num.length && (grainWord || /\b(trends?|over time|chang\w*|ris(?:e|es|ing|en)|rose|fall\w*|fell|grow\w*|grew|increas\w*|decreas\w*|history|line)\b/.test(l))) { const y = num[0], st = stat === "sum" || (!stat && additive(y)) ? "sum" : "mean", c = showChart({ kind: "line", y: y.name, x: timeCol.name, stat: st, ...(grainWord && timeCol.kind === "date" ? { time_bucket: grainWord } : {}) }, box), tr = (() => { try { return runTest({ test: "trend", y: y.name, x: timeCol.name }); } catch (e) { return null; } })(); return { text: `${st === "sum" ? "The total" : "The average"} of **${y.name}** went from **${grouped(c.first.value)}** (${c.first.group}) to **${grouped(c.last.value)}** (${c.last.group}); the highest was ${grouped(c.highest.value)} in ${c.highest.group}.` + (tr ? ` Across all rows the trend is **${tr.direction}** (Mann-Kendall p ${typeof tr.p === "string" ? tr.p : "= " + tr.p}).` : "") }; }
     const g = grp.find(c => c !== num[0] && !(c.kind === "date" || c.p.yearLike)) || (/\b(differ\w*|test|anova|compare|comparison|vary|varies)\b/.test(l) && after ? grp.find(c => c.kind === "num" && c.p.yearLike && c.p.unique <= 30 && c.name.toLowerCase() === after) : null);   // "is fatal different across year": the years as groups, when asked for a test
     const cheap = /\b(cheapest|least expensive|bottom)\b/.test(l), dear = /\b(priciest|most expensive)\b/.test(l);
     if (topN && !num.length && (cheap || dear)) { const pc = T.cols.find(c => c.kind === "num" && /(price|cost|fee|amount|charge|rate)/i.test(c.name)); if (pc) num.push(pc); }
@@ -2910,7 +2910,18 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     let autoDeep = true; try { autoDeep = localStorage.getItem("studio-auto-deep") !== "off"; } catch (e) { /* on */ }
     const table = T;
     if (!DATA_AI_URL && autoDeep && typeof Deep !== "undefined" && T && T.n >= 20 && T.n <= 300000 && Deep.main(T))
-      setTimeout(() => { if (T === table && S.kind === "table" && !S.busy && S.turns === 0) ask("Run a full analysis", true); }, 900);
+      setTimeout(() => { if (T === table && S.kind === "table" && !S.busy && S.turns === 0) ask("Run a full analysis", true).then(() => foldAuto(table)); }, 900);
+  }
+
+  /* the analysis nobody asked for yet is folded to one line, so opening a file does not bury the page under it */
+  function foldAuto(table) {
+    if (T !== table || S.turns !== 1) return;
+    const all = [...document.querySelectorAll("#fc-thread .msg")], ai = all.pop(), me = all.pop(), b = ai && ai.querySelector(".bubble");
+    if (!b || !me || !me.classList.contains("user") || !b.childNodes.length) return;
+    const charts = b.querySelectorAll("figure").length, d = el("details", "auto-deep");
+    const kids = [...b.childNodes]; d.append(el("summary", "", `Full analysis ready${charts ? ` · ${plural(charts, "chart")}` : ""}`), ...kids); b.append(d);
+    d.addEventListener("toggle", () => { if (d.open) window.dispatchEvent(new Event("resize")); });
+    me.hidden = true; me.style.display = "none";
   }
 
   (function wire() {

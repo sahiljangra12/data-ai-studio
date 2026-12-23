@@ -14,6 +14,7 @@ const Sheet = (() => {
   let view = null;                      // row order shown (filters), or null for all rows in order
   let filters = [], showFilters = false;
   let sel = { r: 0, c: 0, r2: 0, c2: 0 }, editing = null, dirty = false;
+  let ours = false;                                                        // the next scroll was made by the cell editor itself
   const undos = [], redos = [];
   const k = (r, c) => r + ":" + c;
   const nRows = () => (vals[0] ? vals[0].length : 0), nCols = () => names.length;
@@ -177,12 +178,14 @@ const Sheet = (() => {
   /* ---------------- editing ---------------- */
   function startEdit(initial) {
     if (!shownRows()) return;
-    const r = rowAt(sel.r), c = sel.c; scrollTo(sel.r, sel.c); draw();
+    const r = rowAt(sel.r), c = sel.c, x0 = grid.scrollLeft, y0 = grid.scrollTop; scrollTo(sel.r, sel.c); draw();
     const cell = body.querySelector(`.sh-c[data-i="${sel.r}"][data-c="${c}"]`); if (!cell) return;
     const box = el("input", "sh-edit"); box.value = initial !== undefined ? initial : formulaAt(r, c) || fmtCell(cells.get(k(r, c)) ? value(r, c) : vals[c][r]);
     const rect = cell.getBoundingClientRect(), host = grid.getBoundingClientRect();
     Object.assign(box.style, { left: (rect.left - host.left + grid.scrollLeft) + "px", top: (rect.top - host.top + grid.scrollTop) + "px", width: Math.max(rect.width, 160) + "px", height: RH + "px" });
-    inner.append(box); box.focus(); if (initial === undefined) box.select();
+    inner.append(box); box.focus({ preventScroll: true }); if (initial === undefined) box.select();
+    /* a cell half off the edge is brought in whole; that scroll is ours, so it must not commit what has just been typed */
+    { const L0 = box.offsetLeft - 60, R0 = box.offsetLeft + box.offsetWidth - grid.clientWidth + 8, x = grid.scrollLeft < R0 ? R0 : grid.scrollLeft > L0 ? Math.max(0, L0) : grid.scrollLeft; if (x !== grid.scrollLeft) grid.scrollLeft = x; ours = grid.scrollLeft !== x0 || grid.scrollTop !== y0; }
     editing = { box, r, c };
     box.onkeydown = e => {
       if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); if (commit(box.value)) move(e.key === "Tab" ? 0 : e.shiftKey ? -1 : 1, e.key === "Tab" ? (e.shiftKey ? -1 : 1) : 0); }
@@ -477,7 +480,7 @@ const Sheet = (() => {
     on("#sh-delcol", deleteColumns); on("#sh-delrow", deleteRows); on("#sh-csv", () => download("csv")); on("#sh-xlsx", () => download("xlsx"));
     $("#sh-ask").onsubmit = e => { e.preventDefault(); ask($("#sh-askin").value); };
     $("#sh-apply").onclick = () => apply().catch(e => say(e.message || "The table could not be updated.", true));
-    let raf = 0; grid.addEventListener("scroll", () => { if (editing) commit(editing.box.value); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); });
+    let raf = 0; grid.addEventListener("scroll", () => { if (ours) { ours = false; if (editing) return; } if (editing) commit(editing.box.value); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); });
     // mouse: click, shift-click and drag select
     let dragging = false;
     body.addEventListener("pointerdown", e => {

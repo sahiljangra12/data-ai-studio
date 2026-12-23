@@ -15,6 +15,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(); c, p, errs = make(b, public=True, deep=True)
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")
     p.goto(BASE); p.wait_for_timeout(600); p.set_input_files("#file", CSV)
+    p.wait_for_selector(".auto-deep > summary", timeout=60000); check("the automatic analysis waits folded to one line", not p.evaluate("document.querySelector('.auto-deep').open")); p.click(".auto-deep > summary")
     p.wait_for_function("() => [...document.querySelectorAll('#fc-thread .msg.ai')].some(m => /Key findings/.test(m.innerText))", timeout=60000)
     m = p.locator("#fc-thread .msg.ai").last; t = m.inner_text()
     check("opens with a deep analysis, no form", p.locator("dialog[open]").count() == 0 and "Key findings" in t, t[:200])

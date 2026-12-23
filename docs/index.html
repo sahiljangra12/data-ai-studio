@@ -14,10 +14,10 @@
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" href="img/tab-32.png?v=7" type="image/png" sizes="32x32"><link rel="icon" href="img/tab-icon.svg?v=7" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=7e9bee61"><link rel="stylesheet" href="assets/studio.css?v=0322f71f">
-<script>(function(){var t="dark",s="on",r=document.documentElement;try{t=localStorage.getItem("studio-theme")||"dark";s=localStorage.getItem("studio-side")||"on"}catch(e){}r.dataset.theme=t==="light"?"light":"dark";r.classList.add(s==="off"||!matchMedia("(min-width: 901px)").matches?"ns-off":"ns-on")})()</script>
+<script>(function(){var t="dark",s="on",r=document.documentElement;try{t=localStorage.getItem("studio-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");s=localStorage.getItem("studio-side")||"on"}catch(e){}r.dataset.theme=t==="light"?"light":"dark";r.classList.add(s==="off"||!matchMedia("(min-width: 901px)").matches?"ns-off":"ns-on")})()</script>
 <link rel="stylesheet" href="assets/workspace.css?v=9007bfa5"><link rel="stylesheet" href="assets/projects.css?v=6f162b25">
 <link rel="stylesheet" href="assets/home.css?v=f79616f8"><link rel="stylesheet" href="assets/overview.css?v=fcc74429"><link rel="stylesheet" href="assets/desk.css?v=4b8bc8ef"><link rel="stylesheet" href="assets/vl.css?v=ea536123"><link rel="stylesheet" href="assets/report.css?v=bfa8713d"><link rel="stylesheet" href="assets/sql.css?v=99683430"><link rel="stylesheet" href="assets/sheet.css?v=2ec2a666"><link rel="stylesheet" href="assets/code.css?v=303e5668"><link rel="stylesheet" href="assets/dash.css?v=6d1caf74"><link rel="stylesheet" href="assets/modes.css?v=8bc9d3c4"><link rel="stylesheet" href="assets/glass.css?v=25b88432">
-<link rel="stylesheet" href="assets/workbench.css?v=06912295"></head><body>
+<link rel="stylesheet" href="assets/workbench.css?v=d3d701a0"><link rel="stylesheet" href="assets/os.css?v=c9ce15cd"><link rel="preload" as="style" href="assets/discover.css?v=a32acd3e"></head><body>
 <a class="skip" href="#fc-q">Skip to the question box</a>
 <aside class="navside" id="side" aria-label="Chats">
 <div class="ns-top"><a class="lablink" href="/" aria-label="Sahil Lab, home"><span class="lablogo" role="img" aria-label="Sahil Lab"></span></a><button class="iconbtn" id="side-close" type="button" aria-label="Close the sidebar" title="Close the sidebar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 5.5h15v13h-15zM9.5 5.5v13M15.5 10l-2 2 2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -94,6 +94,7 @@
 <div class="studio-signature" aria-hidden="true">
   <svg viewBox="0 0 760 108" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-linecap="round"></svg>
   <span class="dmark big"></span>
+  <canvas id="orb" hidden></canvas>
 </div>
 <h1 class="greet">What’s in your data?</h1>
 <p id="quick-line" class="sub">Drop a file and ask. Excel, Stata, SPSS, R, Python, SQL, PDFs, maps and images — all analysed here.</p>
@@ -102,6 +103,7 @@
 <div class="msgs" id="fc-thread" role="log" aria-live="polite" aria-label="Conversation about your file" tabindex="0"></div>
 </div>
 <div id="quick">
+  <div id="os-quick" role="group" aria-label="Start with"></div>
   <div class="start-links">
     <button id="resume-chat" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 8M12 7v5l3 2"/></svg><span></span></button>
   </div>
@@ -149,6 +151,8 @@
   <div id="ptabs" role="group" aria-label="Explore table">
     <button type="button" data-t="pane-cols">Columns</button>
     <button type="button" data-t="pane-rows">Rows</button>
+    <button type="button" data-t="pane-discover">Explore</button>
+    <button type="button" data-t="pane-model">Models</button>
     <button type="button" data-t="analyse">Analysis</button>
     <button type="button" data-t="pane-sheet">Sheet</button>
     <button type="button" id="more-tools" aria-controls="extra-tools" aria-expanded="false">More</button>
@@ -182,6 +186,8 @@
     <p id="row-empty" hidden>No matching rows. <button class="linkish" type="button">Clear filters</button></p>
     <div class="tablewrap" tabindex="0" role="region" aria-label="Data rows"><table id="rowtable"></table></div>
   </div>
+  <div id="pane-discover" hidden></div>
+  <div id="pane-model" hidden></div>
   <div id="pane-sheet" hidden></div>
   <div id="pane-code" hidden></div>
   <div id="pane-codechat" hidden></div>
@@ -236,6 +242,6 @@
 </main>
 
 </div>
-<script src="assets/core.js?v=e3af13f8"></script><script src="assets/stats.js?v=b6426a59"></script><script src="assets/charts.js?v=1863de7b"></script><script src="assets/vl.js?v=18270eaa"></script><script src="assets/readers.js?v=b686ef0c"></script><script src="assets/formats.js?v=106dc6f8"></script><script src="assets/pyengine.js?v=f830adec"></script><script src="assets/analyse.js?v=57251e97"></script><script src="assets/embed.js?v=2da32ec0"></script><script src="assets/learn.js?v=07be4875"></script><script src="assets/markdown.js?v=b79c76a9"></script><script src="assets/everyday.js?v=aeba59bf"></script><script src="assets/analyst.js?v=8251e896"></script><script src="assets/overview.js?v=4e43774b"></script><script src="assets/quick.js?v=2ef2668d"></script><script src="assets/deep.js?v=0f63eb52"></script><script src="assets/context.js?v=098e6c6b"></script><script src="assets/chat.js?v=99f3ba15"></script><script src="assets/history.js?v=e03537c0"></script><script src="assets/brain-local.js?v=532a000b"></script><script src="assets/own-model.js?v=db210ecd"></script><script src="assets/ocr.js?v=c996ca7e"></script>
-<script src="assets/workspace.js?v=44685e6c"></script><script src="assets/projects.js?v=b4343642"></script>
-<script src="assets/home.js?v=71feb54a"></script><script src="assets/modes.js?v=a740e1c3"></script><script src="assets/desk.js?v=4fe5195f"></script><script src="assets/sql.js?v=761d2e77"></script><script src="assets/formula.js?v=edfefea7"></script><script src="assets/sheet.js?v=73a7a5e3"></script><script src="assets/assist.js?v=013463b2"></script><script src="assets/code.js?v=63aace38"></script><script src="assets/codechat.js?v=60d86132"></script><script src="assets/workbench.js?v=6b289854"></script><script src="assets/dash.js?v=e9b35555"></script><script src="assets/deck.js?v=fdf82332"></script><script src="assets/report.js?v=f97bf615"></script><script src="assets/profile.js?v=cc72e44c"></script><script src="assets/share.js?v=6ce0ac95"></script></body></html>
+<script src="assets/core.js?v=e3af13f8"></script><script src="assets/stats.js?v=b6426a59"></script><script src="assets/charts.js?v=1863de7b"></script><script src="assets/vl.js?v=18270eaa"></script><script src="assets/readers.js?v=b686ef0c"></script><script src="assets/formats.js?v=106dc6f8"></script><script src="assets/pyengine.js?v=f830adec"></script><script src="assets/analyse.js?v=3aca4316"></script><script src="assets/embed.js?v=2da32ec0"></script><script src="assets/learn.js?v=07be4875"></script><script src="assets/markdown.js?v=b79c76a9"></script><script src="assets/everyday.js?v=aeba59bf"></script><script src="assets/analyst.js?v=8251e896"></script><script src="assets/overview.js?v=b39be3d6"></script><script src="assets/quick.js?v=2ef2668d"></script><script src="assets/deep.js?v=0f63eb52"></script><script src="assets/context.js?v=098e6c6b"></script><script src="assets/chat.js?v=ba893c04"></script><script src="assets/history.js?v=e03537c0"></script><script src="assets/brain-local.js?v=532a000b"></script><script src="assets/own-model.js?v=db210ecd"></script><script src="assets/ocr.js?v=c996ca7e"></script>
+<script src="assets/workspace.js?v=7331002e"></script><script src="assets/projects.js?v=b4343642"></script>
+<script src="assets/home.js?v=71feb54a"></script><script src="assets/modes.js?v=a740e1c3"></script><script src="assets/desk.js?v=4fe5195f"></script><script src="assets/sql.js?v=761d2e77"></script><script src="assets/formula.js?v=edfefea7"></script><script src="assets/sheet.js?v=c0836d8e"></script><script src="assets/assist.js?v=013463b2"></script><script src="assets/code.js?v=fc1cf224"></script><script src="assets/codechat.js?v=60d86132"></script><script src="assets/workbench.js?v=e9ce6f5a"></script><script src="assets/dash.js?v=e9b35555"></script><script src="assets/deck.js?v=fdf82332"></script><script src="assets/report.js?v=f97bf615"></script><script src="assets/profile.js?v=cc72e44c"></script><script src="assets/discover.js?v=8068e9be"></script><script src="assets/share.js?v=6ce0ac95"></script><script src="assets/orb.js?v=d13bc53a"></script><script src="assets/os.js?v=1e568d08"></script></body></html>

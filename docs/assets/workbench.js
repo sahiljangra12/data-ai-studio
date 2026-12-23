@@ -25,6 +25,10 @@ const Workbench = (() => {
   const bHist = extra("rail-history", "History", ICON.history, () => { const o = $("#side-open"); if (o) o.click(); });
   sw.append(more);
   { const c = $("#v-chat"); if (c) c.addEventListener("click", () => { if (root.classList.contains("wb")) { pick("ai", true); q.focus({ preventScroll: true }); } }); }
+  { const b = $('#ptabs button[data-t="pane-code"]');                                    // on the workbench this tab is SPSS: the others have the rail
+    const name = () => { if (root.classList.contains("wb")) b.setAttribute("aria-label", "SPSS"); else b.removeAttribute("aria-label"); };
+    if (b) { name(); new MutationObserver(name).observe(root, { attributes: true, attributeFilter: ["class"] });
+      b.addEventListener("click", e => { if (e.isTrusted && root.classList.contains("wb")) setTimeout(() => { const m = $('#cd-modes button[data-m="spss"]'); if (m) m.click(); }, 0); }); } }
   function place() {                                                    // the switch lives in the rail on the workbench, in the top bar otherwise
     const on = root.classList.contains("wb");
     if (on && sw.parentNode !== main) main.append(sw);

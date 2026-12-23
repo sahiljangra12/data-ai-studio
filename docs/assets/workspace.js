@@ -6,7 +6,7 @@
   const split = document.querySelector('#split-view'), tabs = document.querySelector('#viewtabs');
   let paired = false, frame;
   const divider = document.querySelector("#divider"), main = pane.querySelector("main");
-  const key = "studio-results-width", initial = 40;
+  const key = "studio-results-width", initial = 34;
   let width = initial;
   try { const n = Number(localStorage.getItem(key)); if (n > 0 && n < 100) width = n; } catch {}
   function resize(percent, persist = false) {

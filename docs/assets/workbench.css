@@ -65,3 +65,42 @@
   /* a dashboard needs width: while it is open the results column steps back */
   :root.wb:has(#pane-dash:not([hidden])):has(#work:not([hidden])) .pane>main { grid-template-columns:72px minmax(0,1fr) 12px minmax(340px,30%) }
 }
+@media screen {
+  /* one of everything: the rail opens the tools, so the data pane keeps only what the rail does not have */
+  :root.wb #ptabs :is([data-t=pane-sheet],[data-t=pane-dash],[data-t=pane-sql]) { display:none }
+  /* the data pane already shows the counts and the columns: the results start with what it does not show */
+  :root.wb #fc-thread .ov-kpis { display:none }
+  /* one place to type: the command bar speaks to Excel, and Code chat has a message box of its own */
+  :root.wb #sh-ask { display:none }
+  :root.wb #mode-chip2 { display:none }
+  :root.wb[data-tool=codechat] .studio .askbar { visibility:hidden; pointer-events:none }
+  :root.wb[data-tool=codechat] .pane>main { padding-bottom:0 }
+  :root.wb[data-tool=codechat] #pane-codechat { min-height:calc(100dvh - 110px) }
+  :root.wb #pane-codechat .cc-top { background:none }
+  :root.wb #pane-codechat > :last-child { background:none }
+  /* "go to the latest" belongs to the results, not to the data beside them */
+  :root.wb .tolatest { left:auto; right:26px; transform:none }
+  :root.wb #coltable tbody.current-column:not(:has([aria-expanded=true])) :is(tr,td) { background:none; box-shadow:none }
+}
+/* the automatic analysis waits, folded, until it is wanted */
+.auto-deep > summary { display:flex; align-items:center; gap:10px; padding:13px 16px; border:1px solid var(--line2); border-radius:14px; background:var(--panel); color:var(--ink); font:600 14px/1.35 var(--body); cursor:pointer; list-style:none }
+.auto-deep > summary::-webkit-details-marker { display:none }
+.auto-deep > summary::after { content:"Open"; margin-left:auto; font:500 13px var(--body); color:var(--ink2) }
+.auto-deep[open] > summary { margin-bottom:14px }
+.auto-deep[open] > summary::after { content:"Close" }
+.auto-deep > summary:focus-visible { outline:2px solid var(--ink2); outline-offset:2px }
+@media screen {
+  :root.wb #coltable tbody.current-column:not(:has([aria-expanded=true])) tr:first-child td:first-child { box-shadow:none!important; padding-left:6px!important }
+  /* what to do next comes before the notes about the file */
+  :root.wb #fc-thread .ov { display:flex; flex-direction:column }
+  :root.wb #fc-thread .ov > .ov-sec:has(.ov-recs) { order:-1 }
+  /* the console's buttons stay on one row, Run last and in reach */
+  :root.wb .cd-bar #cd-note:empty { display:none }
+  :root.wb .cd-bar kbd { display:none }
+  :root.wb .cd-bar #cd-run { margin-left:auto }
+}
+@media screen {
+  /* the shared console stays for the one language without a place on the rail */
+  :root.wb #ptabs #extra-tools [data-t=pane-code] { font-size:0 }
+  :root.wb #ptabs #extra-tools [data-t=pane-code]::after { content:"SPSS"; font-size:14px }
+}

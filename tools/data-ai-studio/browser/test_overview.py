@@ -48,6 +48,7 @@ with sync_playwright() as pw:
     check("dictionary: per-variable missing share is right", hs[3] == f"{df['health_score'].isna().mean()*100:.0f}%", hs)
     check("dictionary: meanings with no label are marked as inferred", all("Inferred" in r[2] for r in rows), [r[2] for r in rows])
     pid = next(r for r in rows if r[0] == "person_id"); check("dictionary: a running number is read as an identifier", "Identifier" in pid[2], pid)
+    if not p.evaluate("document.querySelector('#fc-thread .ov-dict').open"): p.click("#fc-thread .ov-dict > summary")   # folded on a wide screen
     p.fill("#fc-thread .ov-tools input", "inc");
     check("dictionary: search filters the variables", p.locator("#fc-thread .ov-table tbody tr:not(.ov-open)").count() == 1)
     p.fill("#fc-thread .ov-tools input", "")

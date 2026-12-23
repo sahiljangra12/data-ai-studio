@@ -1,0 +1,142 @@
+/* Data AI Studio: the Intelligence Workspace. The design tokens and three materials of the redesign, loaded after every
+   other stylesheet. Clear glass: the command bar and phone navigation. Frosted glass: panels, menus, dialogs.
+   Solid: tables, results, charts, code and reports, where precision matters. */
+
+/* ---------- tokens ---------- */
+:root{
+  --bg:#F5F5F7;--ink:#1D1D1F;--ink2:#48484D;--ink3:#66666B;--on-accent:#fff;--accent:#0070EB;--accent-2:#0062CE;--accent-soft:rgba(0,122,255,.12);--accent-text:#0062C4;--link:#0062C4;
+  --solid:#fff;--panel:#fff;--panel2:#F2F2F4;--wash:rgba(0,0,0,.05);--line:rgba(0,0,0,.09);--line2:rgba(0,0,0,.15);--grid:rgba(0,0,0,.09);--stick:#fff;--field:#fff;--menu:rgba(251,251,253,.86);--hero:#F5F5F7;
+  --glass:rgba(255,255,255,.66);--glass-2:rgba(255,255,255,.88);--glass-strong:rgba(251,251,253,.86);--glass-edge:rgba(255,255,255,.95);--glass-line:rgba(0,0,0,.08);--glass-hi:inset 0 1px 0 rgba(255,255,255,.9);--glass-drop:0 1px 4px -1px rgba(20,30,60,.10),0 14px 44px -18px rgba(20,30,60,.18);--glass-blur:blur(32px) saturate(1.8);
+  --shadow:0 0 0 1px var(--line);--pop:0 0 0 1px var(--line),0 24px 60px -16px rgba(20,30,60,.3);--sidebg:rgba(251,251,253,.74);--navbg:rgba(251,251,253,.8);--frost-base:#F5F5F7;--sel:rgba(0,122,255,.12);
+  --clear:rgba(255,255,255,.58);--rim:rgba(255,255,255,.95);--rim2:rgba(0,0,0,.09);--amb1:rgba(120,175,255,.22);--amb2:rgba(160,205,240,.24);
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;--body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mid:.24s;--ease:cubic-bezier(.3,.7,.2,1);--spring:linear(0,.07 5%,.27 12%,.57 22%,.82 33%,.955 45%,1.012 57%,1.018 68%,1.005 84%,1);--rail-w:72px
+}
+:root[data-theme=dark]{
+  --bg:#0D0D0F;--ink:#F5F5F7;--ink2:#C9C9CE;--ink3:#A6A6AC;--on-accent:#fff;--accent:#0A78EB;--accent-2:#2A8DF5;--accent-soft:rgba(10,132,255,.24);--accent-text:#5AADFF;--link:#5AADFF;
+  --solid:#1C1C1E;--panel:#1C1C1E;--panel2:#2C2C2E;--wash:rgba(255,255,255,.08);--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.17);--grid:rgba(255,255,255,.10);--stick:#1C1C1E;--field:#1C1C1E;--menu:rgba(36,36,40,.88);--hero:#0D0D0F;
+  --glass:rgba(44,44,48,.6);--glass-2:rgba(64,64,70,.72);--glass-strong:rgba(30,30,34,.86);--glass-edge:rgba(255,255,255,.2);--glass-line:rgba(255,255,255,.1);--glass-hi:inset 0 1px 0 rgba(255,255,255,.08);--glass-drop:0 14px 44px -18px rgba(0,0,0,.7);
+  --sidebg:rgba(30,30,34,.72);--navbg:rgba(30,30,34,.8);--frost-base:#0D0D0F;--sel:rgba(10,132,255,.24);--pop:0 0 0 1px var(--line),0 24px 60px -12px rgba(0,0,0,.7);
+  --clear:rgba(56,56,62,.55);--rim:rgba(255,255,255,.4);--rim2:rgba(255,255,255,.1);--amb1:rgba(20,80,170,.24);--amb2:rgba(20,70,110,.2)
+}
+body{letter-spacing:-.006em}
+/* two still pools of light instead of the drifting field */
+body::before{inset:0;animation:none;will-change:auto;background:radial-gradient(60% 50% at 88% 12%,var(--amb1),transparent),radial-gradient(50% 55% at 6% 92%,var(--amb2),transparent)}
+body::after,.aurora{display:none}
+:root[data-fx=solid] body::before{display:none}
+/* primary actions are the one blue; everything else is ink on glass */
+.send,.studio:not(.has-file) #fc-attach.starter,.studio .bubble .quick button.primary,#sql-run,.cd-bar button.primary,.cc-form button,.sh-ask button,#profile-save{background:var(--accent)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+.send:hover,.studio:not(.has-file) #fc-attach.starter:hover,#profile-save:hover{background:var(--accent-2)!important}
+.mode[aria-pressed=true]{background:var(--accent);border-color:transparent}
+button,.ghost,.mode{transition:background-color .16s,color .16s,transform .16s var(--ease),border-color .16s}
+.send:active,.ghost:active,#os-quick button:active,.iconbtn:active{transform:scale(.955)}
+/* solid: where numbers are read */
+.studio .viz,.studio .tcard,details.ov-sec,.ov-kpi,.data-preview,.db-card,#sql-out>*,.cd-log,#sql-text,.noticed{background:var(--solid);border-color:var(--line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.studio .msg.user .bubble,:root:not([data-theme=dark]) .studio .msg.user .bubble{background:var(--accent);color:#fff;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.studio .msg.user .bubble *{color:inherit}
+dialog::backdrop{background:rgba(0,0,0,.24)}dialog{border-radius:28px;background:var(--glass-strong)}
+dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@keyframes os-pop{from{transform:scale(.94);opacity:0}}
+
+/* ---------- the small orb ---------- */
+.mini-orb{--c:#007AFF;display:block;width:24px;height:24px;border-radius:50%;flex:none;position:relative;background:radial-gradient(circle at 34% 24%,#fff 0 8%,transparent 26%),radial-gradient(circle at 60% 96%,color-mix(in srgb,var(--c) 75%,#fff),transparent 60%),#e6effb;box-shadow:inset 0 0 0 1px rgba(0,70,160,.22),0 2px 6px -1px color-mix(in srgb,var(--c) 40%,transparent)}
+:root[data-theme=dark] .mini-orb{background:radial-gradient(circle at 34% 24%,#fff 0 6%,transparent 26%),radial-gradient(circle at 60% 96%,color-mix(in srgb,var(--c) 80%,#fff),transparent 60%),#1a2433;box-shadow:inset 0 0 0 1px rgba(150,200,255,.4)}
+.mini-orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 55%,var(--c));opacity:0;-webkit-mask:radial-gradient(circle,transparent 52%,#000 56%);mask:radial-gradient(circle,transparent 52%,#000 56%)}
+.mini-orb[data-s=think]::after,.mini-orb[data-s=run]::after{opacity:1;animation:os-spin 1s linear infinite}@keyframes os-spin{to{transform:rotate(1turn)}}
+.mini-orb[data-s=done]{--c:#28a745}.mini-orb[data-s=error]{--c:#ff9f0a}
+
+/* ---------- the command bar ---------- */
+.studio .composer,:root:not([data-theme=dark]) .studio .composer{position:relative;background:var(--clear);border:0;border-radius:28px;-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:var(--lens,blur(16px) saturate(1.7));box-shadow:0 12px 38px -14px rgba(20,30,60,.28),0 2px 6px -2px rgba(20,30,60,.12)}
+:root[data-theme=dark] .studio .composer{box-shadow:0 14px 40px -12px rgba(0,0,0,.75)}
+.composer::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,var(--rim),var(--rim2) 34%,var(--rim2) 66%,var(--rim));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.composer::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--mid);background:radial-gradient(190px circle at var(--mx,50%) var(--my,0),rgba(255,255,255,.55),transparent)}:root[data-theme=dark] .composer::after{background:radial-gradient(190px circle at var(--mx,50%) var(--my,0),rgba(255,255,255,.1),transparent)}
+:root[data-fx=full] .composer:hover::after{opacity:1}
+.studio .composer>*{position:relative;z-index:1}.studio .composer:focus-within{border:0;box-shadow:0 0 0 2px color-mix(in srgb,#007AFF 55%,transparent),0 24px 60px -18px rgba(20,30,60,.3)}
+.composer>.mini-orb{position:absolute;left:18px;top:17px;z-index:2}.studio .composer textarea{padding-left:36px!important}
+.studio .composer .attach,.mode,.starter,.ghost{box-shadow:none}
+:root[data-fx=lite] .studio .composer{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--solid) 78%,transparent)}
+:root[data-fx=solid].wb #filechat::before,:root[data-fx=solid] :is(.studio .composer,.navside,#view-switch,#os-tabs,dialog,.savemenu){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--solid)!important}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){.studio .composer,.navside,#os-tabs{background:var(--solid)!important}}
+
+/* ---------- home ---------- */
+:root .studio .studio-signature.orb-on{height:clamp(190px,35dvh,330px);margin-bottom:2px}.studio-signature.orb-on>:is(svg,.dmark){display:none}
+#orb{position:absolute;left:50%;top:0;width:min(980px,94vw);height:100%;transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}#orb[hidden]{display:none}
+.studio .welcome .greet{font-size:clamp(27px,3vw,38px);letter-spacing:-.026em;margin-bottom:8px}.studio .welcome .sub{font-size:15px;color:var(--ink3)}
+.studio:not(.has-file){--home-width:min(720px,100% - 32px);justify-content:flex-start;padding-top:0}
+.studio:not(.has-file) .stage{margin-top:0}.studio:not(.has-file) .askbar{order:1;margin-top:0}.studio:not(.has-file) #quick{order:2;margin:14px auto 0;gap:18px;width:min(880px,100% - 32px)}.studio:not(.has-file) #proof-note{display:none}
+.studio .welcome.drop{padding-bottom:14px}
+#os-quick{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}#os-quick button{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 13px;border:0;border-radius:999px;background:none;color:var(--ink);font:500 14px var(--body);cursor:pointer}#os-quick button:hover{background:var(--wash)}#os-quick svg{width:18px;height:18px;color:var(--accent-text)}
+#quick .homehead{font:600 14px var(--body);color:var(--ink);letter-spacing:-.01em}
+
+/* ---------- top bar and history ---------- */
+.sbar{background:none}.brand b{color:var(--ink)!important}
+.navside{border-radius:0 26px 26px 0;border:0;box-shadow:var(--glass-drop),inset -1px 0 0 var(--glass-line)}
+
+/* ---------- the workspace: three panels ---------- */
+.os-analyst{display:none}
+#os-vars,#rail-fold,#rail-grip,#pt-ink{display:none}
+@media screen{
+  :root.wb .pane>main{grid-template-columns:var(--rail-w) minmax(0,1fr) 12px minmax(330px,var(--chat-width,34%));padding:0 10px 10px;transition:grid-template-columns var(--mid) var(--ease)}:root.wb .pane>main.resizing{transition:none}
+  :root.wb:has(#pane-dash:not([hidden])):has(#work:not([hidden])) .pane>main{grid-template-columns:var(--rail-w) minmax(0,1fr) 12px minmax(330px,30%)}
+  :root.wb #filechat{border:0;background:none;box-shadow:none;position:relative}
+  :root.wb #view-switch,:root.wb #filechat::before{border:0;border-radius:22px;background:color-mix(in srgb,var(--glass-strong) 84%,transparent);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:0 0 0 1px var(--glass-line),var(--glass-drop)}
+  :root.wb #filechat::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}:root.wb #filechat{z-index:3}   /* the glass is a layer behind: on the panel itself it would trap the command bar inside */
+  :root.wb #explore{padding:4px 20px calc(var(--ask-h,120px) + 18px);background:none}
+  :root.wb #divider{background:none}:root.wb #divider::after{opacity:.35}
+  :root.wb .studio .askbar{left:calc(var(--rail-w) + 10px);right:calc(max(330px,var(--chat-width,34%)) + 22px);bottom:10px;padding:0 20px 6px;background:none;pointer-events:none;transition:left var(--mid) var(--ease)}:root.wb .studio .askbar>*{pointer-events:auto}
+  :root.wb:has(#pane-dash:not([hidden])):has(#work:not([hidden])) .studio .askbar{right:calc(max(330px,30%) + 22px)}
+  :root.wb .studio .askbar .composer{max-width:760px;margin-inline:auto}
+  :root.wb .studio .analysis-info{width:fit-content;margin:6px auto 0;padding:1px 12px;border-radius:99px;background:color-mix(in srgb,var(--bg) 82%,transparent)}
+  :root.wb .studio .msgs{padding-bottom:22px}
+  :root.wb .os-analyst{display:flex;align-items:center;gap:10px;font:600 15px var(--body)}:root.wb .os-analyst .mini-orb{width:28px;height:28px}:root.wb .os-analyst b{font-weight:600}
+  :root.wb .studio-bar{border-bottom:1px solid var(--line);padding:11px 12px 10px 16px}:root.wb .studio.has-file .filechip:not(:has(#fc-sheet)){display:none}   /* a file with several tables keeps its picker */
+  :root.wb #ptabs{position:sticky;isolation:isolate}
+  /* the left panel, open: names beside icons, then the variables */
+  :root.wb #rail-fold:not([hidden]){display:flex;align-items:center;justify-content:center;flex:none;height:36px;border:0;border-radius:11px;background:none;color:var(--ink2);cursor:pointer}#rail-fold svg{width:20px;height:20px}#rail-fold span{display:none}:root.wb #rail-fold:hover{background:var(--wash)}
+  :root.wb #rail-more button[aria-pressed=true],:root.wb #viewtabs button[aria-selected=true]{background:var(--sel);color:var(--accent-text);box-shadow:none}
+  :root.wb:not([data-tool]) #v-explore{background:var(--sel);color:var(--accent-text)}
+  :root.wb.ws-open #rail-fold{justify-content:space-between;flex-direction:row-reverse;padding:0 10px;font:600 14px var(--body);color:var(--ink)}:root.wb.ws-open #rail-fold span{display:block}
+  :root.wb.ws-open #viewtabs button,:root.wb.ws-open #rail-more button{flex-direction:row;justify-content:flex-start;gap:11px;min-height:34px;padding:4px 10px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink)}
+  :root.wb.ws-open:not([data-tool]) #v-explore,:root.wb.ws-open #rail-more button[aria-pressed=true],:root.wb.ws-open #viewtabs button[aria-selected=true]{color:var(--accent-text)}:root.wb.ws-open:not([data-tool]) #v-chat[aria-selected=true]{color:var(--ink)}
+  :root.wb.ws-open #v-chat span::after,:root.wb.ws-open #v-explore span::after{font-size:13.5px}:root.wb.ws-open #viewtabs,:root.wb.ws-open #rail-more:not([hidden]),:root.wb.ws-open #view-switch{gap:1px}
+  :root.wb.ws-open #viewtabs button svg,:root.wb.ws-open #rail-more button svg{width:19px;height:19px}:root.wb.ws-open #viewtabs button[data-ic]::before{width:21px;height:18px;font-size:9.5px;flex:none}
+  :root.wb.ws-open #rail-more{min-height:0}:root.wb.ws-open #os-vars{display:block;flex:1 1 120px;min-height:120px;overflow:auto;scrollbar-width:thin;margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+  #os-vars h3{display:flex;justify-content:space-between;margin:0;padding:9px 10px 5px;font:600 12px var(--body);color:var(--ink3);letter-spacing:0;text-transform:none}#os-vars ul{list-style:none;margin:0;padding:0}#os-vars li{margin:0}
+  :root.wb.ws-open #rail-more #os-vars button{min-height:30px;gap:9px;font-size:13px;font-weight:400;text-align:left;width:100%}:root.wb #rail-more #os-vars i{display:inline-grid;place-items:center;width:24px;height:19px;border-radius:6px;background:var(--wash);font:600 11px var(--body);color:var(--ink3);flex:none}:root.wb #rail-more #os-vars span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#os-vars em{font:500 11px var(--body);color:var(--warn);white-space:nowrap}
+  :root.wb.ws-open #rail-grip{display:block;grid-column:1;grid-row:1;justify-self:end;width:10px;margin-right:-10px;cursor:col-resize;touch-action:none;z-index:3;position:relative}#rail-grip::after{content:"";position:absolute;top:50%;left:4px;width:4px;height:44px;margin-top:-22px;border-radius:4px;background:var(--ink3);opacity:0;transition:opacity .16s}#rail-grip:hover::after,#rail-grip:focus-visible::after{opacity:.7}
+}
+/* the data pane's tabs: a soft pill that glides */
+#ptabs{gap:2px!important;border:0!important;background:color-mix(in srgb,var(--bg) 88%,transparent)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:99px;padding:4px!important;box-shadow:0 0 0 1px var(--line)}
+#ptabs button,:root.wb #ptabs #extra-tools button{position:relative;z-index:1;border:0!important;margin:0!important;padding:7px 14px!important;border-radius:99px!important;font:500 13.5px var(--body)!important;color:var(--ink2)!important;background:none!important}
+#ptabs button[aria-pressed=true],:root.wb #ptabs #extra-tools button[aria-pressed=true]{color:var(--ink)!important}
+#pt-ink{display:block;position:absolute;left:0;top:0;border-radius:99px;background:var(--solid);box-shadow:0 1px 4px rgba(0,0,0,.16);transition:transform var(--mid) var(--spring),width var(--mid) var(--spring);pointer-events:none}:root[data-theme=dark] #pt-ink{background:#5b5b61}
+:root.wb #ptabs #extra-tools [data-t=pane-code]{font-size:0!important}:root.wb #ptabs #extra-tools [data-t=pane-code]::after{font-size:13.5px}
+#tiles{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#pane-discover,#pane-model{padding-top:16px}
+
+/* ---------- phone: bottom navigation ---------- */
+#os-tabs{display:none}
+@media screen and (max-width:740px){
+  #os-tabs{position:fixed;z-index:58;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:60px;display:flex;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--glass-strong) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 0 0 1px var(--glass-line),0 14px 34px -12px rgba(0,0,0,.32)}
+  #os-tabs>i{position:absolute;left:0;top:5px;bottom:5px;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
+  #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11px var(--body);cursor:pointer}#os-tabs button[hidden]{display:none}#os-tabs button:disabled{opacity:.4}#os-tabs button[aria-current=page]{color:var(--accent-text)}#os-tabs svg{width:22px;height:22px}
+  .pane{padding-bottom:calc(74px + env(safe-area-inset-bottom))}.typing-mobile .pane,.typing-lifted .pane{padding-bottom:0}.typing-mobile #os-tabs,.typing-lifted #os-tabs,:root.ns-on #os-tabs{display:none}
+  :root .studio .studio-signature.orb-on{height:clamp(170px,29dvh,240px);margin-top:4px}#orb{width:100vw}
+  .studio:not(.has-file) .stage,.studio:not(.has-file) #quick{margin-top:0;margin-bottom:0}.studio:not(.has-file) .askbar{margin:0 auto;padding-bottom:0}.studio:not(.has-file) #quick{margin-top:12px;gap:12px}#os-quick button{padding:8px 10px;font-size:13.5px}
+}
+@media print{#os-tabs{display:none!important}}
+@media(prefers-reduced-motion:reduce){.mini-orb::after,dialog[open],.savemenu,#pt-ink,#os-tabs>i{animation:none!important;transition:none!important}}
+/* short laptop screens keep the orb too, a little smaller */
+:root .studio:not(.has-file) .studio-signature.orb-on{display:grid}
+@media (max-height:780px) and (min-width:741px){:root .studio .studio-signature.orb-on{height:clamp(150px,29dvh,220px)}.studio:not(.has-file) #quick{gap:10px;margin-top:8px}}
+@media screen and (max-width:740px){
+  /* the bottom navigation has Analyst and Data, so the top keeps only what it does not */
+  #viewtabs :is(#v-chat,#v-explore){display:none}
+  .composer>.mini-orb{left:14px;top:14px}.studio .composer textarea{padding-left:38px!important}
+}
+/* what is scrolled to stops above the command bar, never behind it */
+@media screen{:root.wb #explore{scroll-padding-block:60px calc(var(--ask-h,120px) + 24px)}}
+/* a crowded question box folds onto a second row instead of putting one button over another */
+.studio:not(.has-file) .ctools{flex-wrap:wrap;row-gap:8px}.studio:not(.has-file) .cleft{flex-wrap:wrap;flex:0 1 auto}.studio:not(.has-file) .cright{margin-left:auto}
+@media screen{:root.wb .studio .ctools{flex-wrap:wrap;row-gap:6px}:root.wb .studio .cleft{flex-wrap:wrap;flex:0 1 auto;row-gap:6px}:root.wb .studio .cright{margin-left:auto}}
+/* consoles, the sheet, SQL and dashboards are worked in, not read past: they end above the command bar */
+@media screen{:root.wb #explore:has(:is(#pane-code,#pane-sheet,#pane-sql,#pane-dash):not([hidden])):has(#work:not([hidden])){height:calc(100% - var(--ask-h,120px) - 6px);padding-bottom:12px;scroll-padding-bottom:12px}:root.wb #pane-code .cd-log{max-height:max(180px,calc(100dvh - var(--ask-h,120px) - 390px))}}
+@media screen{:root.wb .tolatest{position:fixed;left:auto;right:28px;bottom:26px;top:auto}:root.wb #pane-code .cd-log{max-height:max(160px,calc(100dvh - var(--ask-h,120px) - 420px))}}

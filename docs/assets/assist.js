@@ -229,7 +229,8 @@ const CodeAssist = (() => {
     if (!r.ok || !j.ok) throw new Error(j.message || "The AI could not answer just now.");
     const said = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("\n"), m = /```[a-zA-Z]*\n([\s\S]*?)```/.exec(said);
     const code = (m ? m[1] : said).trim(); if (!code || /^(sorry|i can|i cannot)/i.test(code)) throw new Error("The AI did not return code.");
-    return code;
+    /* the sheet reads the column's name and its formula from separate lines; some models put both on one */
+    return mode === "excel" ? code.replace(/^\s*name\s*:\s*([\w ]{1,40}?)\s*(=.+)$/im, "name: $1\n$2") : code;
   }
   /* a request in words that happens to begin with a command's name ("sort by price descending", "keep rows where year > 2010",
      "histogram of income", "create ratio = a / b"): the rules read it, and its second word is not a column or a keyword */

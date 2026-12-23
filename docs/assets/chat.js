@@ -919,22 +919,58 @@ const FileChat = (() => {
   const GENERIC = /^(each|every|all|the|a|an|column|columns|row|rows|value|values|number|numbers|them|it|this|that|these|those|data|dataset|table|file|sheet|everything|one|ones|group|groups|category|categories|total|overall|above|below|result|results|answer|score|scores)$/;
   function editDist(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
     for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
-  function unknownColumn(q) {
-    if (!T || !T.cols || !T.cols.length || T.fromDoc) return null;                 // a table read from a document has rough headers: leave it to the document reader
-    const m = /\b(?:average|mean|median|total|sum|max(?:imum)?|min(?:imum)?|highest|lowest|standard deviation|variance|distribution|histogram|range)\s+(?:of\s+)?(?:the\s+|all\s+)?(?:column\s+|variable\s+)?["'`“]?([\p{L}_][\p{L}\p{N}_.\- ]{1,40}?)["'`”]?\s*(?:\b(?:by|per|for|in|over|across|between|and|vs|versus|among|from|on|of|at)\b|[?.!,]|$)/iu.exec(q);
-    if (!m) return unknownPhrase(q);
-    const phrase = m[1].trim().replace(/\s+/g, " "), ws = phrase.toLowerCase().split(/[\s.\-]+/).filter(Boolean);
-    if (!ws.length || ws.every(w => GENERIC.test(w) || STOP.has(w)) || STOP.has(ws[0])) return null;   // "total for Kerala" names a row, not a column
-    if (mentioned(phrase).length || mentioned(q).length || valuesIn(phrase).size) return null;
-    if (T.cols.some(c => c.label && words(c.label).some(w => ws.map(stem).includes(w)))) return null;
-    const key = norm(phrase), close = T.cols.map(c => ({ c, d: editDist(key, norm(c.name)) })).sort((a, b) => a.d - b.d)[0];
-    const near = close && close.d <= Math.max(1, Math.floor(key.length / 4)) ? close.c.name : null;
-    const list = T.cols.slice(0, 25).map(c => c.name).join(", ") + (T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : "");
-    return { text: `There is no column called **${phrase}** in ${T.name || "this table"}, so I can't give that figure without guessing.${near ? ` Did you mean **${near}**?` : ""}\n\nThe columns are: ${list}.`, next: near ? [q.replace(m[1], near)] : [] };
-  }
   /* "What is the GDP growth rate of each country?" in a table with GDP but no growth: a measure made of words that no
      column holds. Statistic words (rate, share, average) are left out of the test; they are worked out, not stored. */
   const STATWORDS = new Set(["rate", "rates", "share", "percent", "percentage", "proportion", "average", "mean", "total", "sum", "median", "number", "count", "level", "value", "values", "amount", "figure", "ratio", "score"]);
+  /* Row-count nouns stay counts ("most orders"); measure words that are not columns need a clarification first. */
+  const COUNT_NOUN = /^(rows?|records?|entr(?:y|ies)|observations?|orders?|items?|transactions?|purchases?|invoices?|lines?|cases?|sales|times|events?|strikes?|banks?)$/i;
+  const MEASURE_LIKE = /^(profits?|income|earnings?|margins?|costs?|spend(?:ing)?|expenses?|wages?|salary|salaries|pay|prices?|amounts?|revenues?|turnover|takings|budgets?|quantity|quantities|units?|qty|volume|scores?|ratings?|values?|gdp|population)$/i;
+  const TIME_WORD = /^(days?|weeks?|months?|quarters?|years?|dates?)$/i;
+  const measureCols = () => T.cols.filter(c => c.kind === "num" && c.p.n && !c.p.idLike && !c.p.yearLike && !/(^|_)(id|code|zip)$/i.test(c.name));
+  function nearestMeasure(phrase) {
+    const key = norm(phrase), close = T.cols.map(c => ({ c, d: editDist(key, norm(c.name)) })).sort((a, b) => a.d - b.d)[0];
+    if (close && close.d <= Math.max(1, Math.floor(key.length / 4))) return close.c;
+    if (!MEASURE_LIKE.test(phrase) && !/(profit|income|earn|margin|taking|turnover|spend|revenue|sales|amount|money)/i.test(phrase)) return null;
+    const nums = measureCols();
+    return nums.find(c => /(revenue|sales|amount|income|profit|turnover|spend|wage|salary)/i.test(c.name) && !/(price|rate|unit)/i.test(c.name)) || primary() || nums[0] || null;
+  }
+  function askMeasure(q, phrase) {
+    const near = nearestMeasure(phrase), nums = measureCols();
+    const list = T.cols.slice(0, 25).map(c => c.name).join(", ") + (T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : "");
+    const rewrite = name => q.replace(new RegExp("\\b" + String(phrase).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i"), name);
+    const next = [...new Set([near && near.name, ...nums.map(c => c.name)].filter(Boolean))].slice(0, 4).map(rewrite);
+    return { text: `There is no column called **${phrase}** in ${T.name || "this table"}, so I can't give that figure without guessing.${near ? ` Did you mean **${near.name}**?` : " Which measure should I use?"}\n\nThe columns are: ${list}.`, next };
+  }
+  function knownMeasureWord(phrase) {
+    const w = String(phrase || "").trim(); if (!w) return true;
+    if (COUNT_NOUN.test(w) || TIME_WORD.test(w) || GENERIC.test(w) || STOP.has(w.toLowerCase()) || STATWORDS.has(w.toLowerCase())) return true;
+    if (mentioned(w).length || colByWord(w) || valuesIn(w).size) return true;
+    return T.cols.some(c => c.label && words(c.label).some(x => stem(w.toLowerCase()) === x));
+  }
+  /* "which product had the highest profit", "profit by region", "most income": a named measure that is not a column. */
+  function unknownMeasure(q) {
+    if (!T || !T.cols || !T.cols.length || T.fromDoc) return null;
+    if (/\b(correlat|relationship|related|differ|trend|regress|distribution|forecast|predict|summar|overview|missing|wrong|meaning|mean\b|define|definition|p-value|significan|histogram)\b/i.test(q)) return null;
+    if (mentioned(q).some(c => c.kind === "num" && !c.p.yearLike && !c.p.idLike)) return null;
+    let phrase = null, m;
+    if ((m = /\b(?:which|what|in which|in what)\b[\s\S]{0,60}?\b(?:highest|most|largest|biggest|best|lowest|least|smallest|fewest|worst)\s+(?:number\s+of\s+)?([a-z][\w.]*)/i.exec(q))) phrase = m[1];
+    else if ((m = /\b(?:highest|most|largest|biggest|lowest|least|smallest|fewest)\s+(?:number\s+of\s+)?([a-z][\w.]*)\b/i.exec(q))) phrase = m[1];
+    else if ((m = /\b(?:show|plot|chart|draw|graph)?\s*(?:the\s+)?(?:average|mean|median|total|sum|overall\s+)?([a-z][\w.]*)\s+(?:by|per|for each)\b/i.exec(q))) phrase = m[1];
+    if (!phrase || knownMeasureWord(phrase)) return null;
+    if (!MEASURE_LIKE.test(phrase) && !/\b(highest|lowest|average|mean|median|total|sum|maximum|minimum)\b/i.test(q)) return null;   // "most strikes" still counts rows
+    return askMeasure(q, phrase);
+  }
+  function unknownColumn(q) {
+    if (!T || !T.cols || !T.cols.length || T.fromDoc) return null;                 // a table read from a document has rough headers: leave it to the document reader
+    const m = /\b(?:average|mean|median|total|sum|max(?:imum)?|min(?:imum)?|highest|lowest|standard deviation|variance|distribution|histogram|range)\s+(?:of\s+)?(?:the\s+|all\s+)?(?:column\s+|variable\s+)?["'`“]?([\p{L}_][\p{L}\p{N}_.\- ]{1,40}?)["'`”]?\s*(?:\b(?:by|per|for|in|over|across|between|and|vs|versus|among|from|on|of|at)\b|[?.!,]|$)/iu.exec(q);
+    if (!m) return unknownPhrase(q) || unknownMeasure(q);
+    const phrase = m[1].trim().replace(/\s+/g, " "), ws = phrase.toLowerCase().split(/[\s.\-]+/).filter(Boolean);
+    if (!ws.length || ws.every(w => GENERIC.test(w) || STOP.has(w)) || STOP.has(ws[0])) return unknownMeasure(q);   // "total for Kerala" names a row, not a column
+    if (/\d/.test(phrase) || ws.some(w => GENERIC.test(w) || COUNT_NOUN.test(w) || /^(top|bottom|first|last)$/i.test(w))) return null;   // "top 5 rows by revenue" is a ranking, not a missing column
+    if (mentioned(phrase).length || valuesIn(phrase).size) return null;            // another named column in the question is not a reason to ignore a missing measure
+    if (T.cols.some(c => c.label && words(c.label).some(w => ws.map(stem).includes(w)))) return null;
+    return askMeasure(q, phrase);
+  }
   function unknownPhrase(q) {
     if (/\b(correlat|relationship|related|differ|trend|regress|distribution|forecast|predict|summar|overview|missing|wrong|meaning|mean\b|define|definition|p-value|significan)/i.test(q)) return null;
     const m = /\bwhat (?:is|are|was|were) (?:the )?([\p{L}][\p{L}\p{N}_ \-]{2,40}?)\s+((?:of|for|per|in|by|among|across|at|on)\b.*?)[?.!]?\s*$/iu.exec(q);
@@ -1141,7 +1177,7 @@ const FileChat = (() => {
     const most = /\bwhich\s+([a-z_][\w.]*)\s+(?:had|has|have|saw|with|recorded|got|reported)\s+(?:the\s+)?(most|fewest|least|highest number of|lowest number of|largest number of)\s+([a-z]+)/.exec(l) || /\bin which (year|month)\b.*?\b(most|fewest|least)\b\s*([a-z]+)?/.exec(l);
     if (most) {
       const noun = most[3] ? colByWord(most[3]) : null, gcol = colByWord(most[1]) || (/^(year|month)$/.test(most[1]) ? T.cols.find(c => yearsOf(c)) : null);
-      if (gcol && !(noun && noun.kind === "num")) {
+      if (gcol && !(noun && noun.kind === "num") && !(most[3] && MEASURE_LIKE.test(most[3]) && !COUNT_NOUN.test(most[3]))) {
         const bucket = gcol.kind === "date" ? (most[1] === "month" ? "month" : "year") : undefined, low = /fewest|least|lowest/.test(most[2]);
         const r = aggregate({ stat: "count", group_by: gcol.name, n: 400, order: low ? "bottom" : "top", ...(bucket ? { time_bucket: bucket } : {}) }), gs = r.groups.slice().sort((a, b) => low ? a.value - b.value : b.value - a.value);
         try { showChart({ kind: gcol.kind === "date" || gcol.p.yearLike ? "line" : "bar", x: gcol.name, group_by: gcol.name, stat: "count", ...(bucket ? { time_bucket: bucket } : {}) }, box); } catch (e) { /* the count stands */ }
@@ -1291,7 +1327,7 @@ const FileChat = (() => {
       if (r.welch_p !== undefined) return { text: `**${y.name} by ${g.name}**, averages: ${gs}. Welch's t-test: difference in means **${sig(r.difference_in_means)}** (95% CI ${sig(r.diff_95_range[0])} to ${sig(r.diff_95_range[1])}), p ${pv(r.welch_p)}; Cohen's d ${sig(r.cohens_d)}. Mann–Whitney U (no normality assumed): p ${pv(r.mann_whitney_p)}.\n\n${below(r.welch_p, 0.05) ? "The groups differ by more than chance alone would usually produce." : "The difference is within what chance alone could produce at the 5% level."} A difference between groups does not show that ${g.name} causes it.` };
       return { text: `**${y.name} by ${g.name}**, averages: ${gs}. One-way ANOVA: F = ${sig(r.anova_F)}, p ${pv(r.anova_p)}, η² = ${sig(r.eta_squared)}. Kruskal–Wallis (no normality assumed): H = ${sig(r.kruskal_H)}, p ${pv(r.kruskal_p)}.\n\n${below(r.anova_p, 0.05) ? "At least one group differs from the others; the test does not say which." : "The differences are within what chance alone could produce at the 5% level."} A difference between groups does not show that ${g.name} causes it.` };
     }
-    if (g && (by || stat || wantChart)) { const y = num[0], st = stat && stat !== "distinct" ? (y ? stat : "count") : y ? (additive(y) ? "sum" : "mean") : "count", useSt = ["max", "min"].includes(st) && !y ? "count" : st;
+    if (g && (by || stat || wantChart)) { const y = num[0]; if (!y) { const miss = unknownMeasure(q); if (miss) return miss; } const st = stat && stat !== "distinct" ? (y ? stat : "count") : y ? (additive(y) ? "sum" : "mean") : "count", useSt = ["max", "min"].includes(st) && !y ? "count" : st;
       const g2 = grp.find(c => c !== g && c !== y && !(c.kind === "date" || c.p.yearLike) && c.p.unique >= 2 && c.p.unique <= 40);
       const c = showChart({ kind: "bar", group_by: g.name, ...(g2 ? { split_by: g2.name } : {}), y: y && y.name, stat: useSt === "sd" ? "mean" : useSt, n: +topN || 15, order: stat === "min" && !y ? "bottom" : "top" }, box), top = c.groups[0];
       if (g2 && c.cells && c.cells.length) { const best = c.cells.reduce((p, q) => (q.value > p.value ? q : p)), least = c.cells.reduce((p, q) => (q.value < p.value ? q : p)), lead = useSt === "count" ? "Rows" : (useSt === "mean" ? "Average " : useSt === "sum" ? "Total " : useSt === "median" ? "Middle value of " : useSt === "max" ? "Highest " : "Lowest ") + y.name;

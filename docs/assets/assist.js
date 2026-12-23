@@ -220,7 +220,7 @@ const CodeAssist = (() => {
     let r, j;
     for (let tries = 0; ; tries++) {
       try { r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit", signal: AbortSignal.any([signal, AbortSignal.timeout(75000)]),
-        body: JSON.stringify({ mode: "file", file: { kind: "table", name: "Dataset", brief }, messages, stream: false, options: { deep: false, research: false } }) }); }
+        body: JSON.stringify({ mode: "file", file: { kind: "table", name: "Dataset", brief }, messages, stream: false, options: { deep: false, research: false, task: "code" } }) }); }
       catch (e) { if (tries >= 2 || signal.aborted) throw new Error("The AI could not be reached just now."); await new Promise(ok => setTimeout(ok, 5000)); continue; }
       j = await r.json().catch(() => ({}));
       if ([429, 502, 503, 504].includes(r.status) && tries < 2 && j.reason !== "quota") { await new Promise(ok => setTimeout(ok, Math.max(3, Math.min(20, +j.wait || 6)) * 1000)); continue; }

@@ -1,0 +1,50 @@
+name: Data AI Studio planner suite
+# Pre-ship regression check for a model or planner change. Scores 64 table questions
+# against gold figures and the saved baseline in tools/data-ai-studio/eval/suite/baseline.json.
+# Fails when a question that passed in the baseline now fails.
+on:
+  pull_request:
+    paths:
+      - "docs/assets/**"
+      - "docs/model/**"
+      - "docs/data/**"
+      - "tools/data-ai-studio/eval/suite/**"
+      - "tools/sahil-lab-data-ai/**"
+      - ".github/workflows/studio-suite.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/assets/**"
+      - "docs/model/**"
+      - "docs/data/**"
+      - "tools/data-ai-studio/eval/suite/**"
+      - "tools/sahil-lab-data-ai/**"
+      - ".github/workflows/studio-suite.yml"
+  workflow_dispatch:
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tools
+        run: |
+          pip install --quiet playwright pandas numpy scipy statsmodels
+          python -m playwright install --with-deps chromium
+      - name: Unit tests
+        working-directory: tools/data-ai-studio/eval/suite
+        run: python3 test_suite.py
+      - name: Ask the studio
+        working-directory: tools/data-ai-studio/eval/suite
+        run: python3 run.py
+      - name: Score against the baseline
+        working-directory: tools/data-ai-studio/eval/suite
+        run: python3 score.py results/latest.json --baseline baseline.json --ci
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: planner-suite
+          path: |
+            tools/data-ai-studio/eval/suite/results/

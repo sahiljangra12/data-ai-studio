@@ -1,4 +1,14 @@
-# Data AI Studio evaluation grid
+# Data AI Studio evaluation
+
+Three checks, each with a different job:
+
+- **This folder (`grid.py`)** — every kind of file × every kind of question × the cloud AI off, busy or slow × desktop and phone.
+- **`bank/`** — 529 questions on 62 real public files, scored against a floor. The fast subset runs on every push; the whole bank runs every Monday.
+- **`suite/`** — 64 table questions in four categories (data cleaning, analysis, visualization, statistics), scored against a saved baseline. Run this before shipping a model or planner change. See `suite/README.md`.
+
+The Sahil Lab training exam and `docs/model/scorecard.json` stay the model's own graduation record.
+
+## Evaluation grid
 
 Every kind of file × every kind of question × the cloud AI off, busy or slow × desktop and phone, each case with a pass/fail
 rule (a real answer, never only passages, never "run this code yourself", no broken values, the right number when there is

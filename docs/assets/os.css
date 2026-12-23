@@ -227,4 +227,4 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 }
 
 .studio #fc-thread .dataset-start .ov{padding-top:10px}.studio .aitext:has(+.ov){margin-bottom:0}
-@media screen and (min-width:741px){.studio:not(.has-file) .stage{padding-top:clamp(12px,5dvh,72px)}}
+@media screen and (min-width:741px){.studio:not(.has-file) .stage{padding-top:clamp(24px,12dvh,130px)}}

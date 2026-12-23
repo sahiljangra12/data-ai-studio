@@ -18,16 +18,10 @@
   ];
   let cur = null; try { cur = localStorage.getItem(KEY); } catch (e) { /* not kept */ }
   const chosen = () => MODES.find(m => m.id === cur) || null, shown = () => chosen() || MODES[2];
-  const cards = $("#mode-cards"), chips = $$(".modechip");
-  MODES.forEach(m => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "modecard"; b.setAttribute("role", "radio"); b.dataset.mode = m.id;
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${m.icon}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><b></b><small></small>`;
-    $("b", b).textContent = m.name; $("small", b).textContent = m.line; b.onclick = () => set(m.id); cards.append(b);
-  });
+  const chips = $$(".modechip");
   function paint() {
     const m = shown();
     document.documentElement.dataset.mode = m.id; document.documentElement.toggleAttribute("data-mode-set", !!chosen());
-    $$(".modecard", cards).forEach(b => b.setAttribute("aria-checked", String(!!chosen() && b.dataset.mode === m.id)));
     chips.forEach(c => { $("span", c).textContent = m.name; c.title = "Working as " + m.name + ". Click to choose."; c.setAttribute("aria-label", "Mode: " + m.name + ". Choose another"); });
   }
   function set(id) { cur = id; try { localStorage.setItem(KEY, id); } catch (e) { /* not kept */ } paint(); }

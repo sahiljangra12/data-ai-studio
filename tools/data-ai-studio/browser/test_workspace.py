@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     # Home keeps examples available without filling the opening screen.
     # Home: one line saying any format is taken, three questions to try, and no sample-data link.
     assert page.locator("#try-sample").count() == 0 and "all analysed here" in page.inner_text("#quick-line")
-    assert page.locator("#mode-cards .modecard:visible").count() == 4
+    assert page.locator("#modes").count() == 0 and page.is_visible("#mode-chip")      # the way of working is chosen from the button at the top
     if page.locator(".studio-signature.orb-on").count():                     # the orb: its picture changes from one moment to the next
         d0 = page.locator("#orb").screenshot(); page.wait_for_timeout(700)
         assert page.locator("#orb").screenshot() != d0, "the waves through the orb should move"

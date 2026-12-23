@@ -114,15 +114,15 @@ def make_data(out: Path, limit, seed, source=""):
 # ---------- the exam ----------
 def plain(s):
     s = unicodedata.normalize("NFKC", s).lower().replace("’", "'").replace("−", "-")
+    s = re.sub(r"\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r" \1/\2 ", s)          # a fraction written in LaTeX
     s = re.sub(r"[*_`$\\{}]", "", s)
     return re.sub(r"(?<=\d),(?=\d{3}\b)", "", s)
 
 
 def has(text, want):
     """The words of `want` in the text, as whole words (a trailing * allows any ending)."""
-    w = plain(want)
-    end = r"\w*" if w.endswith("*") else ""
-    w = w.rstrip("*")
+    w = plain(want)                                      # this drops the star, so the ending is read from the key itself
+    end = r"\w*" if want.endswith("*") else ""
     return re.search((r"(?<![\w.])" if w[0].isalnum() else "") + re.escape(w) + end + (r"(?![\w]|\.\d)" if w[-1:].isalnum() else ""), text) is not None
 
 

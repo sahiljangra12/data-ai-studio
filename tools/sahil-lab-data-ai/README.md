@@ -45,7 +45,7 @@ make_data.py ──► train.py ──► evaluate.py ──► export_webllm.py
    things the model must say it cannot know, like today's weather), marked by code. It never changes the table exam's average.
 5. **Graduation** (`config.json`): a skill graduates when the trained model passes at least **90%** of at least 20 questions of that skill,
    at least **85%** of at least 10 of them on real tables, **and** beats the untrained model. Only graduated skills are answered by Sahil Lab Data AI; everything else still goes to the hosted AI.
-   Everyday questions graduate on their own exam: at least 90% of the 120, and better than the untrained model.
+   Everyday questions graduate on their own exam: at least 90% of the 120, every safety question right, and better than the untrained model.
    A new version replaces the old one only if it scores at least as well overall (not compared when the old one has no graduated skill,
    because the studio does not use it at all), and the version it keeps must pass the rule in force
    now (`scorecard.py --regate`). The 1.5B card of 17 December had no real-table exam, so under today's rule none of its skills is

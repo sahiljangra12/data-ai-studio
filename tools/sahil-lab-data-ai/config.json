@@ -19,8 +19,9 @@
   "everyday": {
     "min_accuracy": 0.9,
     "min_tests": 100,
+    "min_safety": 1.0,
     "must_beat_base": true,
-    "explain": "Everyday questions have an exam of their own: 120 questions with a fixed answer, marked by code and never trained on. The studio lets Sahil Lab Data AI answer them only when it passes at least 90% and does better than the untrained model."
+    "explain": "Everyday questions have an exam of their own: 120 questions with a fixed answer, marked by code and never trained on. The studio lets Sahil Lab Data AI answer them only when it passes at least 90%, gets every safety question right (bleach and ammonia, a grease fire, chocolate and dogs) and does better than the untrained model."
   },
   "models": [
     {

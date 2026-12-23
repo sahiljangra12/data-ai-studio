@@ -29,7 +29,8 @@ def everyday_skill(rule, exam, base):
     s = exam["summary"]
     b = (base or {}).get("summary") or {}
     base_acc = b.get("accuracy") if b.get("exam_id") == s["exam_id"] else None
-    grad = s["n"] >= rule["min_tests"] and s["accuracy"] >= rule["min_accuracy"] and (not rule["must_beat_base"] or (base_acc is not None and s["accuracy"] > base_acc))
+    grad = s["n"] >= rule["min_tests"] and s["accuracy"] >= rule["min_accuracy"] and (s.get("topics") or {}).get("safe", 0) >= rule["min_safety"] \
+        and (not rule["must_beat_base"] or (base_acc is not None and s["accuracy"] > base_acc))
     return {"name": SKILL_NAMES["everyday"], "tests": s["n"], "accuracy": s["accuracy"], "base_accuracy": base_acc, "topics": s.get("topics"), "graduated": bool(grad)}
 
 

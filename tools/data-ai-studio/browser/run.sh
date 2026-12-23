@@ -45,4 +45,5 @@ python3 tools/data-ai-studio/browser/test_os.py; z8=$?         # the Intelligenc
 node tools/data-ai-studio/check_checker.mjs >/dev/null; z9=$?  # the answer checker: 20 planted mistakes, 20 correct answers
 python3 tools/data-ai-studio/browser/test_checker.py; z10=$?     # the answer checker in the studio
 python3 tools/data-ai-studio/browser/test_motion.py; z11=$?    # how things move: speed, origin, interruption, one blue button, touch targets
-exit $(( z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+python3 tools/data-ai-studio/browser/test_doc_suggest.py; z12=$?    # what a document is and what to ask of it, from the document itself
+exit $(( z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

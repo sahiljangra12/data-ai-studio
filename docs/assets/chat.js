@@ -1325,36 +1325,18 @@ const FileChat = (() => {
   }
   /* ---- reading a document without an AI: what kind it is, its key sentences, its dates and amounts ---- */
   const DSTOP = new Set("the a an and or but of to in on at for with by from as is are was were be been being this that these those it its your you we our us i my me he she they them their his her will would shall should can could may might must have has had do does did not no yes if then than so such any all each per into over under about after before between during also please dear sincerely regards".split(" "));
-  const KINDS = {
-    letter: { name: "a letter", ask: ["Summarise this letter", "Who is it from and to?", "List the key dates and amounts", "What do I need to do?"] },
-    paper: { name: "a research paper", ask: ["Summarise this document", "What are the main findings?", "What does it say about the methods?", "List the key numbers it reports"] },
-    contract: { name: "an agreement", ask: ["Summarise this agreement", "What are the main terms?", "List the key dates and amounts", "What are my obligations?"] },
-    invoice: { name: "an invoice or receipt", ask: ["Summarise this document", "What is the total?", "List the key dates and amounts", "Who is it from and to?"] },
-    transcript: { name: "an academic transcript or credential evaluation", ask: ["Plot my credits", "What is my GPA?", "Total credits by year", "How many courses got an A?"] },
-    policy: { name: "an insurance policy or benefits summary", ask: ["What is covered?", "What is not covered?", "What is the deductible?", "How do I make a claim?"] },
-    resume: { name: "a résumé", ask: ["Summarise this résumé", "What experience does it list?", "What skills does it mention?", "List the key dates"] },
-    other: { name: "a document", ask: ["Summarise this document", "What are the main points?", "List the key dates and amounts", "Who or what is it about?"] },
-  };
-  function docKind(d) {
-    if (d._kind) return d._kind;
-    const t = d.pages.join("\n"), l = t.toLowerCase(), n = re => (l.match(re) || []).length;
-    const score = {
-      letter: (/\bdear\b/.test(l) ? 3 : 0) + (/\b(sincerely|regards|yours (truly|faithfully)|best wishes)\b/.test(l) ? 3 : 0) + (/\b(pleased to|writing to|on behalf of|to whom it may concern)\b/.test(l) ? 2 : 0) + (d.words < 900 ? 1 : 0),
-      paper: (/\babstract\b/.test(l) ? 3 : 0) + (/\b(references|bibliography)\b/.test(l) ? 2 : 0) + n(/\b(methods?|methodology|results|discussion|conclusion|et al\.)\b/g) * 0.5 + (d.words > 2500 ? 1 : 0),
-      contract: n(/\b(agreement|hereby|herein|party|parties|shall|terminat\w+|governing law|liabilit\w+)\b/g) * 0.4,
-      invoice: (/\b(invoice|receipt)\b/.test(l) ? 3 : 0) + n(/\b(subtotal|amount due|balance due|total due|qty|quantity|unit price|tax)\b/g) * 0.8,
-      transcript: (/\b(transcript|course-by-course|credential evaluation|marksheet|mark sheet|grade card)\b/.test(l) ? 3 : 0) + n(/\b(credits?|grade point|gpa|semester|course title|cgpa)\b/g) * 0.6,
-      policy: (/\b(insurance|policy|summary of benefits)\b/.test(l) ? 2 : 0) + n(/\b(coverage|covered|deductible|premium|insured|exclusions?|claims?|copay|co-pay|out-of-pocket|beneficiar\w+)\b/g) * 0.7,
-      resume: (/\b(curriculum vitae|résumé|resume)\b/.test(l) ? 2 : 0) + n(/\b(education|experience|skills|projects|certifications|languages)\b/g) * 0.6 + (/\blinkedin\b/.test(l) ? 1 : 0),
-    };
-    const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
-    return (d._kind = best[1] >= 3 ? best[0] : "other");
-  }
+  /* what kind of document it is, and questions made from its own words: docsuggest.js */
+  const KINDNAME = { letter: "a letter", paper: "a research paper", contract: "an agreement", invoice: "an invoice or receipt", transcript: "an academic transcript or credential evaluation", policy: "an insurance policy or benefits summary", resume: "a résumé", other: "a document" };
+  const docKind = d => d._kind || (d._kind = DocSuggest.kind(d));
+  /* a PDF breaks a sentence at the edge of the page column: a long line that does not end one goes on in the next */
+  const rejoin = page => { const L = page.split(/\n/), out = []; let wide = 0; L.forEach(raw => { const x = raw.trim(), prev = out.length ? out[out.length - 1] : "";
+    if (prev && x && wide >= 55 && !/[.!?:;]["”)\]]?$/.test(prev) && !/^(?:[•\-–*▪◦]|\(?\d{1,2}[.)]\s|\d+(?:\.\d+)+\s|(?:figure|fig\.|table|definition|proposition|theorem|lemma|corollary|proof|keywords?)\b)/i.test(x)) out[out.length - 1] = /\p{L}-$/u.test(prev) && /^\p{Ll}/u.test(x) ? prev.slice(0, -1) + x : prev + " " + x; else out.push(x);
+    wide = x.length; }); return out.join("\n"); };
   function sentences(d) {
     if (d._sent) return d._sent;
     const out = [];
     d.pages.forEach((page, pi) => {
-      const safe = page.replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|No|Inc|Ltd|Co|vs|etc|e\.g|i\.e|Fig|Eq|approx|Dept|Univ)\./g, "$1\u2024").replace(/(\d)\.(\d)/g, "$1\u2024$2");
+      const safe = rejoin(page).replace(/(\d) \. ?(?=\d)/g, "$1.").replace(/(\S) +([,;:.])(?=\s|$)/g, "$1$2").replace(/\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|No|Inc|Ltd|Co|vs|etc|e\.g|i\.e|Fig|Eq|approx|Dept|Univ)\./g, "$1\u2024").replace(/(\d)\.(\d)/g, "$1\u2024$2");
       safe.split(/\n+/).forEach(line => line.split(/(?<=[.!?])\s+(?=["“(\[]?[A-Z0-9])/).forEach(x => { const t = x.replace(/\u2024/g, ".").replace(/\s+/g, " ").trim(); if (t.length >= 25 && /[a-z]/i.test(t)) out.push({ text: t, page: pi + 1, at: out.length }); }));
     });
     return (d._sent = out);
@@ -1369,6 +1351,17 @@ const FileChat = (() => {
     const pick = []; let used = 0;
     for (const x of scored) { if (pick.length >= n || x.sc <= 0) break; if (used + x.text.length > budget && pick.length >= 2) continue; if (pick.some(p => overlap(p.text, x.text) > 0.6)) continue; pick.push(x); used += x.text.length; }
     return pick.sort((a, b) => a.at - b.at);
+  }
+  /* what a study says it found: its own sentences that state a result, the abstract and the conclusion first, never the reference list */
+  const FOUND = /\b(?:(?:we|i|this (?:paper|study|thesis|report)|the (?:results?|findings?|analysis|evidence|estimates?|study))\b[^.]{0,60}?\b(?:find|finds|found|show|shows|showed|prove|proves|conclude|concludes|demonstrate|demonstrates|suggest|suggests|indicate|indicates|reveal|reveals|confirm|confirms|imply|implies)\b|(?:was|were|is|are) (?:significantly|associated with|higher|lower|larger|smaller)|(?:increased|decreased|rose|fell|raised|reduced|lowered|ranged|accounted for|explained)\b)/i;
+  const FINDINGS = /\b(?:findings?|main results?|key results?|results? (?:of|in) (?:this|the) (?:paper|study|report|thesis)|what (?:did|does) (?:it|this|the (?:paper|study|report|thesis)) (?:find|conclude|show)|conclusions?)\b/i;
+  function findings(d, n = 5) {
+    const all = sentences(d), stop = (() => { let at = all.length; d.pages.forEach((p, i) => { if (i >= d.pages.length * .5 && /(^|\n)\s*(?:\d+\s+)?(references|bibliography|works cited)\s*(\n|$)/i.test(p)) { const k = all.findIndex(x => x.page > i + 1); if (k > 0) at = Math.min(at, k); } }); return at; })();
+    const near = (rx, span) => { const k = d.pages.findIndex((p, i) => rx.test(p) && (span < 0 ? i >= d.pages.length * .4 : i < 3)); return k + 1; }, abs = near(/(^|\n)\s*abstract\b/i, 1), end = near(/(^|\n)\s*(?:\d+(?:\.\d+)*\s+)?conclusions?\b/i, -1);
+    const list = all.slice(0, stop).filter(x => x.text.length >= 50 && x.text.length <= 420 && /[.!?]["”)]?$/.test(x.text) && /^["“(]?[\p{Lu}\d]/u.test(x.text) && FOUND.test(x.text) && !/\b(?:figure|table) \d+ (?:shows?|reports?|plots?)\b|\bet al\.|[,(] ?(?:19|20)\d\d[a-z]?[;)]|^(?:chapter|section|table|figure) /i.test(x.text));
+    const sc = x => (x.page === abs ? 3 : 0) + (end && x.page >= end && x.page <= end + 1 ? 2 : 0) + (/\b(we|i|this (paper|study|thesis)|results?|findings?)\b/i.test(x.text) ? 1 : 0) + (/\d/.test(x.text) ? .6 : 0) - (x.text.length > 320 ? .5 : 0), out = [];
+    for (const x of list.map(x => ({ ...x, sc: sc(x) })).sort((a, b) => b.sc - a.sc || a.at - b.at)) { if (out.length >= n) break; if (!out.some(y => overlap(y.text, x.text) > .6)) out.push(x); }
+    return out.sort((a, b) => a.at - b.at);
   }
   const overlap = (a, b) => { const A = new Set(toks(a)), B = toks(b); return B.length ? B.filter(w => A.has(w)).length / B.length : 0; };
   /* who a letter is to and from, and its date, read from its usual places */
@@ -1403,7 +1396,7 @@ const FileChat = (() => {
     S.docTopic = { d: d.name, t: want }; return { text: `**${hits[0].m[0].trim().replace(/[.,]$/, "").replace(/^the /i, x => x[0].toUpperCase() + x.slice(1))}**\n\n“${clip(hits[0].s.text, 240)}”${where(hits[0].s)}` };
   }
   function builtinDoc(q) {
-    const d = S.doc, l = q.toLowerCase().trim().replace(/[?!.]+$/, ""), kind = docKind(d), K = KINDS[kind], code = /^(Code file|Jupyter)/.test(d.format);
+    const d = S.doc, l = q.toLowerCase().trim().replace(/[?!.]+$/, ""), kind = docKind(d), K = { name: KINDNAME[kind], ask: DocSuggest.ask(d) }, code = /^(Code file|Jupyter)/.test(d.format);
     const where = x => (d.pages.length > 1 ? ` (${d.label} ${x.page})` : "");
     // small talk: answer like a person would, and point at what can be done with the file
     if (/^(hi+|hello+|hey+|hey there|yo|hola|namaste|good (morning|afternoon|evening|day))( there| studio| ai| buddy)?$/.test(l)) return { casual: true, text: `Hi! 👋 I have **${d.name}** open and ready. Want a quick summary, or is there something specific you are looking for in it?`, next: K.ask.slice(0, 3) };
@@ -1426,6 +1419,11 @@ const FileChat = (() => {
     }
     const tail = "\n\n_These are the document's own sentences, picked out on this device. For an answer written in plain words, turn on the on-device AI model under **Privacy & help**._";
     if (!code && /\b(summar\w*|overview)\b|\b(what('s| is| does) (this|it|the (document|letter|file|paper)) (about|say)$|tl;?dr|main points|key points|gist|in short|brief(ly)?|explain (this|it|the (document|letter|file))$)/.test(l)) {
+      if (kind === "resume") {       // a résumé is lists, not sentences: the first lines of its own sections
+        const sec = StudioContext.indexDoc(d).sections, part = (tag, name, n) => { const L = sec.filter(x => x.tag === tag).flatMap(x => x.lines).filter(x => x.line.length > 8 && !/^(page )?\d+( of \d+)?$/i.test(x.line)).slice(0, n); return L.length ? `**${name}**\n${L.map(x => `- ${clip(x.line.replace(/^[•\-–*]\s*/, ""), 200)}${where(x)}`).join("\n")}` : ""; };
+        const parts = [part("education", "Education", 4), part("experience", "Experience", 5), part("skills", "Skills", 3), part("projects", "Projects", 3)].filter(Boolean);
+        if (parts.length >= 2) return { text: `**${d.name}** at a glance, from its own sections:\n\n${parts.join("\n\n")}${tail}`, passages: [], next: K.ask.slice(1, 4) };
+      }
       const g = gist(d), P = kind === "letter" ? parties(d) : {};
       if (!g.length) return { text: `**${d.name}** is ${K.name} of ${d.words.toLocaleString("en-US")} words, but I could not pick out full sentences from it. Ask about a topic and I will show the matching passage.`, passages: [] };
       const facts = [P.from && `**From:** ${P.from}${P.role ? `, ${P.role}` : ""}`, P.org && !P.role && `**For:** ${P.org}`, P.to && `**To:** ${P.to}`, P.date && `**Date:** ${P.date}`].filter(Boolean);
@@ -1444,6 +1442,7 @@ const FileChat = (() => {
       const acts = sentences(d).filter(x => /\b(please|must|should|shall|need to|required|expected to|have to|kindly|by (signing|returning)|sign|return|submit|complete|contact|reply|respond|confirm|accept|no later than|deadline|due)\b/i.test(x.text)).slice(0, 6);
       if (acts.length) return { text: `What **${d.name}** asks or expects, in its own words:\n\n${acts.map(x => `- ${clip(x.text, 240)}${where(x)}`).join("\n")}${tail}`, passages: [], next: K.ask.slice(0, 3) };
     }
+    if (!code && kind !== "resume" && FINDINGS.test(l)) { const f = findings(d); if (f.length >= 2) return { text: `What **${d.name}** says it found, in its own sentences:\n\n${f.map(x => `- ${clip(x.text, 340)}${where(x)}`).join("\n")}${tail}`, passages: [], next: K.ask.filter(a => !/findings/i.test(a)).slice(0, 3) }; }
     const hits = search(d, q, 3);
     if (!hits.length) return { searched: true, casual: true, text: `I could not find that in **${d.name}**. Try a word the document itself uses, or one of these:`, passages: [], next: K.ask };
     return { searched: true, text: `Here is what **${d.name}** says about that:`, passages: hits, terms: words(q) };
@@ -1725,9 +1724,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   function suggestions(smart) {
     if (S.kind === "none") return [];
     if (!DATA_AI_URL && S.kind === "image" && !cloudAuto()) return [];
-    if (S.kind === "image") return ["Describe this image", "Read all the text in it", "Turn the table in it into data", "What does this chart show?"];
+    if (S.kind === "image") return ["Describe this image", "Read all the text in it"];       // what is in a picture is not known until it is read
     if (S.kind === "document" && S.doc.picture) return [];
-    if (S.kind === "document") return /^(Code file|Jupyter)/.test(S.doc.format) ? ["Explain what this code does", "Are there bugs or risks in it?", "How could it be simpler or faster?", "Write a short README for it"] : KINDS[docKind(S.doc)].ask;
+    if (S.kind === "document") return DocSuggest.ask(S.doc);
     const N = T.cols.filter(c => c.kind === "num" && c.p.n && !c.p.idLike && !c.p.yearLike).sort((a, b) => rank(b.name) - rank(a.name)), G = T.cols.filter(c => c.kind === "cat" && c.p.unique >= 2 && c.p.unique <= 40), D = T.cols.find(c => c.kind === "date" || (c.kind === "num" && c.p.yearLike)), miss = T.cols.some(c => c.missing), out = [smart ? "Run a full analysis" : "Summarise this data"];
     if (typeof Learn !== "undefined") out.push(...Learn.suggest(T));       // questions this person liked or keeps asking on tables like this
     if (smart && N[0] && D && D.kind === "date") out.push(`Show ${N[0].name} month by month, with the trend`);
@@ -2335,7 +2334,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
 
   /* "Plot my credits" on a transcript: the table in the document's text becomes data on the device, the chart is drawn,
      and the table stays open for any follow-up. */
-  const DOC_DATA = /\b(total|plot|chart|graph|visuali[sz]e|bar|pie|tabulate|as a table|into a table|make a table|table of|spreadsheet|excel|csv|sum|add up|average|mean|credits?|by year|by term|by semester|by quarter|by grade|by team|by item|compare|how many|count|which|most|least|highest|lowest|largest|biggest|smallest|cheapest|expensive|rank|top|per)\b/i;
+  const DOC_DATA = /(?<!\p{L})(total|plot|chart|graph|visuali[sz]e|bar|pie|tabulate|as a table|into a table|make a table|table of|spreadsheet|excel|csv|sum|add up|average|mean|credits?|by year|by term|by semester|by quarter|by grade|by team|by item|compare|how many|count|which|most|least|highest|lowest|largest|biggest|smallest|cheapest|expensive|rank|top|per)(?!\p{L})/iu;      // letters with accents count as letters: there is no "sum" in "résumé"
   const MONEY_COL = /amount|price|budget|sales|revenue|expenses?|income|cost|value/i;
   /* A question about the numbers in a document's table, answered from the table: the right column, the right figure. */
   function docIntent(tb, question, viz, src) {
@@ -2573,7 +2572,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
       if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research) {
         const point = docPoint(S.doc, question); if (point) { res = point; how = "builtin"; }
-        const sourceAnswer=res ? null : StudioContext.documentAnswer(S.doc,question,S.log,docKind(S.doc));
+        const sourceAnswer=res || (FINDINGS.test(question) && docKind(S.doc) !== "resume" && findings(S.doc).length >= 2) ? null : StudioContext.documentAnswer(S.doc,question,S.log,docKind(S.doc));
         const fact = sourceAnswer || res ? null : docFacts(question, S.doc, false);
         let plain = null; try { plain = builtinDoc(question); } catch (e) { plain = null; }
         if (res) { /* answered from one sentence */ }
@@ -2874,7 +2873,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const name = fileName(), w = bubble("ai"); w.b.classList.add("roomy");
     if (kind === "image") { const im = el("img", "thumb"); im.src = S.img.url; im.alt = `The image ${name}`; w.b.append(im); }
     if (kind === "document" && S.doc.picture) { const im = el("img", "thumb"); im.src = S.doc.picture.url; im.alt = `The picture ${name}`; w.b.append(im); }
-    const hello = !DATA_AI_URL && kind === "image" && !cloudAuto() ? "I found no text in this picture to read. Attach a clearer photo, a scan with text, or a spreadsheet." : kind === "document" && S.doc.picture ? `I read the text in **${name}** on this device${S.doc.picture.languages && S.doc.picture.languages.length > 1 ? ` (in ${S.doc.picture.languages.join(" and ")})` : ""}: ${S.doc.words.toLocaleString("en-US")} words, about ${S.doc.picture.confidence}% sure of them. Ask about it, see all of it, or save it.${S.doc.picture.table ? " It looks like a table, too: I can turn it into data you can analyse." : ""}` : kind === "document" ? `I have read **${name}** (${plural(S.doc.pages.length, S.doc.label)}, ${S.doc.words.toLocaleString("en-US")} words). ${/^(Code file|Jupyter)/.test(S.doc.format) ? "Ask me what it does, where it could go wrong, or how to improve it." + (/\.(py|ipynb|r|do)$/i.test(name) ? " To run it, open your dataset next: this script then loads into its editor beside the chat, ready to run, and you can also ask for changes in plain English." : "") : `It looks like ${KINDS[docKind(S.doc)].name}. Ask me anything about it: the gist, ${docKind(S.doc) === "letter" ? "who it is from, its dates and amounts" : docKind(S.doc) === "paper" ? "its findings, its methods" : "its dates and amounts"}, or what it says on any topic.`}`
+    const hello = !DATA_AI_URL && kind === "image" && !cloudAuto() ? "I found no text in this picture to read. Attach a clearer photo, a scan with text, or a spreadsheet." : kind === "document" && S.doc.picture ? `I read the text in **${name}** on this device${S.doc.picture.languages && S.doc.picture.languages.length > 1 ? ` (in ${S.doc.picture.languages.join(" and ")})` : ""}: ${S.doc.words.toLocaleString("en-US")} words, about ${S.doc.picture.confidence}% sure of them. Ask about it, see all of it, or save it.${S.doc.picture.table ? " It looks like a table, too: I can turn it into data you can analyse." : ""}` : kind === "document" ? `I have read **${name}** (${plural(S.doc.pages.length, S.doc.label)}, ${S.doc.words.toLocaleString("en-US")} words). ${/^(Code file|Jupyter)/.test(S.doc.format) ? "Ask me what it does, where it could go wrong, or how to improve it." + (/\.(py|ipynb|r|do)$/i.test(name) ? " To run it, open your dataset next: this script then loads into its editor beside the chat, ready to run, and you can also ask for changes in plain English." : "") : `It looks like ${KINDNAME[docKind(S.doc)]}. Ask me anything about it: the gist, ${docKind(S.doc) === "letter" ? "who it is from, its dates and amounts" : docKind(S.doc) === "paper" ? "its findings, its methods" : "its dates and amounts"}, or what it says on any topic.`}`
       : kind === "image" ? `I can see **${name}**. Ask me to describe it, read its text and numbers, explain a chart in it, or turn a table in it into data you can analyse and save.`
       : "**Dataset ready**";
     const body = el("div", "aitext"); body.append(mdLite(hello)); w.b.append(body);
@@ -2896,7 +2895,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   /* "About this file": as soon as a table or document opens, the AI reads it and says what it is, who it is from or about,
      and what it covers (an insurance policy: which insurer, what is covered, the limits and exclusions; a sales table: whose
      sales, what each row is, the years and places). Runs once per file, in the background; the visitor can ask at once. */
-  const ABOUT_DOC = "Before any questions, explain this document so I understand it. Say what kind of document it is; who issued it and who it is for or about (company, organisation, people named); its date or period; and what it covers: the main sections and the key terms, amounts, limits, dates and exclusions where there are any. End with one line on what I could ask about it. Use only what the document says, and name the page or section for key facts. Under 200 words, with short bold labels. Do not add follow-up suggestions.";
+  const ABOUT_DOC = "Before any questions, explain this document so I understand it. Say what kind of document it is; who issued it and who it is for or about (company, organisation, people named); its date or period; and what it covers: the main sections and the key terms, amounts, limits, dates and exclusions where there are any. Use only what the document says, and name the page or section for key facts. Under 200 words, with short bold labels. Then, on a last line of its own, write >> and three short questions that this document answers, each about something named in it and in its own words, separated by |.";
   const ABOUT_TABLE = "Before any questions, explain this dataset so I understand it. From the column names, labels and profiles, say what it most likely records and for whom (the company, organisation or survey, if the labels show it), what one row is, the time span and places covered, the key measures and their units, and any data quality issues worth knowing (missing values, odd codes). Then say in one line what it could answer. Say plainly when something is a guess. Under 170 words, with short bold labels. Do not compute anything new.";
   async function aboutFile(kind, after) {
     if (DATA_AI_URL || !(cloudAuto() || cloudOK()) || !navigator.onLine || Date.now() < cloudUntil) return;   // the published studio; the full-agent setup has its own first look
@@ -2906,14 +2905,14 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     box.append(head, text); after.after(box);
     const used = { reads: [], usd: 0, box: el("div"), say: () => {} };
     const keep = { memory: S.memory, stop: AI.stop, deep: S.deep };
-    let answer = "";
+    let answer = "", offered = [];
     try {
       if (kind === "table") {
         answer = await tableTurn(ABOUT_TABLE, used, () => {}, null, true);
         if (/could not match every figure|filter contains a value/i.test(answer || "")) answer = "";
       } else {
         const r = await hostedTurn(ABOUT_DOC, used, () => {}, () => {});
-        answer = r && r.text || "";
+        answer = r && r.text || ""; offered = r && r.next || [];
         if (/could not verify a quotation/i.test(answer)) answer = "";            // an overview the check could not back is left out
       }
     } catch (e) { answer = ""; }
@@ -2927,6 +2926,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     text.replaceChildren(mdLite(answer.replace(NEXT, "").trim()));
     if (kind === "document" && S.doc && !S.doc.picture && !/^(Code file|Jupyter)/.test(S.doc.format))   // the overview says what the document is: drop the on-device guess ("looks like an invoice")
       after.replaceChildren(mdLite(`I have read **${fileName()}** (${plural(S.doc.pages.length, S.doc.label)}, ${S.doc.words.toLocaleString("en-US")} words). Ask me anything about it.`));
+    /* the AI's questions replace the ones made on the device only where the document really holds their words */
+    if (kind === "document" && S.doc && !S.doc.picture) { const good = DocSuggest.checked(S.doc, offered), row = [...(after.parentElement?.children || [])].find(x => x.classList.contains("quick")); if (good.length >= 2 && row) { const own = DocSuggest.ask(S.doc), all = [own[0], ...good]; S.doc._asks = [...all, ...own.filter(x => !all.includes(x))]; const at = row.nextSibling, host = row.parentElement; row.remove(); chips(host, all.slice(0, 4)); if (at) host.insertBefore(host.lastElementChild, at); } }
     S.about = { chat: chat.id, text: answer.slice(0, 1500) };
     if (S.turns === 0) S.memory = [{ role: "user", content: "What is this file?" }, { role: "assistant", content: answer.slice(0, 1500) }];   // so the first question already knows what the file is
   }

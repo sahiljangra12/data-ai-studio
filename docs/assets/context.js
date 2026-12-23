@@ -378,9 +378,9 @@ const StudioContext = (() => {
   }
   const headings={
     education:/^(education|academic background|qualifications|academic qualifications|educational background)$/,
-    experience:/^((professional|work|research|employment|relevant) )?(experience|history|employment)$/,
-    skills:/^((technical|core|professional) )?(skills|competencies|technologies)$/,
-    projects:/^(research |selected |academic )?projects?$/,
+    experience:/^((professional|work|research|employment|relevant|teaching|field) )*(experience|history|employment)$/,
+    skills:/^((technical|core|professional|key|computer) )?(skills|competencies|technologies)( and [a-z]+)?$/,
+    projects:/^((research|selected|academic|personal|data) )*projects?$/,
     methods:/^(methods?|methodology|materials and methods|research methods|approach)$/,
     results:/^(results?|findings|key findings|results and discussion)$/,
     summary:/^(abstract|summary|profile|professional summary|objective)$/,

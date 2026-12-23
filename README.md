@@ -31,6 +31,8 @@ Checked by `tools/data-ai-studio/browser/test_os.py`.
 
 Motion (`assets/motion.css`, `assets/motion.js`): movements last 300 ms or less, grow from where the finger was, can be turned round half-way, and are off for people who ask for less motion. One blue button at a time; 44 px targets on touch. Checked by `test_motion.py`.
 
+Suggestions for a document (`assets/docsuggest.js`) are made from the document: what it is comes from how it is built, and each question names a term, section or topic found in it. Checked by `test_doc_suggest.py`.
+
 ## Working with a table
 
 - Paste spreadsheet cells into an empty question box on the home screen. Check the table and press Ctrl+Enter or Cmd+Enter to open it. **Try sample data** opens the included shop sales CSV. **Resume** reopens your latest saved conversation when chat saving is on.

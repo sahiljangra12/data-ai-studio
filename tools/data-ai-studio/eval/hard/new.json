@@ -1,0 +1,147 @@
+{
+ "right": 0,
+ "of": 10,
+ "answers": [
+  {
+   "q": "Which region's revenue grew the most in percent from 2024 to 2025, and by how much?",
+   "want": [
+    [
+     "South"
+    ],
+    [
+     4.48
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "The total of revenue went from 1,785,621 (2024) to 1,821,418 (2025): a change of +35,797 (+2.0%). Totals over 594 rows and 606 rows. This compares two points; it does not say what happened in between.\n\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What share of all revenue in 2025 came from online orders in the North region?",
+   "want": [
+    [],
+    [
+     23.05
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "11.6% of revenue (in 2025, channel is Online, region is North): 419,768 of 3,607,039.\n\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Within the South region, what percent of revenue comes from its best-selling product?",
+   "want": [
+    [
+     "Laptop"
+    ],
+    [
+     38.26
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "I could not verify \u201cwithin what percent comes from its best product\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Which product has the highest return rate, as a percent of its orders?",
+   "want": [
+    [
+     "Laptop"
+    ],
+    [
+     13.45
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "Read as: \u201cWhich product has the highest returned rate, as a percent of its orders?\u201d\n\n11.33% of rows have returned = yes (136 of 1,200 with a value).\n\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Among orders of at least 8 units that were not returned, what is the average revenue per unit?",
+   "want": [
+    [],
+    [
+     510.02,
+     510.3
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "1,200 orders have revenue of at least 8 (100% of 1,200), together 3,607,039 in revenue.\n\nThe first 8:\n\norder_date: 2025-11-20 \u00b7 region: West \u00b7 product: Monitor \u00b7 channel: Online \u00b7 units: 10\norder_date: 2025-04-01 \u00b7 region: East \u00b7 product: Tablet \u00b7 channel: Online \u00b7 units: 5\norder_date: 2025-05-14 \u00b7 region: North \u00b7 product: Phone \u00b7 channel: Online \u00b7 units: 4\norder_date: 2025-10-16 \u00b7 region: North \u00b7 product: Tablet \u00b7 channel: Store \u00b7 units: 4\norder_date: 2025-02-26 \u00b7 region: North \u00b7 product: Laptop \u00b7 channel: Online \u00b7 units: 6\norder_date: 2025-07-20 \u00b7 region: North \u00b7 product: Tablet \u00b7 channel: Online \u00b7 units: 9\norder_date: 2025-08-31 \u00b7 region: North \u00b7 product: Phone \u00b7 channel: Online \u00b7 units: 10\norder_date: 2024-06-13 \u00b7 region: South \u00b7 product: Phone \u00b7 channel: Store \u00b7 units: 10\nSave these orders as Excel\nCopy\nRegenerate"
+  },
+  {
+   "q": "Which month of 2025 had the biggest percentage rise in revenue over the month before it, and how big was it?",
+   "want": [
+    [
+     "June"
+    ],
+    [
+     68.84
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "The highest revenue is 12,077, in 2025-03-10. Next: 2024-10-11 11,669, 2024-04-09 11,550.\n\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What percent of total revenue comes from the top 10 percent of orders by revenue?",
+   "want": [
+    [],
+    [
+     27.73
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "The 10 highest rows by revenue:\n\nNorth: 12,077\nNorth: 11,669\nEast: 11,550\nNorth: 11,537\nEast: 11,393\nNorth: 11,282\nNorth: 11,123\nSouth: 11,051\nSouth: 10,875\nWest: 10,854\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "By how many percentage points does the online share of revenue differ between West and East?",
+   "want": [
+    [],
+    [
+     7.95
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "Total revenue: West vs East\nWest\n532,707\nEast\n643,692\nSave\nPNG\nSVG\nPDF\n\nTotal revenue: West 532,707 (182 rows) \u00b7 East 643,692 (228 rows).\n\nWest is 110,985 lower than East (\u221217.24%).\n\nIs the difference between West and East significant?\nWhy is West lower?\nCopy\nRegenerate"
+  },
+  {
+   "q": "For laptops only, which region has the highest median revenue per order in 2025?",
+   "want": [
+    [
+     "West"
+    ],
+    [
+     6248.02
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "Which column should I group by? Options include order_date, region, product, channel, units, revenue, returned.\n\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "How many region and product combinations earned more revenue in 2025 than in 2024?",
+   "want": [
+    [],
+    [
+     9.0
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "There are 4 different region values across 1,200 rows.\n\nAverage revenue by region\nTop 5 rows by revenue\nHow has revenue changed over order_date?\nCopy\nRegenerate"
+  }
+ ]
+}

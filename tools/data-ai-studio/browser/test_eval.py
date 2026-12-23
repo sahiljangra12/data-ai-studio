@@ -195,7 +195,7 @@ with sync_playwright() as pw:
         tb = m.locator("figure.tcard table").first; rws = tb.locator("tbody tr")
         for i in range(rws.count()):
             cells = rws.nth(i).locator("td").all_inner_texts()
-            if cells[0] == name: return [float(x.replace(",", "")) for x in cells[1:]]
+            if cells[0] == name: return [float(x.replace(",", "").replace("<", "").strip()) for x in cells[1:]]
         return None
     Dc = D.dropna(subset=["income"])
     ref = smf.ols("bmi ~ age + income + C(sex)", Dc).fit()

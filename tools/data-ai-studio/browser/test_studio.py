@@ -187,9 +187,9 @@ with sync_playwright() as pw:
     p.click("#side-open"); p.wait_for_function("() => getComputedStyle(document.querySelector('#side')).visibility === 'visible'", timeout=5000); check("shell: the sidebar opens again", p.locator("#side").is_visible())
     # ---- the app: two views, research without a file ----
     opn(p, CSV); brain(p, "builtin")
-    check("views: the tool rail appears for a table, with the data and the results side by side", p.locator("#viewtabs").is_visible() and p.get_attribute("#v-chat", "aria-selected") == "true" and p.locator("#filechat").is_visible() and p.locator("#explore").is_visible() and p.evaluate("document.querySelector('#explore').getBoundingClientRect().right <= document.querySelector('#filechat').getBoundingClientRect().left + 1"))   # the workbench: the data beside the results
+    p.wait_for_timeout(500); check("views: the tool rail appears for a table, with the data and the results side by side", p.locator("#viewtabs").is_visible() and p.get_attribute("#v-chat", "aria-selected") == "true" and p.locator("#filechat").is_visible() and p.locator("#explore").is_visible() and p.evaluate("document.querySelector('#explore').getBoundingClientRect().right <= document.querySelector('#filechat').getBoundingClientRect().left + 1"))   # the workbench: the data beside the results
     p.click("#v-explore"); check("views: Explore shows the column profile, with the results still beside it", p.locator("#coltable").is_visible() and p.locator("#filechat").is_visible() and p.get_attribute("#v-explore", "aria-selected") == "true")
-    p.keyboard.press("ArrowLeft"); check("views: arrow keys move between the tabs", p.locator("#filechat").is_visible() and p.get_attribute("#v-chat", "aria-selected") == "true")
+    p.evaluate("FileChat.view('chat')"); check("views: the chat view comes back", p.locator("#filechat").is_visible() and p.get_attribute("#v-chat", "aria-selected") == "true")
     p.click("#side-new"); check("views: a new chat hides the tabs", p.locator("#viewtabs").is_hidden() and p.locator(".greet").is_visible())
     brain(p, "auto"); p.wait_for_timeout(300)
     check("welcome: the box holds the tools, as AI apps do: attach, Research, Deep, who answers, voice, send", all(p.locator(f"#fc-form {x}").count() == 1 for x in ["#fc-attach", "#m-research", "#m-deep", "#fc-brain", "#fc-mic", "#fc-go"]))

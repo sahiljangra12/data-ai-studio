@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     check("sankey: clicking a band filters both columns", len(p.evaluate("() => Dash.filters()")) == 2)
     p.click("#db-chips .db-chip"); p.click("#db-chips .db-chip")
     # chart as PDF from an answer
-    p.click("#v-chat")
+    p.evaluate("FileChat.view('chat')")
     n = p.locator("#fc-thread .msg.ai").count(); p.fill("#fc-q", "Total tons by mode"); p.click("#fc-go")
     p.wait_for_function("n => document.querySelectorAll('#fc-thread .msg.ai').length > n && document.querySelector('#fc-go').dataset.state === 'send'", arg=n, timeout=60000); p.wait_for_timeout(1500)
     with p.expect_download(timeout=60000) as dl: p.locator("#fc-thread .saves button:text-is('PDF')").last.click()

@@ -1,5 +1,6 @@
 // Views share the parsed table. Only the current row page is materialised.
 const Desk = (() => {
+  const kindOf = c => (c.p && c.p.idLike ? "ID" : c.kind === "num" && c.p && c.p.yearLike ? "Year" : kinds[c.kind]);
   const kinds = { num:"Number", cat:"Category", date:"Date", text:"Text" };
   const count = n => n.toLocaleString("en-US");
   const panelButtons = $$("#ptabs button[data-t]");
@@ -210,7 +211,7 @@ const Desk = (() => {
           select.onchange();
         }
       };
-      row.insertCell().append(name, el("span", "field-kind", kinds[c.kind]));
+      row.insertCell().append(name, el("span", "field-kind", kindOf(c)));
       const shape = row.insertCell();
       shape.append(mini(c));
       shape.title = stats(c);
@@ -260,7 +261,7 @@ const Desk = (() => {
     const pct = missing ? 100 * missing / cells : 0;
     const metrics = [
       ["Rows", count(table.n)], ["Columns", count(table.cols.length)],
-      ["Missing", pct > 0 && pct < .01 ? "<0.01%" : Number(pct.toFixed(2)) + "%", count(missing) + " empty cells"],
+      ["Missing", share100(pct / 100), count(missing) + " empty cells"],
       ["Duplicates", table.dup == null ? "—" : count(table.dup), table.dup == null ? "Not checked for this table" : "Repeated rows"]
     ];
     $("#tiles").replaceChildren(...metrics.map(([label, value, title]) => {
@@ -404,7 +405,7 @@ const Desk = (() => {
       item.id = "insert-option-" + i;
       item.setAttribute("role","option");
       item.setAttribute("aria-selected","false");
-      item.append(el("span","",c.name),el("small","",kinds[c.kind]));
+      item.append(el("span","",c.name),el("small","",kindOf(c)));
       item.onmousedown = event => event.preventDefault();
       item.onclick = () => writeColumn(c.name,from,through);
       options.append(item);

@@ -28,10 +28,20 @@
     const m = shown();
     document.documentElement.dataset.mode = m.id; document.documentElement.toggleAttribute("data-mode-set", !!chosen());
     $$(".modecard", cards).forEach(b => b.setAttribute("aria-checked", String(!!chosen() && b.dataset.mode === m.id)));
-    chips.forEach(c => { $("span", c).textContent = m.name; c.title = "Working as " + m.name + ". Click to switch."; c.setAttribute("aria-label", "Mode: " + m.name + ". Switch mode"); });
+    chips.forEach(c => { $("span", c).textContent = m.name; c.title = "Working as " + m.name + ". Click to choose."; c.setAttribute("aria-label", "Mode: " + m.name + ". Choose another"); });
   }
   function set(id) { cur = id; try { localStorage.setItem(KEY, id); } catch (e) { /* not kept */ } paint(); }
-  chips.forEach(c => { c.onclick = () => set(MODES[(MODES.indexOf(shown()) + 1) % MODES.length].id); });
+  const menu = document.createElement("div"); menu.id = "mode-menu"; menu.hidden = true; menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Working as"); document.body.append(menu);
+  const close = back => { if (menu.hidden) return; menu.hidden = true; chips.forEach(c => c.setAttribute("aria-expanded", "false")); if (back) back.focus(); };
+  let from = null;
+  function show(c) {
+    if (!menu.hidden) return close(); from = c;
+    menu.replaceChildren(...MODES.map(m => { const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("small"); b.type = "button"; b.dataset.mode = m.id; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", String(shown() === m)); t.textContent = m.name; s.textContent = m.line; b.append(t, s); b.onclick = () => { set(m.id); close(c); }; return b; }));
+    menu.hidden = false; c.setAttribute("aria-expanded", "true"); const r = c.getBoundingClientRect(), up = r.bottom + menu.offsetHeight + 12 > innerHeight; menu.style.left = Math.max(12, Math.min(innerWidth - menu.offsetWidth - 12, r.right - menu.offsetWidth)) + "px"; menu.style.top = (up ? r.top - menu.offsetHeight - 8 : r.bottom + 8) + "px"; (menu.querySelector("[aria-checked=true]") || menu.firstChild).focus();
+  }
+  menu.addEventListener("keydown", e => { const all = [...menu.children], i = all.indexOf(document.activeElement), k = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); all[(i + k + all.length) % all.length].focus(); } if (e.key === "Escape") { e.stopPropagation(); close(from); } if (e.key === "Tab") close(); });
+  document.addEventListener("pointerdown", e => { if (!menu.hidden && !menu.contains(e.target) && !chips.some(c => c.contains(e.target))) close(); });
+  chips.forEach(c => { c.setAttribute("aria-haspopup", "menu"); c.setAttribute("aria-expanded", "false"); c.onclick = () => show(c); });
   paint();
   // id() and note() are empty until the person has picked a mode, so nothing extra is sent before then
   window.StudioMode = { id: () => chosen()?.id || null, name: () => shown().name, set,

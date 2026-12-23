@@ -125,8 +125,9 @@ with sync_playwright() as pw:
     if not only or "wb" in only:
         st = p.evaluate("() => ({ wb: document.documentElement.classList.contains('wb'), side: document.documentElement.classList.contains('ns-off'), rail: document.querySelector('#view-switch').parentElement.tagName, soft: [...document.querySelectorAll('#wb-soft button')].map(b => b.textContent) })")
         check("workbench: on with a table open, the switch is a rail beside the data, past work is tucked away, and the command bar offers AI, Python, R, Stata and Excel", st == {"wb": True, "side": True, "rail": "MAIN", "soft": ["AI", "Python", "R", "Stata", "Excel"]}, str(st))
+        p.click('#v-explore'); p.wait_for_timeout(300)
         def cmd(soft, text):
-            p.click(f'#wb-soft button[data-s="{soft}"]'); k = p.locator("#fc-thread .wb-card").count(); p.fill("#fc-q", text); p.press("#fc-q", "Enter")
+            p.click('#fc-q'); p.click(f'#wb-soft button[data-s="{soft}"]'); k = p.locator("#fc-thread .wb-card").count(); p.fill("#fc-q", text); p.press("#fc-q", "Enter")
             p.wait_for_function("k => document.querySelectorAll('#fc-thread .wb-card').length > k && !document.querySelector('#fc-thread .wb-card:last-child .cc-status')", arg=k, timeout=300000)
             return p.locator("#fc-thread .wb-card").last
         m = cmd("stata", "mean of land_total by region"); t = m.inner_text()
@@ -136,8 +137,8 @@ with sync_playwright() as pw:
         check("workbench: the rail opens SQL on its own", v == ["sql", True, "true"], str(v))
         p.click("#rail-history"); p.wait_for_timeout(400); on = p.evaluate("() => document.documentElement.classList.contains('ns-on')"); p.click("#rail-history"); p.wait_for_timeout(400)
         check("workbench: History opens past work and closes it again", on and p.evaluate("() => document.documentElement.classList.contains('ns-off')"))
-        p.click("#v-python"); p.wait_for_timeout(300); check("workbench: opening a software's tool points the command bar at it", p.evaluate("() => Workbench.soft()") == "python")
-    p.click("#v-chat"); back = p.evaluate("() => [document.documentElement.dataset.tool || '', document.documentElement.dataset.view]"); check("Chat comes back as before", back == ["", "chat"], str(back))
+        p.click("#v-python"); p.wait_for_timeout(300); check("workbench: a console takes the code and the command bar beside it asks the AI; the sheet is asked from the bar", p.evaluate("() => Workbench.soft()") == "ai" and (p.click("#v-excel"), p.wait_for_timeout(300), p.evaluate("() => Workbench.soft()"))[-1] == "excel")
+    p.evaluate("FileChat.view('chat')"); back = p.evaluate("() => [document.documentElement.dataset.tool || '', document.documentElement.dataset.view]"); check("Chat comes back as before", back == ["", "chat"], str(back))
     p.click("#v-explore"); shown = p.evaluate("() => getComputedStyle(document.querySelector('#ptabs')).display"); check("Explore still has its overview and panels", shown != "none", shown)
     check("no page errors", not errs, str(errs)[:400])
     b.close()

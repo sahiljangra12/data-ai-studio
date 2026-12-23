@@ -48,7 +48,9 @@
   const LO = 176, HI = 340; let width = 220, open = true; try { width = +localStorage.getItem("studio-workspace-w") || 220; open = localStorage.getItem("studio-workspace") !== "fold"; } catch (e) { /* the usual size */ }
   const fold = el("button", ""); fold.type = "button"; fold.id = "rail-fold"; sw.prepend(fold);
   const grip = el("div", ""); grip.id = "rail-grip"; grip.tabIndex = 0; grip.setAttribute("role", "separator"); grip.setAttribute("aria-orientation", "vertical"); grip.setAttribute("aria-label", "Resize the workspace panel"); $(".pane > main").append(grip);
-  function size(keep) { const wide = open && innerWidth >= 1180; root.classList.toggle("ws-open", wide); root.style.setProperty("--rail-w", (wide ? width : 72) + "px"); fold.innerHTML = svg(ICON.fold); fold.append(el("span", "", "Workspace")); fold.setAttribute("aria-expanded", String(wide)); fold.setAttribute("aria-label", wide ? "Fold the workspace panel" : "Open the workspace panel"); fold.hidden = innerWidth < 1180; grip.setAttribute("aria-valuenow", width); if (keep) try { localStorage.setItem("studio-workspace-w", width); localStorage.setItem("studio-workspace", open ? "open" : "fold"); } catch (e) { /* this visit only */ } window.dispatchEvent(new Event("os-size")); }
+  const history = () => root.classList.contains("ns-on") && innerWidth < 1560;      // with History open the tools fold to icons, so the data keeps its room
+  new MutationObserver(() => { if (seenHist !== history()) { seenHist = history(); size(); } }).observe(root, { attributes: true, attributeFilter: ["class"] }); let seenHist = history();
+  function size(keep) { const wide = open && innerWidth >= 1180 && !history(); root.classList.toggle("ws-open", wide); root.style.setProperty("--rail-w", (wide ? width : 72) + "px"); fold.innerHTML = svg(ICON.fold); fold.append(el("span", "", "Workspace")); fold.setAttribute("aria-expanded", String(wide)); fold.setAttribute("aria-label", wide ? "Fold the workspace panel" : "Open the workspace panel"); fold.hidden = innerWidth < 1180; grip.setAttribute("aria-valuenow", width); if (keep) try { localStorage.setItem("studio-workspace-w", width); localStorage.setItem("studio-workspace", open ? "open" : "fold"); } catch (e) { /* this visit only */ } window.dispatchEvent(new Event("os-size")); }
   fold.onclick = () => { open = !open; size(true); };
   grip.onpointerdown = e => { grip.setPointerCapture(e.pointerId); $(".pane > main").classList.add("resizing"); }; grip.onpointermove = e => { if (!grip.hasPointerCapture(e.pointerId)) return; width = Math.max(LO, Math.min(HI, Math.round(e.clientX - $(".pane > main").getBoundingClientRect().left - 14))); size(); }; grip.onlostpointercapture = () => { $(".pane > main").classList.remove("resizing"); size(true); };
   grip.onkeydown = e => { const k = { ArrowLeft: -16, ArrowRight: 16 }[e.key]; if (k) { e.preventDefault(); width = Math.max(LO, Math.min(HI, width + k)); size(true); } };
@@ -60,7 +62,7 @@
   /* ---------- phone: bottom navigation ---------- */
   const nav = el("nav", ""); nav.id = "os-tabs"; nav.setAttribute("aria-label", "Sections"); nav.innerHTML = "<i></i>";
   const TAB = [["home", "Home", "home"], ["data", "Data", "data"], ["explore", "Explore", "explore"], ["models", "Models", "model"], ["chat", "Analyst", "analyst"]];
-  nav.append(...TAB.map(([k, t, i]) => { const b = el("button", ""); b.type = "button"; b.dataset.k = k; b.innerHTML = svg(ICON[i]); b.append(el("span", "", t)); b.onclick = () => { if (k === "home") return $("#side-new").click(); if (k === "chat") return FileChat.view("chat"); if (FileChat.S.kind === "document") return FileChat.view("explore"); pane({ data: "pane-cols", explore: "pane-discover", models: "pane-model" }[k]); }; return b; }));
+  nav.append(...TAB.map(([k, t, i]) => { const b = el("button", ""); b.type = "button"; b.dataset.k = k; b.innerHTML = svg(ICON[i]); b.append(el("span", "", t)); b.onclick = () => { if (k !== "home") $("#viewtabs").dispatchEvent(new Event("click")); if (k === "home") return $("#side-new").click(); if (k === "chat") return FileChat.view("chat"); if (FileChat.S.kind === "document") return FileChat.view("explore"); pane({ data: "pane-cols", explore: "pane-discover", models: "pane-model" }[k]); }; return b; }));
   document.body.append(nav);
   function tabs() {
     const kind = FileChat.S.kind, has = kind === "table" || kind === "document", v = root.dataset.view, cur = !has ? "home" : v !== "explore" ? "chat" : !$("#pane-discover").hidden ? "explore" : !$("#pane-model").hidden ? "models" : "data";
@@ -73,6 +75,15 @@
   let q = 0; const sync = () => { if (!q) q = requestAnimationFrame(() => { q = 0; vars(); tabs(); glide(); root.classList.toggle("os-file", studio.classList.contains("has-file")); }); };
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["class", "data-view", "data-tool"] }); new MutationObserver(sync).observe(studio, { attributes: true, attributeFilter: ["class"] }); new MutationObserver(sync).observe(pt, { attributes: true, subtree: true, attributeFilter: ["aria-pressed"] }); new MutationObserver(sync).observe($("#fc-file"), { childList: true, characterData: true, subtree: true }); new MutationObserver(sync).observe($("#work"), { attributes: true, attributeFilter: ["hidden"] }); new MutationObserver(sync).observe($("#coltable"), { childList: true });
   addEventListener("resize", sync); addEventListener("os-size", sync); sync();
+
+  /* phone and tablet: ask from any screen */
+  { const a = el("button", ""); a.type = "button"; a.id = "os-ask"; a.setAttribute("aria-label", "Ask about this data"); a.append(Object.assign(el("span", "mini-orb"), { ariaHidden: "true" }), el("span", "", "Ask about this data…")); a.firstChild.dataset.orb = ""; a.onclick = () => { FileChat.view("chat"); $("#fc-q").focus(); }; document.body.append(a); }
+  /* a question of more than one line keeps the command bar open */
+  { const t = $("#fc-q"), f = $("#fc-form"), soft = $("#wb-soft"); let tm = 0; const open = () => { clearTimeout(tm); f.classList.add("open"); };
+    t.addEventListener("focus", open); if (soft) soft.addEventListener("click", open);
+    f.addEventListener("focusout", () => { clearTimeout(tm); tm = setTimeout(() => { if (!f.contains(document.activeElement) && t.value.length < 40) f.classList.remove("open"); }, 200); }); }
+  /* names for the buttons that show only a picture */
+  for (const [id, name] of [["#fc-save", "Save or export"], ["#fc-clear", "Start this file's conversation again"], ["#fc-mic", "Ask by voice"], ["#m-deep", "Deep: a fuller explanation"]]) { const b = $(id); if (b) { b.title = b.title || name; if (!b.getAttribute("aria-label")) b.setAttribute("aria-label", name); } }
 
   /* ⌘K, from anywhere */
   document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if (root.dataset.tool === "codechat") FileChat.view("explore"); $("#fc-q").focus(); } });

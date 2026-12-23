@@ -121,7 +121,28 @@ const VL = (() => {
     ] };
   }
 
-  const SPEC = { line: lineSpec, hist: histSpec, scatter: scatterSpec, bars: barsSpec };
+  /* parts of a whole.  o: { rows:[{label, value, share}] } */
+  function pieSpec(o, w) {
+    const rows = o.rows.map((r, i) => ({ i, label: r.label, value: r.value, share: r.share, text: `${(r.share * 100).toFixed(1)}%` })), H = Math.round(Math.max(220, Math.min(300, w * 0.6))), R = H / 2 - 26;
+    const enc = { theta: { field: "value", type: "quantitative", stack: true }, order: { field: "i" } };
+    return { data: { values: rows }, height: H, layer: [
+      { mark: { type: "arc", outerRadius: R, stroke: css("--solid") || css("--bg"), strokeWidth: 2 }, encoding: { ...enc, color: { field: "label", type: "nominal", title: null, sort: { field: "i" }, scale: { domain: rows.map(r => r.label) }, legend: { orient: w < 480 ? "bottom" : "right", columns: w < 480 ? 2 : 1, symbolType: "square", symbolStrokeWidth: 0, symbolOpacity: 1 } }, tooltip: [{ field: "label", title: "Part" }, { ...tipNum("value"), title: "Value" }, { field: "text", title: "Share" }] } },
+      { transform: [{ filter: "datum.share >= 0.03" }], mark: { type: "text", radius: R + 17, fontSize: 12, fontWeight: 600, color: css("--ink") }, encoding: { ...enc, text: { field: "text" } } }
+    ] };
+  }
+  /* o: { groups:[{label, q1, mid, q3, values}], xLabel } */
+  function boxSpec(o, w) {
+    const G = o.groups.map((g, i) => { const k = 1.5 * (g.q3 - g.q1), v = g.values, inn = v.filter(x => x >= g.q1 - k && x <= g.q3 + k); return { i, label: g.label, q1: g.q1, mid: g.mid, q3: g.q3, lo: inn.reduce((a, b) => Math.min(a, b), g.q1), hi: inn.reduce((a, b) => Math.max(a, b), g.q3), n: g.n, far: [...new Set(v.filter(x => x < g.q1 - k || x > g.q3 + k))] }; });
+    const y = { field: "label", type: "nominal", sort: G.map(g => g.label), title: null, axis: { labelLimit: Math.max(90, Math.min(240, w * 0.34)), labelPadding: 10 } }, x = f => ({ field: f, type: "quantitative", title: o.xLabel, scale: { nice: true, zero: false }, axis: { labelExpr: NUM, tickCount: w < 520 ? 4 : 6, grid: true } });
+    const tip = [{ field: "label", title: " " }, ...[["lo", "Whisker from"], ["q1", "Lower quarter"], ["mid", "Median"], ["q3", "Upper quarter"], ["hi", "Whisker to"], ["n", "Rows"]].map(([f, t]) => ({ ...tipNum(f), title: t }))];
+    return { data: { values: G.map(({ far, ...g }) => g) }, height: { step: 44 }, layer: [
+      { mark: { type: "rule", strokeWidth: 1.5, color: css("--ink2") }, encoding: { y, x: x("lo"), x2: { field: "hi" }, tooltip: tip } },
+      { mark: { type: "bar", height: { band: 0.5 }, color: css("--s1"), opacity: .85, cornerRadius: 3 }, encoding: { y, x: x("q1"), x2: { field: "q3" }, tooltip: tip } },
+      { mark: { type: "tick", thickness: 2.5, size: 24, color: css("--solid") || "#fff" }, encoding: { y, x: x("mid"), tooltip: tip } },
+      { data: { values: G.flatMap(g => g.far.slice(0, 200).map(v => ({ label: g.label, v }))) }, mark: { type: "point", filled: true, size: 14, opacity: .5, color: css("--s1") }, encoding: { y, x: x("v"), tooltip: [{ field: "label", title: " " }, { ...tipNum("v"), title: o.xLabel }] } }
+    ] };
+  }
+  const SPEC = { line: lineSpec, hist: histSpec, scatter: scatterSpec, bars: barsSpec, pie: pieSpec, box: boxSpec };
 
   /* ---------- drawing: rendered off the page at the host's width, then swapped in at once ---------- */
   const frame = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -139,7 +160,7 @@ const VL = (() => {
     const old = live.get(host); if (old && old.view) try { old.view.finalize(); } catch (e) { /* gone */ }
     Charts.forget(host);
     host.replaceChildren(box, ...(note ? [el("p", "cap", note)] : []));
-    if (kind !== "bars" && kind !== "hist") host.append(el("p", "vl-hint", "Drag or scroll to zoom · double-click to reset"));
+    if (kind === "line" || kind === "scatter") host.append(el("p", "vl-hint", "Drag or scroll to zoom · double-click to reset"));
     live.set(host, { kind, o, view: r.view, w });
   }
   function queue(host, kind, o) {
@@ -153,6 +174,7 @@ const VL = (() => {
   new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   const base = { line: Charts.line, bars: Charts.bars, hist: Charts.hist, scatter: Charts.scatter };
+  base.pie = (host, o) => base.bars(host, o); base.box = (host, o) => Charts.strip(host, { groups: o.groups.map(g => ({ name: g.label, values: g.values })), label: o.label });
   for (const k of Object.keys(base)) Charts[k] = (host, o) => { const out = base[k](host, o); queue(host, k, o); return out; };
   /* a chart again, for a printed page: white, the report's font, at a set width; returns SVG text, or null */
   let printFont = null;

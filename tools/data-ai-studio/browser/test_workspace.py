@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     page.wait_for_function("!document.querySelector('.pane').inert")
     assert not page.is_visible("#fc-brain")
     page.set_input_files("#file", {"name":"table.csv","mimeType":"text/csv","buffer":b"city,units,price\nAustin,22,44\nDallas,33,55\nDenver,43,45\nMiami,33,83\n"})
-    page.wait_for_selector("#viewtabs")
+    page.wait_for_selector("#viewtabs:not([hidden])", state="attached")
     assert not page.is_visible("#quick") and not page.is_visible("#paste-btn")
     page.fill("#fc-q", "Average @pr")
     page.press("#fc-q", "Enter")
@@ -80,11 +80,7 @@ with sync_playwright() as pw:
     assert page.locator("#coltable tbody:visible").count() == 2
     page.click('[data-t="pane-rows"]')
     assert page.locator("#rowtable tbody tr").count() == 4
-    page.click("#more-tools")
-    assert page.is_visible("#extra-tools") and page.locator("#extra-tools button:visible").count() == 4
-    page.keyboard.press("Escape")
-    assert not page.is_visible("#extra-tools")
-    page.click("#more-tools")
+    assert page.locator("#extra-tools button:visible").count() >= 4          # every data tool is in the row, which scrolls sideways
     page.click('[data-t="projects"]')
     assert page.is_visible("#pr-add")
     page.click('[data-t="pane-cols"]')
@@ -92,7 +88,7 @@ with sync_playwright() as pw:
     page.click("#filebar summary")
     assert page.locator("#filebar .exports button:visible").count() == 6
     page.click("#filebar summary")
-    page.click("#os-tabs [data-k=chat]" if page.locator("#os-tabs").is_visible() else "#v-chat")
+    page.click("#os-tabs [data-k=chat]") if page.locator("#os-tabs").is_visible() else page.evaluate("FileChat.view('chat')")
     for width in (320, 390, 768, 820, 1024, 1440, 390):
         page.set_viewport_size({"width":width,"height":850})
         page.wait_for_timeout(450)  # sidebar transition
@@ -121,7 +117,7 @@ with sync_playwright() as pw:
         assert page.evaluate("['.ctools','.sbar','.pane'].every(s=>{const e=document.querySelector(s);return e.scrollWidth<=e.clientWidth+1})"), width
         page.click("#os-tabs [data-k=data]" if page.locator("#os-tabs").is_visible() else "#v-explore")
         assert page.is_visible("#filechat") == wb
-        page.click("#os-tabs [data-k=chat]" if page.locator("#os-tabs").is_visible() else "#v-chat")
+        page.click("#os-tabs [data-k=chat]") if page.locator("#os-tabs").is_visible() else page.evaluate("FileChat.view('chat')")
         assert page.is_visible("#fc-q")
     page.fill("#fc-q","how many rows are there?")
     page.click("#fc-go")

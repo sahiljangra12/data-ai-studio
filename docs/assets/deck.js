@@ -27,9 +27,11 @@ const Deck = (() => {
     for (const l of lines) { for (const s of l.split(/(?<=[.!?])\s+(?=[A-Z0-9])/)) { if (s.length > 3) out.push(s.length > 190 ? s.slice(0, 187).replace(/\s+\S*$/, "") + "…" : s); if (out.length >= max) return out; } }
     return out;
   }
+  let auto = null; const clean = () => { if (auto) auto.box.remove(); auto = null; };
   async function findings() {
     if (typeof Report === "undefined") throw new Error("The report module is not loaded.");
-    return (await Report.turns()).filter(t => !t.skip);
+    const said = (await Report.turns()).filter(t => !t.skip); clean();
+    return said.length || !FileChat.firstFindings ? said : ((auto = await FileChat.firstFindings()), auto.list);      // nothing asked yet: the first things worth seeing, worked out now
   }
   const who = () => { try { return (JSON.parse(localStorage.getItem("studio-profile-v1") || "{}").name || "").trim(); } catch (e) { return ""; } };
   const today = () => new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -92,9 +94,9 @@ const Deck = (() => {
     // the data
     s = pres.addSlide({ masterName: "STUDIO" }); head(s, "The data", "Computed on the device from the whole table");
     const o = typeof Overview !== "undefined" ? Overview.compute(T) : null;
-    const k = [["Observations", T.n.toLocaleString("en-US")], ["Variables", String(T.cols.length)], ...(o ? [["Missing cells", (o.cells ? (100 * o.miss / o.cells).toFixed(1) : "0") + "%"], ["Duplicate rows", o.dup.count.toLocaleString("en-US")]] : [])];
+    const k = [["Observations", T.n.toLocaleString("en-US")], ["Variables", String(T.cols.length)], ...(o ? [["Missing cells", (o.cells ? share100(o.miss / o.cells) : "0%")], ["Duplicate rows", o.dup.count.toLocaleString("en-US")]] : [])];
     k.forEach(([a, b], i) => { const x = 0.6 + i * 3.08; s.addShape(pres.ShapeType.roundRect, { x, y: 1.6, w: 2.9, h: 1.15, fill: { color: "F6F8FA" }, line: { color: LINE, width: 0.75 }, rectRadius: 0.08 }); s.addText(a, { x: x + 0.2, y: 1.7, w: 2.5, h: 0.35, fontFace: FONT, fontSize: 12, color: INK2 }); s.addText(b, { x: x + 0.2, y: 2.05, w: 2.5, h: 0.6, fontFace: FONT, fontSize: 26, bold: true, color: INK }); });
-    const vars = T.cols.slice(0, 10).map(c => [c.name, ({ num: "Number", date: "Date", cat: "Category", text: "Text" })[c.kind] || c.kind, (typeof Overview !== "undefined" && Overview.descFor(T, c.name)) || c.label || (typeof Overview !== "undefined" ? Overview.semantic(c) + " (inferred)" : ""), T.n ? (100 * c.missing / T.n).toFixed(1) + "%" : "0%"]);
+    const vars = T.cols.slice(0, 10).map(c => [c.name, (c.p && c.p.idLike ? "ID" : ({ num: "Number", date: "Date", cat: "Category", text: "Text" })[c.kind] || c.kind), (typeof Overview !== "undefined" && Overview.descFor(T, c.name)) || c.label || (typeof Overview !== "undefined" ? Overview.semantic(c) + " (inferred)" : ""), T.n ? share100(c.missing / T.n) : "0%"]);
     s.addTable([["Variable", "Type", "Meaning", "Missing"].map(t => ({ text: t, options: { bold: true, color: INK2, fill: { color: "F6F8FA" } } })), ...vars], { x: 0.6, y: 3.0, w: W - 1.2, colW: [3.0, 1.6, 5.9, 1.63], fontFace: FONT, fontSize: 11, color: INK, border: { type: "solid", pt: 0.5, color: LINE }, rowH: 0.3, autoPage: false });
     if (T.cols.length > 10) s.addText(`and ${T.cols.length - 10} more variables`, { x: 0.6, y: 6.55, w: 6, h: 0.3, fontFace: FONT, fontSize: 10, color: INK2, italic: true });
     // findings
@@ -159,8 +161,11 @@ const Deck = (() => {
   const plainKeep = md => String(md || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\$\$?([^$]+)\$\$?/g, "$1");
   function texBody(md) {
     const out = []; let list = null;
-    for (const raw of String(md || "").replace(/```[\s\S]*?```/g, "").split("\n")) {
-      const l = raw.trim();
+    let grid = []; const flush = () => {                                      // a table inside an answer: booktabs
+      const R = grid.filter(r => !/^\|[\s:|-]+\|$/.test(r)).map(r => r.slice(1, -1).split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"))), right = (grid.find(r => /^\|[\s:|-]+\|$/.test(r)) || "").slice(1, -1).split("|").map(x => /:\s*$/.test(x)); grid = []; if (R.length < 2) return;
+      out.push("\\begin{center}\\small", `\\begin{tabular}{${R[0].map((_, j) => right[j] ? "r" : "l").join("")}}`, "\\toprule", R[0].map(c => `\\textbf{${tex(c)}}`).join(" & ") + " \\\\", "\\midrule", ...R.slice(1, 31).map(r => R[0].map((_, j) => tex(r[j] || "")).join(" & ") + " \\\\"), "\\bottomrule", "\\end{tabular}", "\\end{center}"); };
+    for (const raw of (String(md || "").replace(/```[\s\S]*?```/g, "") + "\n").split("\n")) {
+      const l = raw.trim(); if (/^\|.*\|$/.test(l)) { grid.push(l); continue; } if (grid.length) flush();
       if (/^\|.*\|$/.test(l) || /^(Checked|Based on|Read straight|Worked for)/i.test(l)) continue;
       const b = /^[-*•]\s+(.*)|^\d+[.)]\s+(.*)/.exec(l);
       if (b) { if (!list) { list = []; } list.push(`  \\item ${texInline(b[1] || b[2])}`); continue; }
@@ -179,14 +184,14 @@ const Deck = (() => {
   async function latex() {
     const list = await findings(), files = [], fig = { n: 0 }, tab = { n: 0 };
     const o = typeof Overview !== "undefined" ? Overview.compute(T) : null, author = who();
-    const varRows = T.cols.slice(0, 40).map(c => [c.name, ({ num: "number", date: "date", cat: "category", text: "text" })[c.kind] || c.kind, (typeof Overview !== "undefined" && Overview.descFor(T, c.name)) || c.label || (typeof Overview !== "undefined" ? Overview.semantic(c) + " (inferred)" : ""), T.n ? (100 * c.missing / T.n).toFixed(1) + "\\%" : "0\\%"]);
+    const varRows = T.cols.slice(0, 40).map(c => [c.name, ({ num: "number", date: "date", cat: "category", text: "text" })[c.kind] || c.kind, (typeof Overview !== "undefined" && Overview.descFor(T, c.name)) || c.label || (typeof Overview !== "undefined" ? Overview.semantic(c) + " (inferred)" : ""), T.n ? share100(c.missing / T.n).replace("%", "\\%") : "0\\%"]);
     const L = [];
     L.push("% Written by Data AI Studio (Sahil Lab). Compiles with pdflatex, xelatex or on Overleaf.", "\\documentclass[11pt]{article}", "\\usepackage[margin=1in]{geometry}", "\\usepackage[T1]{fontenc}", "\\usepackage[utf8]{inputenc}", "\\usepackage{lmodern}",
       "\\usepackage{booktabs}", "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{caption}", "\\usepackage{listings}", "\\usepackage{xcolor}", "\\usepackage{textcomp}", "\\usepackage[hidelinks]{hyperref}",
       "\\lstset{basicstyle=\\ttfamily\\footnotesize,breaklines=true,columns=fullflexible,frame=single,rulecolor=\\color{black!25},upquote=true}", "\\setlength{\\parskip}{0.5em}\\setlength{\\parindent}{0pt}", "",
       `\\title{Analysis of ${tex(nameOf())}}`, `\\author{${tex(author || "")}}`, `\\date{${tex(today())}}`, "", "\\begin{document}", "\\maketitle", "",
       "\\begin{abstract}", tex(`This article examines ${nameOf()}, a table of ${T.n.toLocaleString("en-US")} observations and ${T.cols.length} variables, and reports ${list.length === 1 ? "one finding" : list.length + " findings"}. Every figure was computed from the data on the analyst's device with Data AI Studio; the appendix gives the code behind each result.`), "\\end{abstract}", "",
-      "\\section{Data}", tex(`The table has ${T.n.toLocaleString("en-US")} observations and ${T.cols.length} variables.`) + (o ? ` ${(o.cells ? (100 * o.miss / o.cells).toFixed(1) : "0")}\\% of cells are empty and ${o.dup.count.toLocaleString("en-US")} rows exactly repeat an earlier row.` : ""), "",
+      "\\section{Data}", tex(`The table has ${T.n.toLocaleString("en-US")} observations and ${T.cols.length} variables.`) + (o ? ` ${(o.cells ? share100(o.miss / o.cells) : "0%").replace("%", "")}\\% of cells are empty and ${o.dup.count.toLocaleString("en-US")} rows exactly repeat an earlier row.` : ""), "",
       "\\begin{table}[htbp]\n\\centering\n\\small", "\\caption{Variables}", "\\label{tab:vars}", "\\begin{tabular}{llp{0.45\\linewidth}r}", "\\toprule", "\\textbf{Variable} & \\textbf{Type} & \\textbf{Meaning} & \\textbf{Missing} \\\\", "\\midrule",
       ...varRows.map(r => [tex(r[0]), tex(r[1]), tex(r[2]), r[3]].join(" & ") + " \\\\"), "\\bottomrule", "\\end{tabular}", T.cols.length > 40 ? `\\par\\footnotesize First 40 of ${T.cols.length} variables.` : "", "\\end{table}", "");
     if (o && o.warn.length) L.push("\\paragraph{Data quality.}", "\\begin{itemize}", ...o.warn.slice(0, 10).map(w => `  \\item ${tex(w[1])}`), "\\end{itemize}", "");

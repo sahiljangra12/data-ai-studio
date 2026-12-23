@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     shot(p, "sql-tab.png")
 
     # ---- SQL in the chat ----
-    p.click("#v-chat"); opn(p, SALES)
+    p.evaluate("FileChat.view('chat')"); opn(p, SALES)
     a = fask(p, "sql: SELECT region, count(*) AS n FROM data GROUP BY region ORDER BY n DESC")
     check("chat: sql: runs and shows a table", a.locator("table").count() == 1 and "3 rows" in a.inner_text(), a.inner_text())
     a = fask(p, "SELECT max(revenue) AS top FROM data")

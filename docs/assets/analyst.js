@@ -159,7 +159,7 @@ function studioStudy(input) {
 const Analyst = (() => {
   const wants=q=>/\b(predict(?:ion|ive|ing|ors)?|forecast(?:ing)?|classif(?:y|ication)|model(?:s|ling|ing)?|linear regression|logistic regression|run a full analysis|what best explains|analy[sz]e (?:my |this |the )?(?:dataset|data|table)|factors (?:associated with|affecting|influencing))\b/i.test(q);
   const clean=v=>v==null||Number.isNaN(v)?null:v;
-  const fmt=n=>n==null?"undefined":String(+n.toPrecision(4));
+  const fmt=n=>n==null?"undefined":(typeof grouped==="function"?grouped(n):String(+n.toPrecision(4)));
   const title=s=>String(s).replace(/[\x00-\x1f*_<>`[\]#|\\]/g," ").slice(0,100);
   const risk=c=>c.p.idLike||/(^|[ _-])(id|uuid|serial|identifier|index|phone|email|name|address|ssn|outcome|target|label|future|post|after|actual|final|result|predicted|prediction)([ _-]|$)/i.test(c.name);
   function review(table,question,hints){

@@ -1,6 +1,6 @@
 // File-scoped context. Persist plain plans in the existing chat log, never row arrays.
 const StudioContext = (() => {
-  const fmt=v=>{const a=Math.abs(v);return a>=10000?Math.round(v).toLocaleString('en-US'):Number.isInteger(v)?v.toLocaleString('en-US'):String(+v.toPrecision(4));};   // as the rest of the studio writes numbers
+  const fmt=v=>{const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('en-US'):a>=1?String(+v.toFixed(2)):String(+v.toPrecision(3));};   // as the rest of the studio writes numbers
   const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const months='january february march april may june july august september october november december'.split(' ');
   const year=c=>c.kind==='num' && (c.p.yearLike || /^(year|yr)$/.test(norm(c.name)));
@@ -367,13 +367,14 @@ const StudioContext = (() => {
       const best=result[0][1],winners=result.filter(r=>r[1]===best);
       const bars=result.length>1?result.filter(r=>Number.isFinite(r[1])).slice(0,15).map(([k,v,n])=>({label:String(k),value:v,sub:n+' rows'})):null;
       const others=result.slice(winners.length,winners.length+5).filter(r=>Number.isFinite(r[1])).map(r=>String(r[0])+' '+fmt(r[1]));
-      return {plan,bars,label,text:'**'+(rank==='low'?'Lowest':'Highest')+': '+winners.slice(0,20).map(r=>String(r[0])).join(', ')+'** — '+fmt(best)+(winners.length>20?' (first 20 tied groups)':'')+'.'+(others.length?'\n\nNext: '+others.join(', ')+'.':'')+'\n\n'+label+'. '+matched+' of '+t.n+' rows matched.'};
+      return {plan,bars,label,text:'**'+(rank==='low'?'Lowest':'Highest')+': '+winners.slice(0,20).map(r=>String(r[0])).join(', ')+'** — '+fmt(best)+(winners.length>20?' (first 20 tied groups)':'')+'.'+(others.length?'\n\nNext: '+others.join(', ')+'.':'')+'\n\n'+label+(matched<t.n?'. '+matched.toLocaleString('en-US')+' of '+t.n.toLocaleString('en-US')+' rows matched.':'.')};
     }
-    const lines=result.slice(0,40).map(([k,v,n])=>(g?String(k)+' — ':'')+(Number.isFinite(v)?fmt(v):'no value')+' (n = '+Number(n).toLocaleString('en-US')+')');
-    if(!lines.length)lines.push(matched?'No complete values for this calculation.':'No matching rows.');
-    if(result.length>40)lines.push('Showing the first 40 of '+result.length+' groups.');
+    const known=g?result.filter(r=>Number.isFinite(r[1])):[], ends=known.length>1?'. Highest: **'+known[0][0]+'**, '+fmt(known[0][1])+'. Lowest: **'+known.at(-1)[0]+'**, '+fmt(known.at(-1)[1])+'.':'';
+    const cell=x=>String(x).replace(/\|/g,'\\|'), dropped=matched-used;
+    const note=(matched<t.n?matched.toLocaleString('en-US')+' of '+t.n.toLocaleString('en-US')+' rows matched.':'')+(dropped?(matched<t.n?' ':'')+dropped.toLocaleString('en-US')+' left out: no value.':'')+(result.length>40?' First 40 of '+result.length+' groups.':'');
+    const body=!result.length?(matched?'No complete values for this calculation.':'No matching rows.'):g?'| '+cell(plan.bucket&&g.kind==='date'?plan.bucket:g.name)+' | '+(plan.stat==='count'?'Rows':stats[plan.stat]+' '+cell(m?.name||'rows'))+' |'+(plan.stat==='count'?'':' Rows |')+'\n|---|--:|'+(plan.stat==='count'?'':'--:|')+'\n'+result.slice(0,40).map(([k,v,n])=>'| '+cell(k)+' | '+(Number.isFinite(v)?fmt(v):'no value')+' |'+(plan.stat==='count'?'':' '+Number(n).toLocaleString('en-US')+' |')).join('\n'):'';
     const bars=g&&result.length>1?result.filter(row=>Number.isFinite(row[1])).slice(0,15).map(([k,v,n])=>({label:String(k),value:v,sub:n+' rows'})):null;
-    return {plan,bars,label,text:'**'+label+'**\n\n'+lines.join('\n\n')+'\n\n'+matched+' of '+t.n+' rows matched. '+(matched-used)+' excluded for missing values.'};
+    return {plan,bars,label,text:(g||!result.length?'**'+label+'**'+ends+'\n\n'+body:'**'+label+': '+(Number.isFinite(result[0][1])?fmt(result[0][1]):'no value')+'**')+(note?'\n\n'+note:'')};
   }
   const headings={
     education:/^(education|academic background|qualifications|academic qualifications|educational background)$/,

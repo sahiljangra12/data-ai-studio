@@ -5,7 +5,7 @@
    values, always marked as a guess). Needs core.js (el, plural), analyse.js (T, sig, dateText), chat.js (FileChat).   */
 const Overview = (() => {
   const KEY = "studio-dict-v1", ROW_CAP = 300000, COR_ROWS = 100000;
-  const pct = x => (x === 0 ? "0%" : x < 0.001 ? "<0.1%" : (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%");
+  const pct = share100;
   const sigOf = typeof sig === "function" ? sig : v => String(v);
   const dt = v => (typeof dateText === "function" ? dateText(v) : new Date(v).toISOString().slice(0, 10));
 
@@ -97,7 +97,7 @@ const Overview = (() => {
   /* what is worth running on these columns, each with the question that runs it */
   function recommend(t, o) {
     const meas = t.cols.filter(c => c.kind === "num" && c.p.n && c.p.unique > 2 && !c.p.idLike && !c.p.yearLike);
-    const rank = c => (/(revenue|sales|income|amount|profit|score|price|outcome|y\b|value|wage|gdp)/i.test(c.name) ? 2 : /(cost|count|units|rate|share)/i.test(c.name) ? 1 : 0);
+    const rank = c => (/(revenue|sales|income|amount|profit|outcome|turnover)/i.test(c.name) && !/price|rate|per[_ ]/i.test(c.name) ? 3 : /(score|price|y\b|value|wage|gdp)/i.test(c.name) ? 2 : /(cost|count|units|rate|share)/i.test(c.name) ? 1 : 0);
     const y = meas.slice().sort((a, b) => rank(b) - rank(a))[0];
     const g = t.cols.find(c => c.kind === "cat" && c.p.unique >= 2 && c.p.unique <= 12);
     const time = t.cols.find(c => (c.kind === "date" || (c.kind === "num" && c.p.yearLike)) && c.p.unique >= 3);
@@ -105,7 +105,7 @@ const Overview = (() => {
     if (o.miss) r.push(["Missing-data check", `${pct(o.miss / o.cells)} of cells are empty; see where and whether it is patterned`, "Where are the missing values, and do they follow a pattern?"]);
     if (y && g) r.push([g.p.unique === 2 ? "t-test" : "ANOVA / group comparison", `Does ${y.name} differ across ${g.name}?`, `Does ${y.name} differ by ${g.name}? Run the right test`]);
     if (y && time) r.push(["Trend over time", `${y.name} over ${time.name}`, `Show the trend of ${y.name} over ${time.name}`]);
-    if (meas.length >= 2) r.push(["Correlation", o.links.length ? `Strongest pair: ${o.links[0].a} and ${o.links[0].b} (ρ = ${o.links[0].r.toFixed(2)})` : "How the measures move together", "Show the correlation matrix of the number columns"]);
+    if (meas.length >= 2) r.push(["Correlation", o.links.length ? `Strongest pair: ${o.links[0].a} and ${o.links[0].b} (correlation ${o.links[0].r.toFixed(2)})` : "How the measures move together", "Show the correlation matrix of the number columns"]);
     if (y && meas.length >= 2) { const xs = meas.filter(c => c !== y).slice(0, 3).map(c => c.name).concat(g ? [g.name] : []); r.push(["Regression", `${y.name} on ${xs.join(", ")}`, `Run a regression of ${y.name} on ${xs.join(", ")}`]); }
     return r.slice(0, 6);
   }
@@ -182,7 +182,7 @@ const Overview = (() => {
     const facts = [];
     if (o.time.length) facts.push(...o.time.map(x => `**${x.name}** covers ${x.from} to ${x.to} (${x.steps.toLocaleString("en-US")} distinct points).`));
     if (o.ids.length) facts.push(`Possible identifier${o.ids.length > 1 ? "s" : ""}: ${o.ids.slice(0, 4).map(x => "**" + x + "**").join(", ")}; left out of averages and models by default.`);
-    for (const l of o.links.slice(0, 3)) facts.push(`**${l.a}** and **${l.b}** move ${l.r > 0 ? "together" : "in opposite directions"} (Spearman ρ = ${l.r.toFixed(2)}, ${l.n.toLocaleString("en-US")} rows). This is an association, not a cause.`);
+    for (const l of o.links.slice(0, 3)) facts.push(`**${l.a}** and **${l.b}** move ${l.r > 0 ? "together" : "in opposite directions"} (rank correlation ${l.r.toFixed(2)}, ${l.n.toLocaleString("en-US")} rows). This is an association, not a cause.`);
     if (facts.length) { const d = el("details", "ov-sec"); d.open = true; const s = el("summary"); s.append(el("b", "", "Structure"), el("span", "", "coverage, identifiers, relationships")); d.append(s); const ul = el("ul", "ov-list"); for (const f of facts) { const li = el("li"); li.append(typeof Markdown !== "undefined" ? Markdown.render(f) : f); ul.append(li); } d.append(ul); box.append(d); }
     const d2 = el("details", "ov-sec"); d2.open = o.warn.some(w => w[0] !== "info");
     const s2 = el("summary"); s2.append(el("b", "", "Data quality"), el("span", "", o.warn.length ? plural(o.warn.length, "note") : "no problems found")); d2.append(s2);

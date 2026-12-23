@@ -20,7 +20,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     page.goto(BASE)
     page.click("#profile-skip")
     page.set_input_files('#file',dict(name='survey.csv',mimeType='text/csv',buffer=csv.encode()))
-    page.wait_for_selector('#viewtabs')
+    page.wait_for_selector("#viewtabs:not([hidden])", state="attached")
     page.get_by_text("Audit this dataset",exact=True).first.click()
     page.wait_for_function("FileChat.S.log.length===1 && !FileChat.S.busy")
     assert "Numeric profile" in page.locator(".msg.ai").last.inner_text()

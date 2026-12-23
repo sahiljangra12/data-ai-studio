@@ -30,6 +30,8 @@ const Chats = (() => {
   let db = null, items = [], active = null, query = "";
   const openDb = () => new Promise((ok, no) => { const r = indexedDB.open("data-ai-studio", 1); r.onupgradeneeded = () => r.result.createObjectStore("chats", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const run = async (mode, fn) => { db = db || await openDb(); return new Promise((ok, no) => { const t = db.transaction("chats", mode), r = fn(t.objectStore("chats")); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); };
+  /* a chat is named by its first real question; the automatic first look is not one */
+  const AUTO = /^run a full analysis\.?$/i, nameOf = c => (c.title && !AUTO.test(c.title) ? c.title : c.name || c.title || "Untitled chat");
   const meta = c => ({ id: c.id, title: c.title, name: c.name, kind: c.kind, updated: c.updated, n: (c.turns || []).length });
 
   async function load() { try { items = ((await run("readonly", s => s.getAll())) || []).map(meta).sort((a, b) => b.updated - a.updated); } catch (e) { items = []; notice("Chat storage unavailable. Export important answers."); } draw(); }
@@ -63,7 +65,7 @@ const Chats = (() => {
     for (const c of recent) {
       const ext = (c.name.split(".").pop() || "").toLowerCase().slice(0, 4), b = el("button", "pk"), tag = el("i", "tag"), text = el("span"), name = el("b"), q = el("small");
       b.type = "button"; tag.textContent = (ext.slice(0, 3) || "file").toUpperCase(); tag.style.fontStyle = "normal"; if (TAGC[ext]) tag.style.setProperty("--tagc", TAGC[ext]);
-      name.textContent = c.name; q.textContent = c.title && c.title !== c.name ? c.title : "Open this file again";
+      name.textContent = c.name; q.textContent = nameOf(c) !== c.name ? nameOf(c) : "Open this file again";
       text.append(name, q); b.append(tag, text); b.onclick = () => reopen(c.id); box.append(b);
     }
   }
@@ -86,7 +88,7 @@ const Chats = (() => {
       const g = day(c.updated); if (g !== group) { group = g; box.append(el("h3", "ns-day", g)); }
       const row = el("div", "ns-item" + (c.id === active ? " on" : "")), go = el("button", "ns-go"), del = el("button", "ns-del");
       go.type = "button"; go.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="${ICON[c.kind] || ICON.table}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-      const text = el("span"); text.append(el("b", "", c.title || "Untitled chat"), el("small", "", `${c.name || "file"} · ${c.n} ${c.n === 1 ? "question" : "questions"} · ${new Date(c.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`)); go.append(text); go.title = c.title || "";
+      const text = el("span"); text.append(el("b", "", nameOf(c)), el("small", "", `${nameOf(c) === c.name || !c.name ? "" : c.name + " · "}${c.n} ${c.n === 1 ? "question" : "questions"} · ${new Date(c.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`)); go.append(text); go.title = c.title || "";
       if (c.id === active) go.setAttribute("aria-current", "true");
       go.onclick = () => reopen(c.id);
       del.type = "button"; del.setAttribute("aria-label", `Delete the chat "${c.title}"`); del.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10 10.5v6M14 10.5v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -117,8 +119,17 @@ const Chats = (() => {
     if (c) c.onclick = () => setSide(false); if (scrim) scrim.onclick = () => setSide(false);
     if (n) n.onclick = () => { active = null; notice(); draw(); closeOnPhone(); FileChat.fresh(); const q = $("#fc-q"); if (q && wide()) q.focus(); };
     if (s) s.oninput = () => { query = s.value.trim().toLowerCase(); draw(); };
-    addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector("dialog[open]") && !wide() && root.classList.contains("ns-on")) setSide(false); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector("dialog[open], .savemenu:not([hidden]), #mode-menu:not([hidden])") && !(document.activeElement === s && s.value) && root.classList.contains("ns-on")) setSide(false); });
     load();
+  })();
+  /* ---------- a reload of this tab: the open chat comes back, and so does a half-typed question ---------- */
+  (function returning() {
+    const q = $("#fc-q"), read = k => { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }, write = (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) { /* not kept */ } };
+    const was = read("studio-open"), draft = read("studio-draft"), nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (q) { addEventListener("pagehide", () => { write("studio-draft", q.value); write("studio-open", active || ""); }); }
+    if (!nav || nav.type !== "reload") return;
+    const put = () => { if (draft && q && !q.value) { q.value = draft; q.dispatchEvent(new Event("input", { bubbles: true })); } };
+    put(); if (was) addEventListener("load", () => setTimeout(async () => { if (active || FileChat.S.kind || !(await get(was).catch(() => null))) return; await reopen(was); put(); }, 60));
   })();
   /* ---------- installing it as an app ---------- */
   (function installable() {

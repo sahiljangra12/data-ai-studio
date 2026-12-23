@@ -41,7 +41,7 @@ const Workbench = (() => {
     bSql.setAttribute("aria-pressed", String(tool === "sql")); bDash.setAttribute("aria-pressed", String(tool === "dash"));
     bSql.hidden = bDash.hidden = !(typeof T !== "undefined" && T && FileChat.S.kind === "table");
     bHist.setAttribute("aria-pressed", String(root.classList.contains("ns-on")));
-    if (tool !== lastTool) { lastTool = tool; pick(BADGE[tool] ? tool : "ai", true); }   // opening a software's tool points the command bar at it
+    if (tool !== lastTool) { lastTool = tool; pick(tool === "excel" ? tool : "ai", true); }   // a console has its own box for code; beside it the command bar asks the AI. The sheet is asked from the bar
   }
   let lastTool = "";
 

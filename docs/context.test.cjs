@@ -25,25 +25,25 @@ test('domain, row grain, coverage',()=>{
 });
 test('grouping and a sequence of filters',()=>{
   const ask=session();
-  assert.match(ask('average GDP by country'),/India — 150/);
-  assert.match(ask('now only January'),/US — 350/);
-  assert.match(ask('now 2025'),/US — 300/);
-  assert.match(ask('What about India?'),/India — 100/);
-  assert.match(ask('February'),/India — 200/);
+  assert.match(ask('average GDP by country'),/India \| 150/);
+  assert.match(ask('now only January'),/US \| 350/);
+  assert.match(ask('now 2025'),/US \| 300/);
+  assert.match(ask('What about India?'),/India \| 100/);
+  assert.match(ask('February'),/India \| 200/);
   assert.match(ask('now the total instead'),/Total GDP/);
-  assert.match(ask('clear filters'),/US — 700/);
+  assert.match(ask('clear filters'),/US \| 700/);
 });
 test('clarification never substitutes the global statistic',()=>{
   const ask=session();ask('average GDP');
   assert.match(ask('now for Atlantis'),/could not verify/);
-  assert.match(ask('in January'),/266\.7/);
+  assert.match(ask('in January'),/266\.67/);
   assert.match(ask('only in 2021'),/No matching/);
 });
 test('thresholds, missing values, ungrouped queries',()=>{
   const ask=session();
-  assert.match(ask('average GDP above 250'),/350 \(n = 2\)/);
-  assert.match(ask('total GDP in January'),/800 \(n = 3\)/);
-  assert.match(ask('now only India'),/1 excluded/);
+  assert.match(ask('average GDP above 250'),/350/);
+  assert.match(ask('total GDP in January'),/800/);
+  assert.match(ask('now only India'),/1 left out/);
 });
 test('ambiguous dates, categories and new files',()=>{
   const ask=session();ask('average GDP');

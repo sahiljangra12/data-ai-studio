@@ -106,11 +106,12 @@ const SQL = (() => {
     s = s.replace(/--[^\n]*/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ").trim().replace(/;+\s*$/, "");
     if (!s) throw new Error("Write a SQL query first, for example: SELECT * FROM data LIMIT 10");
     if (/;/.test(s.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, ""))) throw new Error("Run one statement at a time.");
+    { const w = (/^[a-z]+/i.exec(s) || [""])[0].toLowerCase(), near = ["select", "with", "summarize", "describe", "pivot", "show"].find(k => k !== w && w.length > 2 && !/^(insert|update|delete|drop|create|alter|set)$/.test(w) && k[0] === w[0] && [...k].filter(c => w.includes(c)).length >= k.length - 1 && Math.abs(k.length - w.length) <= 1); if (near) throw new Error(`“${w}” is not an SQL word. Did you mean ${near.toUpperCase()}?`); }
     if (!READS.test(s)) throw new Error("Only reading queries run here (SELECT, WITH, SUMMARIZE, DESCRIBE, PIVOT…). Your table is never changed by SQL.");
     if (/\b(read_\w+|glob|httpfs)\s*\(\s*'(https?|s3|gs|az|hf):/i.test(s)) throw new Error("SQL here reads only your own tables, not files on the internet.");
     return s;
   }
-  const looksLike = text => /^\s*sql\s*:/i.test(text) || (/^\s*(select|with|summarize|describe)\b/i.test(text) && /\b(from|data|summarize|describe)\b/i.test(text) && !/\?\s*$/.test(text));
+  const looksLike = text => /^\s*sql\s*:/i.test(text) || (/^\s*(select|with|summarize|describe)\b/i.test(text) && /\b(from|data|summarize|describe)\b/i.test(text) && !/\?\s*$/.test(text) && !/^\s*(?:describe|summarize)\s+(?!data\b|select\b|table\b)\S/i.test(text));
 
   function cell(v, type) {
     if (v === null || v === undefined) return null;
@@ -231,7 +232,7 @@ const SQL = (() => {
     busy = true; runBtn.disabled = true; note.classList.remove("bad");
     note.textContent = SQL.ready() ? "Running…" : "Starting the SQL engine (first time only, about 36 MB)…";
     try { last = await SQL.run(box.value); note.textContent = ""; show(last); drawTables(); }
-    catch (e) { note.textContent = (e && e.message ? e.message : "That query could not run.").replace(/^(Binder|Parser|Catalog|Conversion|Invalid Input) Error: /, "").slice(0, 400); note.classList.add("bad"); }
+    catch (e) { note.textContent = (e && e.message ? e.message : "That query could not run.").replace(/^(Binder|Parser|Catalog|Conversion|Invalid Input) Error: /, "").slice(0, 400); note.classList.add("bad"); out.replaceChildren(); }
     finally { busy = false; runBtn.disabled = false; }
   }
   runBtn.onclick = run;

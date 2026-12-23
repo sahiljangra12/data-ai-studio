@@ -235,7 +235,7 @@ const Dash = (() => {
   }
 
   /* ---------- cards ---------- */
-  const fmt = v => (typeof v !== "number" ? String(v) : Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : Math.abs(v) >= 1e4 ? Math.round(v).toLocaleString("en-US") : v.toLocaleString("en-US", { maximumFractionDigits: 3 }));
+  const fmt = v => (typeof v !== "number" ? String(v) : Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "M" : grouped(v));
   async function drawCard(card, host) {
     const D = await dataFor(card); host.replaceChildren(); views.delete(card.id); if (D.unit) units.set(card.id, D.unit);
     if (card.type === "kpi") {

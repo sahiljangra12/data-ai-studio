@@ -16,7 +16,7 @@ X = np.column_stack([units, price, np.ones(n)]); beta = np.linalg.lstsq(X, reven
 resid = revenue - X @ beta; r2 = 1 - (resid ** 2).sum() / ((revenue - revenue.mean()) ** 2).sum()
 
 def run(p, code, mode=None, timeout=300000):
-    if mode: p.click(f'#cd-modes button[data-m="{mode}"]')
+    if mode: p.evaluate(f"document.querySelector('#cd-modes button[data-m=\"{mode}\"]').click()")
     k = p.locator("#cd-log .cd-entry").count(); p.fill("#cd-box", code); p.click("#cd-run")
     p.wait_for_function("k => document.querySelectorAll('#cd-log .cd-entry').length > k && !document.querySelector('#cd-run').disabled", arg=k, timeout=timeout)
     return p.locator("#cd-log .cd-entry").last
@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")
     p.goto(BASE); p.set_input_files("#file", F); p.wait_for_function("() => T && T.name === 'shop.csv'", timeout=30000)
     p.click("#v-explore"); p.click('#ptabs button[data-t="pane-code"]'); p.wait_for_selector("#cd-box")
-    p.wait_for_function("() => document.querySelector('#cd-modes button[data-m=\"spss\"]').getAttribute('aria-pressed') === 'true'"); check("the console tab opens on SPSS", True); p.click('#cd-modes button[data-m="stata"]')
+    p.wait_for_function("() => document.querySelector('#cd-modes button[data-m=\"spss\"]').getAttribute('aria-pressed') === 'true'"); check("the console tab opens on SPSS", True); p.click("#v-stata"); p.wait_for_function("() => Code.mode() === 'stata'"); p.wait_for_timeout(300)
     check("code tab: Stata, SPSS, R and Python, with examples from the columns", p.locator("#cd-modes button").count() == 4 and p.locator(".cd-chip").count() >= 5)
 
     e = run(p, "* a do-file\nsummarize revenue\ntab region\nregress revenue units price")

@@ -34,6 +34,7 @@ const CodeAssist = (() => {
 
   /* words -> a request: {kind, y, xs, fe, cluster, robust, logit, ...} */
   function parse(t, text) {
+    { const when = t && t.cols && t.cols.find(c => c.kind === "date" || (c.kind === "num" && c.p && c.p.yearLike)); if (when && !t.cols.some(c => norm(c.name) === "time")) text = String(text).replace(/\bover time\b/i, "over " + when.name); }
     const q = " " + String(text).toLowerCase().replace(/[?!]+$/, "").replace(/\s+/g, " ").trim() + " ";
     const fe = [...q.matchAll(/\b([\w ]+?)\s+(?:fixed effects?|fe|dummies)\b/g)].map(m => col(t, m[1].split(/\bwith\b|\band\b|,/).pop())).filter(Boolean);
     const clM = /\bcluster(?:ed|ing)?(?: standard errors| errors| ses?)?\s+(?:by|at|on)?\s*(?:the\s+)?([\w ]+?)(?:\s+level)?(?=[,.]|\s+and\b|\s+with\b|\s*$)/.exec(q), cluster = clM ? col(t, clM[1]) : null;

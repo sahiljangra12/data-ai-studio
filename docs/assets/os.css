@@ -140,3 +140,90 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 /* consoles, the sheet, SQL and dashboards are worked in, not read past: they end above the command bar */
 @media screen{:root.wb #explore:has(:is(#pane-code,#pane-sheet,#pane-sql,#pane-dash):not([hidden])):has(#work:not([hidden])){height:calc(100% - var(--ask-h,120px) - 6px);padding-bottom:12px;scroll-padding-bottom:12px}:root.wb #pane-code .cd-log{max-height:max(180px,calc(100dvh - var(--ask-h,120px) - 390px))}}
 @media screen{:root.wb .tolatest{position:fixed;left:auto;right:28px;bottom:26px;top:auto}:root.wb #pane-code .cd-log{max-height:max(160px,calc(100dvh - var(--ask-h,120px) - 420px))}}
+
+/* ================= fixes from the full hands-on test ================= */
+@media screen{
+  /* the command bar rests as one line and opens when it is used; what is behind its foot fades out */
+  :root.wb .studio .askbar{background:linear-gradient(to top,var(--bg) 30px,transparent 74px)}
+  :root.wb .studio .askbar .composer{display:flex;flex-wrap:wrap;align-items:center;padding:7px 9px;gap:0 6px}
+  :root.wb .studio .askbar .composer>.mini-orb{position:relative;left:auto;top:auto;margin-left:7px}
+  :root.wb .studio .askbar .composer textarea{flex:1 1 180px;width:auto;min-width:0;height:40px;min-height:40px;margin:0;padding:8px 6px!important}
+  :root.wb .studio .askbar .ctools{flex:0 1 auto;margin:0;flex-wrap:nowrap}
+  :root.wb .studio .askbar .cleft,:root.wb .studio .askbar .cright{flex-wrap:nowrap}
+  :root.wb .studio .askbar .composer:not(.open) #wb-soft button:not([aria-checked=true]){display:none}
+  :root.wb .studio .askbar .composer.open textarea{flex-basis:calc(100% - 44px)}
+  :root.wb .studio .askbar .composer.open .ctools{flex:1 1 100%;margin-top:3px}
+  :root.wb .studio .analysis-info{margin-top:4px;background:none}
+  /* a console's own box takes code; the command bar beside it asks the AI, so it does not offer the software again */
+  :root.wb:has(#pane-code:not([hidden])):has(#work:not([hidden])) #wb-soft{display:none}
+  :root.wb:has(#pane-code:not([hidden])) :is(#tiles,#worth,#filebar){display:none}:root.wb #cd-modes{display:none}
+  /* asking is always in reach here, so the rail does not need a button for it */
+  :root.wb #viewtabs #v-chat{display:none}
+  /* the analyst column uses its width */
+  :root.wb .studio .msg.ai>.avatar{display:none}
+  :root.wb .studio .msgs{gap:16px;padding-inline:14px;padding-top:12px}
+  :root.wb #fc-thread .ov{margin-top:0}
+  :root.wb .studio .msg.ai .bubble{padding-top:0}
+  :root.wb #viewtabs button,:root.wb #rail-more button{font-size:11px}
+}
+.mact .thumb,.studio .mact .thumb{display:inline-flex;align-items:center;margin:0;border:0;border-radius:8px;background:none}.studio .mact .thumb[aria-pressed=true]{background:var(--wash)}.mact{align-items:center}
+/* program output fits its panel, and an error is read in full */
+.cd-log,.wb-card .cc-body,.cc-body{container-type:inline-size}
+.cd-out{font-size:clamp(9.5px,2.02cqw,12.5px);overflow-wrap:normal;word-break:normal}
+.cd-out.err{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px}
+.studio .bubble .cd-out:not(.err){white-space:pre;overflow-x:auto}
+/* tables: names as they are written */
+.md-table th,.anstable th,.anstable td,.cd-table th,.sql-table th,.sh-pivot th,.sh-pivot td,.db-table th{text-transform:none!important;letter-spacing:0!important}
+#toolform .fl,#pane-dash label,.db-dialog label,.sh-pvrow label,.db-dialog legend,.cc-badge,.up.kick{text-transform:none!important;letter-spacing:0!important}
+.savemenu{max-height:calc(100dvh - 132px)}.savemenu button{padding-block:6px}
+/* toolbars stay on one line and scroll if they must */
+@media screen{
+  #pane-sheet .sh-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}#pane-sheet .sh-bar button{padding:5px 8px;flex:none}#pane-sheet .sh-grow{min-width:4px}
+  #pane-sheet .sh-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#pane-sheet .sh-chips>*{flex:none}
+  .db-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.db-bar>*{flex:none}.db-bar .db-grow{flex:1 1 0}.db-bar button{padding-inline:9px}.db-bar select{max-width:140px}
+  .db-kpis .db-card{flex:1 1 150px;max-width:none;position:relative}.db-tools{opacity:.7}
+  @media(hover:hover){.db-kpis .db-tools{position:absolute;top:8px;right:8px;opacity:0;padding:2px;border-radius:9px;background:var(--solid);box-shadow:0 0 0 1px var(--line)}.db-kpis .db-card:is(:hover,:focus-within) .db-tools{opacity:1}}
+}
+/* easier targets */
+.ps-x,.pick button,.sql-x,#os-vars button,.linkish,.ns-del{min-height:24px}.sql-x,.ps-x{min-width:24px}
+:root[data-theme=dark]{--accent:#0071E3;--accent-2:#2A8DF5}
+/* the working-style menu */
+#mode-menu{position:fixed;z-index:90;width:min(320px,calc(100vw - 24px));padding:6px;border-radius:18px;background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--pop)}#mode-menu[hidden]{display:none}
+#mode-menu button{display:block;width:100%;padding:9px 12px;border:0;border-radius:12px;background:none;color:var(--ink);text-align:left;cursor:pointer}#mode-menu button:is(:hover,:focus-visible){background:var(--wash);outline:0}#mode-menu button[aria-checked=true]{background:var(--sel)}
+#mode-menu b{display:block;font:600 14px/1.3 var(--body)}#mode-menu small{font:12.5px/1.4 var(--body);color:var(--ink3)}
+/* more files, opened together */
+.morefiles{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:13px/1.4 var(--body);color:var(--ink2)}.morefiles button{border:1px solid var(--line2);border-radius:99px;background:none;color:var(--ink);padding:5px 12px;font:550 12.5px var(--body);cursor:pointer}
+/* home on a short laptop screen: everything fits */
+@media (max-height:780px) and (min-width:741px){:root .studio .studio-signature.orb-on{height:clamp(130px,23dvh,180px)}.studio:not(.has-file) .modecard{padding:9px 12px}.studio:not(.has-file) .modecard small{display:none}.studio .welcome .sub{margin-bottom:0}}
+#os-ask{display:none}
+/* phone and upright tablet: one row of data tools that scrolls, the rest in the bottom bar */
+@media screen and (max-width:900px){
+  .sbar #viewtabs{display:none!important}
+  .sbar:has(#viewtabs:not([hidden])) .brand>span:not(.dmark){display:inline!important}
+  #ptabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;justify-content:flex-start!important;max-width:100%;overscroll-behavior-x:contain;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}#ptabs::-webkit-scrollbar{display:none}
+  #ptabs #more-tools{display:none!important}#ptabs #extra-tools{display:contents!important}#ptabs :is([data-t=pane-discover],[data-t=pane-model]){display:none!important}
+  #ptabs button{flex:none!important;min-height:40px!important}#ptabs #extra-tools button{font-size:13.5px!important;text-align:center!important}
+  :root[data-tool] #ptabs{display:flex!important}
+  #work,.picture{min-width:0;max-width:100%}
+  .cd-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cd-bar>*{flex:none}.cd-bar #cd-note{order:9;min-width:0}.cd-bar #cd-run{order:-1}.cd-bar kbd{display:none}
+  #pane-codechat :is(.cc-top,.cc-dock){background:none}
+  .cc-clear{padding:6px 8px}
+}
+@media screen and (min-width:741px) and (max-width:900px){
+  .os-file #os-tabs{position:fixed;z-index:58;left:50%;width:min(520px,calc(100% - 40px));transform:translateX(-50%);bottom:12px;height:58px;display:flex;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--glass-strong) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 0 0 1px var(--glass-line),0 14px 34px -12px rgba(0,0,0,.32)}
+  .os-file #os-tabs>i{position:absolute;left:0;top:5px;bottom:5px;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
+  .os-file #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11px var(--body);cursor:pointer}.os-file #os-tabs button[hidden]{display:none}.os-file #os-tabs button[aria-current=page]{color:var(--accent-text)}.os-file #os-tabs svg{width:22px;height:22px}
+  .os-file .pane{padding-bottom:78px}
+}
+@media screen and (max-width:900px){
+  .os-file[data-view=explore] #os-ask{position:fixed;z-index:57;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;width:min(420px,calc(100% - 28px));height:46px;padding:0 16px 0 11px;border:0;border-radius:99px;background:color-mix(in srgb,var(--glass-strong) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 0 1px var(--glass-line),0 12px 30px -12px rgba(0,0,0,.35);color:var(--ink3);font:15px var(--body);cursor:pointer}
+  .os-file[data-view=explore] #explore{padding-bottom:70px}
+  .os-file[data-view=explore]:has(:is(#pane-code,#pane-codechat):not([hidden])) #os-ask,.typing-mobile #os-ask,.typing-lifted #os-ask,:root.ns-on #os-ask{display:none!important}
+}
+@media screen and (max-width:740px){
+  :root .studio:not(.has-file) .studio-signature.orb-on{height:clamp(120px,21dvh,180px)}
+  .studio:not(.has-file) #os-quick{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;max-width:100%}.studio:not(.has-file) #os-quick button{flex:none}
+  .studio:not(.has-file) #mode-cards{grid-template-columns:1fr 1fr!important;gap:8px}.studio:not(.has-file) .modecard{padding:10px 12px}.studio:not(.has-file) .modecard small{display:none}
+}
+
+.studio #fc-thread .dataset-start .ov{padding-top:10px}.studio .aitext:has(+.ov){margin-bottom:0}

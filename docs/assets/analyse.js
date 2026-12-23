@@ -1,8 +1,6 @@
 /* Data AI Studio: open a file in the browser, see what is in it, run analyses on it, and chat with it (chat.js).
    Needs core.js (helpers, picker), readers.js (file formats), stats.js (validated statistics) and charts.js. */
 let T = null, tool = null, seq = 0;
-const grouped = v => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : sig(v));   // 4,687 in a sentence, so it is not read as a year
-const sig = v => (v === null || v === undefined || !isFinite(v) ? "–" : Math.abs(v) >= 10000 ? Math.round(v).toLocaleString("en-US") : String(+(+v).toPrecision(4)));
 const pv = p => (p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
 const chance = p => (p < 0.001 ? "This is very unlikely to be chance alone" : p < 0.05 ? "This is unlikely to be chance alone" : p < 0.1 ? "The evidence is weak: chance could plausibly produce this" : "The data do not show a clear pattern: chance alone could easily produce this");
 const strength = r => { const a = Math.abs(r); return a < 0.1 ? "negligible" : a < 0.3 ? "weak" : a < 0.5 ? "moderate" : a < 0.7 ? "strong" : "very strong"; };
@@ -28,7 +26,8 @@ function toDate(s, dayFirst) {
   if (dm) { let y = +dm[3]; if (dm[3].length === 2) y += y < 50 ? 2000 : 1900; return Date.UTC(y, MON3.indexOf(dm[2].toLowerCase().slice(0, 3)), +dm[1]); }
   return WORDY.test(s) ? Date.parse(s + " UTC") : NaN;
 }
-function typeColumn(name, raw, label) {
+function typeColumn(name, raw, label) { const c = typeColumn0(name, raw, label); if (c.kind === "num") for (let i = 0, k = 0; i < raw.length && k < 40; i++) { if (typeof raw[i] !== "string" || !raw[i].trim()) continue; k++; const m = /^\s*-?\s*([$€£₹¥])/.exec(raw[i]); if (m) { c.money = m[1]; break; } } return c; }   // the file's own currency sign, remembered
+function typeColumn0(name, raw, label) {
   const n = raw.length; let nNum = 0, nDate = 0, nStr = 0, nMiss = 0, nEuro = 0, lead0 = 0, bigFirst = false, bigSecond = false;
   for (let i = 0; i < n; i++) {
     const v = raw[i];
@@ -89,7 +88,10 @@ function profile(c) {
 
 /* columns a tool can use */
 const cols = kind => T.cols.filter(c => c.kind === kind && c.p.n);
-const nums = () => cols("num"), groupers = () => T.cols.filter(c => (c.kind === "cat" && c.p.unique >= 2) || (c.kind === "num" && c.p.unique >= 2 && c.p.unique <= 12));
+const idish = c => !!c.p.idLike || /(^|[_ ])id($|[_ ])/i.test(c.name);
+/* identifiers stay in the lists, last, so a tool never starts on one; the main amount comes first */
+const AMOUNT = /revenue|sales|profit|income|amount|turnover|score|outcome/i;
+const nums = () => cols("num").slice().sort((a, b) => idish(a) - idish(b) || (AMOUNT.test(b.name) && !/price|rate|per/i.test(b.name)) - (AMOUNT.test(a.name) && !/price|rate|per/i.test(a.name))), groupers = () => T.cols.filter(c => (c.kind === "cat" && c.p.unique >= 2) || (c.kind === "num" && c.p.unique >= 2 && c.p.unique <= 12));
 const timers = () => T.cols.filter(c => (c.kind === "date" || (c.kind === "num" && c.p.yearLike)) && c.p.unique >= 3);
 const byName = n => T.cols.find(c => c.name === n);
 const groupKey = (c, i) => (c.kind === "num" ? (isNaN(c.v[i]) ? null : String(c.v[i])) : c.v[i]);
@@ -280,7 +282,7 @@ const TOOLS = [
       r.list("How to read it", ["The middle value (median) has half the rows below it and half above. When it sits far from the average, a few extreme rows are pulling the average.", "Half of all rows lie between the lower and upper quarter."]); r.done();
     } },
   { id: "one", name: "One column", when: "How one column is spread out: the typical value, the range, the odd ones out.",
-    fields: () => [{ id: "c", label: "Column", type: "one", from: () => T.cols.filter(c => c.p.n) }, { id: "lab", label: "Name rows by (optional)", type: "one", from: () => T.cols.filter(c => c.kind === "text" || c.kind === "cat"), optional: true }],
+    fields: () => [{ id: "c", label: "Column", type: "one", from: () => [...nums().filter(c => c.p.n && !idish(c)), ...T.cols.filter(c => c.p.n && (c.kind !== "num" || idish(c)))] }, { id: "lab", label: "Name rows by (optional)", type: "one", from: () => T.cols.filter(c => c.kind === "text" || c.kind === "cat"), optional: true }],
     run(o) {
       const c = o.c, p = c.p, r = result(`One column: ${c.name}`);
       if (c.kind === "num") {
@@ -414,7 +416,7 @@ const TOOLS = [
       r.list("Keep in mind", [...(ch.smallShare > 0.2 ? [`${Math.round(ch.smallShare * 100)}% of the cells expect fewer than five rows, so the test is unreliable here. Merge small groups or collect more rows.`] : []), ...(ra.size > R.length || cb.size > Cc.length ? ["Only the most common groups are shown and tested; rarer ones are left out."] : []), "A link between two groupings does not say which one, if either, drives the other."]); r.done();
     } },
   { id: "pivot", name: "Totals by group", when: "Add up, average or count a number for each group, largest first.",
-    fields: () => [{ id: "g", label: "Group by", type: "one", from: () => T.cols.filter(c => (c.kind === "cat" || c.kind === "text" || (c.kind === "num" && c.p.unique <= 60)) && c.p.unique >= 2) }, { id: "how", label: "Show the", type: "pick", options: [["sum", "total"], ["mean", "average"], ["median", "middle value"], ["count", "number of rows"], ["max", "highest"], ["min", "lowest"]] }, { id: "y", label: "Of", type: "one", from: nums, optional: true, hint: "Not needed for a count of rows" }],
+    fields: () => [{ id: "g", label: "Group by", type: "one", from: () => T.cols.filter(c => (c.kind === "cat" || c.kind === "text" || (c.kind === "num" && c.p.unique <= 60)) && c.p.unique >= 2) }, { id: "how", label: "Show the", type: "pick", options: [["sum", "total"], ["mean", "average"], ["median", "middle value"], ["count", "number of rows"], ["max", "highest"], ["min", "lowest"]] }, { id: "y", label: "Of", type: "one", from: nums, optional: true, first: true, hint: "Not needed for a count of rows" }],
     run(o) {
       const g = o.g, y = o.y, how = o.how || "sum"; if (how !== "count" && !y) return fail("Pick the number column to add up or average.");
       const m = new Map(); for (let i = 0; i < T.n; i++) { const k = g.kind === "text" ? g.v[i] : groupKey(g, i); if (k === null) continue; if (how !== "count" && isNaN(y.v[i])) continue; let a = m.get(k); if (!a) m.set(k, a = []); a.push(how === "count" ? 1 : y.v[i]); }
@@ -488,7 +490,7 @@ function pickTool(id, pre = {}) {
     else if (f.type === "pick") { const s = el("select"); f.options.forEach(([v, t]) => s.append(new Option(t, v))); if (pre[f.id]) s.value = pre[f.id]; form[f.id] = () => s.value; wrap.append(el("span", "fl", f.label), s); }
     else if (f.type === "one") {
       const s = el("select"); if (f.optional) s.append(new Option("None", "")); list.forEach(c => s.append(new Option(c.name + (c.label ? ` (${c.label.slice(0, 40)})` : ""), c.name)));
-      const want = pre[f.id] ? pre[f.id].name : f.optional ? "" : (list[f.skip || 0] || list[0] || {}).name; if (want !== undefined) s.value = want;
+      const want = pre[f.id] ? pre[f.id].name : f.optional && !f.first ? "" : (list[f.skip || 0] || list[0] || {}).name; if (want !== undefined) s.value = want;
       form[f.id] = () => (s.value ? byName(s.value) : null); wrap.append(el("span", "fl", f.label), s); if (f.hint) wrap.append(el("p", "hint", f.hint));
     } else {
       const set = new Set((pre[f.id] || f.pre || []).map(c => c.name)), host = el("div", "pick"); host.id = `tf-${tool.id}-${f.id}`; wrap.append(el("span", "fl", f.label), host); wrap.style.gridColumn = "1 / -1";
@@ -510,10 +512,17 @@ function runTool() {
 /* ---------- start ---------- */
 (function () {
   const drop = $("#drop"), input = $("#file");
-  input.onchange = () => { if (input.files[0]) open(input.files[0]); input.value = ""; };
+  /* several files at once: the first opens; the others wait under it, one press away (each keeps its own chat) */
+  async function openAll(files) {
+    const list = [...files].filter(Boolean); if (!list.length) return; await open(list[0]); if (list.length < 2) return;
+    const go = f => { const rest = list.filter(x => x !== f); return openAll([f, ...rest]); };
+    setTimeout(() => { const th = $("#fc-thread"); if (!th) return; const row = el("div", "morefiles"); row.append(el("span", "", `${list.length - 1} more ${list.length === 2 ? "file is" : "files are"} ready:`)); list.slice(1).forEach(f => { const b = el("button", "", `Open ${f.name}`); b.type = "button"; b.onclick = () => go(f); row.append(b); }); th.prepend(row); }, 300);
+  }
+  input.multiple = true;
+  input.onchange = () => { const list = [...input.files]; input.value = ""; openAll(list); };
   ["dragenter", "dragover"].forEach(k => addEventListener(k, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(k => addEventListener(k, e => { e.preventDefault(); if (k === "drop" || e.relatedTarget === null) drop.classList.remove("over"); }));
-  addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) open(f); });
+  addEventListener("drop", e => { const f = e.dataTransfer && [...e.dataTransfer.files]; if (f && f.length) openAll(f); });
   const paste = $("#paste"), box = $("#pastebox"), toggle = $("#paste-btn");
   function showPaste(visible) {
     box.hidden = !visible;

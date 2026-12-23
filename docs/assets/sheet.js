@@ -22,7 +22,7 @@ const Sheet = (() => {
 
   /* ---------------- the model ---------------- */
   function load() {
-    src = T; names = T.cols.map(c => c.name); widths = names.map(n => Math.max(96, Math.min(220, 40 + n.length * 7.5)));
+    src = T; names = T.cols.map(c => c.name); widths = T.cols.map((c, j) => { let w = names[j].length * 7.5 + 40; const n = Math.min(T.n, 60); for (let i = 0; i < n; i++) { const v = shown(c, i); w = Math.max(w, String(v).length * 7.3 + 20); } return Math.max(84, Math.min(240, w)); });
     vals = T.cols.map(c => { const a = new Array(T.n); for (let i = 0; i < T.n; i++) { const v = c.kind === "num" ? c.v[i] : c.kind === "date" ? c.v[i] : c.v[i]; a[i] = c.kind === "num" ? (isNaN(v) ? null : v) : c.kind === "date" ? (isNaN(v) ? null : dateText(v)) : v; } return a; });
     colF = names.map(() => null); cells = new Map(); filters = names.map(() => ""); view = null;
     undos.length = 0; redos.length = 0; dirty = false; sel = { r: 0, c: 0, r2: 0, c2: 0 }; invalidate();
@@ -351,7 +351,7 @@ const Sheet = (() => {
     const head = [names[rowsBy], ...(colsBy >= 0 ? ks : [`${AGG[how]} of ${valueCol >= 0 ? names[valueCol] : "rows"}`])];
     const rows = rk.map(a => [a, ...(colsBy >= 0 ? ks : ["All"]).map(b => { const l = groups.get(a).get(b); return l ? agg(l) : null; })]);
     if (colsBy >= 0 && how !== "distinct" && how !== "median") { head.push("Total"); rows.forEach(row => { const all = []; ks.forEach(b => { const l = groups.get(row[0]).get(b); if (l) all.push(...l); }); row.push(agg(all)); }); }
-    return { columns: head, rows };
+    return { columns: head, rows: rows.filter(r => r[0] !== "(empty)" || r.slice(1).some(v => v !== null && v !== 0)) };
   }
   function pivotPanel() {
     const box = $("#sh-pivot"); box.hidden = !box.hidden; if (box.hidden) return;

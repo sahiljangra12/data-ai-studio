@@ -8,6 +8,7 @@ node tools/data-ai-studio/browser/stand_in.mjs >/dev/null 2>&1 & fn=$!
 trap 'kill $site $fn 2>/dev/null' EXIT
 for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:8767/api/data-ai && curl -s -o /dev/null http://localhost:8766/ && break; sleep 0.5; done
 python3 tools/data-ai-studio/browser/test_studio.py; a=$?
+python3 tools/data-ai-studio/browser/test_plain.py || exit 1   # plain requests done exactly as asked
 python3 tools/data-ai-studio/browser/test_own_model.py; b=$?   # Sahil Lab Data AI, the studio's own model
 python3 tools/data-ai-studio/browser/test_workspace.py; c=$?
 python3 tools/data-ai-studio/browser/test_free.py; d=$?

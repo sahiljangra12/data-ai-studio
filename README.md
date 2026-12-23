@@ -15,6 +15,9 @@ Nothing in this layer answers a question or computes a number, and it makes no n
   the earlier waves and mark stay. Quick actions that need data open a file first, then go where they say.
 - **With a file open**: Workspace (tools and variables; folds and resizes), the canvas, and AI Analyst, with one floating
   command bar (Ctrl or Cmd + K). Consoles, the sheet, SQL and dashboards end above the bar.
+- **Plain requests** (`assets/plain.js`): what a person asks for is what is done. Changes to the table (delete, rename,
+  sort, remove duplicates, fill, keep or delete rows) with Undo; rows by a condition; shares, pie charts, box plots, top N;
+  one year against another; follow-ups on the last result. A request is taken only when every word in it is accounted for.
 - **Explore and Models** (`assets/discover.js`, `assets/discover.css`): two tabs of the data pane. Explore: linked
   distributions, what stands out, any pair of variables, a correlation matrix, gaps and outliers. Models: a linear
   regression built by pressing predictors, HC3 errors, diagnostics and a cross-validated comparison. Computed in the page;

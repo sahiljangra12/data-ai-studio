@@ -16,7 +16,7 @@ const Code = (() => {
     python: { label: "Python", ext: "py", hint: "Python with pandas (the table is df) or plain English. Ctrl/⌘+Enter runs it." },
   };
   let mode = "stata", busy = false, built = false, scriptName = "";
-  const scripts = { stata: "", r: "", python: "" }, history = [];
+  const scripts = { stata: "", r: "", python: "", spss: "" }, history = [];
   let log, box, runBtn, note, chips;
   let target = null, nextHook = null;                                   // Code chat: output goes into its message, and a next step is asked there
 
@@ -47,7 +47,7 @@ const Code = (() => {
   /* requests in plain words, made from this table's columns: the quickest way in */
   function asks() {
     if (!T || mode === "spss") return [];
-    const y = T.cols.find(c => c.kind === "num" && c.p && !c.p.idLike && !/\b(id|year|yr)\b/i.test(c.name)) || T.cols.find(c => c.kind === "num"), x = T.cols.find(c => c.kind === "num" && c !== y && c.p && !c.p.idLike), g = T.cols.find(c => c.kind !== "num" && c.kind !== "date" && c.p && c.p.unique >= 2 && c.p.unique <= 12);
+    const y = nums().find(c => c.p && !c.p.idLike && !/\b(id|year|yr)\b/i.test(c.name)) || T.cols.find(c => c.kind === "num"), x = T.cols.find(c => c.kind === "num" && c !== y && c.p && !c.p.idLike), g = T.cols.find(c => c.kind !== "num" && c.kind !== "date" && c.p && c.p.unique >= 2 && c.p.unique <= 12);
     return [y && `Analyse ${y.name}`, y && g && `Mean of ${y.name} by ${g.name}`, y && x && `Regress ${y.name} on ${x.name}`].filter(Boolean);
   }
   function drawChips() { chips.replaceChildren(...asks().map(t => { const b = el("button", "cd-chip cd-askchip", t); b.type = "button"; b.title = "Ask in plain words"; b.onclick = () => { box.value = t; box.focus(); run(t); }; return b; }), ...examples().map(([label, code]) => { const b = el("button", "cd-chip", label); b.type = "button"; b.title = code; b.onclick = () => { box.value = code; box.focus(); run(); }; return b; })); }
@@ -297,9 +297,9 @@ rm(.f)
     finally { busy = false; runBtn.disabled = false; const last = log.lastElementChild; if (last && last.offsetHeight > log.clientHeight) log.scrollTop += last.getBoundingClientRect().top - log.getBoundingClientRect().top - 6; else log.scrollTop = log.scrollHeight; }   // a long answer starts at its question, not at its end
   }
   function setMode(m, quiet) {
-    scripts[mode] = box.value; mode = m; box.value = scripts[m];
+    scripts[mode] = box.value; mode = m; box.value = scripts[m] || "";
     $$("#cd-modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
-    box.placeholder = (() => { const a = asks(); return a.length ? `Ask in plain words (“${a[a.length > 1 ? 1 : 0].toLowerCase()}”) or type ${MODES[m].label} code. Ctrl/⌘+Enter runs it.` : MODES[m].hint; })(); $("#cd-lead").textContent = lead(); drawChips(); if (!quiet) box.focus();
+    box.placeholder = (() => { const a = asks(); return a.length ? `Ask in plain words (“${a[a.length > 1 ? 1 : 0].toLowerCase()}”) or type ${MODES[m].label} code. Ctrl/⌘+Enter runs it.` : MODES[m].hint; })(); $("#cd-lead").textContent = lead(); drawChips(); if (!quiet) box.focus({ preventScroll: true });
     if (m === "r" && !rReady) note.textContent = "R starts the first time you run something (about 25 MB, then kept by the browser).";
   }
   const lead = () => mode === "spss" ? "SPSS syntax and plain-English requests run on the open table in this browser: DESCRIPTIVES, FREQUENCIES, CROSSTABS, CORRELATIONS, REGRESSION, LOGISTIC REGRESSION, T-TEST, ONEWAY, MEANS, EXAMINE, COMPUTE, SELECT IF and GRAPH are translated to the studio's Stata-compatible engine (shown under Run as). Confirm key models in licensed SPSS for published work." : mode === "stata" ? "Stata commands run on the open table in this browser by the studio's own Stata-compatible interpreter, not StataCorp's Stata: summarize, tabulate, regress, logit, ttest, generate, egen, collapse, graphs and more (type help). For published work, confirm key models in licensed Stata; Save script gives you the .do file." : mode === "r" ? "Real R, running in this browser (webR). The open table is the data frame data. Plots appear below." : "Python with pandas, statsmodels and scikit-learn. The open table is df; change df to change the table.";

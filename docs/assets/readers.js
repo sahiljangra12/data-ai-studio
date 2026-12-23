@@ -367,7 +367,11 @@ const Readers = (() => {
         const r = await Formats.read(new File([u8], name), opt, u8); return Object.assign({ labels: {}, notes: [] }, r, { name: file.name || name });
       }
     }
-    else if (SHEETS.has(e) || ole || (zip && !NOT_YET[e])) out = await sheet(u8, opt, notes);
+    else if (SHEETS.has(e) || ole || (zip && !NOT_YET[e])) {
+      const real = zip || ole || !/^(xlsx|xlsm|xlsb|ods|numbers)$/.test(e); out = await sheet(u8, opt, notes);
+      if (!real && out.columns.length < 2) throw new Error(`${file.name || "This file"} is not a real ${e === "ods" ? "OpenDocument" : e === "numbers" ? "Numbers" : "Excel"} file, or it is damaged. Open it in the program that made it and save it again, or export it as CSV.`);
+      if (!real) notes.push("The file is plain text with a spreadsheet name; it was read as text.");
+    }
     else if (NOT_YET[e]) throw new Error(`${NOT_YET[e][0].toUpperCase() + NOT_YET[e].slice(1)} cannot be read here yet. Export the table as CSV, Excel, Parquet, SPSS or Stata and open that instead.`);
     else if (e === "jsonl" || e === "ndjson") out = Object.assign(lines(decode(u8, notes), notes), { format: "JSON Lines" });
     else if (e === "json" || e === "geojson") out = Object.assign(json(JSON.parse(decode(u8, notes)), notes), { format: e === "geojson" ? "GeoJSON" : "JSON" });

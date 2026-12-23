@@ -1268,7 +1268,7 @@ const FileChat = (() => {
       const xs = y => T.cols.filter(c => c !== y && c.p.n && !c.p.idLike && (c.kind === "num" || (c.kind === "cat" && c.p.unique <= 12))).slice(0, 4).map(c => c.name);
       return { text: "Which outcome should the regression explain? A regression needs one number column to model; the others become predictors and controls. Pick one below or write, for example, \"regression of " + ys[0].name + " on " + xs(ys[0]).slice(0, 2).join(" and ") + "\".", next: ys.map(y => `Regression of ${y.name} on ${xs(y).join(", ")}`) };
     }
-    if (/\b(missing|empty|blank|null|nan)\b/.test(l)) { const holes = T.cols.filter(c => c.missing).sort((a, b) => b.missing - a.missing); return { text: holes.length ? `${plural(holes.length, "column")} ${holes.length===1?"has":"have"} empty cells. The most: ` + holes.slice(0, 8).map(c => `**${c.name}** ${c.missing.toLocaleString("en-US")} (${Math.round(c.missing / c.n * 100)}%)`).join(", ") + "." : "No column has empty cells." }; }
+    if (/\b(missing|empty|blank|null|nan)\b/.test(l)) { const holes = T.cols.filter(c => c.missing).sort((a, b) => b.missing - a.missing); return { text: holes.length ? `${plural(holes.length, "column")} ${holes.length===1?"has":"have"} empty cells. The most: ` + holes.slice(0, 8).map(c => `**${c.name}** ${c.missing.toLocaleString("en-US")} (${c.missing / c.n < .01 ? (c.missing / c.n * 100 < .1 ? "under 0.1" : (c.missing / c.n * 100).toFixed(1)) : Math.round(c.missing / c.n * 100)}%)`).join(", ") + "." : "No column has empty cells." }; }
     if (/\b(how many|number of|count)\b.*\b(rows|records|entries|observations|lines)\b|^rows\??$/.test(l) && !grp.length && !(["max", "min"].includes(stat) && num.length)) return { text: `The table has **${T.n.toLocaleString("en-US")}** rows and **${T.cols.length}** columns.` };
     if (/\b(columns|variables|fields|what('?s| is) in (it|this|the (file|table|data))|what does (it|this|the data) (contain|have))\b/.test(l) && !M.length) return { text: `The ${T.cols.length} columns are: ` + T.cols.map(c => `**${c.name}** (${({ num: "number", date: "date", cat: "category", text: "text" })[c.kind]})`).join(", ") + "." };
     if (/\b(summar|overview|describe|tell me about|what is this|key (facts|figures))/.test(l) && !num.length) { const N = T.cols.filter(c => c.kind === "num" && c.p.n && !c.p.idLike && !c.p.yearLike).slice(0, 6); return { text: `**${T.n.toLocaleString("en-US")} rows, ${T.cols.length} columns.** ` + (N.length ? "Number columns at a glance:\n" + N.map(c => `- **${c.name}**: ${sig(c.p.min)} to ${sig(c.p.max)}, middle value ${sig(c.p.median)}, average ${sig(c.p.mean)}`).join("\n") : "") + (T.cols.some(c => c.kind === "cat") ? "\n- Categories: " + T.cols.filter(c => c.kind === "cat").slice(0, 4).map(c => `${c.name} (${c.p.unique} groups, most common ${c.p.top[0][0]})`).join("; ") : "") }; }
@@ -1773,8 +1773,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       row.append(el("span", "", "Teach me:"), ws, el("span", "", "means the column"), cs, ok); box.append(row);
     };
     if (!quiet) host.append(box);
-    const light = (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.connection && navigator.connection.saveData);
-    if (quiet && light && !(typeof Embed !== "undefined" && Embed.state && Embed.state() === "ready")) return;      // a small phone: do not load the search model just to offer a guess
+    if (quiet && !(typeof Embed !== "undefined" && Embed.state && Embed.state() === "ready")) return;      // the question was answered: do not fetch the search model (27 MB) just to offer a guess
     Learn.guess(question, T).then(g => {
       if (quiet) { if (T !== table || !host.isConnected || !g || g.score < 0.5) return; host.append(box); scrollDown(); }
       if (T !== table || !box.isConnected) return;
@@ -2853,7 +2852,6 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if ((DATA_AI_URL || cloudAuto()) && kind === "image") w.b.append(el("p", "ainote", "A picture is the one kind of file that has to be sent to the AI to be read. It goes with your question and is not stored."));
     header(); badge(); deviceBox();
     if (kind === "document" && S.doc.picture) pictureTools(w.b);
-    if (kind === "table" && !DATA_AI_URL && !(navigator.deviceMemory && navigator.deviceMemory < 4)) setTimeout(() => { if (S.kind === "table") warmPython(); }, 3000);   // the published studio: start Python a moment after the table opens, so the first model is quick
     if (kind === "document") chips(w.b, suggestions(false));
     else if (kind !== "table" || DATA_AI_URL) serviceCan().then(on => { if (!w.b.isConnected) return; const smart = on && S.brain === "auto"; const prompts=suggestions(smart);
 
@@ -3013,7 +3011,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const form = $("#fc-form"), q = $("#fc-q"); if (!form) return;
     form.onsubmit = e => { e.preventDefault(); if (S.busy) { if (AI.stop) AI.stop.abort(); return; } ask(q.value); };
     q.addEventListener("keydown", e => { if (!e.defaultPrevented && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
-    q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(168, q.scrollHeight + 4) + "px"; });
+    q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(168, q.scrollHeight + 4) + "px";
+      // Python (37 MB with its statistics) is fetched only when a question will need it: start while that question is still being typed
+      if (S.kind === "table" && !Py.started() && /\b(regress|predict|forecast|model|python|anova|t-?test|cluster|logit|logistic|significan|p-?value|machine learning|random forest)/i.test(q.value)) warmPython(); });
     Notes.wire();
     if (typeof voiceInput === "function") voiceInput($("#fc-mic"), q, $("#fc-voice"), t => ask(t));
     $("#analysis-settings").onclick = () => $("#privacy-dialog").showModal();

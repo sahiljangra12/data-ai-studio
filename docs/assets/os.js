@@ -59,7 +59,7 @@
   /* ---------- the analyst column has a name and a state ---------- */
   const say = el("span", "os-analyst"); say.append(Object.assign(el("span", "mini-orb"), { ariaHidden: "true" }), el("b", "", "AI Analyst")); say.firstChild.dataset.orb = ""; { const bar = $(".studio-bar"); if (bar) bar.prepend(say); }
 
-  /* ---------- phone: bottom navigation ---------- */
+  /* ---------- phone: the menu down the right side; upright tablet: along the bottom ---------- */
   const nav = el("nav", ""); nav.id = "os-tabs"; nav.setAttribute("aria-label", "Sections"); nav.innerHTML = "<i></i>";
   const TAB = [["home", "Home", "home"], ["data", "Data", "data"], ["explore", "Explore", "explore"], ["models", "Models", "model"], ["chat", "Analyst", "analyst"]];
   nav.append(...TAB.map(([k, t, i]) => { const b = el("button", ""); b.type = "button"; b.dataset.k = k; b.innerHTML = svg(ICON[i]); b.append(el("span", "", t)); b.onclick = () => { if (k !== "home") $("#viewtabs").dispatchEvent(new Event("click")); if (k === "home") return $("#side-new").click(); if (k === "chat") return FileChat.view("chat"); if (FileChat.S.kind === "document") return FileChat.view("explore"); pane({ data: "pane-cols", explore: "pane-discover", models: "pane-model" }[k]); }; return b; }));
@@ -67,7 +67,7 @@
   function tabs() {
     const kind = FileChat.S.kind, has = kind === "table" || kind === "document", v = root.dataset.view, cur = !has ? "home" : v !== "explore" ? "chat" : !$("#pane-discover").hidden ? "explore" : !$("#pane-model").hidden ? "models" : "data";
     $$("button", nav).forEach(b => { b.disabled = b.dataset.k !== "home" && !has; b.hidden = kind === "document" && (b.dataset.k === "explore" || b.dataset.k === "models"); if (b.dataset.k === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    const on = $("[aria-current=page]", nav), i = nav.firstChild; if (on && on.offsetWidth) { i.style.width = on.offsetWidth + "px"; i.style.transform = `translateX(${on.offsetLeft}px)`; }
+    const on = $("[aria-current=page]", nav), i = nav.firstChild; if (on && on.offsetWidth) { i.style.width = on.offsetWidth + "px"; i.style.height = on.offsetHeight + "px"; i.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`; }
   }
   /* the indicator under the data pane's tabs glides too */
   const pt = $("#ptabs"), ink = el("i", ""); ink.id = "pt-ink"; pt.append(ink);

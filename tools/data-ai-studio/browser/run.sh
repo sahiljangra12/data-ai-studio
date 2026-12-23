@@ -10,6 +10,7 @@ for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:8767/api/data-ai 
 python3 tools/data-ai-studio/browser/test_studio.py; a=$?
 python3 tools/data-ai-studio/browser/test_plain.py || exit 1   # plain requests done exactly as asked
 python3 tools/data-ai-studio/browser/test_worst.py || exit 1   # long names, one row, empty columns, an outcome that never changes
+python3 tools/data-ai-studio/browser/test_missing_measure.py || exit 1   # a missing measure asks first, and does not plot row counts
 python3 tools/data-ai-studio/browser/test_own_model.py; b=$?   # Sahil Lab Data AI, the studio's own model
 python3 tools/data-ai-studio/browser/test_workspace.py; c=$?
 python3 tools/data-ai-studio/browser/test_free.py; d=$?

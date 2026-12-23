@@ -1,0 +1,149 @@
+{
+ "right": 0,
+ "of": 10,
+ "answers": [
+  {
+   "q": "Which clinic had the worst change in total cost between 2024 and 2025 in percentage terms?",
+   "want": [
+    [
+     "Lakeview"
+    ],
+    [
+     -25.02
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "The total of cost went from 77,333 (2024) to 77,685 (2025): a change of +352.07 (+0.5%). Totals over 492 rows and 491 rows. This compares two points; it does not say what happened in between.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What proportion of Harbor's total cost is due to its most expensive service overall?",
+   "want": [
+    [
+     "Dental"
+    ],
+    [
+     32.71
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "I could not verify \u201cwhat proportion s due its most expensive service\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Which clinic makes the largest share of its patients wait more than 45 minutes?",
+   "want": [
+    [
+     "Harbor"
+    ],
+    [
+     13.38
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "174 rows have wait_minutes over 45 (11.6% of 1,500), together 9,722 in wait_minutes.\n\nThe first 8:\n\nvisit_date: 2025-05-06 \u00b7 clinic: Lakeview \u00b7 service: Vision \u00b7 payer: Self-pay \u00b7 wait_minutes: 51\nvisit_date: 2024-05-25 \u00b7 clinic: Midtown \u00b7 service: Dental \u00b7 payer: Insurance \u00b7 wait_minutes: 47\nvisit_date: 2025-01-06 \u00b7 clinic: Airport \u00b7 service: Dental \u00b7 payer: Insurance \u00b7 wait_minutes: 54\nvisit_date: 2025-05-07 \u00b7 clinic: Lakeview \u00b7 service: Therapy \u00b7 payer: Self-pay \u00b7 wait_minutes: 54\nvisit_date: 2024-03-03 \u00b7 clinic: Midtown \u00b7 service: Checkup \u00b7 payer: Insurance \u00b7 wait_minutes: 46\nvisit_date: 2025-05-26 \u00b7 clinic: Harbor \u00b7 service: Dental \u00b7 payer: Insurance \u00b7 wait_minutes: 64\nvisit_date: 2024-10-26 \u00b7 clinic: Harbor \u00b7 service: Therapy \u00b7 payer: Insurance \u00b7 wait_minutes: 76\nvisit_date: 2024-06-29 \u00b7 clinic: Lakeview \u00b7 service: Vision \u00b7 payer: Self-pay \u00b7 wait_minutes: 55\nSave these rows as Exce"
+  },
+  {
+   "q": "How many clinics have an average wait longer than the overall average wait?",
+   "want": [
+    [],
+    [
+     3.0
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "There are 5 different clinic values across 1,500 rows.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What is the median cost of non-dental visits paid by Medicaid?",
+   "want": [
+    [],
+    [
+     127.47
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "Which column should I group by? Options include visit_date, clinic, service, payer, wait_minutes, satisfied, cost.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "In 2024, what percentage of the year's cost fell in its busiest quarter by cost?",
+   "want": [
+    [],
+    [
+     27.03
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "I could not verify \u201cwhat percentage year s fell its busiest quarter\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What is the gap in percentage points between the most and least satisfied clinics?",
+   "want": [
+    [],
+    [
+     8.84
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "This table has no column for gap, so I can't give that without guessing. The columns are: visit_date, clinic, service, payer, wait_minutes, satisfied, cost.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What fraction of total cost do the most expensive 5% of visits account for?",
+   "want": [
+    [],
+    [
+     11.15,
+     0.11
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "I could not verify \u201cwhat fraction most expensive 5 visits account\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Relative to its own average, which clinic has the most variable cost?",
+   "want": [
+    [
+     "Harbor"
+    ],
+    [
+     0.48,
+     48.23,
+     76.16
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "Rows by clinic\nHarbor441 rows\n441\nHillside369 rows\n369\nMidtown286 rows\n286\nLakeview250 rows\n250\nAirport154 rows\n154\nSave\nPNG\nSVG\nPDF\n\nHarbor had the most rows (variable): 441. Next: Hillside 369, Midtown 286, Lakeview 250.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Among self-pay patients in 2025, which service has the longest average wait, and how long is it?",
+   "want": [
+    [
+     "Therapy"
+    ],
+    [
+     33.77
+    ]
+   ],
+   "right": false,
+   "steps": [],
+   "tools": [],
+   "answer": "Which measure should I use? wait_minutes, cost.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  }
+ ]
+}

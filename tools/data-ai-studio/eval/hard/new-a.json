@@ -1,0 +1,224 @@
+{
+ "right": 10,
+ "of": 10,
+ "answers": [
+  {
+   "q": "Which region's revenue grew the most in percent from 2024 to 2025, and by how much?",
+   "want": [
+    [
+     "South"
+    ],
+    [
+     4.48
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"df['year'] = pd.to_datetime(df['order_date']).dt.year\\ng = df.groupby(['region','year'])['revenue'].sum().unstack()\\ng['growth_pct'] = (g[2025]/g[2024]-1)*100\\nprint(g)\", \"purpose\": \"Revenue by region and year, percent growth 2024 to 2025\"}"
+   ],
+   "answer": "Revenue growth by region (2024\u202f\u2192\u202f2025)\n\nRegion\t2024 revenue\t2025 revenue\t% growth\nEast\t316,602\t327,090\t+3.31%\nNorth\t702,042\t711,776\t+1.39%\nSouth\t497,277\t519,544\t+4.48%\nWest\t269,701\t263,007\t\u20112.48%\n\nHow it was calculated \u2013 The data were grouped by region and year (extracted from order_date). Revenue was summed for each region\u2011year pair, then the percent change was computed as\n\ngrowth%\n=\nRevenue\n2025\n\u2212\nRevenue\n2024\nRevenue\n2024\n\u00d7\n100.\ngrowth%=\nRevenue\n2024\n\t\u200b\n\nRevenue\n2025\n\t\u200b\n\n\u2212Revenue\n2024\n\t\u200b\n\n\t\u200b\n\n\u00d7100.\n\nResult: The South region experienced the largest revenue increase, growing by about\u202f4.48% from 2024 to 2025.\n\nNote: The percentages are based on the total revenue recorded in the dataset for each calendar year; any missing dates or partial year coverage could affect the exact magnitude.\n\nHow this was worked out: 1 step, with the code\nWhich product drove most of South\u2019s growth?\nHow does the"
+  },
+  {
+   "q": "What share of all revenue in 2025 came from online orders in the North region?",
+   "want": [
+    [],
+    [
+     23.05
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"stat\": \"sum\", \"measure\": \"revenue\", \"where\": [{\"column\": \"order_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"order_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}]}",
+    "aggregate:{\"stat\": \"sum\", \"measure\": \"revenue\", \"where\": [{\"column\": \"order_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"order_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}, {\"column\": \"region\", \"op\": \"=\", \"value\": \"North\"}, {\"column\": \"channel\", \"op\": \"=\", \"value\": \"Online\"}]}",
+    "run_python:{\"code\": \"total=1821420\\nonline_north=419768\\nshare=online_north/total\\nshare\"}"
+   ],
+   "answer": "The total revenue recorded for 2025 is $1,821,420. Revenue from online orders in the North region during the same year is $419,768.\n\nShare\n=\n419,768\n1,821,420\n=\n0.23046\n(\nor\u00a0\n23.0\n%\n)\nShare=\n1,821,420\n419,768\n\t\u200b\n\n=0.23046(or\u00a023.0%)\n\nAnswer: About 23% of all 2025 revenue came from online orders in the North region.\n\nHow this was worked out: 3 steps, with the code\nShow revenue month by month, with the trend\nAverage revenue by region\nFind unusual values in revenue\nCopy\nRegenerate"
+  },
+  {
+   "q": "Within the South region, what percent of revenue comes from its best-selling product?",
+   "want": [
+    [
+     "Laptop"
+    ],
+    [
+     38.26
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"product\", \"measure\": \"revenue\", \"n\": 1, \"order\": \"top\", \"stat\": \"sum\", \"where\": [{\"column\": \"region\", \"op\": \"=\", \"value\": \"South\"}]}",
+    "aggregate:{\"group_by\": \"product\", \"measure\": \"revenue\", \"order\": \"top\", \"stat\": \"sum\", \"where\": [{\"column\": \"region\", \"op\": \"=\", \"value\": \"South\"}]}",
+    "aggregate:{\"measure\": \"revenue\", \"stat\": \"sum\", \"where\": [{\"column\": \"region\", \"op\": \"=\", \"value\": \"South\"}]}"
+   ],
+   "answer": "In the South region, the Laptop is the best\u2011selling product, contributing $389,005 of the total revenue. Total revenue in South = $1,016,820.\n\nShare\n=\n389\n,\n005\n1\n,\n016\n,\n820\n\u00d7\n100\n\u2248\n38.3\n%\nShare=\n1,016,820\n389,005\n\t\u200b\n\n\u00d7100\u224838.3%\n\nAnswer: About 38.3% of South\u2019s revenue comes from its best\u2011selling product.\n\nWhat was read from your file (3 steps)\nWhat other product categories are close in revenue?\nHow does the revenue share compare across regions?\nWhich month had the highest revenue in South?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Which product has the highest return rate, as a percent of its orders?",
+   "want": [
+    [
+     "Laptop"
+    ],
+    [
+     13.45
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"product\", \"measure\": \"returned\", \"n\": 4, \"order\": \"top\", \"stat\": \"count\", \"where\": [{\"column\": \"returned\", \"op\": \"=\", \"value\": \"yes\"}]}",
+    "aggregate:{\"group_by\": \"product\", \"measure\": \"order_date\", \"n\": 4, \"order\": \"top\", \"stat\": \"count\"}",
+    "run_python:{\"code\": \"import pandas as pd\\ncounts = {'Phone':309,'Monitor':307,'Tablet':294,'Laptop':290}\\nrets = {'Laptop':39,'Monitor':35,'Tablet':33,'Phone':29}\\ndf = pd.DataFrame({'orders':counts,'returns':rets})\\ndf['rate_pct'] = (df['returns']/df['orders']*100).round(2)\\ndf = df.sort_values('rate_pct', as"
+   ],
+   "answer": "Read as: \u201cWhich product has the highest returned rate, as a percent of its orders?\u201d\n\nProduct with the highest return rate: Laptop \u2013 13.45% of its orders were returned.\n\nHow it was derived\n\nCounted total orders per product (Phone\u202f309, Monitor\u202f307, Tablet\u202f294, Laptop\u202f290).\nCounted returned orders per product (Phone\u202f29, Monitor\u202f35, Tablet\u202f33, Laptop\u202f39).\nCalculated return rate = (returned\u202f\u00f7\u202forders)\u202f\u00d7\u202f100 and rounded to two decimals.\n\nThe Laptop product leads with a return rate of 13.45%, followed by Monitor (11.40%), Tablet (11.22%), and Phone (9.39%).\n\nHow this was worked out: 3 steps, with the code\nWould you like to see the return rates visualized\nDo you want to explore return rates by region or sales channel?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Among orders of at least 8 units that were not returned, what is the average revenue per unit?",
+   "want": [
+    [],
+    [
+     510.02,
+     510.3
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# filter\\nfiltered = df[(df['units'] >= 8) & (df['returned'] == 'no')]\\n# compute revenue per unit per order\\nfiltered = filtered.copy()\\nfiltered['rev_per_unit'] = filtered['revenue'] / filtered['units']\\n# average revenue per unit across filtered orders\\navg_rev_per_",
+    "aggregate:{\"stat\": \"count\", \"where\": [{\"column\": \"units\", \"op\": \">=\", \"value\": 8}, {\"column\": \"returned\", \"op\": \"=\", \"value\": \"no\"}]}"
+   ],
+   "answer": "Average revenue per unit for qualifying orders\n\nFilter applied:\u202forders with \u2265\u202f8 units and not returned (returned = 'no').\nNumber of orders that meet the filter:\u202f355 (from the aggregate count).\nAverage revenue per unit:\u202f510.30 (computed as the mean of\u202frevenue / units for the 355 orders).\n\nHow it was calculated\n\nSelected rows where units >= 8 and returned = 'no'.\nCreated a temporary column rev_per_unit = revenue / units.\nTook the mean of that column across the filtered rows.\n\nResult from the Python step: 510.3007 \u2192 rounded to 510.30.\n\nThe average revenue per unit for larger, non\u2011returned orders is about five hundred dollars, indicating higher\u2011value sales for bulk purchases that are kept.\n\nHow this was worked out: 2 steps, with the code\nWould you like to see the distribution of revenue per unit for these orders?\nWant a breakdown of this average by region or product?\nShould we compare it to "
+  },
+  {
+   "q": "Which month of 2025 had the biggest percentage rise in revenue over the month before it, and how big was it?",
+   "want": [
+    [
+     "June"
+    ],
+    [
+     68.84
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"order_date\", \"measure\": \"revenue\", \"n\": 12, \"stat\": \"sum\", \"time_bucket\": \"month\", \"where\": [{\"column\": \"order_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"order_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}]}",
+    "run_python:{\"code\": \"import pandas as pd\\nrev = {\\\"2025-01\\\":158565,\\\"2025-02\\\":105941,\\\"2025-03\\\":133473,\\\"2025-04\\\":163534,\\\"2025-05\\\":97619.7,\\\"2025-06\\\":164822,\\\"2025-07\\\":185191,\\\"2025-08\\\":224306,\\\"2025-09\\\":147547,\\\"2025-10\\\":139395,\\\"2025-11\\\":160595,\\\"2025-12\\\":140430}\\ns = pd.Series(rev)\\npct = s.pct",
+    "show_chart:{\"kind\": \"line\", \"x\": \"order_date\", \"y\": \"revenue\", \"group_by\": null, \"stat\": \"sum\", \"time_bucket\": \"month\", \"where\": [{\"column\": \"order_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"order_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}]}"
+   ],
+   "answer": "Total revenue by month\nJan 2025\nApr 2025\nJul 2025\nOct 2025\n0\n50k\n100k\n150k\n200k\nTotal revenue\n140,430\n\nDrag or scroll to zoom \u00b7 double-click to reset\n\nSave\nPNG\nSVG\nPDF\n\nJune\u202f2025 saw the largest month\u2011over\u2011month increase in revenue, rising about\u202f68.8% compared with the previous month (May\u202f2025).\n\nHow it was derived\n\nSummed revenue for each month of 2025 (see the aggregate result).\nCalculated the month\u2011to\u2011month percent change (pct_change()*100).\nThe maximum positive change was June\u202f2025 =\u202f68.8%.\n\nSo the biggest percentage rise in revenue during 2025 was a 68.8% jump in June.\n\nHow this was worked out: 3 steps, with the code\nWant a breakdown of revenue by region for June\u202f2025?\nNeed a forecast for the next few months based on this trend?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What percent of total revenue comes from the top 10 percent of orders by revenue?",
+   "want": [
+    [],
+    [
+     27.73
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# df is the table\\n# sort by revenue descending\\nsorted_df = df.sort_values('revenue', ascending=False)\\n# top 10% rows (ceil?)\\ntop_n = int(len(df) * 0.10)\\n# ensure at least 1 row\\nif top_n < 1:\\n    top_n = 1\\ntop_df = sorted_df.head(top_n)\\n# compute sums\\ntotal_re",
+    "show_chart:{\"kind\": \"bar\", \"y\": \"revenue\", \"x\": \"group\", \"group_by\": null, \"stat\": \"sum\", \"where\": null, \"n\": null}",
+    "run_python:{\"code\": \"import pandas as pd\\n# create a copy with flag for top 10% orders by revenue\\ndf_sorted = df.sort_values('revenue', ascending=False)\\ntop_n = int(len(df) * 0.10)\\nif top_n < 1:\\n    top_n = 1\\n# flag top rows\\ndf['top10'] = False\\n# assign True to top rows\\ndf.loc[df_sorted.head(top_n).ind"
+   ],
+   "answer": "Answer\n\nThe top\u202f10% of orders (by revenue) generate \u2248\u202f27.7% of the company\u2019s total revenue.\n\nHow this was derived\n\nAll 1,200 orders were sorted descending by the revenue column.\nThe top\u202f10% of rows (120\u202forders) were selected.\nThe sum of revenue for those 120 orders was 1,000,312.5.\nThe sum of revenue for the whole dataset was 3,607,039.\nPercent\u202f=\u202f(1,000,312.5\u202f\u00f7\u202f3,607,039)\u202f\u00d7\u202f100\u202f=\u202f27.732%, which we round to 27.7%.\n\nThus, a little more than a quarter of all revenue comes from just the highest\u2011earning tenth of the orders.\n\nInterpretation \u2013 The revenue distribution is fairly concentrated: a relatively small slice of orders contributes a sizable share of total sales. This suggests that focusing on the characteristics of those high\u2011value orders (product mix, channel, region, etc.) could help the business understand and possibly expand its most profitable segment.\n\nHow this was worked out: 2 st"
+  },
+  {
+   "q": "By how many percentage points does the online share of revenue differ between West and East?",
+   "want": [
+    [],
+    [
+     7.95
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"region\", \"measure\": \"revenue\", \"stat\": \"sum\"}",
+    "run_python:{\"code\": \"import pandas as pd\\npiv = df.pivot_table(index='region', columns='channel', values='revenue', aggfunc='sum')\\npiv['online_share'] = piv['Online'] / piv.sum(axis=1) * 100\\nprint(piv[['Online','Store','online_share']])\\nprint('diff West-East (pp):', piv.loc['West','online_share'] - piv.loc["
+   ],
+   "answer": "Answer\n\nThe online share of revenue is 63.9% in the West and 56.0% in the East. The difference is \u2248\u202f7.95 percentage points (West\u202f\u2013\u202fEast).\n\nHow it was calculated\n\nSummed revenue by region and channel (Online vs Store).\nComputed online share = Online revenue \u00f7 (Online\u202f+\u202fStore)\u202f\u00d7\u202f100 for each region.\nSubtracted the East online share from the West online share.\n\nResult comes from the pivot table created in the Python step, which used the columns region, channel, and revenue for all 1,200 rows.\n\nInterpretation Customers in the West buy a larger share of their electronics online (about 8\u202fpp higher) than those in the East, suggesting stronger e\u2011commerce adoption or better online service coverage in the West.\n\nNext steps to explore\n\nTest whether the online\u2011share difference is statistically significant (e.g., chi\u2011square on counts or a proportion test).\nBreak down by product type to see if certain"
+  },
+  {
+   "q": "For laptops only, which region has the highest median revenue per order in 2025?",
+   "want": [
+    [
+     "West"
+    ],
+    [
+     6248.02
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"stat\": \"median\", \"measure\": \"revenue\", \"group_by\": \"region\", \"where\": [{\"column\": \"product\", \"op\": \"=\", \"value\": \"Laptop\"}, {\"column\": \"order_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"order_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}]}",
+    "show_chart:{\"kind\": \"bar\", \"y\": \"revenue\", \"x\": \"region\", \"group_by\": null, \"stat\": \"median\", \"where\": [{\"column\": \"product\", \"op\": \"=\", \"value\": \"Laptop\"}, {\"column\": \"order_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"order_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}]}"
+   ],
+   "answer": "Middle value revenue by region\n0\n2,000\n4,000\n6,000\nMiddle value revenue\nWest\nNorth\nEast\nSouth\n6,248\n5,858\n4,438\n4,362\nSave\nPNG\nSVG\nPDF\n\nAnswer\n\nFor laptop orders placed in 2025, the West region had the highest median revenue per order, at 6,248.02. The other regions were: North 5,857.56, East 4,438.16, and South 4,361.92.\n\nBar chart\n\n!Median revenue per laptop order by region in 2025\n\nThe chart shows the median revenue for each region (2025 laptop orders only).\n\nKey points\n\nThe calculation used only rows where product = \"Laptop\" and order_date falls in 2025.\nMedian revenue is the middle value of the revenue distribution for each region.\nWest has the largest median, indicating that its laptop orders tend to generate higher revenue per transaction than the other regions.\n\nNext steps\n\nCheck whether the higher median in West is driven by a few high\u2011value orders or a generally higher price po"
+  },
+  {
+   "q": "How many region and product combinations earned more revenue in 2025 than in 2024?",
+   "want": [
+    [],
+    [
+     9.0
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# df is available\\n# Create year column\\n\\ndf['year'] = df['order_date'].dt.year\\n# aggregate revenue by year, region, product\\nagg = df.groupby(['year','region','product'])['revenue'].sum().reset_index()\\n# pivot to have 2024 and 2025\\npivot = agg.pivot_table(index=['"
+   ],
+   "answer": "Answer There are 9 distinct region\u2011product combinations that earned more revenue in 2025 than in 2024.\n\nHow it was calculated\n\nAdded a year column from order_date.\nSummed revenue for each (region, product, year) group.\nPivoted the result so each row had 2024 and 2025 revenue side\u2011by\u2011side.\nSubtracted 2024 revenue from 2025 revenue and counted the rows where the difference was positive.\npython\nCopy\nimport pandas as pd\ndf['year'] = df['order_date'].dt.year\nagg = df.groupby(['year','region','product'])['revenue'].sum().reset_index()\npivot = agg.pivot_table(index=['region','product'], columns='year', values='revenue', fill_value=0).reset_index()\npivot['diff'] = pivot[2025] - pivot[2024]\ncount = (pivot['diff']>0).sum()\n\nThe result is 9.\n\nQuick visual check (2024 vs 2025 revenue for the 9 combos)\n\npython\nCopy\nshow_chart({\n    \"group_by\": \"region\",\n    \"kind\": \"bar\",\n    \"stat\": \"sum\",\n    \"x\": "
+  }
+ ]
+}

@@ -2084,6 +2084,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   const cloudOK = () => !!($("#cloud-help")?.checked || S.forceCloud);
   const tableCloudOn = () => cloudOK() && !S.research && S.kind === "table";      // on by default: the studio picks cloud AI itself when a table question needs it
   const readOnly = new Set(["aggregate","describe_columns","run_test","show_chart"]);
+  const SENT = "To answer this, your question, the column summaries and summary results computed on this device were sent to the cloud AI. Single records, contact details and personal names were filtered out.";
   /* A tool the cloud AI asked for on an open table. SQL and Python run here over every row and the visitor sees the whole
      result; the AI gets it through CloudGuard, which holds back single records and personal values. The table is never changed. */
   async function cloudTool(name, input, used) {
@@ -2469,6 +2470,18 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const brain = ownSkill ? "own" : limited ? "builtin" : S.brain === "builtin" ? "builtin" : S.brain === "local" ? (AI.local && AI.local.ready() ? "local" : "builtin") : (await serviceCan()) ? "hosted" : AI.local && AI.local.ready() ? "local" : "builtin";
       // the built-in reader answers first, unless Sahil Lab Data AI is on and has passed its exam on this kind of question:
       // then the model answers (its figures checked against the file) and the reader is the fallback
+      /* several steps in one question: the cloud AI first, which can write SQL or Python; the reader would answer something simpler */
+      const manySteps = !DATA_AI_URL && S.kind === "table" && T && !deepQ && !full && !study && !concept && !S.research && !(plain && ["edit", "undo", "say", "simple"].includes(plain.kind)) && !regSpec(question) && !regFollow(question) && !fcAsk && typeof MultiStep !== "undefined" && MultiStep.needed(T, said);
+      let simpler = false;
+      if (!res && manySteps) {
+        simpler = true;
+        if ((cloudAuto() || cloudOK()) && navigator.onLine && Date.now() >= cloudUntil) {
+          const was = S.forceCloud; S.forceCloud = true;
+          try { const reply = await tableTurn(said, used, say, null); if (reply) { res = { text: reply, next: used.next }; how = "hosted"; simpler = false; note = SENT; } }
+          catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
+          if (!res) { viz.replaceChildren(); used.reads = []; }
+        }
+      }
       if (!res && deepQ && T) { say("Analysing every column of your table."); try { const r = Deep.run(T, viz, figure); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("deep analysis", e); } }
       /* a plain request about the table: a change, the rows that match, a share, a follow-up (plain.js) */
       if (!res && plain && plain.kind !== "simple") { try { const r = await plainTurn(plain, viz); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("plain request", e); } }
@@ -2527,7 +2540,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (!res && openQ && S.kind === "table" && T && typeof TableQuick !== "undefined" && /\bwhy\b|\bhow come\b/i.test(question)) { try { const r = TableQuick.why(T, question); if (r) { viz.replaceChildren(); Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); res = r; how = "builtin"; } } catch (e) { console.warn("why", e); } }   // worked out here in a moment; the cloud is asked only when this cannot answer
       if (!res && openQ && (cloudAuto() || cloudOK()) && navigator.onLine && Date.now() >= cloudUntil) {
         const was = S.forceCloud; S.forceCloud = true;
-        try { const computed = (insight ? insight.text : "") + (S.lastAnswer ? "\n\nThe previous answer in this chat:\n" + S.lastAnswer.slice(0, 1200) : ""); const reply = await tableTurn(question, used, say, computed || null); if (reply) { res = { text: reply, next: used.next && used.next.length ? used.next : insight && insight.next }; how = "hosted"; note = "To answer this, your question, the column summaries and the results computed on this device were sent to the cloud AI. Your rows were not."; } }
+        try { const computed = (insight ? insight.text : "") + (S.lastAnswer ? "\n\nThe previous answer in this chat:\n" + S.lastAnswer.slice(0, 1200) : ""); const reply = await tableTurn(question, used, say, computed || null); if (reply) { res = { text: reply, next: used.next && used.next.length ? used.next : insight && insight.next }; how = "hosted"; note = SENT; } }
         catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
       }
       if (!res && insight) { res = insight; how = "builtin"; if (insight.parts) S.lastParts = insight.parts; }
@@ -2649,6 +2662,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
       if (res && res.text && how !== "none" && S.kind === "table") S.lastAnswer = `Q: ${said}\nA: ${res.text.replace(/\n+/g, " ").slice(0, 1200)}`;
 
+      if (simpler && res && res.text && ["builtin", "fallback"].includes(how)) res.text += `\n\n_This question takes several steps, and the cloud AI ${cloudAuto() || cloudOK() ? "was not available just now" : "is switched off under Privacy & help"}. The figures above are correct for a simpler reading; check that they answer what you asked._`;
       if (!res?.text?.trim()) res={text:"I couldn’t verify that result. Try a shorter question or name one column to analyse."};
       if (res.text) res.text = res.text.replace(/\s?【[^】]{0,80}】/g, "");                 // stray source markers some free models add
       wait.hidden = true;

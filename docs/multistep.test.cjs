@@ -1,0 +1,7 @@
+const test = require("node:test"), assert = require("node:assert"), M = require("./assets/multistep.js");
+const c = (name, kind, v) => ({ name, kind, v: Array.from({ length: 60 }, (_, i) => v[i % v.length]), p: { unique: v.length } });
+const T = { n: 60, cols: [c("order_date", "date", [1, 2]), c("region", "cat", ["North", "South", "East", "West"]), c("product", "cat", ["Laptop", "Phone", "Tablet"]), c("channel", "cat", ["Online", "Store"]), c("units", "num", [1, 2]), c("revenue", "num", [5, 6]), c("growth rate", "num", [5, 6])] };
+for (const q of ["What is the average revenue by region?", "Which region sells the most?", "Top 5 rows by revenue", "How many rows are there?", "Plot revenue by region", "What percent of rows are Online?", "Is revenue related to units?", "Which region has the highest growth rate?", "Total revenue in 2025", "SELECT region FROM data", "What is a p-value?", "Compare North and South", "delete rows where region is East"])
+  test("one step: " + q, () => assert.ok(!M.needed(T, q), M.parts(T, q).join(", ")));
+for (const q of ["Which region's revenue grew the most in percent from 2024 to 2025?", "What share of 2025 revenue came from online orders in the North region?", "For laptops only, which region has the highest median revenue in 2025?", "How many products have an average revenue above the overall average?", "Which region has the highest share of online orders?"])
+  test("several steps: " + q, () => assert.ok(M.needed(T, q), M.parts(T, q).join(", ")));

@@ -1,5 +1,5 @@
-"""Ten multi-step questions about one table, asked with the real cloud AI and marked against pandas.
-Serve the version to test on 8766 (the service accepts that address), then: python3 hard_cloud.py out.json
+"""Multi-step questions, ten about an orders table (set a) and ten about clinic visits (set b, never used to tune the routing), asked with the real cloud AI and marked against pandas.
+Serve the version to test on 8766 (the service accepts that address), then: python3 hard_cloud.py out.json a|b
 It uses the shared free allowance (about 30 model steps), so run it by hand, not on a schedule."""
 import json, os, re, sys, tempfile
 import numpy as np, pandas as pd
@@ -24,10 +24,30 @@ Q = [("Which region's revenue grew the most in percent from 2024 to 2025, and by
  ("By how many percentage points does the online share of revenue differ between West and East?", [], [abs(*[(lambda s: s["West"] - s["East"])(d[d.channel == "Online"].groupby("region").revenue.sum() / d.groupby("region").revenue.sum() * 100)])]),
  ("For laptops only, which region has the highest median revenue per order in 2025?", [d[(d["product"] == "Laptop") & (y == 2025)].groupby("region").revenue.median().idxmax()], [d[(d["product"] == "Laptop") & (y == 2025)].groupby("region").revenue.median().max()]),
  ("How many region and product combinations earned more revenue in 2025 than in 2024?", [], [int((d[y == 2025].groupby(["region", "product"]).revenue.sum() > d[y == 2024].groupby(["region", "product"]).revenue.sum()).sum())])]
+if sys.argv[2:] == ["b"]:
+    r = np.random.default_rng(21); n = 1500
+    d = pd.DataFrame({"visit_date": pd.Timestamp("2023-01-01") + pd.to_timedelta(r.integers(0, 1096, n), unit="D"), "clinic": r.choice(["Harbor", "Hillside", "Midtown", "Lakeview", "Airport"], n, p=[.3, .25, .2, .15, .1]), "service": r.choice(["Dental", "Vision", "Checkup", "Therapy"], n),
+        "payer": r.choice(["Insurance", "Self-pay", "Medicaid"], n, p=[.55, .2, .25]), "wait_minutes": np.round(r.gamma(4, 7, n)).astype(int), "satisfied": r.choice(["yes", "no"], n, p=[.8, .2])})
+    d["cost"] = (d.service.map({"Dental": 210, "Vision": 140, "Checkup": 95, "Therapy": 160}) * r.lognormal(0, .35, n)).round(2)
+    f = os.path.join(tempfile.mkdtemp(), "visits.csv"); d.to_csv(f, index=False); y = d.visit_date.dt.year; pc = lambda a, b: a / b * 100
+    cy = d.groupby(["clinic", y]).cost.sum().unstack(); drop = (cy[2025] / cy[2024] - 1) * 100; sat = (d.satisfied == "yes").groupby(d.clinic).mean() * 100
+    q3 = d[d.wait_minutes > 45].groupby("clinic").size() / d.groupby("clinic").size() * 100; cw = d.groupby("clinic").wait_minutes.mean(); sv = d[d.clinic == "Harbor"].groupby("service").cost.sum()
+    md = d[(d.payer == "Medicaid") & (d.service != "Dental")]; qtr = d[y == 2024].groupby(d.visit_date.dt.quarter).cost.sum(); st = d.groupby("clinic").cost.agg(["mean", "std"]); cv = st["std"] / st["mean"]
+    Q = [("Which clinic had the worst change in total cost between 2024 and 2025 in percentage terms?", [drop.idxmin()], [drop.min()]),
+     ("What proportion of Harbor's total cost is due to its most expensive service overall?", [sv.idxmax()], [pc(sv.max(), sv.sum())]),
+     ("Which clinic makes the largest share of its patients wait more than 45 minutes?", [q3.idxmax()], [q3.max()]),
+     ("How many clinics have an average wait longer than the overall average wait?", [], [int((cw > d.wait_minutes.mean()).sum())]),
+     ("What is the median cost of non-dental visits paid by Medicaid?", [], [md.cost.median()]),
+     ("In 2024, what percentage of the year's cost fell in its busiest quarter by cost?", [], [pc(qtr.max(), qtr.sum())]),
+     ("What is the gap in percentage points between the most and least satisfied clinics?", [], [sat.max() - sat.min()]),
+     ("What fraction of total cost do the most expensive 5% of visits account for?", [], [pc(d.cost.nlargest(75).sum(), d.cost.sum()), d.cost.nlargest(75).sum() / d.cost.sum()]),
+     ("Relative to its own average, which clinic has the most variable cost?", [cv.idxmax()], [cv.max(), cv.max() * 100, st["std"][cv.idxmax()]]),
+     ("Among self-pay patients in 2025, which service has the longest average wait, and how long is it?", [(lambda z: z.idxmax())(d[(d.payer == "Self-pay") & (y == 2025)].groupby("service").wait_minutes.mean())], [d[(d.payer == "Self-pay") & (y == 2025)].groupby("service").wait_minutes.mean().max()])]
+NAME = os.path.basename(f)
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen".split()
 def right(t, words, vals):
     s = re.sub(r"(?<=\d),(?=\d{3})", "", t); nums = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", s)] + [WORDS.index(w) for w in re.findall(r"[a-z]+", s.lower()) if w in WORDS]
-    return all(re.search(w[:3] if w in pd.date_range("2025-01-01", periods=12, freq="MS").strftime("%B") else w, t, re.I) for w in words) and any(abs(abs(x) - abs(v)) <= max(.06, abs(v) * .0006) if v != int(v) else x == v for v in vals for x in nums)
+    return all(re.search(w[:3] if w in pd.date_range("2025-01-01", periods=12, freq="MS").strftime("%B") else w, t, re.I) for w in words) and any((x == v if v == int(v) else abs(abs(x) - abs(v)) <= (max(.06, abs(v) * .0006) if abs(v) > 1.5 else .006)) for v in vals for x in nums)
 out = []
 with sync_playwright() as pw:
     b = pw.chromium.launch()
@@ -40,7 +60,7 @@ with sync_playwright() as pw:
                 except Exception as e: steps.append(str(x.status) + "?")
         p.on("response", seen); t = ""
         try:
-            p.goto("http://localhost:8766/"); p.set_input_files("#file", f); p.wait_for_function("document.querySelector('#fc-file').textContent === 'orders.csv' && document.querySelectorAll('#fc-thread .msg').length >= 1", timeout=60000); p.wait_for_timeout(9000); del steps[:], tools[:]
+            p.goto("http://localhost:8766/"); p.set_input_files("#file", f); p.wait_for_function("document.querySelector('#fc-file').textContent === '" + NAME + "' && document.querySelectorAll('#fc-thread .msg').length >= 1", timeout=60000); p.wait_for_timeout(9000); del steps[:], tools[:]
             k = p.locator("#fc-thread .msg.ai").count(); p.fill("#fc-q", q); p.click("#fc-go")
             p.wait_for_function("n => document.querySelectorAll('#fc-thread .msg.ai').length > n && !document.querySelector('#fc-thread .thinking') && document.querySelector('#fc-go').dataset.state === 'send'", arg=k, timeout=240000); t = p.locator("#fc-thread .msg.ai").last.inner_text()
         except Exception as e: t = "FAILED " + str(e)[:200]

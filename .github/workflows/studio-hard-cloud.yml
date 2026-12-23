@@ -19,8 +19,8 @@ jobs:
           for v in old new; do
             dir=docs; [ $v = old ] && dir=old/docs
             python -m http.server 8766 --directory $dir >/dev/null 2>&1 & s=$!
-            sleep 2; python tools/data-ai-studio/eval/hard_cloud.py /tmp/$v.json || true; kill $s; sleep 60
+            sleep 2; for k in a b; do python tools/data-ai-studio/eval/hard_cloud.py /tmp/$v-$k.json $k || true; done; kill $s; sleep 30
           done
-          mkdir -p tools/data-ai-studio/eval/hard && cp /tmp/old.json /tmp/new.json tools/data-ai-studio/eval/hard/ || true
+          mkdir -p tools/data-ai-studio/eval/hard; rm -f tools/data-ai-studio/eval/hard/*.json; cp /tmp/old-*.json /tmp/new-*.json tools/data-ai-studio/eval/hard/ || true
           git config user.name "sahiljangra12"; git config user.email "sahiljangra12@users.noreply.github.com"
           git add tools/data-ai-studio/eval/hard && git commit -qm "Hard-question results, before and after" && git push

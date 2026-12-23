@@ -90,6 +90,7 @@ with sync_playwright() as pw:
     ask("Write a sonnet", "used up")
     assert calls == ["POST","POST"], calls
     page.reload()
+    page.wait_for_function("typeof FileChat !== 'undefined' && FileChat.S.kind === 'none' && document.querySelectorAll('#fc-thread .msg.ai').length > 0")
     assert not page.is_checked("#cloud-help")
     page.click("#m-research")
     ask("Baltimore", "Maryland")

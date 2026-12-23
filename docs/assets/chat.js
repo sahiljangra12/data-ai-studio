@@ -2028,13 +2028,14 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (basic !== null) return {how:"instant",text:basic};
     try { const now = await liveEveryday(question); if (now) return {how:"instant",text:now}; } catch (e) { if (signal.aborted) throw stopped(); }   // time and weather from live sources, no model
     const L = AI.local;
-    if (S.brain !== "builtin" && L?.ready() && !(typeof OWN !== "undefined" && OWN.isOwn(L.S.model))) {
+    const ownModel = !!L?.ready() && typeof OWN !== "undefined" && OWN.isOwn(L.S.model);
+    if (S.brain !== "builtin" && L?.ready() && (!ownModel || (!S.deep && OWN.everyday(L.S.model, question)))) {      // Sahil Lab Data AI: only once it passed the everyday exam
       const engine = L.S.engine;
       signal.addEventListener("abort",()=>engine.interruptGenerate?.(),{once:true});
       say("Thinking on this device.");
       const prompt = "You are Data AI Studio by Sahil Lab. Answer in the user's language. " +
         (S.deep ? "Explain with a worked example." : "Be concise and clear.") +
-        " You have no live access or tools. Say when unsure. Do not invent sources or current facts." + (typeof StudioMode !== "undefined" && StudioMode.note() ? " " + StudioMode.note() : "");
+        " You have no live access or tools. Say when unsure. Do not invent sources or current facts." + (!ownModel && typeof StudioMode !== "undefined" && StudioMode.note() ? " " + StudioMode.note() : "");   // the words Sahil Lab Data AI was trained with stay as they are
       const notes = Notes.all().join("\n").slice(0,500);
       const messages = [{role:"system",content:prompt+(notes?"\nUser preferences:\n"+notes:"")},
         ...S.memory.slice(-4).map(m=>({role:m.role,content:m.content.slice(0,600)})),{role:"user",content:question}];

@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playwright.sync_api import sync_playwright
 from lib import *
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sahil-lab-data-ai"))
+from everyday import SYSTEM as EVERYDAY_SYSTEM
 tmp = tempfile.mkdtemp()
 random.seed(4)
 rows = []
@@ -43,7 +45,8 @@ window.WEBLLM_STAND_IN = {
         engine.calls++;
         const last = messages[messages.length - 1].content, q = ([...messages].reverse().find(m => m.role === "user" && !/^(RESULT|These figures|You gave)/.test(m.content)) || {}).content || "";
         let out;
-        if (!last.startsWith("RESULT") && !last.startsWith("These figures")) {
+        if (!/CALL/.test(messages[0].content)) { window.__general = messages; out = "Stir the pasta in the first two minutes."; }
+        else if (!last.startsWith("RESULT") && !last.startsWith("These figures")) {
           const lower = last.toLowerCase();
           out = lower.includes("by region") ? 'CALL {"tool":"aggregate","args":{"stat":"mean","measure":"sales","group_by":"region"}}'
               : lower.includes("how many") ? 'CALL {"tool":"aggregate","args":{"stat":"count"}}'
@@ -163,6 +166,26 @@ with sync_playwright() as pw:
           "123456.78" not in t.inner_text() and "sales" in t.inner_text().lower(), t.inner_text()[:300])
     shot(p, "own-public-on.png")
     check("no page errors (public)", not errs, errs[:3]); c.close()
+
+    # ---- everyday questions without a file: only the version that passed the everyday exam answers them, and only the kind it was examined on
+    for passed in (True, False):
+        card = json.loads(json.dumps(CARD)); m = card["models"][0]
+        m["skills"]["everyday"] = {"name": "Everyday questions, without a file", "tests": 120, "accuracy": 0.93 if passed else 0.8, "base_accuracy": 0.85, "graduated": passed}
+        if passed: m["graduated"].append("everyday")
+        c, p, errs = make(b, public=True); setup(c, card); p.goto(BASE)
+        p.wait_for_function("() => typeof LOCAL !== 'undefined' && OWN.S.installed", timeout=15000)
+        p.evaluate("id => LOCAL.load(id, () => {})", m["model_id"]); p.wait_for_function("() => LOCAL.ready()", timeout=15000)
+        t = fask(p, "How do I stop pasta from sticking together?")
+        n = p.evaluate("window.__engines[0].calls")
+        if passed:
+            check("everyday: a plain question is answered by the model on the device", n == 1 and "Stir the pasta" in t.inner_text(), t.inner_text()[:200])
+            check("everyday: with the words it was trained with", p.evaluate("window.__general[0].content") == EVERYDAY_SYSTEM, p.evaluate("window.__general[0].content"))
+            for q in ("Who is the prime minister of Japan?", "What dose of ibuprofen can I take?", "Write an essay about rivers"):
+                fask(p, q)
+            check("everyday: news, medicine and long writing do not go to the small model", p.evaluate("window.__engines[0].calls") == 1)
+        else:
+            check("everyday: before it passes the everyday exam, the model is not asked", n == 0, t.inner_text()[:200])
+        check(f"no page errors (everyday, {'passed' if passed else 'not passed'})", not errs, errs[:3]); c.close()
 
     # ---- a returning visitor: the model saved in the browser turns itself on
     c, p, errs = make(b, public=True); setup(c, CARD); c.add_init_script("window.WEBLLM_STAND_IN.cached = true; window.WEBLLM_STAND_IN.hasModelInCache = async () => true;")

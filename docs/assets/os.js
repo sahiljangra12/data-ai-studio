@@ -64,9 +64,18 @@
   const TAB = [["home", "Home", "home"], ["data", "Data", "data"], ["explore", "Explore", "explore"], ["models", "Models", "model"], ["chat", "Analyst", "analyst"]];
   nav.append(...TAB.map(([k, t, i]) => { const b = el("button", ""); b.type = "button"; b.dataset.k = k; b.innerHTML = svg(ICON[i]); b.append(el("span", "", t)); b.onclick = () => { if (k !== "home") $("#viewtabs").dispatchEvent(new Event("click")); if (k === "home") return $("#side-new").click(); if (k === "chat") return FileChat.view("chat"); if (FileChat.S.kind === "document") return FileChat.view("explore"); pane({ data: "pane-cols", explore: "pane-discover", models: "pane-model" }[k]); }; return b; }));
   document.body.append(nav);
+  /* phone: the menu is out of the way until it is asked for. A button in the header names where you are; it opens the menu, and choosing closes it */
+  const mb = el("button", ""), sbar = $(".slinks"); mb.type = "button"; mb.id = "os-menu"; mb.setAttribute("aria-controls", "os-tabs"); mb.setAttribute("aria-expanded", "false"); sbar.prepend(mb);
+  const menu = (on, back) => { root.classList.toggle("menu-open", on); mb.setAttribute("aria-expanded", String(on)); if (!on && back) mb.focus(); };
+  mb.onclick = () => { const on = !root.classList.contains("menu-open"); menu(on); if (on) { const c = $("[aria-current=page]", nav); if (c) c.focus({ preventScroll: true }); } };
+  nav.addEventListener("click", e => { if (e.target.closest("button")) menu(false); });
+  document.addEventListener("pointerdown", e => { if (root.classList.contains("menu-open") && !nav.contains(e.target) && !mb.contains(e.target)) menu(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && root.classList.contains("menu-open")) menu(false, true); });
   function tabs() {
     const kind = FileChat.S.kind, has = kind === "table" || kind === "document", v = root.dataset.view, cur = !has ? "home" : v !== "explore" ? "chat" : !$("#pane-discover").hidden ? "explore" : !$("#pane-model").hidden ? "models" : "data";
     $$("button", nav).forEach(b => { b.disabled = b.dataset.k !== "home" && !has; b.hidden = kind === "document" && (b.dataset.k === "explore" || b.dataset.k === "models"); if (b.dataset.k === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    const now = TAB.find(x => x[0] === cur); if (mb.dataset.k !== cur) { mb.dataset.k = cur; mb.innerHTML = svg(ICON[now[2]]) + `<span>${now[1]}</span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`; mb.setAttribute("aria-label", `Menu. You are in ${now[1]}`); }
+    if (!has && root.classList.contains("menu-open")) menu(false);
     const on = $("[aria-current=page]", nav), i = nav.firstChild; if (on && on.offsetWidth) { i.style.width = on.offsetWidth + "px"; i.style.height = on.offsetHeight + "px"; i.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`; }
   }
   /* the indicator under the data pane's tabs glides too */

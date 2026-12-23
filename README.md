@@ -23,7 +23,7 @@ Nothing in this layer answers a question or computes a number, and it makes no n
   regression built by pressing predictors, HC3 errors, diagnostics and a cross-validated comparison. Computed in the page;
   tables over 30,000 rows are thinned evenly and it says so. Checked against statsmodels and SciPy by
   `tools/data-ai-studio/check_discover.mjs`.
-- **Phones**: a menu down the right side (Home, Data, Explore, Models, Analyst), with the question box at the foot of the screen.
+- **Phones**: the question box sits at the foot of the screen. With a file open, a button in the header opens the menu (Home, Data, Explore, Models, Analyst).
 - **Materials**: clear glass (command bar, phone navigation), frosted glass (panels, menus, dialogs), solid (tables, charts,
   code, reports). The bent rim is Chromium only; other browsers get blurred glass, and reduced transparency gets solid panels.
 

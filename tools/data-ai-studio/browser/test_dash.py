@@ -93,7 +93,7 @@ with sync_playwright() as pw:
     check("no page errors", not errs, errs[:3])
     # ---- on a phone: the builder fits the screen with its buttons in reach, and figures sit two to a row
     c2, p2, errs2 = make(b, public=True, vp=(390, 760)); p2.goto(BASE); p2.set_input_files("#file", F); p2.wait_for_function("() => typeof T !== 'undefined' && T && T.cols && T.cols.length", timeout=30000)
-    p2.click("#os-tabs [data-k=data]"); p2.evaluate("document.querySelector('#ptabs button[data-t=\"pane-dash\"]').click()"); p2.wait_for_function("() => Dash.cards().length > 0 && document.querySelector('#db-grid .db-card')", timeout=20000); p2.wait_for_timeout(600)
+    p2.click("#os-menu"); p2.click("#os-tabs [data-k=data]"); p2.evaluate("document.querySelector('#ptabs button[data-t=\"pane-dash\"]').click()"); p2.wait_for_function("() => Dash.cards().length > 0 && document.querySelector('#db-grid .db-card')", timeout=20000); p2.wait_for_timeout(600)
     k = p2.evaluate("() => [...document.querySelectorAll('.db-kpis .db-card')].map(c => Math.round(c.getBoundingClientRect().top))")
     check("phone: figure cards sit two to a row", len(k) < 2 or k[0] == k[1], k)
     p2.click("#db-add"); p2.wait_for_selector("#db-builder[open]"); p2.evaluate("document.querySelector('#db-more').open = true"); p2.wait_for_timeout(400)

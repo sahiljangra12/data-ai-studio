@@ -88,7 +88,7 @@ with sync_playwright() as pw:
     page.click("#filebar summary")
     assert page.locator("#filebar .exports button:visible").count() == 6
     page.click("#filebar summary")
-    page.click("#os-tabs [data-k=chat]") if page.locator("#os-tabs").is_visible() else page.evaluate("FileChat.view('chat')")
+    (page.locator("#os-menu").is_visible() and page.click("#os-menu"), page.click("#os-tabs [data-k=chat]")) if page.locator("#os-tabs").is_visible() or page.locator("#os-menu").is_visible() else page.evaluate("FileChat.view('chat')")
     for width in (320, 390, 768, 820, 1024, 1440, 390):
         page.set_viewport_size({"width":width,"height":850})
         page.wait_for_timeout(450)  # sidebar transition
@@ -115,9 +115,9 @@ with sync_playwright() as pw:
                 page.press("#divider", "Enter")
                 assert int(page.get_attribute("#divider", "aria-valuenow")) == before
         assert page.evaluate("['.ctools','.sbar','.pane'].every(s=>{const e=document.querySelector(s);return e.scrollWidth<=e.clientWidth+1})"), width
-        page.click("#os-tabs [data-k=data]" if page.locator("#os-tabs").is_visible() else "#v-explore")
+        page.locator("#os-menu").is_visible() and page.click("#os-menu"); page.click("#os-tabs [data-k=data]" if page.locator("#os-tabs").is_visible() else "#v-explore")
         assert page.is_visible("#filechat") == wb
-        page.click("#os-tabs [data-k=chat]") if page.locator("#os-tabs").is_visible() else page.evaluate("FileChat.view('chat')")
+        (page.locator("#os-menu").is_visible() and page.click("#os-menu"), page.click("#os-tabs [data-k=chat]")) if page.locator("#os-tabs").is_visible() or page.locator("#os-menu").is_visible() else page.evaluate("FileChat.view('chat')")
         assert page.is_visible("#fc-q")
     page.fill("#fc-q","how many rows are there?")
     page.click("#fc-go")

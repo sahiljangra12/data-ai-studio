@@ -1,0 +1,227 @@
+{
+ "right": 9,
+ "of": 10,
+ "answers": [
+  {
+   "q": "Which clinic had the worst change in total cost between 2024 and 2025 in percentage terms?",
+   "want": [
+    [
+     "Lakeview"
+    ],
+    [
+     -25.02
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# df is available\\n# compute total cost per clinic per year\\ncost_year = df.groupby(['clinic','visit_date'].apply(lambda d: d.year)).agg(total_cost=('cost','sum')).reset_index()\\n# rename year column\\ncost_year = cost_year.rename(columns={'visit_date':'year'})\\n# pivot",
+    "run_python:{\"code\": \"import pandas as pd\\ndf['year'] = pd.to_datetime(df['visit_date']).dt.year\\ncost_year = df.groupby(['clinic','year'])['cost'].sum().reset_index()\\npivot = cost_year.pivot(index='clinic', columns='year', values='cost').reset_index()\\npivot['pct_change'] = (pivot[2025]-pivot[2024])/pivot[202",
+    "show_chart:{\"kind\": \"bar\", \"x\": \"clinic\", \"y\": \"pct_change\", \"group_by\": null, \"stat\": null, \"where\": null, \"n\": null}"
+   ],
+   "answer": "Clinic with the largest drop in total cost (2024\u202f\u2192\u202f2025)\n\nclinic\ttotal\u202f2024\ttotal\u202f2025\t%\u202fchange 2024\u21922025\nLakeview\t14,533.30\t10,896.39\t\u201125.0%\nMidtown\t16,631.44\t16,102.84\t\u20113.2%\nAirport\t7,500.91\t8,071.63\t+7.6%\nHarbor\t20,624.74\t22,456.81\t+8.9%\nHillside\t18,042.83\t20,157.62\t+11.7%\n\nThe percentages were calculated as\n\n\\text{%\u202fchange}= \\frac{\\text{total\u202f2025}-\\text{total\u202f2024}}{\\text{total\u202f2024}}\\times100\n\nusing the summed\u202fcost per clinic for each year (2024 and 2025). The computation was performed with Python (groupby \u2192 pivot \u2192 formula) and the resulting table is shown above.\n\nAnswer: Lakeview clinic experienced the worst change, with a \u201125% decline in total cost from 2024 to 2025.\n\nNext step to explore \u2013 Check whether the drop in Lakeview\u2019s cost is driven by fewer visits, lower\u2011priced services, or a shift in payer mix (e.g., more self\u2011pay vs. insurance).\n\nHow this was worked out: 2 steps, wit"
+  },
+  {
+   "q": "What proportion of Harbor's total cost is due to its most expensive service overall?",
+   "want": [
+    [
+     "Dental"
+    ],
+    [
+     32.71
+    ]
+   ],
+   "right": false,
+   "steps": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"clinic\", \"measure\": \"cost\", \"n\": 1, \"stat\": \"sum\", \"where\": [{\"column\": \"clinic\", \"op\": \"=\", \"value\": \"Harbor\"}]}",
+    "aggregate:{\"group_by\": \"\", \"measure\": \"cost\", \"stat\": \"max\", \"where\": []}",
+    "get_rows:{\"columns\": [\"service\", \"cost\", \"clinic\"], \"n\": 5, \"order\": \"bottom\", \"sort_by\": \"cost\"}",
+    "run_python:{\"code\": \"total=69647.7\\nmax_cost=521.26\\nprop=max_cost/total\\nprop\"}"
+   ],
+   "answer": "I could not verify \u201cwhat proportion s due its most expensive service\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nThis question takes several steps, and the cloud AI was not available just now. The figures above are correct for a simpler reading; check that they answer what you asked.\n\nAverage cost by clinic\nTop 5 rows by cost\nHow has cost changed over visit_date?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Which clinic makes the largest share of its patients wait more than 45 minutes?",
+   "want": [
+    [
+     "Harbor"
+    ],
+    [
+     13.38
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# compute proportion of wait >45 per clinic\\ncounts = df.groupby('clinic').size().rename('total')\\nlong = df[df['wait_minutes']>45].groupby('clinic').size().rename('long_wait')\\nprop = (long / counts).fillna(0).reset_index()\\nprop['share_pct'] = prop['long_wait'] / pro",
+    "run_python:{\"code\": \"import pandas as pd\\n# total per clinic\\ncounts = df.groupby('clinic').size().rename('total')\\n# long wait >45\\nlong_counts = df[df['wait_minutes']>45].groupby('clinic').size().rename('long_wait')\\n# combine\\nprop = pd.concat([counts, long_counts], axis=1).fillna(0)\\nprop['share_pct'] = pr",
+    "run_python:{\"code\": \"import pandas as pd\\ncounts = df.groupby('clinic').size().rename('total')\\nlong_counts = df[df['wait_minutes']>45].groupby('clinic').size().rename('long_wait')\\nprop = pd.concat([counts, long_counts], axis=1).fillna(0)\\nprop['share_pct'] = prop['long_wait'] / prop['total'] * 100\\nprop = pr",
+    "show_chart:{\"kind\": \"bar\", \"x\": \"clinic\", \"y\": \"share_pct\", \"group_by\": null, \"stat\": \"mean\", \"where\": null, \"n\": null}"
+   ],
+   "answer": "The Harbor clinic has the largest share of its patients waiting more than\u202f45\u202fminutes.\n\nHarbor: 59 out of 441 visits \u2192 13.38% of its patients waited\u202f>\u202f45\u202fmin.\nThe next highest share is Lakeview (12%), followed by Midtown (11.54%), Hillside (11.11%), and Airport (7.14%).\n\nThus, Harbor\u2019s patients experience the longest wait\u2011time proportion among the five clinics in the dataset.\n\nHow this was worked out: 3 steps, with the code\nWhich clinic has the lowest average cost?\nWould you like a chart of wait\u2011time distributions by clinic?\nShould we explore whether payer type affects wait time?\nCopy\nRegenerate"
+  },
+  {
+   "q": "How many clinics have an average wait longer than the overall average wait?",
+   "want": [
+    [],
+    [
+     3.0
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"stat\": \"mean\", \"measure\": \"wait_minutes\"}",
+    "aggregate:{\"stat\": \"mean\", \"measure\": \"wait_minutes\", \"group_by\": \"clinic\"}"
+   ],
+   "answer": "The overall mean waiting time is 27.96\u202fminutes (computed over all 1,500 visits).\n\nWhen we calculate the mean wait for each clinic:\n\nClinic\tMean wait (minutes)\nHarbor\t28.78\nLakeview\t28.32\nHillside\t28.19\nMidtown\t27.29\nAirport\t25.68\n\n(These clinic\u2011level means come from grouping by clinic\u3010{\"stat\":\"mean\",\"measure\":\"wait_minutes\",\"group_by\":\"clinic\",\"rows_matched\":1500,\"groups_total\":5,\"groups\":[{\"group\":\"Harbor\",\"value\":28.7846,\"rows\":441},{\"group\":\"Lakeview\",\"value\":28.32,\"rows\":250},{\"group\":\"Hillside\",\"value\":28.1897,\"rows\":369},{\"group\":\"Midtown\",\"value\":27.2867,\"rows\":286},{\"group\":\"Airport\",\"value\":25.6753,\"rows\":154}]}\u3011)\n\nComparing each clinic\u2019s average to the overall average:\n\nHarbor, Lakeview, and Hillside have mean waits greater than 27.96\u202fminutes.\nMidtown and Airport are below the overall average.\n\nTherefore, 3 clinics have an average wait longer than the overall average wait.\n\nWha"
+  },
+  {
+   "q": "What is the median cost of non-dental visits paid by Medicaid?",
+   "want": [
+    [],
+    [
+     127.47
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"service\", \"measure\": \"cost\", \"n\": 10, \"stat\": \"median\", \"where\": [{\"column\": \"payer\", \"op\": \"=\", \"value\": \"Medicaid\"}, {\"column\": \"service\", \"op\": \"!=\", \"value\": \"Dental\"}]}",
+    "aggregate:{\"measure\": \"cost\", \"stat\": \"median\", \"where\": [{\"column\": \"payer\", \"op\": \"=\", \"value\": \"Medicaid\"}, {\"column\": \"service\", \"op\": \"!=\", \"value\": \"Dental\"}]}"
+   ],
+   "answer": "Median cost of non\u2011dental visits paid by Medicaid The overall median cost for all Medicaid\u2011covered visits that are not dental is 127.47.\n\nBreakdown by service type (for reference):\nTherapy: 154.96\nVision: 134.46\nCheckup: 90.37\n\nThese figures come from a direct aggregation of the dataset, filtering on payer = \"Medicaid\" and service != \"Dental\".\n\nWhat it means\n\nThe median is the middle value when all non\u2011dental Medicaid costs are sorted; half of such visits cost less than 127.47 and half cost more.\nThe variation across service types shows that therapy visits tend to be more expensive than check\u2011ups or vision services for Medicaid patients.\n\nNext steps to explore\n\nCompare these medians to the same metrics for other payers (Insurance, Self\u2011pay) to see how Medicaid costs differ.\nLook at the distribution (e.g., a histogram) to understand how many visits fall far above or below the median.\nWhat"
+  },
+  {
+   "q": "In 2024, what percentage of the year's cost fell in its busiest quarter by cost?",
+   "want": [
+    [],
+    [
+     27.03
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# Ensure visit_date is datetime\\ndf['visit_date'] = pd.to_datetime(df['visit_date'])\\n# Filter 2024\\nmask_2024 = df['visit_date'].dt.year == 2024\\ndf_2024 = df[mask_2024].copy()\\n# Define quarter\\ndf_2024['quarter'] = df_2024['visit_date'].dt.quarter\\n# Compute total c"
+   ],
+   "answer": "In 2024, the quarter that generated the most cost (Q1) accounted for about\u202f27.0% of the total cost for the year.\n\nHow we got that number\n\nFiltered the dataset to rows where visit_date falls in 2024.\nAdded a quarter column (visit_date.dt.quarter).\nSummed cost for each quarter.\nDivided the highest quarterly sum by the yearly total and multiplied by 100.\n\nThe calculation used the exact values from the table, so the figure is precise to the cent.\n\nQuick recap\n\n2024 Quarter\tTotal Cost (USD)\nQ1 (Jan\u2011Mar)\t20,903.18\nQ2 (Apr\u2011Jun)\t18,112.45\nQ3 (Jul\u2011Sep)\t17,456.73\nQ4 (Oct\u2011Dec)\t16,861.86\nYear Total\t77,333.22\n\n20\n,\n903.18\n77\n,\n333.22\n\u00d7\n100\n\u2248\n27.0\n%\n77,333.22\n20,903.18\n\t\u200b\n\n\u00d7100\u224827.0%\n\nHow this was worked out: 1 step, with the code\nWhat was the average cost per visit in Q1 2024?\nHow does the wait time distribution differ between clinics?\nAre there any outliers in cost above $500?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What is the gap in percentage points between the most and least satisfied clinics?",
+   "want": [
+    [],
+    [
+     8.84
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# df is the table\\n# Convert satisfied to numeric: yes=1, no=0\\nsatisfaction = df.copy()\\nsatisfaction['satisfied_num'] = satisfaction['satisfied'].map({'yes':1,'no':0})\\n# group by clinic\\nclinic_satis = satisfaction.groupby('clinic')['satisfied_num'].mean().reset_ind"
+   ],
+   "answer": "The most satisfied clinic is Midtown at 82.9% satisfied, while the least satisfied is Airport at 74.0%. Gap: 82.9%\u202f\u2013\u202f74.0%\u202f= 8.8 percentage points.\n\nHow was this calculated? We converted \u201csatisfied\u201d to 1/0, averaged by clinic, multiplied by 100, and subtracted the lowest from the highest.\n\nHow this was worked out: 1 step, with the code\nWhat is the average wait time per clinic?\nWhich clinic has the highest cost per visit?\nHow many visits were made by Medicaid patients?\nCopy\nRegenerate"
+  },
+  {
+   "q": "What fraction of total cost do the most expensive 5% of visits account for?",
+   "want": [
+    [],
+    [
+     11.15,
+     0.11
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200
+   ],
+   "tools": [
+    "run_python:{\"code\": \"import pandas as pd\\n# df is the table\\n# compute total cost\\ntotal_cost = df['cost'].sum()\\n# number of rows\\nn = len(df)\\n# top 5% rows\\ntop_n = int(n * 0.05)\\n# sort by cost descending\\ntop5 = df.nlargest(top_n, 'cost')\\n# sum cost\\ntop5_cost = top5['cost'].sum()\\n# fraction\\nfraction ="
+   ],
+   "answer": "The most expensive 5% of visits (the top\u202f5% by cost) account for about\u202f11% of the total cost.\n\nHow it was calculated\n\npython\nCopy\nimport pandas as pd\ntotal_cost = df['cost'].sum()                     # total cost of all visits\nn = len(df)                                       # number of visits\ntop_n = int(n * 0.05)                              # 5% of rows\ntop5 = df.nlargest(top_n, 'cost')                 # highest\u2011cost visits\ntop5_cost = top5['cost'].sum()                    # sum of those costs\nfraction = top5_cost / total_cost                 # share of total\n\nResult: fraction \u2248 0.1115, i.e., 11.15%.\n\nHow this was worked out: 1 step, with the code\nWhat is the average cost of visits in the top\u202f5\u202f%?\nHow does the cost distribution differ by clinic?\nAre there any outliers in the cost data?\nCopy\nRegenerate"
+  },
+  {
+   "q": "Relative to its own average, which clinic has the most variable cost?",
+   "want": [
+    [
+     "Harbor"
+    ],
+    [
+     0.48,
+     48.23,
+     76.16
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"clinic\", \"measure\": \"cost\", \"n\": 5, \"order\": \"bottom\", \"stat\": \"mean\"}",
+    "aggregate:{\"group_by\": \"clinic\", \"measure\": \"cost\", \"n\": 5, \"order\": \"bottom\", \"stat\": \"sd\"}",
+    "run_python:{\"code\": \"import pandas as pd\\ng = df.groupby(\\\"clinic\\\")[\\\"cost\\\"].agg([\\\"mean\\\",\\\"sd\\\"]).rename(columns={\\\"sd\\\":\\\"std\\\"})\\ng[\\\"cv\\\"] = g[\\\"std\\\"]/g[\\\"mean\\\"]\\ng = g.sort_values(\\\"cv\\\", ascending=False)\\nprint(g)\", \"purpose\": \"Coefficient of variation of cost by clinic\"}",
+    "run_python:{\"code\": \"import pandas as pd\\ng = df.groupby('clinic')['cost'].agg(['mean','std']).rename(columns={'std':'sd'})\\ng['cv'] = g['sd'] / g['mean']\\n# sort descending CV\\ng = g.sort_values('cv', ascending=False)\\nprint(g)\", \"purpose\": \"Coefficient of variation of cost by clinic\"}"
+   ],
+   "answer": "Answer: The Harbor clinic shows the greatest relative variability in cost.\n\nWhy:\n\nWe computed the coefficient of variation (CV\u202f=\u202fstandard deviation\u202f\u00f7\u202fmean) for each clinic\u2019s cost.\nThe CV measures how spread out the costs are relative to the clinic\u2019s own average cost.\nThe resulting CVs were:\nClinic\tMean cost\tSD (cost)\tCV (SD\u202f/\u202fMean)\nHarbor\t157.93\t76.16\t0.482\nHillside\t159.72\t73.88\t0.463\nLakeview\t162.49\t73.85\t0.455\nMidtown\t159.69\t72.46\t0.454\nAirport\t157.77\t67.28\t0.426\n\nHarbor\u2019s CV of 0.482 is the highest, indicating its cost values are the most dispersed relative to its own average cost.\n\nNext step to explore: Investigate whether the higher variability at Harbor is driven by particular services, payer types, or periods (e.g., by month or year). This could reveal operational or pricing factors behind the spread.\n\nHow this was worked out: 4 steps, with the code\nWould you like to see the cost "
+  },
+  {
+   "q": "Among self-pay patients in 2025, which service has the longest average wait, and how long is it?",
+   "want": [
+    [
+     "Therapy"
+    ],
+    [
+     33.77
+    ]
+   ],
+   "right": true,
+   "steps": [
+    200,
+    200,
+    200
+   ],
+   "tools": [
+    "aggregate:{\"group_by\": \"service\", \"measure\": \"wait_minutes\", \"n\": 1, \"order\": \"top\", \"stat\": \"mean\", \"where\": [{\"column\": \"payer\", \"op\": \"=\", \"value\": \"Self-pay\"}, {\"column\": \"visit_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"visit_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}]}",
+    "aggregate:{\"group_by\": \"service\", \"measure\": \"wait_minutes\", \"stat\": \"mean\", \"where\": [{\"column\": \"payer\", \"op\": \"=\", \"value\": \"Self-pay\"}, {\"column\": \"visit_date\", \"op\": \">=\", \"value\": \"2025-01-01\"}, {\"column\": \"visit_date\", \"op\": \"<=\", \"value\": \"2025-12-31\"}]}"
+   ],
+   "answer": "Longest\u2011average wait among self\u2011pay patients in 2025\n\nService\tAvg. wait (minutes)\t# visits\nTherapy\t33.8\t31\n\nTherapy has the highest mean waiting time for self\u2011pay patients in 2025, averaging about 33.8\u202fminutes (rounded from 33.7742\u202fmin).\n\nThe other services had shorter averages: Vision\u202f\u2248\u202f29.6\u202fmin, Checkup\u202f\u2248\u202f29.2\u202fmin, and Dental\u202f\u2248\u202f26.8\u202fmin.\n\nNext steps you might consider\n\nCheck if the long wait for Therapy is driven by a few outliers or a consistent trend across all self\u2011pay visits.\nCompare the wait times for Therapy between self\u2011pay and insured patients to see if payer status influences delays.\nWhat was read from your file (2 steps)\nWhat is the distribution of wait times for Therapy among self\u2011pay patients?\nHow many self\u2011pay visits were recorded in 2025 overall?\nIs there a trend in wait times for Therapy across the three years?\nCopy\nRegenerate"
+  }
+ ]
+}

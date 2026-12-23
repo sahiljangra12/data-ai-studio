@@ -129,7 +129,7 @@ const Chats = (() => {
     if (q) { addEventListener("pagehide", () => { write("studio-draft", q.value); write("studio-open", active || ""); }); }
     if (!nav || nav.type !== "reload") return;
     const put = () => { if (draft && q && !q.value) { q.value = draft; q.dispatchEvent(new Event("input", { bubbles: true })); } };
-    put(); if (was) addEventListener("load", () => setTimeout(async () => { if (active || FileChat.S.kind || !(await get(was).catch(() => null))) return; await reopen(was); put(); }, 60));
+    put(); if (was) addEventListener("load", () => setTimeout(async () => { if (active || FileChat.S.kind || FileChat.S.busy || !(await get(was).catch(() => null))) return; const wanted = FileChat.S.research; await reopen(was); put(); const r = $("#m-research"); if (wanted && !FileChat.S.research && r && !r.disabled) r.click(); }, 60));      // Research pressed while the chat was coming back stays pressed
   })();
   /* ---------- installing it as an app ---------- */
   (function installable() {

@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     c, p, errs = make(b, public=True)
     outside = []
-    p.on("request", lambda r: outside.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith("data:") and not r.url.startswith("blob:") else None)
+    p.on("request", lambda r: outside.append(r.url) if not r.url.endswith("/assets/lab/visits.js") and not r.url.startswith(BASE) and not r.url.startswith("data:") and not r.url.startswith("blob:") else None)
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")
     p.goto(BASE); opn(p, SALES)
 

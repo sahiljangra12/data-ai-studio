@@ -12,7 +12,7 @@ with sync_playwright() as pw:
         url = r.request.url
         if url.startswith(BASE):
             return r.continue_()
-        outside.append(url)
+        if not url.endswith("/assets/lab/visits.js"): outside.append(url)      # the Sahil Lab visit counter
         if url.startswith("https://en.wikipedia.org/"):
             return r.fulfill(content_type="application/json", headers={"access-control-allow-origin":"*"},
                              body=json.dumps(WIKI_SEARCH if "list=search" in url else WIKI_PAGES))

@@ -1,0 +1,86 @@
+/* Data AI Studio: how things move and how they are weighted. Loaded after os.css, with motion.js.
+   - Under 300 ms, eased in and out, and always interruptible: menus and dialogs are transitions, so closing one half-way turns it back.
+   - Things grow from where the finger or pointer was (--ox, --oy, set by motion.js), not from their middle.
+   - What is used all the time (typing, tabs, answers) moves least; what happens once (a file landing, a file made) may show off a little.
+   - One blue button at a time: Upload while the box is empty, Send as soon as there is something to send.
+   Everything that moves is inside prefers-reduced-motion:no-preference. */
+:root{--quick:.16s;--move:.24s;--out:cubic-bezier(.2,.8,.2,1);--inout:cubic-bezier(.45,.05,.25,1)}
+
+@media(prefers-reduced-motion:no-preference){
+  /* press: squash under the finger, spring back on release. Sliding off before letting go cancels it */
+  button,.ghost,.mode,.btn{transition:background-color var(--quick),color var(--quick),border-color var(--quick),box-shadow var(--quick),opacity var(--quick),transform .28s var(--spring)}
+  :is(.send,.mic,.iconbtn,.theme,.attach,.mode,#paste-btn,#profile-open,.to-latest):active:not(:disabled){transform:scale(1.05,.9);transition-duration:.07s}
+  :is(.ghost,.btn,#os-quick button,#os-menu,.pk,.chip,.savemenu button,#mode-menu button,#os-tabs button,.viz button):active:not(:disabled){transform:scale(1.015,.94);transition-duration:.07s}
+  /* a small wind-up: the arrow dips before it goes */
+  #fc-go svg,#fc-attach svg,#fc-save svg{transition:transform .28s var(--spring)}#fc-go:active svg,#fc-attach:active svg{transform:translateY(3px)}#fc-save:active svg{transform:translateY(-3px)}
+  #os-tabs button{border-radius:25px}
+  #os-menu .chev{transition:transform .28s var(--spring)}
+
+  /* menus and dialogs: from the finger, and back to it */
+  .savemenu,#mode-menu{transform-origin:var(--ox,100%) var(--oy,0);transition:opacity var(--quick) var(--out),transform var(--move) var(--spring),display var(--quick) allow-discrete;animation:none!important}
+  :is(.savemenu,#mode-menu)[hidden]{opacity:0;transform:scale(.86);pointer-events:none;transition-timing-function:var(--inout)}
+  @starting-style{:is(.savemenu,#mode-menu):not([hidden]){opacity:0;transform:scale(.86)}}
+  dialog{transform-origin:var(--ox,50%) var(--oy,50%);opacity:0;transform:scale(.92);transition:opacity var(--quick) var(--out),transform var(--move) var(--out),overlay var(--quick) allow-discrete,display var(--quick) allow-discrete}
+  dialog[open]{opacity:1;transform:none;animation:none!important}
+  dialog:not([open]){pointer-events:none}
+  @starting-style{dialog[open]{opacity:0;transform:scale(.92)}}
+  dialog::backdrop{opacity:0;transition:opacity var(--quick),overlay var(--quick) allow-discrete,display var(--quick) allow-discrete}dialog[open]::backdrop{opacity:1}
+  @starting-style{dialog[open]::backdrop{opacity:0}}
+  @media screen and (max-width:740px){
+    #os-tabs{transform-origin:calc(100% - 20px) -26px;opacity:0;transform:scale(.7);animation:none!important;transition:opacity var(--quick) var(--out),transform var(--move) var(--spring),display var(--quick) allow-discrete}
+    .os-file.menu-open:not(.ns-on) #os-tabs{opacity:1;transform:none;animation:none!important}
+    :root:not(.menu-open) #os-tabs{pointer-events:none}
+    @starting-style{.os-file.menu-open:not(.ns-on) #os-tabs{opacity:0;transform:scale(.7)}}
+  }
+
+  /* first look: the page arrives in order, once. motion.js adds .settled, so coming back to it is instant */
+  .welcome,.starters,.studio-signature svg{animation:none}
+  :root:not(.settled) .studio:not(.has-file) :is(.studio-signature,.welcome h1,.welcome p,#pickup-wrap,#os-quick button){animation:m-in .28s var(--out) backwards}
+  :root:not(.settled) .welcome h1{animation-delay:.04s}:root:not(.settled) .welcome p{animation-delay:.08s}:root:not(.settled) #pickup-wrap{animation-delay:.12s}
+  :root:not(.settled) #os-quick button{animation-delay:calc(.12s + .035s*var(--i,0))}
+  #os-quick button:nth-child(2){--i:1}#os-quick button:nth-child(3){--i:2}#os-quick button:nth-child(4){--i:3}#os-quick button:nth-child(5){--i:4}
+  @keyframes m-in{from{opacity:0;transform:translateY(8px)}}
+
+  /* a new message: yours leaves the question box on a short arc; the answer only settles */
+  .studio .msg{animation:none}.studio .msg.m-new.user .bubble{animation:m-ax .24s var(--inout),m-ay .24s var(--out)}.studio .msg.m-new.ai{animation:m-in .2s var(--out)}
+  @keyframes m-ax{from{transform:translateX(-36px) scale(.96)}}@keyframes m-ay{from{translate:0 34px;opacity:.2}}
+  /* a file has just opened: its key figures come in one after another */
+  .m-file .ov-kpi{animation:m-in .24s var(--out) backwards}.m-file .ov-kpi:nth-child(2){animation-delay:.05s}.m-file .ov-kpi:nth-child(3){animation-delay:.1s}.m-file .ov-kpi:nth-child(4){animation-delay:.15s}
+
+  /* the answer is ready: the ring on the microphone runs on for a moment, and the orb gives one beat */
+  .mini-orb::after{transition:opacity .28s}.mic .mini-orb.m-done{animation:m-beat .28s var(--inout)}@keyframes m-beat{40%{transform:scale(1.14)}}
+  /* a file held over the page: the orb swells to take it */
+  .studio-signature{transition:scale .28s var(--spring)}.drop.over .studio-signature,.welcome.over .studio-signature{scale:1.14}
+  /* pulled past its limit, the edge of a panel gives a little, then springs back */
+  .pane>main:not(.resizing){transition:grid-template-columns .28s var(--spring)}
+}
+
+/* depth: the buttons that matter have a lit upper edge and sink when pressed */
+.studio .composer #fc-go,.studio:not(.has-file) .composer.empty #fc-attach.lead,.btn.solid,.studio .composer #fc-go[data-state=stop]{background-image:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 58%);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 3px 9px -3px color-mix(in srgb,var(--accent) 60%,transparent)}
+:is(.studio .composer #fc-go,.studio:not(.has-file) .composer.empty #fc-attach.lead,.btn.solid):active:not(:disabled){background-image:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,0) 60%);box-shadow:inset 0 2px 5px rgba(0,0,0,.28)}
+
+/* one blue button at a time */
+.studio .composer.empty #fc-go:not([data-state=stop]){background:color-mix(in srgb,var(--ink) 9%,transparent)!important;color:var(--ink2)!important;box-shadow:none}
+.studio .composer .ctools #fc-attach{margin:0}
+.studio:not(.has-file) .composer:not(.empty) #fc-attach{background:var(--wash)!important;color:var(--ink)!important;box-shadow:none!important}
+
+/* touch: 44 px to aim at, more for Send. Small text buttons keep their looks and take taps around them */
+@media (pointer:coarse){
+  .sbar :is(.iconbtn,.theme),#profile-open{min-width:44px;min-height:44px}#os-menu,.sbar .modechip{min-height:44px;border-radius:22px}
+  .studio .composer .ctools :is(.attach,.mode,#paste-btn,#fc-mic){min-width:44px;min-height:44px}
+  .studio .composer #fc-go{min-width:48px;min-height:48px}
+  .studio-tools button,.studio-bar :is(#fc-save,#fc-clear){min-height:44px}.to-latest{min-width:44px;min-height:44px}
+  #ptabs button{min-height:44px}.savemenu button{min-height:44px}
+  :is(.viz button,.msg .acts button,.ov-name,#analysis-settings,#coltable button[title]){position:relative}
+  :is(.viz button,.msg .acts button,.ov-name,#coltable button[title])::before,#analysis-settings::after{content:"";position:absolute;inset:50% -3px auto;height:44px;transform:translateY(-50%)}
+}
+@media (pointer:coarse) and (max-width:359px){.studio .composer #fc-go{min-width:44px;width:44px;min-height:44px;height:44px}.studio .composer .ctools :is(.attach,.mode,#paste-btn,#fc-mic){min-width:38px;width:38px;min-height:38px;height:38px;padding:0;display:inline-grid;place-items:center}.sbar :is(.iconbtn,.theme),#profile-open{min-width:38px}}
+
+/* the end of a job is worth a moment: the file is made, and the page says so */
+#m-toast{position:fixed;z-index:120;left:50%;top:calc(66px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;max-width:min(420px,calc(100vw - 28px));padding:10px 16px 10px 11px;border:1px solid var(--line);border-radius:99px;background:var(--solid);color:var(--ink);font:550 14px/1.3 var(--body);box-shadow:var(--pop);opacity:0;transform:translate(-50%,-14px) scale(.94);pointer-events:none}
+#m-toast.on{opacity:1;transform:translate(-50%,0)}#m-toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#m-toast svg{width:22px;height:22px;flex:none;color:#28a745}#m-toast path{stroke-dasharray:14;stroke-dashoffset:14}#m-toast.on path{stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){#m-toast{transition:opacity var(--quick),transform .28s var(--spring)}#m-toast.on path{transition:stroke-dashoffset .2s .1s var(--out)}}
+/* the file on its way from the button to its place */
+#m-fly{position:fixed;z-index:110;left:0;top:0;width:34px;height:40px;margin:-20px 0 0 -17px;border-radius:9px;background:linear-gradient(#5aa7ff,var(--accent));box-shadow:0 8px 20px -6px rgba(0,60,160,.5),inset 0 1px 0 rgba(255,255,255,.5);pointer-events:none}#m-fly::after{content:"";position:absolute;inset:12px 8px auto;height:14px;background:repeating-linear-gradient(#fff 0 2px,transparent 2px 6px);opacity:.9}
+@media print{#m-toast,#m-fly{display:none!important}}

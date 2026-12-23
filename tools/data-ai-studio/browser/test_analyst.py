@@ -13,7 +13,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     page.on('pageerror',lambda e: errors.append(str(e)))
     def route(r):
         if r.request.url.startswith((BASE,'blob:')): return r.continue_()
-        outside.append(r.request.url)
+        if not r.request.url.endswith("/assets/lab/visits.js"): outside.append(r.request.url)      # the Sahil Lab visit counter
         r.abort()
     page.route("**/*",route)
     page.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")

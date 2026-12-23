@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     c, p, errs = make(b, public=True); setup(c)
     c.add_init_script("localStorage.setItem('studio-cloud-auto', 'off')")   # on-device only: cloud help is off, so nothing may leave the page
     outside = []
-    p.on("request", lambda r: outside.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith(("data:", "blob:")) and "huggingface.co" not in r.url else None)
+    p.on("request", lambda r: outside.append(r.url) if not r.url.endswith("/assets/lab/visits.js") and not r.url.startswith(BASE) and not r.url.startswith(("data:", "blob:")) and "huggingface.co" not in r.url else None)
     p.goto(BASE)
     p.wait_for_function("() => typeof OWN !== 'undefined' && OWN.S.installed && LOCAL.S.mode", timeout=20000)
     check("no WebGPU: the studio knows to use the processor", p.evaluate("LOCAL.S.mode") == "cpu")

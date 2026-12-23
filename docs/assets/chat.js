@@ -2679,7 +2679,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (note.startsWith("Cloud analysis unavailable") && how==="builtin") how="fallback";
       if (quietNote(note)) ai.b.prepend(el("p", "ainote", quietNote(note)));
       if (false && how !== "none" && !QUIET.has(how)) ai.b.append(el("p", "ainote", how === "hosted" ? hostedNote(used, S.kind === "image" || used.reads.some(x => x.name === "make_table")) : (how === "builtin" && S.kind === "document" && S.doc.picture ? "Read from the text found in your picture, on this device. Nothing left this device." : HOW_NOTE[how] || HOW_NOTE.builtin)));
-      evidence(ai.col, used); chips(ai.b, (res.next && res.next.length ? res.next : S.turns < 2 && how !== "none" ? suggestions(how === "hosted").slice(1, 5) : []).filter(x => String(x).trim().toLowerCase() !== said.trim().toLowerCase()).slice(0, 3));
+      evidence(ai.col, used); chips(ai.b, (res.next && res.next.length ? res.next : S.turns < 2 && how !== "none" ? suggestions(how === "hosted").slice(1, 4) : []).filter(x => String(x).trim().toLowerCase() !== said.trim().toLowerCase()).slice(0, 3));
       if (S.kind === "table" && typeof Learn !== "undefined" && how !== "none" && !res.cloudAsk && !(plain && (plain.kind !== "figure" || Plain.short(said)))) Learn.asked(said, T);
       const contextState = res.plan && S.kind==="table" ? {schema:StudioContext.key(T),plan:res.plan,rank:context?.rank,clarify:!!res.clarify} :
         res.topic ? {topic:res.topic} : null;

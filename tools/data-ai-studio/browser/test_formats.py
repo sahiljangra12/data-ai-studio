@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     c, p, errs = make(b, public=True)
     p.add_init_script("try{localStorage.setItem('studio-cloud-auto','off')}catch(e){}")   # local reading only; the AI overview is tested in test_about
     outside = []
-    p.on("request", lambda r: outside.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith(("data:", "blob:")) else None)
+    p.on("request", lambda r: outside.append(r.url) if not r.url.endswith("/assets/lab/visits.js") and not r.url.startswith(BASE) and not r.url.startswith(("data:", "blob:")) else None)
     p.goto(BASE)
     for name, (cols, n) in TABLES.items():
         p.evaluate("() => { T = null; const s = document.querySelector('#status'); if (s) { s.classList.remove('blocked'); s.hidden = true; } }")

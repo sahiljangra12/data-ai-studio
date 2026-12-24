@@ -114,6 +114,18 @@ def large(b):
     step = """async s => { const v = document.querySelector(s), t = []; for (let i = 0; i < 40; i++) { const a = performance.now(); v.scrollTop = v.scrollHeight * i / 40; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[20], t[37]]; }"""; ms, base = p.evaluate(step, ".dg-view"), p.evaluate(step, "#plain")
     p.evaluate("document.querySelector('.dg-view').scrollTop = 1e9"); p.wait_for_timeout(300); check("250,000 rows: the last is reachable and few are drawn", "250,000" in text(p, ".dg-r:last-child .no") and p.evaluate("Grid.drawn()") < 80, f"scroll step median {ms[0]:.0f} ms, 95th {ms[1]:.0f} ms"); check("scrolling them costs little more than scrolling nothing", ms[0] - base[0] < 30, f"{ms[0]:.0f} ms a step, {base[0]:.0f} ms for an empty box on this machine"); c.close()
 
+def touch(b):
+    """a person's tap lasts a tenth of a second. If the page is being redrawn all the time, the tap is lost: with nothing happening, nothing may change"""
+    STILL = "() => new Promise(r => { let n = 0; const o = new MutationObserver(m => { n += m.length; }); o.observe(document.documentElement, { childList: true, subtree: true, attributes: true }); setTimeout(() => { o.disconnect(); r(n); }, 1500); })"
+    c = b.new_context(viewport={"width": 393, "height": 760}, is_mobile=True, has_touch=True, service_workers="block"); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1','{}')"); p = c.new_page(); p.goto(BASE); p.wait_for_timeout(2500); s = c.new_cdp_session(p); n = p.evaluate(STILL); check("a still home page is still", n < 5, n)
+    def tap(sel):
+        r = p.locator(sel).first.bounding_box(); x, y = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2; s.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]}); p.wait_for_timeout(130); s.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); p.wait_for_timeout(500)
+    def say(q):                                                          # as on a phone: the keyboard takes the lower part of the screen while the box is in use
+        tap("#fc-q"); on = p.evaluate("document.activeElement.id") == "fc-q"; p.set_viewport_size({"width": 393, "height": 430}); p.wait_for_timeout(700); p.keyboard.type(q); tap("#fc-go"); p.set_viewport_size({"width": 393, "height": 760}); p.wait_for_timeout(1800); return on
+    say("Hey"); n = p.evaluate(STILL); check("so is a chat", n < 5, n); r = p.locator(".msg.user .bubble").first.bounding_box(); check("a short message stays on one line", r["height"] < 50, r); y = p.evaluate("() => [...document.querySelector('.mact').querySelectorAll('button')].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return r.top + r.height / 2; })"); check("the buttons under an answer are level", max(y) - min(y) < 1.5, y)
+    for i, q in enumerate(["what is a median", "what is 15% of 240", "2 + 3 * 4"]): ok = say(q); p.wait_for_function(f"() => FileChat.S.log.length >= {i + 2} && !FileChat.S.busy", timeout=30000); p.wait_for_timeout(300); check(f"follow-up {i + 1} can be tapped, typed and sent", ok and p.input_value("#fc-q") == "" and p.locator("#lab-tabs").is_visible() and p.evaluate("[scrollY, getComputedStyle(document.documentElement).getPropertyValue('--offset')].join()") == "0,0px")
+    tap("#lab-bar .lb-crumb .name"); check("the name in the toolbar takes a tap", p.locator("dialog[open]").count() == 1); p.keyboard.press("Escape")
+    load(p); p.wait_for_timeout(1500); n = p.evaluate(STILL); check("so is an open project", n < 5, n); c.close()
 def sideways(b):
     """nothing but a table, code, a row of chips or the swiped results may slide left and right. The page's own width does not show this: an area inside it can still be too wide"""
     OWN = ".anstable,pre,.dg-view,.sh-bar,.sh-grid,.sh-chips,.cv-swipe,.cv-scroll,.cv-tabs,.lb-seg,.cd-bar,.db-bar,#ptabs,textarea,.tablewrap"
@@ -176,7 +188,7 @@ def keyboard(b):
 def slow(b):
     c, p, errs = lab(b); s = c.new_cdp_session(p); s.send("Network.enable"); s.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300, "downloadThroughput": 90000, "uploadThroughput": 40000}); p.goto(BASE, wait_until="domcontentloaded", timeout=120000); p.wait_for_selector("#lab-home .lb-row", timeout=120000); check("a slow connection still gets a working page", p.locator("#fc-q").is_enabled()); load(p); ask(p, "Total revenue by region"); check("and an answer worked out here", "East" in text(p, ".msg.ai:last-child .aitext")); c.close()
 
-ALL = [onboarding, desktop, failures, document_, model, large, phone, sideways, small, sizes, keyboard, slow]
+ALL = [onboarding, desktop, failures, document_, model, large, phone, touch, sideways, small, sizes, keyboard, slow]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for f in ALL:

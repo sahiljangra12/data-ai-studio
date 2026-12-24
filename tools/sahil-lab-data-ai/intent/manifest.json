@@ -1,0 +1,30 @@
+{
+ "name": "Sahil Lab intent corpus",
+ "version": "v1",
+ "rows": 4400,
+ "sha256": "eb2d4745914a72ad5cdd388830bed527804a6f3ff5e0cf8df0b4e29612b1610d",
+ "seed": 7,
+ "by_split_and_label": {
+  "test/edit": 165,
+  "test/figures": 165,
+  "test/general": 165,
+  "test/model": 165,
+  "train/edit": 770,
+  "train/figures": 770,
+  "train/general": 770,
+  "train/model": 770,
+  "val/edit": 165,
+  "val/figures": 165,
+  "val/general": 165,
+  "val/model": 165
+ },
+ "provenance": "Phrasings and topics hand-written for this project; column names from the public tables listed in ../real/SOURCES.md, whose licences apply to those names.",
+ "personal_data": "none",
+ "provider_generated": "none",
+ "licence": "MIT",
+ "checks": [
+  "no duplicate text",
+  "no topic or table shared between splits"
+ ],
+ "limits": "The phrasings are templates shared across splits: only topics and tables are unseen in test. Use the external sets in train_intents.py for a harder test."
+}

@@ -4,6 +4,13 @@
 
 Upload a table and ask a question. Simple calculations, charts, missing-value checks, model fitting and exports run in the browser. Open Explore to inspect columns or run a statistical analysis. For prediction, review the outcome, available inputs and validation split before fitting a model.
 
+## The Intelligence Engine (24 Dec 2026)
+
+`assets/intel.js`. With a table open, a general question is answered as one and nothing about the table is sent. Causal designs
+can be asked for in words: "Instrument gdp with rainfall and estimate its effect on emissions", "difference-in-differences of
+emissions with treated and post". Models fitted in a chat can be compared ("compare both models") and questioned ("can we
+interpret this causally?"). What was found, measured and left undone: `tools/data-ai-studio/INTELLIGENCE.md`.
+
 ## How a request is worked (24 Dec 2026)
 
 1. **A file is opened and kept.** Nothing is analysed and nothing is sent. The chat shows the file's name and size and asks what
@@ -41,9 +48,52 @@ Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) 
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".
 
+## The Scientific Glass workspace (24 Dec 2026, branch `studio-next`)
+
+The studio's new layout. The layout from before is still in the same files, and switching back takes one press (see *Going back*).
+
+- **Computer**: navigation, the conversation, and the **Research Canvas** beside it. The canvas holds the overview, the table, charts
+  and results, Model Lab, checks, code, the dashboard and the report. The divider can be dragged, or moved with the arrow keys.
+- **Phone**: a bottom bar (Home, Workspace, Explore, Profile), and inside a project four views: Intelligence, Data, Results, Reports.
+- **Pages**: Projects, Datasets, Explore, Analyses, Reports, Research history, Settings. They read what this browser has saved. A
+  project is a saved chat, so chats from before are there as projects.
+
+| File in `docs/assets` | What it does |
+|---|---|
+| `lab.css` | Colours, glass and solid materials, every size from 320 to 2560 px, reduced motion, reduced transparency, high contrast, print |
+| `lab.js` | The shell: navigation, toolbar, menus, dialogs, search (Ctrl or Cmd + K), addresses such as `#/projects`, retry and offline messages |
+| `canvas.js` | The Research Canvas: versions of the table, fingerprints, running an analysis again to compare, model comparison, checks |
+| `grid.js` | The table: only the rows on screen are drawn; sort, filter, search, column details |
+| `papers.js` | Report Studio: edit a report's sections; PDF, Word, LaTeX, Markdown, print |
+| `pages.js` | Home and the pages |
+
+**One press away.** The canvas shows the views used most (Overview, Data, Results, Model Lab, Verify, Report); every other one is under
+**More**, by name (Spreadsheet, SQL, Python, R, Stata, SPSS, Dashboard and so on). Where the conversation is out of sight, a question
+box leads back to it. On a phone an opened table shows its size and four things to run. `/` goes to the question box, Ctrl or
+Cmd + K searches everything.
+
+**Materials.** The glass is CSS blur and tint. It is not Apple's native Liquid Glass, which web pages cannot use. Tables, charts, code
+and reports sit on solid panels so that they stay readable.
+
+**What stays the same.** The question engine, planner, checks, cloud AI service and saved data. The layout calls no new service and
+adds no paid dependency. New keys in this browser's storage: `studio-shell`, `studio-projects-meta-v1`, `studio-reports-v1`,
+`studio-lab-chat`, `studio-lab-canvas`.
+
+**Going back.**
+
+- One person: Settings → Earlier layout → Switch. To return: Privacy & help → Use the new layout.
+- Everyone, after a merge: `git revert -m 1 <merge commit>`, then push. The last commit before this work is `1d9cf19`.
+
+**Tests.** `browser/test_lab.py` covers this layout. Give it part names to run only those (`test_lab.py phone keyboard`). The older
+tests run on the earlier layout; `STUDIO_SHELL=lab` runs them on the new one, though those that press the earlier layout's own
+buttons will not find them.
+
+**Limits.** Tested in Chrome only. Safari, Firefox, a real phone, a real foldable and a real screen reader have not been tried. Only
+the browser's own calculations work offline, after a first visit. Projects live in one browser and do not sync.
+
 ## The Intelligence Workspace (22 Dec 2026)
 
-The studio's design since December 2026: `assets/os.css` and `assets/os.js`, loaded last, over the same modules as before.
+The earlier layout, still included: `assets/os.css` and `assets/os.js`, loaded last, over the same modules as before.
 Nothing in this layer answers a question or computes a number, and it makes no network request.
 
 - **Home**: `assets/orb.js` draws a glass sphere with the studio's mark inside it and the dotted data waves passing through
@@ -282,14 +332,14 @@ published on GitHub Pages: computing happens in the visitor's browser.
 | 3 | Automatic data dictionary and first analysis | Built today | overview.js, all deterministic | `test_overview.py` | Semantic types are name/value guesses (marked Inferred) | Free |
 | 4 | Intent routing | Built: greetings, sums, concepts, live time and weather, table questions, documents, research, cloud | chat.js, everyday.js, Open-Meteo | `test_router.py` (105 questions: local 52, cloud 16, table 33, general-with-a-table 6; table figures checked against pandas), `test_studio.py`, `test_free.py`, `test_live.py`, `test_cloud_choice.py` | Routing is rules plus a model, not a trained classifier; the benchmark runs the published (no hosted service) set-up | Free (cloud model: see 10) |
 | 5 | Engine selection | Built: DuckDB for SQL and big files, pandas/numpy/statsmodels in Pyodide, webR, Stata-syntax interpreter | Browser runtimes | `test_sql.py`, `test_code.py`, `check_engine.mjs` | Stata is the studio's own interpreter, not licensed Stata (said in the console); no SPSS, SAS or MATLAB runtime; no PyTorch | Free |
-| 6 | Research-grade statistics | Built: OLS, logit, probit, Poisson, robust and clustered SE, fixed effects (xtreg, reghdfe), t-tests, ANOVA, correlation, `margins` (AME, predictive margins, at(), atmeans; delta method), survival (stset, Kaplan–Meier, log-rank, Cox), multilevel (`mixed`, random intercepts and slopes), survey (`svyset`, `svy:` mean, total, regress, logit with linearized SEs) | stata.py, analyse.js, Analyst | `check_engine.mjs`, `check_stata_models.py` (against statsmodels, lifelines, samplics), `test_models.py`, `test_analyst.py` | No causal-inference estimators (IV, DiD, matching) yet; `mixed` has one grouping level and no SEs for variance components; no FPC in svy | Free |
+| 6 | Research-grade statistics | Built: OLS, logit, probit, Poisson, robust and clustered SE, fixed effects (xtreg, reghdfe), t-tests, ANOVA, correlation, `margins` (AME, predictive margins, at(), atmeans; delta method), survival (stset, Kaplan–Meier, log-rank, Cox), multilevel (`mixed`, random intercepts and slopes), survey (`svyset`, `svy:` mean, total, regress, logit with linearized SEs) | stata.py, analyse.js, Analyst | `check_engine.mjs`, `check_stata_models.py` (against statsmodels, lifelines, samplics), `test_models.py`, `test_analyst.py` | IV (`ivregress 2sls`) and difference-in-differences since 24 Dec 2026, no matching yet; `mixed` has one grouping level and no SEs for variance components; no FPC in svy | Free |
 | 7 | Visualization | Built: Vega-Lite charts, dashboards with cross-filtering, maps (countries and US states), Sankey flows, ROC curves (`lroc`), forest plots (`coefplot`), PNG/SVG/PDF export of any answer chart, tested palette | vl.js, dash.js, deck.js, vendor/geo | `test_charts.py`, `test_dash.py`, `test_charts_more.py` | Maps cover countries and US states only (no counties, no own shapefiles on a dashboard); point maps use scatter | Free |
 | 8 | Reports and presentations | Built: Typst PDF report, PowerPoint with native charts, LaTeX article (.zip), Word, Markdown, Excel, notebooks (.ipynb), scripts | report.js, deck.js, Typst WASM, PptxGenJS | `test_report.py`, `test_deck.py` (opened with python-pptx, compiled with pdflatex), `test_script.py` | Word is an HTML-based .doc, not .docx | Free |
 | 9 | Persistent workspace | Built: chats with their file in IndexedDB, replayed without AI; projects; dictionary corrections | history.js, projects.js | `test_workspace.py` | Per browser only: no accounts, sync or cross-device projects | Free |
 | 10 | Speed and cost | Built: local first, cloud only when needed, bounded requests, no keys in the page | Shared Data AI service on Netlify (Open Data Company) | `test_free.py` (no hosted requests in local mode) | Hosted answers draw on that service's free allowance; when it is used up the studio says so and answers locally | Free tier |
 | 11 | Production testing | Partly: full suite green on 20 Dec 2026 | `run.sh` | 27 browser check files, engine, reader and model checks | No load test of the hosted service; no independent statistical audit beyond the reference checks | — |
 
-Still open: causal-inference estimators (IV, difference-in-differences, matching), a .docx (not .doc) Word export, county maps and maps from the person's own shapefiles, accounts and sync across devices (needs a server), and a load test of the hosted service.
+Still open: matching and other causal estimators beyond IV and difference-in-differences (added 24 Dec 2026), a .docx (not .doc) Word export, county maps and maps from the person's own shapefiles, accounts and sync across devices (needs a server), and a load test of the hosted service.
 
 ## Slides and LaTeX (20 Dec 2026)
 
@@ -389,7 +439,7 @@ weather from Open-Meteo, document facts read locally, OCR.
 
 ### Missing (not built)
 
-Causal-inference estimators (IV, difference-in-differences, matching); accounts and sync across devices (needs a
+Matching estimators (IV and difference-in-differences were added on 24 Dec 2026); accounts and sync across devices (needs a
 server and sign-in, which you chose to add later); county maps or maps from your own shapefiles on a dashboard; a load
 test of the cloud service; news (no live news source is connected).
 

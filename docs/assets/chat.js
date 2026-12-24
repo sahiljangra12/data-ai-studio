@@ -2452,42 +2452,42 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (job.kind === "ask") {
       const before = S.log.length, table = T; await askHold(job.text);
       const turn = S.log.length > before ? last() : null, m = msgs().pop(), text = m ? (m.querySelector(".aitext") || m).innerText : "";
-      if (!turn || turn.how === "none") return { ok: false, why: Planner.reason(turn ? turn.a : text) || "No answer came back." };
-      if (job.chart && !m.querySelector("figure") && T === table) return { ok: false, why: "It was answered, but no chart could be drawn." };
+      if (!turn || turn.how === "none") return Result.err("no-answer", Planner.reason(turn ? turn.a : text) || "No answer came back.");
+      if (job.chart && !m.querySelector("figure") && T === table) return Result.err("no-chart", "It was answered, but no chart could be drawn.");
       const loose = m.querySelectorAll("mark.unchecked").length;
-      return { ok: true, text: turn.a, el: m, ...(loose ? { care: `${plural(loose, "figure")} to check, underlined in the answer` } : {}) };
+      return Result.ok({ text: turn.a, el: m, ...(loose ? { care: `${plural(loose, "figure")} to check, underlined in the answer` } : {}) });
     }
     if (S.kind === "document" && ["dashboard", "data", "code", "look"].includes(job.kind)) {      // these need a table: the one printed in the document, when there is one
       let tb = null; try { tb = StudioContext.docTable(S.doc.pages); } catch (e) { tb = null; }
-      if (!tb) return { ok: false, why: "This document holds no table to work on. Open a data file for this." };
+      if (!tb) return Result.err("no-table", "This document holds no table to work on. Open a data file for this.");
       const box = el("div"); await docToTable(tb, "table", box);
     }
     if (job.kind === "code") {
       const step = stepHead(job.said || job.text, ctx.many), a = bubble("ai"), st = el("p", "cc-status", "Writing the code…"); a.b.classList.add("roomy", "plan-code"); a.b.append(st); scrollDown(true);
       let into = null; try { into = await Code.chat(job.text, job.lang, a.b, st, t => ask(t), true); } finally { st.remove(); }
       const code = into && into._code, err = into && into.querySelector(".cd-out.err:not(.soft)");
-      if (!code) return { ok: false, why: (into && into.querySelector(".cd-out.err") || {}).textContent || "No code could be written for that." };
+      if (!code) return Result.err("no-code", (into && into.querySelector(".cd-out.err") || {}).textContent || "No code could be written for that.");
       if (!err) (S.planCode = S.planCode || []).push({ chat: S.chat, q: job.said || job.text, lang: job.lang, code });
       const file = new Blob([code + "\n"], { type: "text/plain" }), name = `${base()}.${{ python: "py", r: "R", stata: "do" }[job.lang]}`;
       const open = el("button", "linkish", `Edit this code in the ${{ python: "Python", r: "R", stata: "Stata" }[job.lang]} tab`); open.type = "button"; open.onclick = () => $("#v-" + job.lang).click(); a.b.append(open);
-      return err ? { ok: false, why: "The code was written but failed: " + err.textContent.trim().split("\n").pop().slice(0, 140) } : { ok: true, files: [{ blob: file, name }] };
+      return err ? Result.err("code-failed", "The code was written but failed: " + err.textContent.trim().split("\n").pop().slice(0, 140)) : Result.ok({ files: [{ blob: file, name }] });
     }
-    if (job.kind === "look") { stepHead("First look at the data", ctx.many); const a = bubble("ai"); a.b.classList.add("roomy", "dataset-start"); a.b.append(el("div", "aitext")); Desk.preview(a.b, T); Overview.render(a.b, T); return { ok: true }; }
+    if (job.kind === "look") { stepHead("First look at the data", ctx.many); const a = bubble("ai"); a.b.classList.add("roomy", "dataset-start"); a.b.append(el("div", "aitext")); Desk.preview(a.b, T); Overview.render(a.b, T); return Result.ok({}); }
     if (job.kind === "dashboard") {
-      const r = await Dash.make(job.text ? mentioned(job.text).map(c => c.name) : []); if (!r.cards) return { ok: false, why: "No chart could be made from these columns." };
-      if (r.failed) return { ok: false, why: `${r.failed} of ${r.cards} charts could not be drawn.` };
-      return { ok: true, note: `${plural(r.cards, "chart")}; click any bar or slice to filter the rest`, files: [{ blob: r.html, name: r.name }], links: [["Open the dashboard", () => { view("explore"); $('#ptabs button[data-t="pane-dash"]').click(); }]] };
+      const r = await Dash.make(job.text ? mentioned(job.text).map(c => c.name) : []); if (!r.cards) return Result.err("no-chart", "No chart could be made from these columns.");
+      if (r.failed) return Result.err("no-chart", `${r.failed} of ${r.cards} charts could not be drawn.`);
+      return Result.ok({ note: `${plural(r.cards, "chart")}; click any bar or slice to filter the rest`, files: [{ blob: r.html, name: r.name }], links: [["Open the dashboard", () => { view("explore"); $('#ptabs button[data-t="pane-dash"]').click(); }]] });
     }
     if (job.kind === "image") {
-      const mine = ctx.before.filter(r => r.el).map(r => r.el), from = mine.filter(m => m.querySelector("figure.viz")), figs = await drawn((from.length ? from : msgs().filter(m => m.querySelector("figure.viz")).slice(-1)).flatMap(chartsIn));
-      if (!figs.length) return { ok: false, why: "There is no chart yet to save. Ask for one first, such as a bar chart of one column by another." };
+      const mine = Result.split(ctx.before).good.filter(v => v.el).map(v => v.el), from = mine.filter(m => m.querySelector("figure.viz")), figs = await drawn((from.length ? from : msgs().filter(m => m.querySelector("figure.viz")).slice(-1)).flatMap(chartsIn));
+      if (!figs.length) return Result.err("no-chart", "There is no chart yet to save. Ask for one first, such as a bar chart of one column by another.");
       const files = []; for (const f of figs) { const t = (f.closest("figure").querySelector("h4") || {}).textContent; let n = slug(t), k = 2; while (files.some(x => x.name === `${n}.${job.fmt}`)) n = `${slug(t)}-${k++}`; files.push({ blob: await chartFile(f, job.fmt), name: `${n}.${job.fmt}` }); }
-      return { ok: true, files };
+      return Result.ok({ files });
     }
-    if (job.kind === "data") { const files = await caught(() => exportAs(job.fmt)); return files.length ? { ok: true, files, note: `${T.n.toLocaleString("en-US")} rows${T.edited ? ", with your changes" : ""}` } : { ok: false, why: "That file could not be written." }; }
-    if (job.kind === "notebook") { const nb = notebookOf(); return nb ? { ok: true, files: [{ blob: new Blob([JSON.stringify(nb, null, 1)], { type: "application/x-ipynb+json" }), name: `${base()}.ipynb` }] } : { ok: false, why: "No code has been run yet to put in a notebook. Ask for an analysis in Python first." }; }
+    if (job.kind === "data") { const files = await caught(() => exportAs(job.fmt)); return files.length ? Result.ok({ files, note: `${T.n.toLocaleString("en-US")} rows${T.edited ? ", with your changes" : ""}` }) : Result.err("no-file", "That file could not be written."); }
+    if (job.kind === "notebook") { const nb = notebookOf(); return nb ? Result.ok({ files: [{ blob: new Blob([JSON.stringify(nb, null, 1)], { type: "application/x-ipynb+json" }), name: `${base()}.ipynb` }] }) : Result.err("no-code", "No code has been run yet to put in a notebook. Ask for an analysis in Python first."); }
     /* documents are made from findings: with none yet, the whole file is analysed first */
-    if (!(await Report.turns()).some(t => !t.skip)) { const q = S.kind === "document" ? "Summarise this document" : T.n >= 20 && Deep.main(T) ? "Run a full analysis" : "Summarise this data"; await askHold(q); if (!(await Report.turns()).some(t => !t.skip) && S.kind !== "document") return { ok: false, why: "There were no findings to put in it." }; }
+    if (!(await Report.turns()).some(t => !t.skip)) { const q = S.kind === "document" ? "Summarise this document" : T.n >= 20 && Deep.main(T) ? "Run a full analysis" : "Summarise this data"; await askHold(q); if (!(await Report.turns()).some(t => !t.skip) && S.kind !== "document") return Result.err("no-findings", "There were no findings to put in it."); }
     await drawn(chartsIn(thread()));
     let files = [], note = "";
     if (job.kind === "report") { const r = await Report.make(); files = [r]; note = plural(r.pages, "page"); }
@@ -2495,7 +2495,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     else if (job.kind === "latex") files = await caught(() => Deck.latex());
     else if (job.kind === "word") files = await caught(reportWord);
     else if (job.kind === "markdown") files = [{ blob: new Blob([reportMarkdown()], { type: "text/markdown" }), name: `${base()}-report.md` }];
-    return files.length ? { ok: true, files, note } : { ok: false, why: "The file could not be made." };
+    return files.length ? Result.ok({ files, note }) : Result.err("no-file", "The file could not be made.");
   }
   /* the Python behind the answers of this chat, or the console's own session, as a notebook */
   function notebookOf() {
@@ -2531,7 +2531,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           if (!many && done[0].ok && !files.length && !links.length && jobs[0].kind !== "code") { if (work) work.m.remove(); return; }
           const a = work || bubble("ai"); a.b.classList.add("roomy", "plan-end"); if (work) thread().append(a.m);
           const good = done.filter(r => r.ok).length, text = el("div", "aitext"), miss = done.map((r, i) => [r, titles[i]]).filter(([r]) => !r.ok);
-          text.append(mdLite(many ? (miss.length ? `**${good} of ${done.length} jobs done.**` : `**All ${done.length} jobs done.**`) : done[0].ok ? `**${titles[0]}** is ready${done[0].note ? `: ${done[0].note}` : ""}.` : `**${titles[0]}** could not be made. ${done[0].why}`));
+          text.append(mdLite(many ? (miss.length ? `**${good} of ${done.length} jobs done.**` : `**All ${done.length} jobs done.**`) : done[0].ok ? `**${titles[0]}** is ready${done[0].value.note ? `: ${done[0].value.note}` : ""}.` : `**${titles[0]}** could not be made. ${done[0].why}`));
           if (many && miss.length) { const ul = el("ul", "plan-miss"); miss.forEach(([r, t]) => { const x = el("li", ""); x.append(el("b", "", t + ": "), document.createTextNode(r.why || "not done.")); ul.append(x); }); text.append(el("p", "", "Not done:"), ul); }
           a.b.append(text);
           if (files.length || links.length) { const row = el("div", "plan-files"); links.forEach(([t, fn]) => { const b = el("button", "primary", t); b.type = "button"; b.onclick = fn; row.append(b); });

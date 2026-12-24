@@ -11,9 +11,10 @@
      { kind: "look" }                              the first look: rows, data dictionary, quality
    ctx = { kind: "table" | "document", whole: text => true when the studio reads the text as one request }.
    Nothing in a prompt is dropped: a piece this file does not recognise becomes an "ask" job.
-   Planner.run(question, jobs, api) does them; api is handed over by chat.js. read() has no dependencies
+   Planner.run(question, jobs, api) does them; api is handed over by chat.js, and every job is a Result (result.js). read() has no dependencies
    (tools/data-ai-studio/check_planner.mjs runs it under Node). */
 const Planner = (() => {
+  const R = () => (typeof Result !== "undefined" ? Result : require("./result.js"));
   const VERB = "show|make|create|build|draw|plot|chart|graph|give|find|calculate|compute|run|test|compare|regress|predict|forecast|write|generate|export|save|download|summari[sz]e|clean|remove|delete|drop|rename|sort|fill|filter|explain|tell|list|check|analy[sz]e|prepare|convert|add|count|correlate|visuali[sz]e|describe|design|identify|estimate|fit|rank|replace|recommend|suggest|keep|interpret|provide|produce|turn|put|send|get|detect|group|round|merge|do|extract|translate|highlight";
   const ASKW = "what|which|how|why|who|when|where|is|are|does|do|did|can|could|should|will|has|have";
   const ADJ = "(?:(?:an?|the|one|some|my|its|full|short|final|nice|detailed|professional|complete|simple|interactive|good|proper|separate|new|sales|project|typeset|editable|high[- ]quality) )*";
@@ -153,15 +154,20 @@ const Planner = (() => {
   const reason = t => { const s = String(t || "").replace(/\*\*|`|(?<!\w)_|_(?!\w)/g, "").replace(/\s+/g, " ").trim(), at = s.search(FAILED), from = at < 0 ? s : s.slice(Math.max(0, s.lastIndexOf(". ", at) + (s.lastIndexOf(". ", at) < 0 ? 0 : 2))); return (/^.{0,180}?[.!?](?=\s|$)/.exec(from) || [from.slice(0, 160)])[0]; };
 
   /* ---------- doing them ---------- */
+  /* every job comes back as a Result (result.js): ok with { text, el, files, links, note, care }, or a code and a reason.
+     An answer whose own words say it did not answer is a failure too. */
+  const settle = r => R().then(r, v => (v.text !== undefined && FAILED.test(v.text) ? R().err("no-answer", reason(v.text)) : r));
+  const STOPPED = why => R().err("stopped", why);
   async function run(question, jobs, api) {
     const many = jobs.length > 1, list = many ? api.checklist(jobs.map(title)) : null, done = [], files = [], links = [];
     for (let i = 0; i < jobs.length; i++) {
-      if (api.stopped()) { jobs.slice(i).forEach(() => done.push({ ok: false, why: "Stopped before it began." })); break; }
+      if (api.stopped()) { jobs.slice(i).forEach(() => done.push(STOPPED("Stopped before it began."))); break; }
       if (list) list.set(i, "run");
-      let r; try { r = await api.do(jobs[i], { many, before: done, files, jobs }); } catch (e) { r = { ok: false, why: api.stopped() ? "Stopped." : (e && e.message) || "It could not be made." }; }
-      if (r.ok && r.text !== undefined && FAILED.test(r.text)) r = { ...r, ok: false, why: reason(r.text) };
-      (r.files || []).forEach(f => files.push(f)); (r.links || []).forEach(l => links.push(l)); done.push(r);
-      if (list) list.set(i, r.ok ? (r.care ? "care" : "done") : "bad", r.ok ? r.care || "" : r.why);
+      let r = settle(await R().run(() => api.do(jobs[i], { many, before: done, files, jobs })));
+      if (!r.ok && r.more !== undefined) { if (api.stopped()) r = STOPPED("Stopped."); else console.warn("job", jobs[i].kind, r.more); }
+      if (r.ok) { files.push(...(r.value.files || [])); links.push(...(r.value.links || [])); }
+      done.push(r);
+      if (list) list.set(i, r.ok ? (r.value.care ? "care" : "done") : "bad", r.ok ? r.value.care || "" : r.why);
     }
     api.finish({ many, titles: jobs.map(title), done, files, links });
     return { done, files, links };

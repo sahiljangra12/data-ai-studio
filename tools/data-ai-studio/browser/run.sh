@@ -48,4 +48,5 @@ python3 tools/data-ai-studio/browser/test_motion.py; z11=$?    # how things move
 python3 tools/data-ai-studio/browser/test_doc_suggest.py; z12=$?    # what a document is and what to ask of it, from the document itself
 python3 tools/data-ai-studio/browser/test_planner.py; z13=$?     # one prompt, several jobs: each done with its tool, checked and reported; invented figures marked
 node tools/data-ai-studio/check_planner.mjs; z14=$?              # which jobs a prompt holds
-exit $(( z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+node tools/data-ai-studio/check_result.mjs; z15=$?              # the one shape for worked / did not work, and how the planner uses it
+exit $(( z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

@@ -27,6 +27,10 @@ out; any still there are underlined, with a line saying so. The check shows wher
 question. An average of a column that does not exist is refused instead of being answered with row counts, and "total orders"
 counts orders instead of adding up their ID numbers.
 
+**One shape for every outcome.** Each job returns a `Result` (`assets/result.js`): `Result.ok(value)`, or `Result.err(code, why)`
+with a sentence for the person. A job that breaks becomes a failure in the list and the others carry on; a fault in the program
+is shown as a plain sentence, with the technical error in the browser console. Checked by `tools/data-ai-studio/check_result.mjs`.
+
 Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) and `browser/test_planner.py` (the work itself).
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".

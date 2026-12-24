@@ -33,4 +33,14 @@ await check("planner: whatever the jobs do, each has one Result and one mark, an
 await check("planner: an answer that says it could not answer is a failure, with its reason", async () => { const r = await plan([E.says, E.good]); assert.equal(r.done[0].code, "no-answer"); assert.match(r.done[0].why, /no column called x/); });
 await check("planner: Stop leaves the finished work and marks the rest", async () => { const r = await plan([E.good, E.good, E.good], 1); assert.deepEqual(r.done.map(x => x.ok), [true, false, false]); assert.ok(r.done.slice(1).every(x => x.code === "stopped")); assert.equal(r.files.length, 1); });
 await check("planner: a job that breaks because of Stop is reported as stopped", async () => { const r = await plan([E.boom, E.good], 1); assert.equal(r.done[0].code, "stopped"); });
+
+/* the record of a plan that has run */
+await check("plan record: each step has its tool, outcome and table sizes; it is frozen, and matches what really changed", async () => {
+  const tab = (rows, cols) => ({ n: rows, cols: Array(cols).fill(0) }); for (let t = 0; t < 300; t++) {
+    let T = tab(100, 5); const first = T, want = [], jobs = Array.from({ length: 2 + int(5) }, (_, i) => ({ kind: "ask", text: "job " + i }));
+    const { plan } = await P.run("q", jobs, { stopped: () => false, table: () => T, checklist: () => ({ set() {} }), finish() {}, do: async () => { const k = int(3); want.push(k === 0); if (k === 0) T = tab(int(100), 1 + int(5)); return k === 1 ? R.err("x", "No.") : R.ok({ via: "builtin" }); } });
+    assert.deepEqual(plan.steps.map(x => x.changed), want); assert.equal(plan.changed, want.includes(true)); assert.equal(plan.changed, T !== first); assert.deepEqual(plan.steps.at(-1).after, { rows: T.n, cols: T.cols.length });
+    for (let i = 1; i < plan.steps.length; i++) assert.deepEqual(plan.steps[i].before, plan.steps[i - 1].after);
+    assert.deepEqual(plan.jobs, jobs); assert.throws(() => { "use strict"; plan.jobs[0].text = "x"; }, TypeError); assert.throws(() => { plan.steps.push(1); }, TypeError); } });
+await check("plan record: a stopped plan still lists every step", async () => { const r = await plan([E.good, E.good, E.good], 1); assert.deepEqual(r.plan.steps.map(x => x.ok), [true, false, false]); assert.match(P.effect(r.plan.steps[2]), /^Not done: Stopped/); });
 console.log(`${n - bad} of ${n} passed`); process.exit(bad ? 1 : 0);

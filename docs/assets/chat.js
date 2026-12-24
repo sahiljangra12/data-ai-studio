@@ -282,15 +282,17 @@ const FileChat = (() => {
     return { made: name, text: c && c.p ? `Made **${name}** = ${expr}: ${c.p.n.toLocaleString("en-US")} values from ${sig(c.p.min)} to ${sig(c.p.max)}, average ${sig(c.p.mean)}${c.missing ? ` (${c.missing.toLocaleString("en-US")} rows left empty where an input was missing or the formula had no value)` : ""}. Undo removes it.` : `Made **${name}**.` };
   }
   /* ---- a plain request (plain.js): carried out here, with Undo for a change ---- */
-  const undoStack = [];
+  const undoStack = [], planStarts = [];                                   // planStarts: the table each finished plan began with
   async function reopen(raw, was) { const keep = T; await open({ name: keep.name, size: 0 }, { table: { ...raw, name: keep.name, format: keep.format, notes: [], labels: Object.fromEntries((was || keep).cols.filter(c => c.label && typeof c.label === "object").map(c => [c.name, c.label])) }, keepChat: true, edited: true }); S.brief = null; header(); }
-  async function undoPlain() { const b = undoStack.pop(); if (!b) return false; await reopen(b.raw); S.spec = null; return true; }
+  /* a table is never changed in place, so going back is opening the earlier one itself: its types, labels and sheets come with it */
+  function backTo(table) { T = table; render(true); S.kind = "table"; S.brief = null; S.spec = null; S.lastResult = null; S.lastReg = null; header(); }
+  async function undoPlain() { const b = undoStack.pop(); if (!b) return false; backTo(b.table); return true; }
   async function plainTurn(p, box) {
     if (p.kind === "say") return { text: p.text, next: p.next || [] };
     if (p.kind === "undo") { if (await undoPlain()) return { text: `Undone. The table is back to ${T.n.toLocaleString("en-US")} rows and ${T.cols.length} columns.`, next: [] }; return { text: "There is no change from this chat left to undo.", next: [] }; }
     if (p.kind === "edit") {
-      const was = { rows: T.n, cols: T.cols.map(c => c.name) }, raw = Plain.table(T, [...Array(T.n).keys()]); undoStack.push({ raw }); if (undoStack.length > (T.n > 100000 ? 2 : 8)) undoStack.shift();
-      await reopen(p.table); const now = T.cols.map(c => c.name), n = v => v.toLocaleString("en-US"), note = el("div", "changed"), token = undoStack[undoStack.length - 1], u = el("button", "", "Undo"), sv = el("button", "", "Save as…");
+      const was = { rows: T.n, cols: T.cols.map(c => c.name) }, token = { table: T }; undoStack.push(token); if (undoStack.length > (T.n > 100000 ? 2 : 8)) undoStack.shift();
+      await reopen(p.table); const now = T.cols.map(c => c.name), n = v => v.toLocaleString("en-US"), note = el("div", "changed"), u = el("button", "", "Undo"), sv = el("button", "", "Save as…");
       note.append(el("b", "", "Your table was updated"), el("span", "", was.rows === T.n && was.cols.length === now.length ? `${n(T.n)} rows × ${now.length} columns.` : `${n(T.n)} rows × ${now.length} columns (was ${n(was.rows)} × ${was.cols.length}).`));
       u.type = sv.type = "button"; u.onclick = async () => { if (undoStack[undoStack.length - 1] !== token) { note.querySelector("span").textContent = "Undo the later changes first."; return; } u.disabled = true; await undoPlain(); note.replaceChildren(el("b", "", "Undone"), el("span", "", `The table is back to ${n(T.n)} rows × ${T.cols.length} columns.`)); persist(); };
       sv.onclick = e => { e.stopPropagation(); saveMenu(true); }; note.append(u, sv); box.append(note);
@@ -1832,7 +1834,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const copy = el("button"); copy.type = "button"; copy.innerHTML = icon("M9 9h10v11H9zM5 15V4h10") + "<span>Copy</span>"; copy.setAttribute("aria-label", "Copy this answer");
     copy.onclick = async () => { try { await navigator.clipboard.writeText(turn.a); copy.lastChild.textContent = "Copied"; } catch (e) { copy.lastChild.textContent = "Select and copy"; } setTimeout(() => { copy.lastChild.textContent = "Copy"; }, 1600); };
     row.append(copy);
-    const changed = used.reads.some(x => x.r && x.r.table_changed) || turn.steps.some(x => x.name === "make_table" || x.name === "_undo");
+    const changed = used.reads.some(x => x.r && x.r.table_changed) || turn.steps.some(x => x.name === "make_table" || x.name === "_undo") || turn.back !== undefined;
     if (!changed && !turn.study && turn.how !== "none") { const again = el("button", "regen"); again.type = "button"; again.innerHTML = icon("M19 12a7 7 0 1 1-2.1-5M19 4.5V8h-3.5") + "<span>Regenerate</span>"; again.setAttribute("aria-label", "Ask this again for a fresh answer");
       again.onclick = () => { if (S.busy || S.log[S.log.length - 1] !== turn) return; const ms = [...thread().querySelectorAll(".msg")]; ms.slice(-2).forEach(m => m.remove()); S.log.pop(); S.memory = S.memory.slice(0, -2); S.turns = Math.max(0, S.turns - 1); ask(turn.q); };
       row.append(again); }
@@ -1863,7 +1865,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (typeof Chats !== "undefined") Chats.setActive(chat.id); return;
       }
       const wait = typing(); wait.lastChild.textContent = "Opening this chat"; wait.querySelector(".work-head span:nth-child(2)").textContent = "Opening"; thread().append(wait);
+      const tables = [];                                                 // the table before each turn, for a plan that was undone
       for (const t of chat.turns) {
+        tables.push(S.kind === "table" ? T : null);
         const me = bubble("user"); me.b.append(el("p", "you", t.q));
         const ai = bubble("ai"), viz = el("div", "vizzes"), text = el("div", "aitext"), used = { reads: [], usd: 0, box: viz, say: s => { wait.lastChild.textContent = s; } }; ai.b.classList.add("roomy"); ai.b.append(viz, text); thread().append(wait);
         if (t.study && S.kind==="table") {
@@ -1890,6 +1894,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           else if (st.name === "remember") continue;                        // memory is managed under Memory; reopening a chat never puts a deleted note back
           else await runTool(st.name, st.args, used);
         }
+        if (t.back !== undefined && tables[t.back]) backTo(tables[t.back]);
         used.provider = t.provider;
         text.append(mdLite(t.a)); linkCites(text, t.papers); if (quietNote(t.note)) ai.b.prepend(el("p", "ainote", quietNote(t.note)));
         if (t.how !== "none" && !QUIET.has(t.how)) ai.b.append(el("p", "ainote", t.how === "hosted" ? hostedNote(used, !!t.picture) : HOW_NOTE[t.how] || HOW_NOTE.builtin));
@@ -1934,7 +1939,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
 
   const homePrompt = $("#fc-q").placeholder;
   function reset() {
-    S.spec = null; S.lastAnswer = ""; undoStack.length = 0;
+    S.spec = null; S.lastAnswer = ""; undoStack.length = 0; planStarts.length = 0;
     follow = true;
     $("#to-latest")?.classList.remove("show");
     $("#m-research").disabled = false; if (!DATA_AI_URL && S.research) $("#m-research").click(); S.kind = null; S.tableContext=null; S.lastResult=null; S.lastReg=null; S.doc = null; S.fromDoc = null; S.fromDocTable = null; S.img = null; S.chat = null; S.memory = []; S.log = []; S.brief = null; thread().replaceChildren(); saveMenu(false); $("#drop").classList.remove("small"); $("#fc-file").textContent = "No file yet"; $("#fc-meta").textContent = ""; delete $("#fc-chip").dataset.kind;
@@ -2455,7 +2460,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (!turn || turn.how === "none") return Result.err("no-answer", Planner.reason(turn ? turn.a : text) || "No answer came back.");
       if (job.chart && !m.querySelector("figure") && T === table) return Result.err("no-chart", "It was answered, but no chart could be drawn.");
       const loose = m.querySelectorAll("mark.unchecked").length;
-      return Result.ok({ text: turn.a, el: m, ...(loose ? { care: `${plural(loose, "figure")} to check, underlined in the answer` } : {}) });
+      return Result.ok({ text: turn.a, el: m, via: turn.how, ...(loose ? { care: `${plural(loose, "figure")} to check, underlined in the answer` } : {}) });
     }
     if (S.kind === "document" && ["dashboard", "data", "code", "look"].includes(job.kind)) {      // these need a table: the one printed in the document, when there is one
       let tb = null; try { tb = StudioContext.docTable(S.doc.pages); } catch (e) { tb = null; }
@@ -2508,9 +2513,35 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   /* in a plan the question is on screen once; each job then starts with its own small heading */
   function stepHead(text, many) { if (!many) return null; const me = bubble("user"); me.m.classList.add("plan-step"); me.b.append(el("p", "you", text)); return me; }
+  /* under a finished plan: what each step did, the whole plan again, and the whole plan undone */
+  function planTools(box, plan, start) {
+    const row = el("div", "plan-tools"), d = el("details", "plan-how"), ol = el("ol"), note = el("span", "plan-note"), say = t => { note.textContent = t; };
+    note.setAttribute("role", "status"); d.append(el("summary", "", "What each step did"), ol);
+    plan.steps.forEach(x => { const li = el("li"); li.append(el("b", "", x.title), el("span", "", `${x.tool}. ${Planner.effect(x)}`)); ol.append(li); });
+    const idle = () => { if (S.busy || S.planning) { say("Wait for the current answer to finish."); return false; } return true; };
+    const mine = () => !!start && start.table && T === start.end, button = (t, fn) => { const b = el("button", "", t); b.type = "button"; b.onclick = fn; row.append(b); return b; };
+    const undo = () => {
+      backTo(start.table); undoStack.splice(0, undoStack.length, ...start.stack);
+      start.notes().forEach(n => { n.querySelectorAll("button").forEach(b => { if (b.textContent === "Undo") b.remove(); }); });      // the plan's own steps can no longer be undone one by one
+      const turn = S.log[S.log.length - 1]; if (turn) turn.back = start.turn;                                   // a saved chat goes back here too
+      thread().querySelectorAll(".mact .regen").forEach(b => b.remove());
+      S.memory = [...S.memory, { role: "user", content: "(I undid the whole plan: the table is back to how it was before it.)" }, { role: "assistant", content: "Understood. The table is as it was before that plan." }].slice(-6); persist();
+    };
+    button("Run again", () => { if (!idle()) return; const same = plan.changed && mine(); if (same) { undo(); u.remove(); say("Undone, then run again from the same starting table."); } runPlan(plan.question, plan.jobs); });
+    const u = button("Undo the whole plan", () => {
+      if (!idle()) return;
+      if (!start.table) return say("This plan is too far back to undo.");
+      if (T === start.table) { u.remove(); return say("The table is already as it was before this plan."); }
+      if (!mine()) return say("The table was changed after this plan. Undo that change first.");
+      undo(); u.remove(); say(`Undone. The table is back to ${T.n.toLocaleString("en-US")} rows × ${T.cols.length} columns. Files already made are kept.`);
+    });
+    if (!plan.changed || !start) u.remove();
+    row.append(note); box.append(d, row);
+  }
   async function runPlan(question, jobs) {
     if (S.busy || S.planning) return; const go = $("#fc-go"), chat = S.chat; S.planning = true; S.planStop = false; watchScroll();
     const q = $("#fc-q"); q.value = ""; q.style.height = ""; Desk.dismissColumns();
+    const start = S.kind === "table" && T ? { table: T, end: null, stack: [...undoStack], turn: S.log.length, notes: () => [] } : null, seen = new Set(thread().querySelectorAll(".changed"));
     const hold = () => { go.dataset.state = "stop"; go.setAttribute("aria-label", "Stop"); }; hold();
     const me = bubble("user"); me.m.classList.add("plan-ask"); me.b.append(el("p", "you", question)); let work = null;
     if (jobs.length === 1) { work = bubble("ai"); work.b.classList.add("roomy"); work.wait = typing(); work.b.append(work.wait); work.wait.lastChild.textContent = `Making: ${Planner.title(jobs[0])}`; }
@@ -2518,14 +2549,14 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const MARK = { wait: "", run: "", done: "✓", care: "!", bad: "×" }, SAY = { wait: "waiting", run: "working", done: "done", care: "done, with something to check", bad: "not done" };
     try {
       await Planner.run(question, jobs, {
-        stopped: () => S.planStop || S.chat !== chat,
+        stopped: () => S.planStop || S.chat !== chat, table: () => T,
         checklist(titles) {
           const a = bubble("ai"), box = el("div", "plan"), ol = el("ol", "plan-list"); a.b.classList.add("roomy"); box.append(el("b", "plan-head", `${titles.length} jobs in your request`), ol); a.b.append(box); box.setAttribute("role", "status");
           const li = titles.map(t => { const x = el("li", "wait"), i = el("i", ""); i.setAttribute("aria-label", SAY.wait); x.append(i, el("span", "", t)); ol.append(x); return x; }); scrollDown(true);
           return { set: (i, s, why) => { li[i].className = s; li[i].firstChild.textContent = MARK[s]; li[i].firstChild.setAttribute("aria-label", SAY[s]); li[i].querySelector("small")?.remove(); if (why) li[i].append(el("small", "", why)); } };
         },
         do: async (job, ctx) => { hold(); S.inPlan = ctx.many; try { return await doJob(job, ctx); } finally { S.inPlan = false; if (S.planning) hold(); } },
-        finish({ many, titles, done, files, links }) {
+        finish({ many, titles, done, files, links, plan }) {
           if (S.chat !== chat) return;
           if (work) { work.wait.stop(); work.wait.remove(); }
           if (!many && done[0].ok && !files.length && !links.length && jobs[0].kind !== "code") { if (work) work.m.remove(); return; }
@@ -2536,6 +2567,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           a.b.append(text);
           if (files.length || links.length) { const row = el("div", "plan-files"); links.forEach(([t, fn]) => { const b = el("button", "primary", t); b.type = "button"; b.onclick = fn; row.append(b); });
             files.forEach(f => { const b = el("button", "plan-file"); b.type = "button"; b.append(el("b", "", f.name), el("small", "", `Download · ${size(f.blob.size)}`)); b.onclick = () => saveBlob(f.blob, f.name); row.append(b); }); a.b.append(row); }
+          if (many) {
+            if (start) { const own = [...thread().querySelectorAll(".changed")].filter(x => !seen.has(x)); start.end = T; start.notes = () => own; }
+            if (start && plan.changed) { planStarts.push(start); while (planStarts.length > (T.n > 100000 ? 2 : 8)) planStarts.shift().table = null; }
+            planTools(a.b, plan, start);
+          }
           follow = true; scrollDown(true); setTimeout(() => { if (S.chat === chat && follow) scrollDown(true); }, 350);      // the finished work is what the person waited for
         } });
     } finally { S.planning = false; S.planStop = false; S.inPlan = false; if (!S.busy) { go.dataset.state = "send"; go.setAttribute("aria-label", "Send"); } scrollDown(); }

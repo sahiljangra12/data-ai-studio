@@ -157,21 +157,34 @@ const Planner = (() => {
   /* every job comes back as a Result (result.js): ok with { text, el, files, links, note, care }, or a code and a reason.
      An answer whose own words say it did not answer is a failure too. */
   const settle = r => R().then(r, v => (v.text !== undefined && FAILED.test(v.text) ? R().err("no-answer", reason(v.text)) : r));
+  /* A plan that has run, as a frozen record: what was asked, the jobs (so it can run again), and for each step its tool, its
+     outcome and the size of the table before and after. api.table() gives the open table; tables are never changed in place, so
+     "undo the whole plan" is going back to the very table it began with (chat.js keeps that one). */
+  const TOOL = { dashboard: "Dashboard builder", report: "Report builder", slides: "Slide builder", word: "Word writer", latex: "LaTeX writer", markdown: "Markdown writer", notebook: "Notebook writer", image: "Chart export", data: "Table export", look: "Data overview" };
+  const VIA = { builtin: "Calculated in the studio", hosted: "Cloud AI", local: "AI on this device", own: "AI on this device" };
+  const size = t => (t ? Object.freeze({ rows: t.n, cols: t.cols.length }) : null);
+  const step = (job, r, was, now) => Object.freeze({ title: title(job), kind: job.kind, tool: job.kind === "ask" ? (r.ok && VIA[r.value.via]) || "The studio" : job.kind === "code" ? `${NAME[job.lang]}, run on this device` : TOOL[job.kind], ok: r.ok, why: r.ok ? r.value.care || "" : r.why, before: size(was), after: size(now), changed: !!was && was !== now });
+  const record = (question, jobs, steps) => Object.freeze({ question, jobs: Object.freeze(jobs.map(j => Object.freeze({ ...j }))), steps: Object.freeze(steps), changed: steps.some(x => x.changed) });
+  const dims = z => `${z.rows.toLocaleString("en-US")} rows × ${z.cols} columns`;
+  /* what a step did, in one line */
+  const effect = x => !x.ok ? `Not done: ${x.why}` : !x.changed ? "The table was not changed." : x.before.rows === x.after.rows && x.before.cols === x.after.cols ? `Changed the table (still ${dims(x.after)}).` : `Changed the table from ${dims(x.before)} to ${dims(x.after)}.`;
   const STOPPED = why => R().err("stopped", why);
   async function run(question, jobs, api) {
-    const many = jobs.length > 1, list = many ? api.checklist(jobs.map(title)) : null, done = [], files = [], links = [];
+    const many = jobs.length > 1, list = many ? api.checklist(jobs.map(title)) : null, done = [], files = [], links = [], steps = [], table = () => (api.table ? api.table() : null);
     for (let i = 0; i < jobs.length; i++) {
-      if (api.stopped()) { jobs.slice(i).forEach(() => done.push(STOPPED("Stopped before it began."))); break; }
+      if (api.stopped()) { jobs.slice(i).forEach(j => { const r = STOPPED("Stopped before it began."); done.push(r); steps.push(step(j, r, table(), table())); }); break; }
       if (list) list.set(i, "run");
+      const was = table();
       let r = settle(await R().run(() => api.do(jobs[i], { many, before: done, files, jobs })));
       if (!r.ok && r.more !== undefined) { if (api.stopped()) r = STOPPED("Stopped."); else console.warn("job", jobs[i].kind, r.more); }
       if (r.ok) { files.push(...(r.value.files || [])); links.push(...(r.value.links || [])); }
-      done.push(r);
+      done.push(r); steps.push(step(jobs[i], r, was, table()));
       if (list) list.set(i, r.ok ? (r.value.care ? "care" : "done") : "bad", r.ok ? r.value.care || "" : r.why);
     }
-    api.finish({ many, titles: jobs.map(title), done, files, links });
-    return { done, files, links };
+    const plan = record(question, jobs, steps);
+    api.finish({ many, titles: jobs.map(title), done, files, links, plan });
+    return { done, files, links, plan };
   }
-  return { read, run, title, pieces, failed: t => FAILED.test(t), reason };
+  return { read, run, effect, title, pieces, failed: t => FAILED.test(t), reason };
 })();
 if (typeof module !== "undefined") module.exports = Planner;

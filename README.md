@@ -31,6 +31,12 @@ counts orders instead of adding up their ID numbers.
 with a sentence for the person. A job that breaks becomes a failure in the list and the others carry on; a fault in the program
 is shown as a plain sentence, with the technical error in the browser console. Checked by `tools/data-ai-studio/check_result.mjs`.
 
+**A finished plan can be read, undone and run again.** Under a prompt with several jobs, *What each step did* lists each step's tool,
+outcome and the table's size before and after. *Undo the whole plan* reopens the table it began with (tables are never changed
+in place, so it is the same one, types and labels included); it is refused when the table was changed after the plan. *Run again*
+starts from that same table when nothing has changed since, otherwise from the table as it is now. Files already made are kept.
+Checked by `browser/test_plan_tools.py`.
+
 Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) and `browser/test_planner.py` (the work itself).
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".

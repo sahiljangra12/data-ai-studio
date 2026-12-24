@@ -1,0 +1,96 @@
+{
+ "model": "Sahil Lab intent model",
+ "version": "v1",
+ "corpus_sha256": "eb2d4745914a72ad5cdd388830bed527804a6f3ff5e0cf8df0b4e29612b1610d",
+ "trained": "2026-12-24",
+ "where": "CPU, no GPU, cost 0",
+ "seconds": 1.8,
+ "train_rows": 3080,
+ "trials": [
+  {
+   "C": 0.3,
+   "val_loss": 0.4502,
+   "val_accuracy": 0.9758,
+   "train_loss": 0.3432
+  },
+  {
+   "C": 1,
+   "val_loss": 0.2585,
+   "val_accuracy": 0.9818,
+   "train_loss": 0.1599
+  },
+  {
+   "C": 3,
+   "val_loss": 0.1564,
+   "val_accuracy": 0.9879,
+   "train_loss": 0.0739
+  },
+  {
+   "C": 10,
+   "val_loss": 0.0901,
+   "val_accuracy": 0.9909,
+   "train_loss": 0.0286
+  },
+  {
+   "C": 30,
+   "val_loss": 0.0609,
+   "val_accuracy": 0.9924,
+   "train_loss": 0.0126
+  }
+ ],
+ "chosen_C": 30,
+ "test": {
+  "rows": 660,
+  "accuracy": 0.997,
+  "general_vs_table": 0.997,
+  "labels": [
+   "edit",
+   "figures",
+   "general",
+   "model"
+  ],
+  "confusion_rows_true": [
+   [
+    165,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    165,
+    0,
+    0
+   ],
+   [
+    1,
+    0,
+    164,
+    0
+   ],
+   [
+    0,
+    0,
+    1,
+    164
+   ]
+  ]
+ },
+ "external": {
+  "question bank, real tables": {
+   "n": 529,
+   "right": 0.8374,
+   "sent_to_general_at_0.9": 0.0095
+  },
+  "routing benchmark, general questions": {
+   "n": 43,
+   "right": 0.7674,
+   "sent_to_general_at_0.9": 0.4419
+  },
+  "everyday exam": {
+   "n": 120,
+   "right": 0.7,
+   "sent_to_general_at_0.9": 0.35
+  }
+ }
+}

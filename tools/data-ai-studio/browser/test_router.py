@@ -36,7 +36,7 @@ GENERAL = [  # (question, route, expected text or None)
     ("How do vaccines work?", "cloud", None), ("What is the difference between TCP and UDP?", "cloud", None), ("Give me three tips for a job interview", "cloud", None),
     ("Translate 'good night' into Spanish", "cloud", None), ("What are the main ideas of Keynesian economics?", "cloud", None),
     ("How should I structure a literature review?", "cloud", None), ("Explain the central limit theorem with an intuition", "cloud", None),
-    ("What causes inflation?", "cloud", None), ("Draft a polite email asking for a deadline extension", "cloud", None), ("What is difference-in-differences?", "cloud", None),
+    ("What causes inflation?", "cloud", None), ("Draft a polite email asking for a deadline extension", "cloud", None), ("What is difference-in-differences?", "local", "parallel trends"),
     ("Compare random forests and gradient boosting", "cloud", None), ("When should I use a mixed-effects model?", "cloud", None),
     ("what is the date today", "local", "2026"), ("what time is it", "local", ":"), ("bye", "cloud", None),
 ]

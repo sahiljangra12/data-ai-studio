@@ -6,6 +6,7 @@ import json
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={"width":390,"height":844}, service_workers="block")
+    page.add_init_script("localStorage.setItem('studio-shell', 'classic')")   # written against the earlier layout; test_lab checks the new one
     page.add_init_script("localStorage.getItem('studio-first-look')||localStorage.setItem('studio-first-look','on');Object.defineProperty(navigator,'onLine',{get:()=>true,configurable:true})")   # these checks were written with the first look on
     outside, errors = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -71,7 +72,8 @@ with sync_playwright() as pw:
             calls.pop(); r.fulfill(json=dict(ok=True, content=[{"type": "text", "text": "**What it is:** a small table."}], stop_reason="end_turn"), headers={"access-control-allow-origin":"*"}); return
         # general chat: agent mode with no file, the conversation only; memory notes stay on the device
         assert body["mode"] == "file" and body["file"]["kind"] == "none" and "brief" not in body["file"] and "memory" not in body["file"], body
-        assert body["messages"][-1]["content"] == "Write a sonnet" and "private note" not in str(body)
+        assert body["messages"][-1]["content"] in ("Write a sonnet", "What is a hidden Markov model?") and "private note" not in str(body)
+        assert not any(w in str(body) for w in ("private.csv", "units", "Austin")), body      # a general question beside an open table takes nothing of the table with it
         if sum(1 for c in calls if c == "POST") == 1:
             r.fulfill(json=dict(ok=True, content=[{"type": "text", "text": "In general, a cloud reply."}], stop_reason="end_turn"), headers={"access-control-allow-origin":"*"})
         else:
@@ -116,8 +118,10 @@ with sync_playwright() as pw:
     ask("Explain Bayes’s theorem", "posterior")
     ask("What is linear regression?", "Regression")
     enable_cloud()
-    ask("What is a hidden Markov model?", "Research")
-    assert calls == ["POST","POST"], calls      # the allowance was reported used up: no further cloud requests for a while
+    ask("What is a hidden Markov model?", "used up")      # asked of the cloud AI although a table is open; the service says the allowance is gone, and so does the answer
+    assert calls == ["POST","POST","POST"], calls
+    ask("What is a hidden Markov model?", "")
+    assert calls == ["POST","POST","POST"], calls      # reported used up: no further cloud requests for a while
     ask("How many rows are there?", "4 rows")
     ask("What is the average of units?", "38.5")
     page.set_input_files("#file", {"name":"runs.csv","mimeType":"text/csv","buffer":b"experiment,run\n2,1\n3,2\n4,3\n5,4\n"})
@@ -130,6 +134,7 @@ with sync_playwright() as pw:
 
     browser = pw.chromium.launch()
     context = browser.new_context(service_workers="allow")
+    context.add_init_script("localStorage.setItem('studio-shell', 'classic')")   # written against the earlier layout; test_lab checks the new one
     page = context.new_page()
     page.add_init_script("localStorage.getItem('studio-first-look')||localStorage.setItem('studio-first-look','on');Object.defineProperty(navigator,'onLine',{get:()=>true,configurable:true})")   # these checks were written with the first look on
     page.goto(BASE)

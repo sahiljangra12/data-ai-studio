@@ -65,3 +65,6 @@
 }
 /* the four headline tiles fold to two by two when the results column is narrow */
 :root.wb .ov-kpis { grid-template-columns:repeat(auto-fit,minmax(118px,1fr)) }
+.ov-brief { order:-9; font:14.5px/1.6 var(--body); color:var(--ink); margin:2px 0 14px; max-width:68ch }
+.ov-brief p { margin:0 0 6px }
+.ov-brief .ov-priv { font-size:13px; color:var(--ink2) }

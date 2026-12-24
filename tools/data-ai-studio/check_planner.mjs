@@ -41,6 +41,8 @@ is('rename the column "sales and tax" to total; then sort by total', 'ask:rename
 is("download notebook", "notebook"); is("give me a latex report", "latex");
 is("what is the mean and median of revenue, then make a report", "ask:what is the mean and median of revenue | report");
 is("Is revenue different across region? Run a test. Then make slides.", "ask:Is revenue different across region? Run a test | slides");
+for (const q of ["What should this shop do next to raise revenue, and why?", "Which region is best? Why?", "Did revenue fall, and by how much?", "Which product sold most and when?"]) is(q, "null");
+is("Which region is best and why? Then make a report.", "ask:Which region is best and why? | report");
 is("1) total revenue by region 2) monthly trend 3) dashboard", "ask:total revenue by region | ask:monthly trend | dashboard");
 is("delete the column units, then sort by revenue from highest to lowest and export as csv", "ask:delete the column units | ask:sort by revenue from highest to lowest | data-csv");
 /* no job may vanish: every pair and triple of these, joined every way, keeps all its jobs */

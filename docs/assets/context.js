@@ -1,6 +1,6 @@
 // File-scoped context. Persist plain plans in the existing chat log, never row arrays.
 const StudioContext = (() => {
-  const fmt=v=>{const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('en-US'):a>=1?String(+v.toFixed(2)):String(+v.toPrecision(3));};   // as the rest of the studio writes numbers
+  const fmt=v=>{v=+(+v).toPrecision(13);const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('en-US'):a>=1?String(+v.toFixed(2)):String(+v.toPrecision(3));};   // as the rest of the studio writes numbers
   const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const months='january february march april may june july august september october november december'.split(' ');
   const year=c=>c.kind==='num' && (c.p.yearLike || /^(year|yr)$/.test(norm(c.name)));

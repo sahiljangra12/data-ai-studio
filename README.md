@@ -13,9 +13,9 @@ interpret this causally?"). What was found, measured and left undone: `tools/dat
 
 ## How a request is worked (24 Dec 2026)
 
-1. **A file is opened and kept.** Nothing is analysed and nothing is sent. The chat shows the file's name and size and asks what
-   to do. (*Privacy & help → Look at a file as soon as it opens* brings back the automatic first look; it is off by default.
-   Asking for "the first look" or "the data dictionary" shows it once.)
+1. **A file is opened and kept.** Nothing is sent. For a table the chat shows an overview worked out on the device: size, gaps,
+   what it may be about (or that the names do not say), a data dictionary and analyses that fit, then asks what to do.
+   *Privacy & help → Show an overview when a table opens* turns it off.
 2. **The prompt is read by the planner** (`assets/planner.js`). One prompt can hold several jobs, in sentences, commas or a
    numbered list. Each becomes one job, and nothing is dropped: a piece it does not recognise goes to the rest of the studio
    as a question.
@@ -80,6 +80,64 @@ buttons will not find them.
 
 **Limits.** Tested in Chrome only. Safari, Firefox, a real phone, a real foldable and a real screen reader have not been tried. Only
 the browser's own calculations work offline, after a first visit. Projects live in one browser and do not sync.
+
+## What a message means in the conversation (24 Dec 2026)
+
+Before any word rule looks for columns, `docs/assets/understand.js` reads the message against the conversation so far. It
+is rules only, sends nothing and returns null when unsure, so an ordinary question is answered exactly as before.
+
+| Said | Done |
+|---|---|
+| "Add age as a control", "Remove that variable", "use female instead of age", "same model clustered by region" | the last model is changed and fitted again; the table is never touched |
+| "Compare both models", "Compare the first model with the last one" | the figures each gave, then a fair test on the rows they share (F test when one contains the other, AIC otherwise) |
+| "Explain the second result", "What did I ask first?", "Continue from where we stopped" | the earlier answer in plain words, or a recap |
+| "Run the same analysis on this file", "Use the previous dataset" | the earlier file's questions asked again of this one, or the earlier chat reopened |
+| "Make the previous graph better", "sort it from low to high" | the last chart redrawn: the finding as title, values written on it, 95% intervals for averages |
+| "Give me the R code for that", "Export everything" | the code of the last answer; report, data, notebook and charts as files |
+| "What is Bayes' rule?" with a table open | answered as a general question; nothing about the file goes with it |
+
+Models live in the saved chat by column name, so all of this works after a reload. "Remove age" means the model only when
+the last answer was a model and age is in it; otherwise it still means the column.
+
+- **One right number first.** `TableQuick.facts` (quick.js) answers questions with one reading before looser rules can
+  take them: several statistics of one column, complete rows, counts for each value, two coded groups, `summarize`, `tabulate`.
+- **Every ordinary regression is worked out twice**: by statsmodels and by the page's own routine (`Checker.refit`), which
+  share no code. If they differ the answer says so and is not called checked. Fixed effects, logit and probit
+  have a second routine too.
+- **Private documents are not sent without a yes.** `privacy.js` looks, on the device, for identity, card and account
+  numbers, keys, dates of birth, medical records, a confidential marking or a résumé. If it finds one, the studio asks once
+  per file before the text goes to a cloud AI. It can miss things, and it is not a claim of legal compliance.
+
+Checks: `check_understand.mjs`, `check_privacy.mjs`, and `browser/test_acceptance.py` (the 16 acceptance tests, with
+figures from pandas and statsmodels).
+
+## Research work (24 Dec 2026)
+
+- **Everyday questions read whole** (`assets/asks.js`): "average fare for cash trips", "how many trips went from Queens to
+  Manhattan", "what did the USA spend in 2019". Every word has to be a column, a value in the table, a number with its
+  comparison, a statistic, or a word that adds nothing. One word left over and it says nothing, so the older rules or the cloud
+  AI take the question. The answer always names the rows and the column it used. When an older rule answers and skips a word,
+  the answer says which. Checked by `check_asks.mjs`.
+- **Methods** (`assets/methods.js` reads the request, `assets/methods.py` does the work in Pyodide): instrumental variables,
+  difference-in-differences, matching, bootstrap, k-means, PCA, cross-validated prediction (linear, lasso, ridge, elastic net,
+  forest; ROC, precision-recall, confusion matrix, what it leans on), missing-data patterns, robustness, assumption checks and
+  violin plots. A missing piece is asked for in one question. "Plan an analysis of whether X affects Y" writes the plan and runs
+  nothing until **Run this plan**. Checked by `check_methods.py` (linearmodels, statsmodels, scikit-learn), `check_requests.mjs`
+  and `browser/test_methods.py`.
+- **Sahil Lab Scientific Verification Engine** (`assets/verify.js`): each model or method carries a report. *Verified* needs a
+  second calculation by other code that agrees; otherwise it says partly verified or not verified. It is a check of the
+  arithmetic and the setup, not proof that the design is right.
+- **Versions** (`assets/versions.js`): the file as opened is version 1 and is never written over; each change makes a new one.
+  "Show the versions", "What changed since the original?", "Restore the original". Goals, questions and hypotheses are kept.
+- **Research package**: "Export everything" adds one zip with the original file, the current table, every version, dictionary,
+  report, figures (SVG, PNG), tables (CSV, LaTeX), `analysis.py` and a notebook that load the version each result was made
+  with, library versions, seeds, and the checks. `browser/test_project.py` runs the exported code outside the studio.
+- **Several documents**: "What is the name in both files?", "Compare both reports". Each part keeps the name of its file.
+- **Orders hidden in a file**: sentences written to steer an AI are taken out of what is sent (`Privacy.defuse`) and the person is
+  told. It knows common wordings only.
+- **Content policy**: a Content-Security-Policy in `index.html` stops scripts put into the page and pictures that carry data to
+  another address. Connections to any https address stay allowed, because the studio opens data links people give it. After
+  changing the inline script in `index.html`, update its `sha256-` value there.
 
 ## The Intelligence Workspace (22 Dec 2026)
 

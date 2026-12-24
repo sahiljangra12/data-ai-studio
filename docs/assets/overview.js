@@ -88,6 +88,7 @@ const Overview = (() => {
       if (c.p.caseClash) warn.push(["info", `${c.name} has ${plural(c.p.caseClash, "label")} written in different letter cases (e.g. "North" and "north").`]);
       for (const note of c.notes || []) warn.push(["info", `${c.name}: ${note}`]);
     }
+    { const few = t.cols.filter(c => c.missing && c.missing / Math.max(1, t.n) < 0.2).sort((a, b) => b.missing - a.missing); if (few.length) warn.push(["info", `Empty cells: ${few.slice(0, 4).map(c => `${c.name} in ${plural(c.missing, "row")} (${pct(c.missing / t.n)})`).join(", ")}${few.length > 4 ? ` and ${few.length - 4} more columns` : ""}. Rows with an empty cell are left out of any figure that needs that column.`]); }
     if (dup.count) warn.unshift(["warn", `${plural(dup.count, "row")} ${dup.count === 1 ? "is a duplicate: it exactly repeats" : "are duplicates: they exactly repeat"} an earlier row${dup.checked < t.n ? ` (in the first ${dup.checked.toLocaleString("en-US")} rows)` : ""}.`]);
     const time = t.cols.filter(c => (c.kind === "date" || (c.kind === "num" && c.p.yearLike)) && c.p.n).map(c => ({ name: c.name, from: c.kind === "date" ? dt(c.p.min) : String(c.p.min), to: c.kind === "date" ? dt(c.p.max) : String(c.p.max), steps: c.p.unique }));
     const ids = t.cols.filter(c => c.p.n && (c.p.idLike || /^Identifier/.test(semantic(c)))).map(c => c.name);
@@ -95,6 +96,23 @@ const Overview = (() => {
   }
 
   /* what is worth running on these columns, each with the question that runs it */
+  /* In words: what one row seems to be, the field it comes from, the period, and what could be explained by what. Every guess is
+     called one, and when the names say too little it says so. */
+  const FIELDS = [["health", /\b(patient|diagnos\w*|disease|hospital|bmi|blood|glucose|cholesterol|dose|clinical|symptom\w*|mortality|deaths?|cancer|survival|treatment)\b/], ["education", /\b(student|school|grade|gpa|exam|teacher|classroom|enrol\w*|tuition|score|educ\w*|college)\b/], ["work and pay", /\b(wage|salary|occupation|employ\w*|job|hours|union|experience|exper|tenure|payroll)\b/], ["sales and business", /\b(sales|revenue|customer|order|product|price|profit|quantity|store|invoice|discount|sku|units)\b/], ["economics", /\b(gdp|inflation|unemploy\w*|exports?|imports?|interest|invest\w*|consumption|income|poverty)\b/], ["environment and climate", /\b(temperature|temp|rain\w*|co2|emission\w*|ozone|pm25|pm10|aqi|humidity|wind|species|forest|climate|solar)\b/], ["transport and travel", /\b(flight|airline|carrier|airport|trip|distance|speed|mpg|vehicle|car|route|delay)\b/], ["sport", /\b(team|player|match|game|goals?|points|league|season|win|race|rider)\b/], ["people and places", /\b(population|country|state|county|city|region|household|census|age|sex|gender|race)\b/]];
+  const PRIVATE = /\b(name|first name|last name|surname|email|e mail|phone|mobile|address|street|ssn|passport|birth|dob|license|licence|aadhaar|account|iban|card|ip|latitude|longitude|patient|diagnos\w*|religion|ethnic\w*|caste|salary|income)\b/;
+  function brief(t, o) {
+    const nm = c => norm2(c.name + " " + (c.desc || c.label || "")), all = " " + t.cols.map(nm).join(" ") + " ", hits = FIELDS.map(([f, re]) => [f, new Set(all.match(new RegExp(re.source, "g")) || []).size]).filter(x => x[1] && (x[0] !== "people and places" || x[1] > 2)).sort((a, b) => b[1] - a[1]), field = hits.length && (hits[0][1] >= 2 || t.cols.length <= 4) && (hits.length < 2 || hits[0][1] > hits[1][1]) ? hits[0][0] : null;
+    const num = t.cols.filter(c => c.kind === "num" && c.p.n && c.p.unique > 2 && !c.p.idLike && !c.p.yearLike && !/^(Identifier|Latitude|Longitude)/.test(semantic(c))), cat = t.cols.filter(c => (c.kind === "cat" || (c.kind === "num" && c.p.unique === 2)) && c.p.unique >= 2 && c.p.unique <= 30);
+    const rank = c => (/(revenue|sales|profit|wage|salary|score|grade|price|outcome|mortality|survived|gdp|yield|income|emission)/i.test(c.name) ? 2 : /(value|rate|amount|total|y$)/i.test(c.name) ? 1 : 0), out = [...num, ...cat.filter(c => c.kind === "num")].sort((a, b) => rank(b) - rank(a)).filter((c, i) => rank(c) > 0 || i < 1).slice(0, 2), pred = [...num, ...cat].filter(c => !out.includes(c)).slice(0, 4), priv = t.cols.filter(c => PRIVATE.test(norm2(c.name)));
+    const row = o.ids.length ? `one ${norm2(o.ids[0]).replace(/\b(id|code|number|no|key)\b/g, "").trim() || "record"}` : null, one = o.ids.length && (t.cols.find(c => c.name === o.ids[0]) || { p: {} }).p.unique === t.n;
+    const L = [`This table has **${t.n.toLocaleString("en-US")} rows and ${t.cols.length} columns**: ${num.length} measure${num.length === 1 ? "" : "s"}, ${cat.length} categor${cat.length === 1 ? "y" : "ies"}${o.time.length ? `, and time from ${o.time[0].from} to ${o.time[0].to}` : ""}.`];
+    L.push(o.miss ? `${o.miss === 1 ? "1 cell is" : o.miss.toLocaleString("en-US") + " cells are"} empty (${pct(o.miss / o.cells)})${o.dup.count ? `, and ${o.dup.count === 1 ? "1 row repeats" : o.dup.count.toLocaleString("en-US") + " rows repeat"} another row` : ""}.` : `No cell is empty${o.dup.count ? `, but ${o.dup.count === 1 ? "1 row repeats" : o.dup.count.toLocaleString("en-US") + " rows repeat"} another row` : ""}.`);
+    L.push(field ? `From the column names it looks like data about **${field}**${row && one ? `, with ${row} per row` : ""}. That is a guess, not something the file says.` : "The column names do not say clearly what it is about, so I won't guess. Tell me, and I will use it.");
+    if (out.length && pred.length) L.push(`It could show how **${out.map(c => c.name).join("** or **")}** goes with ${pred.map(c => c.name).join(", ")}.`);
+    return { text: L.join(" "), field, outcomes: out.map(c => c.name), predictors: pred.map(c => c.name), sensitive: priv.map(c => c.name) };
+  }
+  const norm2 = s => String(s).replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
   function recommend(t, o) {
     const meas = t.cols.filter(c => c.kind === "num" && c.p.n && c.p.unique > 2 && !c.p.idLike && !c.p.yearLike);
     const rank = c => (/(revenue|sales|income|amount|profit|outcome|turnover)/i.test(c.name) && !/price|rate|per[_ ]/i.test(c.name) ? 3 : /(score|price|y\b|value|wage|gdp)/i.test(c.name) ? 2 : /(cost|count|units|rate|share)/i.test(c.name) ? 1 : 0);
@@ -168,7 +186,7 @@ const Overview = (() => {
     find.oninput = draw; draw(); return wrap;
   }
 
-  function render(host, t) {
+  function render(host, t, opt = {}) {
     if (!host || !t || !t.cols) return null;
     host.querySelector(".ov")?.remove();
     applyDesc(t);
@@ -178,6 +196,7 @@ const Overview = (() => {
     k.append(kpi("Observations", t.n.toLocaleString("en-US")), kpi("Variables", t.cols.length.toLocaleString("en-US")),
       kpi("Missing values", pct(o.cells ? o.miss / o.cells : 0), `${o.miss.toLocaleString("en-US")} cells`),
       kpi("Duplicate rows", o.dup.count.toLocaleString("en-US"), o.dup.checked < t.n ? `first ${o.dup.checked.toLocaleString("en-US")} rows checked` : ""));
+    let about = null; try { about = brief(t, o); } catch (e) { console.warn("overview", e); } if (about) { const p = el("div", "ov-brief"); p.append(typeof Markdown !== "undefined" ? Markdown.render(about.text) : about.text); if (about.sensitive.length) p.append(el("p", "ov-priv", `May be private: ${about.sensitive.slice(0, 6).join(", ")}. The rows stay in this browser.`)); box.append(p); }
     box.append(k, dictionary(t));
     const facts = [];
     if (o.time.length) facts.push(...o.time.map(x => `**${x.name}** covers ${x.from} to ${x.to} (${x.steps.toLocaleString("en-US")} distinct points).`));
@@ -194,9 +213,10 @@ const Overview = (() => {
     for (const [name, why, q] of recommend(t, o)) { const b = el("button", "ov-rec"); b.type = "button"; b.append(el("b", "", name), el("small", "", why)); b.onclick = () => { if (typeof FileChat !== "undefined") FileChat.ask(q); }; rl.append(b); }
     d3.append(rl); box.append(d3);
     box.append(el("p", "ov-foot", "Every figure above was computed on this device from the whole table. Meanings marked Inferred are guesses from names and values: open a variable to correct one."));
+    if (opt.short) { box.classList.add("ov-short"); box.querySelectorAll("details.ov-sec").forEach(d => { d.open = false; }); d3.open = true; [...rl.children].slice(3).forEach(b => b.remove()); }      // right after opening a file: the words, the counts and three next steps; the rest is one tap away
     const anchor = host.querySelector(".aitext"); if (anchor) anchor.after(box); else host.prepend(box);
     return o;
   }
   const descFor = (t, name) => (t && t.cols ? (loadAll()[tableKey(t)] || {})[name] || "" : "");
-  return { recommend, render, compute, semantic, applyDesc, tableKey, descFor };
+  return { recommend, render, compute, brief, semantic, applyDesc, tableKey, descFor };
 })();

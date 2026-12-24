@@ -350,3 +350,6 @@ select.lb-field{padding-right:28px}
 @media (prefers-reduced-motion:reduce){.lab *,.lab *::before,.lab *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.cv-tabs button[aria-selected=true],.lb-seg button[aria-selected=true],.lb-nav button[aria-current=page]{outline:2px solid Highlight}}
 @media print{.lab :is(.navside,.sbar,#lab-tabs,#lab-seg,#explore,#divider,#lab-page,.lb-card){display:none!important}.lab .pane{margin:0!important;height:auto}.lab .vizzes{position:static!important;opacity:1!important}}
+/* beside an open canvas the overview is already on its first tab, so the conversation keeps only the words */
+@media (min-width:1024px){.lab.cv-open .file-ready .ov-short>*:not(.ov-brief){display:none}}
+.lab .chk>summary{padding:8px 14px}.lab .chk[open]{padding-bottom:10px}.lab .chk[open]>:not(summary){margin-inline:14px}

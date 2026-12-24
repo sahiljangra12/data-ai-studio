@@ -7,3 +7,16 @@
 .chk li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;color:var(--ink)}
 .chk li button{display:block;margin-top:6px;min-height:36px;padding:7px 12px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .chk li button:hover{background:var(--wash)}
+
+/* the verification report and the plan of an analysis (verify.js, methods.js) */
+.vfy li b{font-weight:600}
+.vfy li.bad b{color:var(--warn)}
+.vfy li.open b,.vfy li.open span{color:var(--ink2)}
+.vplan dl{display:grid;grid-template-columns:minmax(96px,max-content) 1fr;gap:0;margin:4px 0 0}
+.vplan dt,.vplan dd{margin:0;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.vplan dt{padding-right:16px;color:var(--ink2)}
+.vplan dd{color:var(--ink)}
+.vplan dd ul{margin:0;padding-left:18px;list-style:disc}
+.vplan dd li{padding:0;border:0}
+@media (max-width:520px){.vplan dl{grid-template-columns:1fr}.vplan dd{border-top:0;padding-top:0}.vplan dt{padding-bottom:2px}}
+.vizzes.below{margin-top:18px}

@@ -94,7 +94,8 @@ const FileChat = (() => {
 
   /* a small search engine: BM25 over the chunks, with plain stemming */
   const STOP = new Set("a an and are as at be by for from has have how i in is it its of on or that the this to was were what when where which who why will with does do did can could should would about into than then there their these those they them we you your our not no yes but if so also may any all each more most other some such only own same very just over under between per".split(" "));
-  const stem = w => { const v = w.length > 4 ? w.replace(/(ies)$/, "y").replace(/(ing|ed|es|s)$/, "") : w; return v.length > 6 && /^[a-z]+$/.test(v) ? v.slice(0, 6) : v; };   // "conclude" and "conclusion" meet at "conclu"
+  const IRREG = { led: "lead", taught: "teach", wrote: "write", written: "write", built: "build", grew: "grow", grown: "grow", ran: "run", won: "win", spent: "spend", spoke: "speak", chose: "choose" };
+  const stem = w0 => { const w = Object.hasOwn(IRREG, w0) ? IRREG[w0] : w0, v = w.length > 4 ? w.replace(/(ies)$/, "y").replace(/(ing|ed|es|s)$/, "") : w; return v.length > 6 && /^[a-z]+$/.test(v) ? v.slice(0, 6) : v; };   // "conclude" and "conclusion" meet at "conclu"
   // marks stay inside a word (Hindi, Tamil and other scripts write vowels as marks); Latin accents go, so "ano" finds "año"
   const words = t => (String(t).toLowerCase().normalize("NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").match(/[\p{L}\p{M}\p{N}]+/gu) || []).filter(w => !STOP.has(w) && (w.length > 1 || /\d/.test(w))).map(stem);
   function index(doc) { const df = new Map(); let total = 0; doc.chunks.forEach(c => { c.w = words(c.text); total += c.w.length; c.tf = new Map(); c.w.forEach(w => c.tf.set(w, (c.tf.get(w) || 0) + 1)); c.tf.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1)); }); doc.df = df; doc.avg = total / Math.max(1, doc.chunks.length); }
@@ -707,8 +708,8 @@ const FileChat = (() => {
       drawTable({ title: "SQL result", columns: r.columns, rows: r.rows, rows_total: r.total }, used.box);
       return { columns: r.columns, rows_total: r.total, rows_shown: r.rows.length, ms: r.ms, first_rows: r.rows.slice(0, 5) };
     },
-    search_document: a => { const hits = search(S.doc, a.query || "", Math.max(1, Math.min(8, a.n || 5))); return hits.length ? { query: a.query, passages: hits.map(h => ({ [S.doc.label]: h.page, text: h.text })) } : { query: a.query, passages: [], note: "Nothing matched. Try other words, or read_pages." }; },
-    read_pages: a => { const d = S.doc, from = Math.max(1, Math.min(d.pages.length, a.from | 0 || 1)), to = Math.max(from, Math.min(d.pages.length, a.to | 0 || from)); let text = "", last = from - 1; for (let p = from; p <= to; p++) { const piece = `[${d.label} ${p}]\n${d.pages[p - 1]}\n`; if (text && text.length + piece.length > 5200) break; text += piece; last = p; } if (text.length > 5200) text = text.slice(0, 5200) + " …"; return { [d.label + "s"]: `${from}-${last}`, of: d.pages.length, text }; },
+    search_document: a => { const hits = search(S.doc, a.query || "", Math.max(1, Math.min(8, a.n || 5))); return hits.length ? { query: a.query, passages: hits.map(h => ({ [S.doc.label]: h.page, ...(S.doc.where ? { file: S.doc.where[h.page - 1][0] } : {}), text: h.text })) } : { query: a.query, passages: [], note: "Nothing matched. Try other words, or read_pages." }; },
+    read_pages: a => { const d = S.doc, from = Math.max(1, Math.min(d.pages.length, a.from | 0 || 1)), to = Math.max(from, Math.min(d.pages.length, a.to | 0 || from)); let text = "", last = from - 1; for (let p = from; p <= to; p++) { const piece = `[${d.label} ${p}${ofFile(d, p - 1)}]\n${d.pages[p - 1]}\n`; if (text && text.length + piece.length > 5200) break; text += piece; last = p; } if (text.length > 5200) text = text.slice(0, 5200) + " …"; return { [d.label + "s"]: `${from}-${last}`, of: d.pages.length, text }; },
   };
   const SAYS = { run_stata: () => "Fitted the model with statsmodels in this browser (Stata syntax)", get_weather: a => `Checking the weather${a.place ? " in " + String(a.place).slice(0, 40) : " where you are"}`, get_exchange_rate: a => `Checking the ${String(a.from || "").toUpperCase()} to ${String(a.to || "").toUpperCase()} rate`, search_database: a => `Searching Open Data Company's database for "${String(a.query || "").slice(0, 60)}"`, open_dataset: a => `Opening ${[].concat(a.datasets || a.dataset || []).length > 1 ? [].concat(a.datasets).length + " datasets" : "the dataset"}${[].concat(a.places || a.place || []).length ? " for " + [].concat(a.places || a.place).slice(0, 3).join(", ") : ""} from the database`, save_file: a => `Making the ${String(a.format || "").toUpperCase()} file`, open_link: a => `Opening the data at ${String(a.url || "").replace(/^https?:\/\//, "").slice(0, 60)}`, look_up: a => `Looking up "${String(a.query || "").slice(0, 60)}"`, remember: () => "Saving that to memory",
     run_sql: () => "Running your SQL with DuckDB on this device", describe_columns: () => "Reading the column profiles", aggregate: a => `Working out the ${a.stat || "count"}${a.measure ? " of " + a.measure : ""}${a.group_by ? " by " + a.group_by : ""}`, get_rows: a => `Reading rows${a.sort_by ? " sorted by " + a.sort_by : ""}`,
@@ -779,14 +780,15 @@ const FileChat = (() => {
   }
 
   /* ================= the brief the AI gets ================= */
+  const ofFile = (d, i) => (d.where && d.where[i] ? ` = ${d.where[i][0]}, ${d.where[i][1]} ${d.where[i][2]}` : "");      // which file a part is from, when several are read together
   function brief() {
     if (S.kind === "image") return `Image "${S.img.name}", ${S.img.w} by ${S.img.h} pixels as sent (${S.img.format}). You can see it with the first message.`;
     if (S.kind === "document") {
       const d = S.doc, all = d.pages.join("\n\n"), head = `${d.format}, ${plural(d.pages.length, d.label)}, ${d.words.toLocaleString("en-US")} words.`;
-      if (all.length <= 7000) return `${head}\nThe whole text is below, so no tool is needed; cite ${d.label} numbers.\n\n` + d.pages.map((t, i) => `[${d.label} ${i + 1}]\n${t}`).join("\n\n");
-      const outline = d.pages.map((t, i) => `${d.label} ${i + 1}: ${t.split("\n").find(l => l.trim().length > 3) || ""}`.slice(0, 110)).join("\n");
+      if (all.length <= 7000) return `${head}\nThe whole text is below, so no tool is needed; cite ${d.label} numbers.\n\n` + d.pages.map((t, i) => `[${d.label} ${i + 1}${ofFile(d, i)}]\n${t}`).join("\n\n");
+      const outline = d.pages.map((t, i) => `${d.label} ${i + 1}${ofFile(d, i)}: ${t.split("\n").find(l => l.trim().length > 3) || ""}`.slice(0, 110)).join("\n");
       let hits = []; try { hits = S.lastQ ? search(d, S.lastQ, 6) : []; } catch (e) { hits = []; }
-      const found = hits.length ? `\n\nPassages that match the question (${d.label} numbers given; use search_document or read_pages for more):\n` + hits.map(h => `[${d.label} ${h.page}] ${String(h.text).slice(0, 700)}`).join("\n") : "";
+      const found = hits.length ? `\n\nPassages that match the question (${d.label} numbers given; use search_document or read_pages for more):\n` + hits.map(h => `[${d.label} ${h.page}${ofFile(d, h.page - 1)}] ${String(h.text).slice(0, 700)}`).join("\n") : "";
       return (`${head}\nThe opening:\n${d.pages[0].slice(0, 1800)}${found}\n\nFirst line of each ${d.label}:\n${outline}`).slice(0, 8800);
     }
     const lines = [`Table: ${T.n.toLocaleString("en-US")} rows, ${T.cols.length} columns${T.format ? ", " + T.format : ""}${T.sheet ? ", sheet " + T.sheet : ""}.`, "Columns (name: type; profile):"];
@@ -807,6 +809,7 @@ const FileChat = (() => {
     return T.cols.map(c => { const n = norm(c.name), parts = c.name.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1); let s = 0;
       if (n.length > 2 && (n.length > 4 ? qn.includes(n) : ql.includes(" " + n + " ") || ql.includes(" " + n + "s "))) s += 10 + n.length;      // "age" is not inside "average" if (ql.includes(" " + parts.join(" ") + " ")) s += 8;
       const hit = parts.filter(w => qw.has(stem(w))).length; if (parts.length && hit) s += 4 * hit / parts.length + hit; if (c.label && words(c.label).filter(w => qw.has(w)).length >= 2) s += 3; return { c, s, at: qn.indexOf(n) }; })
+      .map(x => (norm(x.c.name).length <= 2 && (!/^(?:a|i|an|as|at|by|do|if|in|is|it|me|my|no|of|on|or|so|to|up|us|vs|we)$/.test(norm(x.c.name)) && ql.includes(" " + norm(x.c.name) + " ") || /^[A-Z]$/.test(x.c.name) && new RegExp(`\\S\\s+${x.c.name}(?![\\w'])`).test(q)) ? { ...x, s: x.s + 11 } : x))      // a column called x or hp
       .filter(x => x.s >= 3).sort((a, b) => b.s - a.s).map(x => x.c);
   }
   const labelCol = not => T.cols.filter(c => c !== not && (c.kind === "text" || c.kind === "cat") && c.p.n).sort((a, b) => (b.kind === "text") - (a.kind === "text") || b.p.unique - a.p.unique)[0];
@@ -846,8 +849,15 @@ const FileChat = (() => {
   }
   /* "regress y on x, clustered by g" names its own outcome and predictors: it is a new model, whatever was fitted before */
   const ownModel = q => (/\b(?:regress\w*|ols|logit|logistic|probit)\b.+\s(?:on|against)\s/i.test(q) && !/\b(same|that|this|previous|last|the) model\b|\binstead\b/i.test(q) ? regSpec(q) : null);
+  /* The models of this chat live in its turns, by column name, so they come back when the chat is reopened. */
+  const modelTurns = () => S.log.filter(t => t.model), answered = () => S.log.filter(t => t.how !== "none");
+  const slim = m => ({ y: m.y.name, xs: m.xs.map(x => x.name), kind: m.kind, robust: !!m.robust, cluster: m.cluster ? m.cluster.name : null, fe: m.fe ? m.fe.name : null, cmd: m.cmd, rows: m.rows, fit: m.fit, coef: m.coef.slice(0, 40), table: T.name });
+  function liveModel(m) {                                                // a kept model on the table as it is now; null when a column is gone
+    m = m || (modelTurns().pop() || {}).model; if (!m || !T) return null; const col = n => T.cols.find(c => c.name === n), y = col(m.y), xs = m.xs.map(col), cluster = m.cluster ? col(m.cluster) : null, fe = m.fe ? col(m.fe) : null;
+    return !y || xs.some(x => !x) || (m.cluster && !cluster) || (m.fe && !fe) ? null : { y, xs, kind: m.kind, robust: m.robust, cluster, fe, table: T };
+  }
   function regFollow(q) {
-    const last = S.lastReg, l = q.toLowerCase(); if (!last || T !== last.table) return null;
+    const last = liveModel(), l = q.toLowerCase(); if (!last) return null;
     if (!/\b(same model|that model|the model|this model|it|previous|instead|add|remove|drop|without|robust|cluster|control)\b/.test(l)) return null;
     const spec = { ...last, xs: last.xs.slice() };
     let changed = false;
@@ -959,6 +969,7 @@ const FileChat = (() => {
   }
   function unknownColumn(q) {
     if (!T || !T.cols || !T.cols.length || T.fromDoc) return null;                 // a table read from a document has rough headers: leave it to the document reader
+    q = String(q).replace(/\b(?:bar|line|pie|column|box|scatter)\s?(?:charts?|graphs?|plots?)\s+(?:of|for|showing)\s+/gi, "");
     const m = /\b(?:average|mean|median|total|sum|max(?:imum)?|min(?:imum)?|highest|lowest|standard deviation|variance|distribution|histogram|range)\s+(?:of\s+)?(?:the\s+|all\s+)?(?:column\s+|variable\s+)?["'`“]?([\p{L}_][\p{L}\p{N}_.\- ]{1,40}?)["'`”]?\s*(?:\b(?:by|per|for|in|over|across|between|and|vs|versus|among|from|on|of|at)\b|[?.!,]|$)/iu.exec(q);
     if (!m) return unknownPhrase(q);
     if (T.cols.some(c => norm(c.name) === norm(m[0].trim().split(/\s+/)[0]))) return null;                 // a column really called "median" or "total"
@@ -966,7 +977,7 @@ const FileChat = (() => {
     if (!ws.length || ws.every(w => GENERIC.test(w) || STOP.has(w) || /^(?:instead|please|now|again|then|too|also|rather)$/.test(w)) || STOP.has(ws[0])) return null;   // "total for Kerala" names a row, not a column
     /* "average happiness_score by region": region is a column, the thing averaged is not. Counting the rows instead would
        look like an answer, so an average (or a total of something that is not a plural to count) of an unknown name is refused. */
-    const made = /_/.test(phrase) && !T.cols.some(c => norm(c.name) === norm(phrase)) && !T.cols.some(c => norm(phrase).includes(norm(c.name)) && norm(c.name).length > 3);
+    const made = /_/.test(phrase) && !T.cols.some(c => norm(c.name) === norm(phrase)) && (/^\S*_\S*$/.test(phrase) || !T.cols.some(c => norm(phrase).includes(norm(c.name)) && norm(c.name).length > 3));       // salary_usd is not salary
     const measured = /\b(?:average|mean|median|standard deviation|variance)\s+(?:of\s+)?(?:the\s+|all\s+)?(?:column\s+|variable\s+)?["'`“]?$/i.test(q.slice(0, q.indexOf(m[1], m.index))) || /\b(?:total|sum)\b/i.test(m[0]) && (made || !/s$/i.test(phrase) || /ss$/i.test(phrase));
     const hits = mentioned(phrase), onlyId = hits.length && hits.every(c => c.p && c.p.idLike && norm(c.name) !== norm(phrase));      // "order value" is not order_id
     if (valuesIn(phrase).size || (hits.length && !made && !(onlyId && measured)) || (mentioned(q).length && !(measured && (made || /\b(?:by|per|for each|across)\b/i.test(q.slice(m.index)))))) return null;
@@ -1072,7 +1083,8 @@ const FileChat = (() => {
     { const c = causalAnswer(q, box); if (c) return c; }
     // what a column means
     const mean = /\b(what (does|is)|meaning of|what's|whats)\b[^?]*\b(mean|stand for|measure|represent)\w*|^(what is|what's|whats|define)\s+(the\s+)?[\w-]+\??$/.exec(l);
-    if (mean && M.length === 1 && typeof Overview !== "undefined") { const c = M[0], d = Overview.descFor(T, c.name), p = c.p;
+    const byName = mean ? M.filter(c => c.name.length > 2 && l.split(/[^\p{L}\p{N}_.]+/u).includes(c.name.toLowerCase())) : [];      // its full name in the question settles it (psch_dis, not psch_num)
+    if (mean && (M.length === 1 || byName.length === 1) && typeof Overview !== "undefined") { const c = byName.length === 1 ? byName[0] : M[0], d = Overview.descFor(T, c.name), p = c.p;
       return { text: `**${c.name}**: ${d ? d + " (as you described it)" : c.label ? c.label + " (the label stored in the file)" : Overview.semantic(c).toLowerCase() + " — inferred from its name and values; the file does not say, so check its documentation"}.\n\n` + (c.kind === "num" ? `Its values run from ${sig(p.min)} to ${sig(p.max)} (middle ${sig(p.median)}, average ${sig(p.mean)}), ${(c.n - c.missing).toLocaleString("en-US")} filled.` : `It has ${p.unique} different values; the most common are ${(p.top || []).slice(0, 4).map(([k, n]) => `${k} (${n})`).join(", ")}.`) + (d ? "" : " You can write what it means in the data dictionary (ask for “the data dictionary”), and it will be used from then on.") }; }
     // how many / what share of a yes-no column
     const bin = nums.find(isBin) || (/\b(pass\w*|fail\w*|yes|churn\w*|default\w*|survived|died|converted|won|lost)\b/.test(l) ? T.cols.find(c => isBin(c) && l.includes(c.name.toLowerCase().replace(/_/g, " ").slice(0, 4))) : null);
@@ -1178,7 +1190,8 @@ const FileChat = (() => {
     }
     // how many different values: "how many firms and how many years"
     const many = [...l.matchAll(/\bhow many (?:different |unique |distinct |separate )?([a-z_][\w.]*)/g)].map(m => colByWord(m[1])).filter(Boolean);
-    if (many.length && many.every(c => !(c.kind === "num" && !c.p.yearLike && c.p.unique > 1000))) {
+    const besides = l.replace(/\bhow many (?:different |unique |distinct |separate )?[a-z_][\w.]*/g, " ").replace(/\b(?:and|are|is|there|in|the|this|that|data|dataset|file|table|sheet|do|does|we|i|have|has|it|cover(?:ed|s)?|include[sd]?|contain(?:s|ed)?|represented|listed|appear|exist|total|altogether|different|unique|distinct|of|a|all|studied|recorded|here|present|sample|list|our|my|you|see|were|was|on|for|us|me|tell|show|please|values?|panel|study|survey|records?|rows?|each|other|kinds?|types?|sorts?|with|by|covering|covers?)\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();   // "how many games did Grinnell win" is not a count of games
+    if (many.length && (!besides || /\b(?:different|unique|distinct|separate)\b/.test(l)) && many.every(c => !(c.kind === "num" && !c.p.yearLike && c.p.unique > 1000))) {
       const parts = many.map(c => `**${c.p.unique.toLocaleString("en-US")}** different ${c.name} values`);
       return { text: `There ${many[0].p.unique === 1 ? "is" : "are"} ${parts.join(" and ")}${T.n ? ` across ${plural(T.n, "row")}` : ""}.${many.length === 2 && many[0].p.unique * many[1].p.unique === T.n ? ` That is ${many[0].p.unique} × ${many[1].p.unique} = ${T.n.toLocaleString("en-US")}, one row for each pair: a balanced panel.` : ""}` };
     }
@@ -1541,7 +1554,8 @@ const FileChat = (() => {
   }
   const BESIDE = new Set(["look_up", "search_papers", "get_weather", "get_exchange_rate"]);                              // what a general question may use while a table is open
   async function hostedTurn(question, used, say, live, general = false) {      // general: a question the open table has no part in; nothing about the table is sent
-    const kindNow = () => (general ? "none" : S.kind);
+    const kindNow = () => (general || used.general ? "none" : S.kind);
+    if (kindNow() !== "none" && !DATA_AI_URL && (mustAsk() || mustStay())) throw Object.assign(new Error("This file stays on this device."), { reason: "private" });      // the last gate before a request
     const file = kindNow() === "none" ? { name: "", kind: "none" } : { name: kindNow() === "document" ? S.doc.name : kindNow() === "image" ? S.img.name : T.name, kind: kindNow(), brief: S.brief || (S.brief = brief()) };
     if (kindNow() === "image") file.image = { media_type: S.img.type, data: S.img.data };
     if (kindNow() === "document" && S.doc && S.doc.picture && S.doc.picture.data) { file.kind = "image"; file.image = { media_type: S.doc.picture.type || "image/jpeg", data: S.doc.picture.data }; file.brief = `A picture. Its text, read on the device by OCR (may contain mistakes):\n` + S.doc.pages.join("\n").slice(0, 7000); }
@@ -1550,12 +1564,13 @@ const FileChat = (() => {
     const rowsStay = !DATA_AI_URL && kindNow() === "table";                                 // the promise under Privacy & help: summaries go, rows do not
     const lean = () => JSON.stringify({ messages, brief: file.brief || "" }).length;
     const modeNote = typeof StudioMode !== "undefined" && StudioMode.note() ? "\n\n[Answer style: " + StudioMode.note() + "]" : "";   // the mode shapes the words, never the numbers
-    const messages = [...S.memory, { role: "user", content: question.slice(0, 1150) + modeNote }], stop = AI.stop = new AbortController();
+    const messages = [...(kindNow() === "none" && S.kind !== "none" ? [] : S.memory), { role: "user", content: question.slice(0, 1150) + modeNote }], stop = AI.stop = new AbortController();
     const ROUNDS = kindNow()==="document" ? 6 : S.deep ? 14 : 7;
     for (let round = 0; round < ROUNDS; round++) {
       if (stop.signal.aborted) throw stopped();
       if (kindNow() !== file.kind && kindNow() === "table") { file.kind = kindNow(); file.name = T.name; file.brief = S.brief || (S.brief = brief()); delete file.image; }   // the picture became a table
       else if (kindNow() === "table" && !S.brief) file.brief = S.brief = brief();
+      if (file.brief && typeof Privacy !== "undefined" && file.kind !== "none") { const safe = Privacy.defuse(file.brief); if (safe.found) { file.brief = safe.text; used.steered = Math.max(used.steered || 0, safe.found); } }      // a file is data: text in it that tries to steer an AI does not go along
       if (file.kind === "none") delete file.brief;                                                              // Python changed the table
       for (let i = 0; lean() > 50000 && i < messages.length - 1; i++) { const m = messages[i]; if (m.role === "user" && Array.isArray(m.content)) m.content = m.content.map(b => ({ ...b, content: '{"note":"left out to save space"}' })); }
       const body = JSON.stringify({ mode: "file", file, messages, stream: true, options: { studio: true, deep: !!S.deep, research: !!S.research } });
@@ -1803,9 +1818,12 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     return { raw: { columns: T.cols.map(c => c.name), rows, name: T.name, format: T.format, notes: [], labels: {} } };
   }
   function persist() {
+    if (S.chat && S.kind === "table") S.seen = { id: S.chat.id, name: S.chat.name, qs: S.log.filter(t => t.how !== "none" && !META.has(t.sense)).map(t => t.q) };
     if (!S.chat || !S.log.length || typeof Chats === "undefined") return;
     if (!Chats.shouldSave(S.chat)) return;
-    Chats.save({ id: S.chat.id, created: S.chat.created, updated: Date.now(), title: (S.log.find(t => !/^run a full analysis\.?$/i.test(t.q)) || S.log[0]).q.slice(0, 90), name: S.chat.name, kind: S.chat.kind, source: S.chat.source, turns: S.log });
+    if (S.kind === "table" && T && typeof Versions !== "undefined" && Versions.count() > 1) { const at = Versions.current(); if (!S.nowKept || S.nowKept.chat !== S.chat.id || S.nowKept.at !== at) S.nowKept = { chat: S.chat.id, at, raw: at > 1 && T.n * T.cols.length <= 3e6 ? Versions.table(at) : null }; } else S.nowKept = null;
+    const more = S.kind === "table" ? { ...(S.nowKept ? { versions: Versions.list(), at: S.nowKept.at, now: S.nowKept.raw } : {}), ...((S.notes || []).length ? { notes: S.notes } : {}) } : {};
+    Chats.save({ ...more, id: S.chat.id, created: S.chat.created, updated: Date.now(), title: (S.log.find(t => !/^run a full analysis\.?$/i.test(t.q)) || S.log[0]).q.slice(0, 90), name: S.chat.name, kind: S.chat.kind, source: S.chat.source, ...(S.doc && S.doc.leave !== undefined ? { leave: S.doc.leave } : {}), turns: S.log });
   }
   /* "Teach me": when a question about a table cannot be answered, say which word means which column, once. The studio
      offers its best guess by meaning; the choice is kept in this browser (learn.js) and the question is asked again. */
@@ -1882,6 +1900,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (typeof Chats !== "undefined") Chats.setActive(chat.id); return;
       }
       const wait = typing(); wait.lastChild.textContent = "Opening this chat"; wait.querySelector(".work-head span:nth-child(2)").textContent = "Opening"; thread().append(wait);
+      const changed = chat.now && chat.at > 1, current = changed && S.kind === "table";                             // the table had been changed: its present version is put back before the last answers are drawn
+      if (current && S.kind === "table") { S.doing = (chat.versions[chat.at - 1] || {}).what; await reopen(chat.now); S.doing = null; }
       for (const t of chat.turns) {
         const me = bubble("user"); me.b.append(el("p", "you", t.q));
         const ai = bubble("ai"), viz = el("div", "vizzes"), text = el("div", "aitext"), used = { reads: [], usd: 0, box: viz, say: s => { wait.lastChild.textContent = s; } }; ai.b.classList.add("roomy"); ai.b.append(viz, text); thread().append(wait);
@@ -1901,22 +1921,24 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         /* a plain request, such as "remove duplicate rows" or a chart of the last figure, is carried out again on the file, in order */
         let redone = false; if (t.plain && S.kind === "table") { try { const p = Plain.plan(T, t.plain, S.spec, S.lastAnswer), r = p && await plainTurn(p, viz); redone = !!r; if (p && !["edit", "say", "undo", "simple"].includes(p.kind)) S.spec = (r && r.spec) || Plain.remember(T, t.plain) || null; else if (p && p.kind === "edit") S.spec = null; } catch (e) { console.warn("not redone", e); } }
         S.lastAnswer = `Q: ${t.q}\nA: ${String(t.a).replace(/\n+/g, " ").slice(0, 1200)}`;
-        if (!redone && t.how === "builtin" && S.kind === "table") { try {
+        if (t.result && S.kind === "table") { try { drawMethod(t.result, viz); } catch (e) { console.warn("result", e); } }
+        else if (!redone && !t.sense && t.how === "builtin" && S.kind === "table") { try {
           if(t.context?.plan && t.context.schema===StudioContext.key(T)) {
             if(!t.context.clarify)plannedResult(t.context.plan,viz,t.context.rank);
           } else if(!t.context) builtinTable(t.q, viz);
         } catch (e) { /* the words below still stand */ } }
-        for (const st of t.steps || []) {
+        for (const st of current ? [] : t.steps || []) {
           if (st.name === "_undo") { try { const r = await Py.undo(); if (r && r.table) { await adopt(r.table, T.name, T.format, false); header(); const c = viz.querySelector(".changed"); if (c) c.replaceChildren(el("b", "", "Undone"), el("span", "", `The table is back to ${T.n.toLocaleString("en-US")} rows × ${T.cols.length} columns.`)); } } catch (e) { /* left as it is */ } }
           else if (st.name === "search_papers" && st.r) { paperCard(st.r, viz); used.reads.push({ name: st.name, args: st.args, r: { searched: st.r.query, papers: st.r.papers } }); }
           else if (st.name === "remember") continue;                        // memory is managed under Memory; reopening a chat never puts a deleted note back
           else await runTool(st.name, st.args, used);
         }
         used.provider = t.provider;
-        text.append(mdLite(t.a)); linkCites(text, t.papers); if (quietNote(t.note)) ai.b.prepend(el("p", "ainote", quietNote(t.note)));
+        text.append(mdLite(t.a)); if (t.result && t.record && typeof Verify !== "undefined") text.append(afterMethod(t.result, t.record)); linkCites(text, t.papers); if (quietNote(t.note)) ai.b.prepend(el("p", "ainote", quietNote(t.note)));
         if (t.how !== "none" && !QUIET.has(t.how)) ai.b.append(el("p", "ainote", t.how === "hosted" ? hostedNote(used, !!t.picture) : HOW_NOTE[t.how] || HOW_NOTE.builtin));
-        evidence(ai.col, used); ai.m._turn = t; S.log.push(t); actions(ai, t, used); if (t.check && typeof Checker !== "undefined") checkLine(ai, t, null);
+        evidence(ai.col, used); if (!t.version && S.kind === "table" && typeof Versions !== "undefined" && Versions.count()) t.version = Versions.current(); ai.m._turn = t; S.log.push(t); if (S.kind === "table") S.seen = { id: chat.id, name: chat.name, qs: S.log.filter(x => x.how !== "none" && !META.has(x.sense)).map(x => x.q) }; actions(ai, t, used); if (t.check && typeof Checker !== "undefined") checkLine(ai, t, null);
       }
+      if (changed && !current && S.kind === "table") { S.doing = (chat.versions[chat.at - 1] || {}).what; await reopen(chat.now); S.doing = null; }      // a table that came from a picture or document exists only after the steps above
       wait.stop(); wait.remove(); S.turns = S.log.length;
       S.memory = S.log.slice(-3).flatMap(t => [{ role: "user", content: t.q.slice(0, 1150) }, { role: "assistant", content: String(t.a).slice(0, 7000) }]).slice(-6);
       if (typeof Chats !== "undefined") Chats.setActive(chat.id); scrollDown(); emit("studio:restored", { chat });
@@ -1951,7 +1973,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     $("#paste").value = "";
   }
   function fresh() {
-    clearPaste();
+    clearPaste(); S.docs = []; S.original = null; if (typeof Versions !== "undefined") Versions.start(null);
     view("chat"); const vt = $("#viewtabs"); if (vt) vt.hidden = true; if (S.busy && AI.stop) AI.stop.abort(); reset(); T = null; $("#work").hidden = true; $("#docwork").hidden = true; const st = $("#status"); if (st) { st.hidden = true; st.textContent = ""; } const py = $("#fc-py"); if (py) py.hidden = true; }
 
   const homePrompt = $("#fc-q").placeholder;
@@ -2059,6 +2081,169 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     finally { clearTimeout(timer); signal.removeEventListener("abort",cancel); }
   }
 
+  /* ================= what a message means in this conversation (understand.js), and doing it ================= */
+  function understood(q) {
+    if (typeof Understand === "undefined" || DATA_AI_URL || S.research || !S.kind || S.kind === "none" || S.kind === "image") return null; const table = S.kind === "table" && !!T, log = answered(), last = log[log.length - 1];
+    try { return Understand.read(q, { cols: table ? T.cols.map(c => ({ name: c.name, values: c.kind === "cat" && c.p && c.p.top ? c.p.top.map(x => x[0]) : [] })) : [], models: table ? modelTurns().map(t => t.model) : [], afterModel: !!last && (!!last.model || last.about === "model"), turns: log.length, chart: table && !!(S.spec && S.spec.g), prior: !!S.prior, table: table && !S.fromDoc }) || (table && !S.fromDoc ? asked(q) : null); } catch (e) { console.warn("understand", e); return null; }
+  }
+  /* a method beyond a regression (methods.js), or the answer to the question asked about one a moment ago */
+  function methodCtx() { const m = (modelTurns().pop() || {}).model; return { cols: T.cols.map(c => ({ name: c.name, kind: c.kind, unique: c.p.unique || 0, idLike: !!c.p.idLike, yearLike: !!c.p.yearLike, repeats: (c.p.unique || 0) < c.p.n, values: c.kind === "cat" && c.p.top ? c.p.top.map(x => x[0]) : [] })), model: m ? { y: m.y, xs: m.xs } : null }; }
+  function asked(q) {
+    if (typeof Methods === "undefined") return null; const ctx = methodCtx(), wait = S.wants && S.wants.table === T.name ? S.wants : null;
+    if (wait) { const r = Methods.fill(wait, q, ctx); if (r) return { do: "method", r }; }
+    const r = Methods.read(q, ctx); return r ? { do: "method", r } : null;
+  }
+  const META = new Set(["recap", "back", "again", "export", "explain", "restyle", "code", "versions", "vdiff", "vgo", "redo", "note", "notes"]);
+  const firstLine = a => { const t = String(a || "").replace(/```[\s\S]*?```/g, " ").replace(/^\s*\|.*$/gm, " ").replace(/^_Read as[^\n]*_$/gm, " ").replace(/^\*\*[^*\n]+\*\*$/gm, " ").replace(/\n+/g, " ").replace(/\s+/g, " ").trim(), one = (/^.{25,}?[.!?](?=\s|$)/.exec(t) || [t])[0]; return one.length > 190 ? one.slice(0, 187).replace(/\s+\S*$/, "") + "…" : one; };
+  /* the earlier file of this visit, or (after a reload) of the last saved chat about another file */
+  async function priorChat() {
+    if (S.prior) return S.prior; if (typeof Chats === "undefined") return null; const x = Chats.list().find(c => c.kind === "table" && c.name !== (T && T.name) && (!S.chat || c.id !== S.chat.id) && c.n); if (!x) return null;
+    try { const c = await Chats.get(x.id); return c ? { id: c.id, name: c.name, qs: c.turns.filter(t => t.how !== "none" && !META.has(t.sense)).map(t => t.q) } : null; } catch (e) { return null; }
+  }
+  /* requests about the conversation that are more than one answer; true when done here */
+  async function converse(sense, question) {
+    if (sense.do === "back") { const p = await priorChat(); let chat = null; if (p) try { chat = await Chats.get(p.id); } catch (e) { chat = null; } if (!chat) return false; const from = S.seen; await restore(chat); if (from) S.prior = from; const a = bubble("ai"), x = el("div", "aitext"); x.append(mdLite(`Back to **${chat.name}**, with its ${plural(S.log.length, "answer")}. What would you like to do next?`)); a.b.classList.add("roomy"); a.b.append(x); scrollDown(true); return true; }
+    if (sense.do === "again" && !(sense.other && S.log.length)) { const p = await priorChat(); if (!p || !p.qs.length) return false; const qs = p.qs.slice(-8); await runPlan(question, qs.map(q => ({ kind: "ask", text: q }))); return true; }
+    if (sense.do === "code") { const t = answered().filter(x => !META.has(x.sense) || x.model).pop(); if (!t || t.model || t.result || S.kind !== "table") return false; await runPlan(question, [{ kind: "code", lang: sense.lang, text: `${t.q} in ${{ python: "Python", r: "R", stata: "Stata" }[sense.lang]}`, said: t.q }]); return true; }
+    if (sense.do === "export") { const jobs = [{ kind: "report" }, ...(S.kind === "table" ? [{ kind: "data", fmt: "csv" }] : []), ...(notebookOf() ? [{ kind: "notebook" }] : []), ...(thread().querySelector("figure.viz .fig svg") ? [{ kind: "image", fmt: "png", all: true }] : []), { kind: "package" }]; await runPlan(question, jobs); return true; }
+    return false;
+  }
+  const said2 = l => l.map(x => `**${x}**`).join(" and ");
+  async function senseTurn(sense, question, viz, say, used, live) {
+    if (sense.do === "fact") { const r = sense.fact; if (r.chart) Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); return { how: "builtin", res: { ...r, spec: (typeof Plain !== "undefined" && Plain.remember(T, question)) || null } }; }
+    if (sense.do === "nocol") return { how: "none", res: { text: `There is no column called **${sense.name}** in ${T.name}, so the model was not changed.${sense.near ? ` Did you mean **${sense.near}**?` : ""}\n\nThe columns are: ${T.cols.slice(0, 25).map(c => c.name).join(", ")}${T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : ""}.`, next: sense.near ? [`Add ${sense.near} as a control`] : [] } };
+    if (sense.do === "model") {
+      const base = liveModel(), m = modelTurns().pop().model; if (!base) return { how: "none", res: { text: `The last model used ${[m.y, ...m.xs].join(", ")}, and the table no longer has all of those columns, so it can't be fitted again.` } };
+      if (sense.none) return { how: "none", res: { text: `**${sense.none}** is already in the model, so nothing was changed.` } };
+      const col = n => T.cols.find(c => c.name === n), sp = { ...base, xs: base.xs.slice() }, did = [];
+      if (sense.y) { const old = sp.y; sp.y = col(sense.y); sp.xs = sp.xs.map(c => (c === sp.y ? old : c)); did.push(`${said2([sense.y])} as the outcome`); if (sp.kind !== "regress") sp.kind = sp.y.p.unique === 2 ? sp.kind : "regress"; }
+      if (sense.remove) { sp.xs = sp.xs.filter(c => !sense.remove.includes(c.name)); did.push(`${said2(sense.remove)} taken out`); }
+      if (sense.add) { sp.xs.push(...sense.add.map(col)); did.push(`${said2(sense.add)} added`); if (sp.fe && sense.add.includes(sp.fe.name)) sp.fe = null; }
+      if (sense.robust) { sp.robust = true; sp.cluster = null; did.push("robust standard errors"); }
+      if (sense.cluster) { sp.cluster = col(sense.cluster); sp.robust = false; did.push(`standard errors clustered by ${said2([sense.cluster])}`); }
+      if (sense.fe) { sp.fe = col(sense.fe); sp.xs = sp.xs.filter(c => c !== sp.fe); did.push(`${said2([sense.fe])} fixed effects`); }
+      if (!sp.xs.length) return { how: "none", res: { text: `That would leave the model with no predictor, so it was not changed. It has ${said2(m.xs)}.` } };
+      const res = await regressionTurn(sp, viz, say, used); if (res.model) { res.text = `_The last model again, with ${did.join(", ")}._\n\n` + res.text; res.next = ["Compare both models", ...(res.next || [])].slice(0, 3); } return { how: "model", res };
+    }
+    if (sense.do === "compare") return { how: "builtin", res: compareModels(sense, viz) };
+    if (sense.do === "explain") return { how: "builtin", res: explainTurn(sense) };
+    if (sense.do === "recap") return { how: "builtin", res: recap(sense) };
+    if (sense.do === "restyle") return { how: "builtin", res: await restyle(sense, viz) };
+    if (sense.do === "method") return methodTurn(sense.r, viz, say, live);
+    if (["versions", "vdiff", "vgo", "redo"].includes(sense.do)) return { how: sense.do === "vgo" || sense.do === "redo" ? "builtin" : "builtin", res: await versionTurn(sense, viz) };
+    if (sense.do === "note") { S.notes = [...(S.notes || []).filter(n => n.kind !== sense.kind || sense.kind === "Assumption"), { kind: sense.kind, text: sense.text, at: Date.now() }].slice(-20); return { how: "builtin", res: { text: `Kept with this project.\n\n**${sense.kind}:** ${sense.text}\n\nIt will be in the plan of each analysis and in the exported package.` } }; }
+    if (sense.do === "notes") return { how: "builtin", res: { text: (S.notes || []).length ? "Kept with this project:\n\n" + S.notes.map(n => `- **${n.kind}:** ${n.text}`).join("\n") : "Nothing is noted for this project yet. You can say, for example, **My hypothesis is that training raises wages**." } };
+    if (sense.do === "code") { const lastR = answered().filter(x => !META.has(x.sense) || x.model).pop(); if (lastR && lastR.result) return { how: "builtin", res: { text: `The Python behind **${lastR.result.title}**. Save the table as CSV beside it, named \`${base()}.csv\`.${sense.lang === "python" ? "" : ` It is only available in Python for this method, not in ${sense.lang === "r" ? "R" : "Stata"}.`}\n\n\`\`\`python\nimport pandas as pd\ndf = pd.read_csv("${base()}.csv")\n\n${lastR.result.code}\n\`\`\``, next: ["Export everything"] } };
+      const m = (modelTurns().pop() || {}).model, sp = liveModel(m); if (!sp) return { how: "none", res: { text: "There is no answer in this chat with code behind it yet." } };
+      const f = `${sp.y.name} ~ ${[...sp.xs.map(c => (c.kind === "num" ? c.name : `factor(${c.name})`))].join(" + ")}`, r = sp.fe || sp.cluster || (sp.robust && sp.kind === "regress") ? `library(fixest)\n\nm <- ${sp.kind === "regress" ? "feols" : "feglm"}(${f}${sp.fe ? ` | ${sp.fe.name}` : ""}, data = data${sp.kind === "regress" ? "" : `, family = binomial("${sp.kind}")`}${sp.cluster ? `, vcov = ~${sp.cluster.name}` : sp.robust ? `, vcov = "HC1"` : ""})\nsummary(m)` : `m <- ${sp.kind === "regress" ? `lm(${f}, data = data)` : `glm(${f}, data = data, family = binomial("${sp.kind}"))`}\nsummary(m)\nconfint(m)`;
+      const src = { python: `import pandas as pd\n${regPy(sp).replace("\n\n", `\n\ndf = pd.read_csv("${base()}.csv")\n`)}`, r: `data <- read.csv("${base()}.csv")\n${r}`, stata: `import delimited "${base()}.csv", clear\n${regCmd(sp)}` }[sense.lang];
+      return { how: "builtin", res: { text: `The code for the last model, **${sp.y.name}** on ${sp.xs.map(c => c.name).join(", ")}. Save the table as CSV beside it, named \`${base()}.csv\`.\n\n\`\`\`${sense.lang}\n${src}\n\`\`\`${sense.lang === "python" ? "" : "\n\nThe answer above was fitted with statsmodels; this code was written from the same model and has not been run here."}`, about: "model", next: ["Export everything"] } }; }
+    if (sense.do === "back") return { how: "none", res: { text: "I can't find an earlier file to go back to. Files are kept with their chats in this browser: open **History** to pick one, or add the file again." } };
+    if (sense.do === "again") { const qs = S.log.filter(t => t.how !== "none" && !META.has(t.sense)).map(t => t.q); return { how: "none", res: { text: S.log.length && sense.other ? `Add the other file with the **+** button, then say **Run the same analysis on this file**. I will repeat ${plural(Math.min(8, qs.length), "step")}:\n\n${qs.slice(-8).map(q => "- " + q).join("\n")}` : "There is no earlier analysis to repeat in this browser. Ask a question about this file first." } }; }
+    if (sense.do === "general") { const basic = Everyday.answer(question, S.deep); if (basic !== null) return { how: "instant", res: { text: basic } }; used.general = true; const r = await freeChat(question, used, say, live); return { how: r.how, res: r }; }
+    return null;
+  }
+  /* ---- a method of methods.py: run in the browser, checked there a second way, and told from its result only ---- */
+  const plannedNote = k => ((S.notes || []).filter(n => n.kind === k).pop() || {}).text;
+  function planCard(spec, why, open) {
+    const p = Methods.plan(spec, { table: T.name, why, goal: plannedNote("Goal") || plannedNote("Research question") }), d = el("details", "chk vplan"), dl = el("dl"); d.open = !!open; d.append(el("summary", "", open ? "The plan" : "How this was planned"));
+    const hyp = plannedNote("Hypothesis"), ass = [...p.assumptions, ...(S.notes || []).filter(n => n.kind === "Assumption").map(n => n.text + " (yours)")];
+    for (const [k, v] of [["Goal", p.objective], ["Question", p.question], ["Your hypothesis", hyp], ["Kind of analysis", p.type], ["Method", p.method], ["Why this method", p.why], ["Outcome", p.outcome], ["Main column", p.predictor], ["Instruments", p.instruments], ["Controls", p.controls], ["Data", `${p.dataset}, ${T.n.toLocaleString("en-US")} rows${typeof Versions !== "undefined" && Versions.count() > 1 ? `, version ${Versions.current()}` : ""}`], ["Preparation", p.preparation], ["It assumes", ass], ["Checks", p.diagnostics], ["Verification", p.verification]]) { if (!v || (Array.isArray(v) && !v.length) || (k === "Goal" && v === p.question)) continue; const dd = el("dd"); if (Array.isArray(v) && v.length > 1 && !["Controls", "Instruments"].includes(k)) { const ul = el("ul"); v.forEach(x => ul.append(el("li", "", x))); dd.append(ul); } else dd.textContent = Array.isArray(v) ? v.join(", ") : v; dl.append(el("dt", "", k), dd); }
+    d.append(dl); return d;
+  }
+  function drawMethod(r, viz) {
+    if (viz.nextElementSibling && viz.nextElementSibling.classList.contains("aitext")) viz.nextElementSibling.after(viz), viz.classList.add("below");      // the answer in words first, its tables and charts under it
+    for (const t of r.tables || []) drawTable({ ...t, rows_total: t.rows.length }, viz);
+    for (const c of r.charts || []) { const host = figure(viz, c.title, c.sub || ""); VL.load().then(v => { const { _facet, ...sp } = c.spec, w = Math.max(240, host.clientWidth || 560); return v.embed(host, { $schema: "https://vega.github.io/schema/vega-lite/v6.json", config: VL.theme(), ...(_facet ? {} : { width: w, autosize: { type: "fit-x", contains: "padding" } }), ...(_facet ? { ...sp, spec: { ...sp.spec, width: Math.max(38, Math.floor((w - 60) / new Set(sp.data.values.map(x => x.g)).size) - 12) } } : sp) }, { actions: false, renderer: "svg", mode: "vega-lite" }); }).catch(e => { console.warn("chart", e); host.textContent = "This chart could not be drawn. Its numbers are in the table."; }); }
+  }
+  function record(r) { const v = Verify.ofMethod(r); return { status: v.status, dataset: T.name, version: typeof Versions !== "undefined" && Versions.count() ? Versions.current() : 1, code: Verify.finger(T), used: r.n, left: r.dropped || 0, sampled: r.sampled || null, checks: r.checks, seed: r.seed || null, versions: r.versions }; }
+  function afterMethod(r, rec) { const box = el("div"); const code = el("details", "chk"); code.append(el("summary", "", "Python code"), mdLite("```python\n" + r.code + "\n```")); box.append(Verify.draw(rec), planCard(r.spec, r.why), code); return box; }
+  async function methodTurn(q, viz, say, live) {
+    S.wants = null; if (q.cancel) return { how: "none", res: { text: "All right, left as it is." } }; if (q.no) return { how: "none", res: { text: q.no } };
+    if (q.ask) { S.wants = { ...q, table: T.name }; return { how: "none", res: { text: q.ask, next: q.need === "start" || q.need === "model" ? [] : [] } }; }
+    if (q.plan) { const go = el("button", "primary", "Run this plan"), box = el("div"), row = el("div", "cloudask-row"); go.type = "button"; go.onclick = () => { if (S.busy) return; go.disabled = true; ask(Methods.sentence(q.spec)); }; row.append(go); box.append(planCard(q.spec, q.why, true), row); return { how: "builtin", res: { text: `Here is a plan for **${Methods.plan(q.spec).question}** Nothing has been run yet.${q.why ? `\n\n${q.why[0].toUpperCase() + q.why.slice(1)}` : ""}${q.spec.method === "did" && q.spec.start === undefined ? "\n\nI will ask when the change started." : ""}`, after: box, next: [] } }; }
+    if (!Py.supported()) return { how: "none", res: { text: "This browser can't run the Python engine this method needs." } };
+    const spec = q.spec, r = await Py.method(spec, s => say(s), live && live.signal);
+    if (!r.ok) { if (/^Which value of/.test(r.ask)) S.wants = { ask: r.ask, need: "treated", spec, table: T.name }; else if (/From which value of/.test(r.ask)) S.wants = { ask: r.ask, need: "start", spec, table: T.name }; return { how: "none", res: { text: r.ask } }; }
+    drawMethod(r, viz); say("Checking the result."); const rec = record(r), broken = rec.status === "failed";
+    const text = `**${r.title}** · ${r.n.toLocaleString("en-US")} rows\n\n${broken ? "**A second calculation did not agree with the first, so do not rely on these figures.**\n\n" : ""}${r.lines.join("\n\n")}${r.care.length ? `\n\n**Take care**\n\n${r.care.map(x => "- " + x).join("\n")}` : ""}${r.dropped ? `\n\n${r.dropped.toLocaleString("en-US")} rows with an empty cell in one of these columns were left out.` : ""}`;
+    const next = { iv: [], did: spec.unit ? [] : [], match: [], cv: spec.model === "forest" ? [] : [`Random forest for predicting ${spec.y}`], diagnose: ["Same model with robust standard errors", "Does the result hold up?"], robust: ["Check the assumptions"], kmeans: [], pca: [`Find groups in the data`] }[spec.method] || [];
+    return { how: "builtin", res: { text, after: afterMethod(r, rec), next: [...next, "Give me the python code for that"].slice(0, 3), result: r, record: rec, about: spec.method === "diagnose" || spec.method === "robust" ? "model" : null } };
+  }
+  /* what a chat keeps of it: everything, unless the drawings are large */
+  const keepResult = r => { const c = { ...r }; if (JSON.stringify(c.charts || []).length > 400000) c.charts = []; c.tables = (c.tables || []).map(t => ({ ...t, rows: t.rows.slice(0, 200) })); return c; };
+
+  /* ---- the versions of the table ---- */
+  async function versionTurn(sense, viz) {
+    if (typeof Versions === "undefined" || !Versions.count()) return { text: "Versions are kept from the moment a table is opened. Open one first." };
+    const L = Versions.list(), at = Versions.current(), n = v => v.toLocaleString("en-US");
+    if (sense.do === "versions") { drawTable({ title: `Versions of ${T.name}`, columns: ["Version", "What was done", "Rows", "Columns", "Content code"], rows: L.map(v => [`${v.n}${v.n === at ? " (open now)" : ""}`, v.what + (v.from && v.from !== v.n - 1 ? ` (from version ${v.from})` : ""), v.rows, v.cols, v.code]), rows_total: L.length }, viz); return { text: `There ${L.length === 1 ? "is **1 version**: the file as you opened it. Nothing has been changed." : `are **${L.length} versions**. Version 1 is the file as you opened it, and it is never changed.`}`, next: L.length > 1 ? ["What changed since the original?", at > 1 ? "Restore the original" : `Go back to version ${L.length}`] : [] }; }
+    if (sense.do === "vgo" || sense.do === "redo") {
+      const to = sense.do === "redo" ? at + 1 : sense.n; if (sense.do === "redo" && to > L.length) return { text: "There is nothing to redo: this is the latest version." }; if (!L[to - 1]) return { text: `There is no version ${to}. The versions go from 1 to ${L.length}.` }; if (to === at) return { text: `Version ${to} is already open.` };
+      const raw = Versions.table(to); if (!raw) return { text: `Only the description of version ${to} was kept, not its rows, to save memory. Version 1 can always be opened.`, next: ["Restore the original"] };
+      await reopen(raw); S.spec = null; return { text: `**Version ${to} is open**: ${L[to - 1].what.replace(/\.$/, "")}. ${n(T.n)} rows and ${T.cols.length} columns. Nothing was deleted: version ${at} is still there.`, next: [`Go back to version ${at}`, `Compare version ${Math.min(at, to)} and ${Math.max(at, to)}`] };
+    }
+    const a = sense.a || 1, b = sense.b || (at === 1 && L.length > 1 ? L.length : at); if (a === b) return { text: L.length === 1 ? "Nothing has changed: this is the file as you opened it." : `Version ${a} and version ${b} are the same.` }; const d = Versions.compare(a, b); if (d.none) return { text: `The versions go from 1 to ${L.length}.` }; if (d.gone && typeof d.a === "undefined") return { text: `Only the description of version ${d.gone} was kept, not its rows.` };
+    const P = [], pl = (k, w) => `${n(k)} ${w}${k === 1 ? "" : "s"}`; if (d.sorted) P.push("The rows are in a different order; no value changed."); if (d.gone) P.push(`${pl(d.gone, "row")} removed`); if (d.fresh) P.push(`${pl(d.fresh, "row")} added or edited`); if (d.gone === undefined && d.rows[0] !== d.rows[1]) P.push(`From ${n(d.rows[0])} to ${n(d.rows[1])} rows`); if (d.added.length) P.push(`Columns added: ${d.added.join(", ")}`); if (d.removed.length) P.push(`Columns removed: ${d.removed.join(", ")}`); d.renamed.forEach(([x, y]) => P.push(`${x} renamed to ${y}`)); if (d.cells) P.push(`${pl(d.cells, "cell")} changed, in ${d.changed.slice(0, 6).map(([c, k]) => `${c} (${n(k)})`).join(", ")}`);
+    if (d.columns.length) drawTable({ title: `Columns that moved, version ${a} to ${b}`, columns: ["Column", `Average, version ${a}`, `Average, version ${b}`, `Empty, version ${a}`, `Empty, version ${b}`], rows: d.columns.slice(0, 40).map(c => [c.name, c.mean[0], c.mean[1], c.miss[0], c.miss[1]]), rows_total: d.columns.length }, viz);
+    return { text: `**Version ${a} to version ${b}**\n\n${P.length ? P.map(x => "- " + x).join("\n") : "No difference was found."}\n\nDone in between: ${L.slice(Math.min(a, b), Math.max(a, b)).map(v => `“${v.what}”`).join(", ")}.`, next: ["Show the versions", ...(at !== 1 ? ["Restore the original"] : [])] };
+  }
+  /* two or more models of this chat side by side: the figures they gave, then a fair test on the rows they share */
+  function compareModels(sense, viz) {
+    const all = modelTurns().map(t => t.model), n = all.length;
+    if (n < 2) return { text: n ? `There is one model in this chat so far (${all[0].cmd}). Change it, for example by adding a control, and I will compare the two.` : "There is no model in this chat yet. Ask for a regression first." , next: [] };
+    const at = sense.all ? all.map((_, i) => i).slice(-5) : [sense.a, sense.b]; if (at.some(i => !(i >= 0 && i < n)) || new Set(at).size < 2) return { text: `This chat has ${n} models:\n\n${all.map((m, i) => `${i + 1}. \`${m.cmd}\``).join("\n")}\n\nWhich two should I compare?`, next: ["Compare the first model with the last one"] };
+    const M = at.map(i => all[i]), nm = at.map(i => `Model ${i + 1}`), cell = (m, k) => { const c = m.coef.find(x => x.name === k); return c ? `${sig(c.b)} (${sig(c.se)})` : "–"; }, isC = k => /^(_cons|constant|\(intercept\))$/i.test(k), r2 = m => m.fit.r2 !== undefined ? m.fit.r2 : m.fit.pseudo_r2;
+    const vars = [...new Set(M.flatMap(m => m.coef.map(c => c.name)))].sort((a, b) => isC(a) - isC(b)), ols = M.every(m => m.kind === "regress"), sameY = M.every(m => m.y === M[0].y);
+    drawTable({ title: "The models side by side", columns: ["", ...nm], rows: [["Outcome", ...M.map(m => m.y)], ...vars.map(v => [isC(v) ? "Constant" : v, ...M.map(m => cell(m, v))]), ["Rows used", ...M.map(m => m.fit.n.toLocaleString("en-US"))], [M.every(m => m.fit.r2 !== undefined) ? "R²" : "R² (pseudo for logit, probit)", ...M.map(m => r2(m).toFixed(3))], ...(M.every(m => m.fit.adj_r2 !== undefined) ? [["Adjusted R²", ...M.map(m => m.fit.adj_r2.toFixed(3))]] : []), ["Standard errors", ...M.map(m => (m.cluster ? `clustered by ${m.cluster}` : m.robust ? "robust" : "conventional"))]], rows_total: vars.length + 4 }, viz);
+    const out = [`**${nm.join(", ").replace(/, ([^,]*)$/, " and $1")}**\n\n${M.map((m, i) => `- **${nm[i]}:** ${m.y} on ${m.xs.join(", ")}${m.fe ? `, ${m.fe} fixed effects` : ""} (R² ${r2(m).toFixed(3)}, ${m.fit.n.toLocaleString("en-US")} rows)`).join("\n")}`];
+    if (!sameY) out.push("They explain different outcomes, so their R² values can't be ranked against each other.");
+    else if (M.length === 2 && ols && !M[0].fe && !M[1].fe) {
+      const L = M.map(m => liveModel(m)), plainFit = L.every(Boolean) && L.map(m => ({ ...m, y: regCol(m.y), xs: m.xs.map(regCol), cluster: null, robust: false, fe: null, rows: T.n }));
+      const share = plainFit && Checker.complete({ ...plainFit[0], xs: [...plainFit[0].xs, ...plainFit[1].xs] }), F = share && plainFit.map(m => Checker.refit(m, share));
+      if (F && F.every(Boolean)) {
+        const small = F[0].k <= F[1].k ? 0 : 1, big = 1 - small, inside = M[small].xs.every(x => M[big].xs.includes(x)) && F[big].k > F[small].k, extra = M[big].xs.filter(x => !M[small].xs.includes(x)), rows = share.length.toLocaleString("en-US");
+        if (M[0].fit.n !== M[1].fit.n) out.push(`They used different rows because of empty cells, so I fitted both again on the ${rows} rows they share: R² ${F[0].r2.toFixed(3)} and ${F[1].r2.toFixed(3)}.`);
+        if (inside) { const q = F[big].k - F[small].k, df = F[big].n - F[big].k, f = ((F[small].rss - F[big].rss) / q) / (F[big].rss / df), p = Stats.fSf(f, q, df);
+          out.push(`**${nm[big]} ${p < 0.05 ? "fits better" : "does not fit clearly better"}.** Adding ${extra.join(" and ")} takes R² from ${F[small].r2.toFixed(3)} to ${F[big].r2.toFixed(3)}; F(${q}, ${df.toLocaleString("en-US")}) = ${f.toFixed(2)}, ${pText(p)}${p < 0.05 ? ", more than chance alone would usually give" : ", which chance alone could give"}.${M.some(m => m.robust || m.cluster) ? " This test assumes even spread; the models themselves used other standard errors." : ""}`); }
+        else { const d = F[0].aic - F[1].aic; out.push(Math.abs(d) < 2 ? `On the same rows they fit about equally well (AIC ${F[0].aic.toFixed(1)} and ${F[1].aic.toFixed(1)}).` : `**${nm[d > 0 ? 1 : 0]} fits better** for the number of predictors it uses: AIC ${F[d > 0 ? 1 : 0].aic.toFixed(1)} against ${F[d > 0 ? 0 : 1].aic.toFixed(1)}, on the same ${rows} rows (lower is better).`); }
+        const moved = F[0].coef.map(c => [c, F[1].coef.find(x => x.name === c.name)]).filter(([, b]) => b && T.cols.find(c => c.name === b.name && c.kind === "num")); if (moved.length) out.push(`Estimates in both, on the same rows:\n${moved.slice(0, 6).map(([a, b]) => { const ch = a.b ? (b.b - a.b) / Math.abs(a.b) * 100 : 0; return `- **${a.name}**: ${sig(a.b)} and ${sig(b.b)}${Math.sign(a.b) !== Math.sign(b.b) ? ", a change of sign" : Math.abs(ch) >= 10 ? `, a change of ${Math.abs(ch).toFixed(0)}%` : ", much the same"}`; }).join("\n")}`);
+      }
+    }
+    else if (M.length === 2 && M[0].kind === M[1].kind && M[0].kind !== "regress" && !M[0].fe && !M[1].fe) {      // logit or probit: a likelihood-ratio test on the rows both can use
+      const L = M.map(m => liveModel(m)), P = L.every(Boolean) && L.map(m => ({ ...m, y: regCol(m.y), xs: m.xs.map(regCol), cluster: null, robust: false, fe: null, rows: T.n })), share = P && Checker.complete({ ...P[0], xs: [...P[0].xs, ...P[1].xs] }), F = share && P.map(m => Checker.refit(m, share));
+      if (F && F.every(Boolean)) { const small = F[0].k <= F[1].k ? 0 : 1, big = 1 - small, q = F[big].k - F[small].k; if (M[small].xs.every(x => M[big].xs.includes(x)) && q > 0) { const lr = 2 * (F[big].ll - F[small].ll), p = Stats.gammq(q / 2, Math.max(0, lr) / 2); out.push(`**${nm[big]} ${p < 0.05 ? "fits better" : "does not fit clearly better"}.** On the ${share.length.toLocaleString("en-US")} rows both can use, the likelihood-ratio statistic is ${lr.toFixed(2)} with ${q} degree${q > 1 ? "s" : ""} of freedom, ${pText(p)}.`); } else { const d = F[0].aic - F[1].aic; out.push(Math.abs(d) < 2 ? "On the same rows they fit about equally well." : `**${nm[d > 0 ? 1 : 0]} fits better** for the number of predictors it uses: AIC ${F[d > 0 ? 1 : 0].aic.toFixed(1)} against ${F[d > 0 ? 0 : 1].aic.toFixed(1)} (lower is better).`); } }
+    }
+    out.push("A better fit does not make a model the right one. Keep a control because it belongs in the question, not only because it raises R². Neither model shows cause.");
+    return { text: out.join("\n\n"), about: "model", next: ["Same model with robust standard errors"] };
+  }
+  function explainTurn(sense) {
+    const list = sense.of === "model" ? modelTurns() : answered(), t = list[sense.at]; if (!t) return { text: `This chat has ${plural(list.length, sense.of === "model" ? "model" : "answer")} so far.${list.length ? `\n\n${list.slice(-8).map((x, i) => `${Math.max(0, list.length - 8) + i + 1}. ${x.q}`).join("\n")}` : ""}` };
+    const lead = `You asked: **${t.q}**\n\n`; if (!t.model) { const s = Plain.simple("A: " + t.a, null, null); return { text: lead + (s || t.a) }; }
+    const m = t.model, ols = m.kind === "regress", cs = m.coef.filter(c => !/^(_cons|constant|\(intercept\))$/i.test(c.name)), many = m.xs.length > 1;
+    return { about: "model", text: lead + `This model looks at how **${m.y}** goes with ${m.xs.join(", ")} across ${m.fit.n.toLocaleString("en-US")} rows.\n\n` + cs.slice(0, 8).map(c => { const lv = /^(.+)=(.+)$/.exec(c.name), who = lv ? `Rows where ${lv[1]} is ${lv[2]}` : `Rows with one more unit of **${c.name}**`; return `- ${who} have ${ols ? `${m.y} that is ${sig(Math.abs(c.b))} ${c.b >= 0 ? "higher" : "lower"} on average` : `${c.b >= 0 ? "higher" : "lower"} odds of ${m.y} (times ${sig(Math.exp(c.b))})`}${many ? ", comparing rows that are alike on the other predictors" : ""}. ${pNum(c.p) < 0.05 ? `A gap this size would be unusual by chance (${pText(c.p)}).` : `This could easily be chance (${pText(c.p)}).`}`; }).join("\n") + (ols ? `\n\nTogether they account for ${(m.fit.r2 * 100).toFixed(0)}% of the differences in ${m.y} (R² ${m.fit.r2.toFixed(3)}).` : "") + "\n\nThis shows what goes together, not what causes what.", next: ["Compare both models"].filter(() => modelTurns().length > 1) };
+  }
+  function recap(sense) {
+    const list = answered().filter(t => !META.has(t.sense)); if (!list.length) return { text: "Nothing has been worked out in this chat yet." }; if (sense.first) return { text: `Your first question was: **${list[0].q}**\n\n${firstLine(list[0].a)}` };
+    const show = list.slice(-10), from = list.length - show.length, m = modelTurns().pop();
+    return { text: `**${sense.go ? "Where we are" : "So far"}** with ${S.kind === "table" ? `${T.name} (${T.n.toLocaleString("en-US")} rows)` : S.doc ? S.doc.name : "this chat"}:\n\n${show.map((t, i) => `${from + i + 1}. **${t.q}** ${firstLine(t.a)}`).join("\n")}${m ? `\n\nThe current model is \`${m.model.cmd}\`. You can change it from here.` : ""}`, next: m ? [m.model.xs.length ? "Same model with robust standard errors" : "", modelTurns().length > 1 ? "Compare both models" : "Export everything"].filter(Boolean) : ["Export everything"] };
+  }
+  /* the last chart again: in the order asked for, or with what makes a chart easier to read */
+  async function restyle(sense, viz) {
+    const sp = Plain.revive(T, S.spec); if (!sp || !sp.g) return { text: "There is no chart by groups to redraw. Ask for one first, such as the average of one column by another." };
+    if (sense.order) { const s = { ...sp, low: sense.order === "up", rank: true, chart: sp.chart === "line" ? "bar" : sp.chart }, r = Plain.run(T, s, { figure }, viz); return { ...r, spec: Plain.keep(T, s) }; }
+    const s = { ...sp, by: null }, G = Plain.groups(T, s), list = (s.n && !G.time ? G.list.slice(0, s.n) : G.list).slice(0, G.time ? 400 : 20); if (list.length < 2) return { text: "There is only one group in that chart, so there is nothing to compare in it." };
+    const NAME = { mean: "Average", sum: "Total", median: "Median", count: "Rows", min: "Lowest", max: "Highest" }, what = s.stat === "count" || !s.m ? "Rows" : `${NAME[s.stat] || s.stat} ${s.m.name}`, avg = s.stat === "mean", hi = list.reduce((a, x) => x.value > a.value ? x : a), lo = list.reduce((a, x) => x.value < a.value ? x : a), did = ["the finding as its title", "every value written on the chart"];
+    const data = list.map((x, i) => { const n = x.v.length, sd = avg && n > 1 ? Stats.sd(Float64Array.from(x.v)) : 0, h = sd ? Stats.tInv(0.975, n - 1) * sd / Math.sqrt(n) : 0; return { i, label: x.label, t: +x.t, value: x.value, lo: x.value - h, hi: x.value + h, n, show: Plain.num(x.value) }; }), ci = avg && data.every(d => d.n > 1);
+    const title = G.time ? `${what} went from ${Plain.num(list[0].value)} in ${list[0].label} to ${Plain.num(list[list.length - 1].value)} in ${list[list.length - 1].label}` : `${hi.label} has the highest ${what === "Rows" ? "number of rows" : what.toLowerCase()} (${Plain.num(hi.value)}), ${lo.label} the lowest (${Plain.num(lo.value)})`; if (ci) did.push("a line for each group showing its 95% confidence interval"); if (!G.time) did.push(ci ? "sorted from highest to lowest" : "sorted, with bars that start at zero");
+    const v = await VL.load(), th = VL.theme(), host = figure(viz, title, ci ? `Dots are averages; lines show 95% confidence intervals. ${data.map(d => `${d.label}: ${d.n.toLocaleString("en-US")} rows`).slice(0, 8).join("; ")}.` : ""), ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(), order = data.slice().sort((a, b) => b.value - a.value).map(d => d.label);
+    const y = { field: "label", type: "nominal", sort: order, title: null, axis: { labelLimit: 180, ticks: false } }, tip = [{ field: "label", title: s.g.name }, { field: "value", title: what, format: ",.4~r" }, { field: "n", title: "Rows", format: "," }], layer = G.time
+      ? [{ mark: { type: "line", strokeWidth: 2.5, point: data.length <= 40 }, encoding: { x: { field: "label", type: "ordinal", sort: null, title: null, axis: { labelOverlap: true, labelAngle: 0 } }, y: { field: "value", type: "quantitative", title: what, scale: { zero: false } }, tooltip: tip } }, { transform: [{ filter: `datum.i === 0 || datum.i === ${data.length - 1}` }], mark: { type: "text", dy: -12, fontWeight: "bold", color: ink }, encoding: { x: { field: "label", type: "ordinal", sort: null }, y: { field: "value", type: "quantitative" }, text: { field: "show" } } }]
+      : ci ? [{ mark: { type: "rule", strokeWidth: 3, opacity: 0.45 }, encoding: { y, x: { field: "lo", type: "quantitative", title: what, scale: { zero: false, padding: 18 } }, x2: { field: "hi" } } }, { mark: { type: "point", filled: true, size: 90, opacity: 1 }, encoding: { y, x: { field: "value", type: "quantitative" }, tooltip: tip } }, { mark: { type: "text", dy: -13, fontWeight: "bold", color: ink }, encoding: { y, x: { field: "value", type: "quantitative" }, text: { field: "show" } } }]
+      : [{ mark: { type: "bar", cornerRadiusEnd: 3 }, encoding: { y, x: { field: "value", type: "quantitative", title: what, scale: { zero: true } }, tooltip: tip } }, { mark: { type: "text", align: "left", dx: 5, fontWeight: "bold", color: ink }, encoding: { y, x: { field: "value", type: "quantitative" }, text: { field: "show" } } }];
+    await v.embed(host, { $schema: "https://vega.github.io/schema/vega-lite/v6.json", width: Math.max(260, host.clientWidth || 560), height: G.time ? 260 : { step: ci ? 42 : 32 }, autosize: { type: "fit-x", contains: "padding" }, config: th, data: { values: data }, layer }, { actions: false, renderer: "svg", mode: "vega-lite" });
+    return { text: `Redrawn with ${did.slice(0, -1).join(", ")} and ${did[did.length - 1]}. The numbers are the same as before.${ci && Math.min(...data.map(d => d.hi)) > Math.max(...data.map(d => d.lo)) ? `\n\nThe intervals all overlap, so the differences between the groups may be chance. A test will tell.` : ""}`, spec: S.spec, next: s.m && !G.time ? [`Does ${s.m.name} differ by ${s.g.name}? Run the right test`] : [] };
+  }
   async function freeChat(question, used, say, live, general = false) {
     const ctrl = AI.stop = new AbortController(), signal = ctrl.signal;
     const onlineSearch = S.research;
@@ -2115,7 +2300,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const answer=await nativeReply(question,signal);
       if(answer)return {how:"general",text:answer};
     }catch{if(signal.aborted)throw stopped()}
-    if (!onlineSearch && (S.kind === "none" || general) && (cloudOK() || cloudAuto())) {
+    if (!onlineSearch && (S.kind === "none" || general || used.general) && (cloudOK() || cloudAuto())) {
       if (signal.aborted) throw stopped();
       if (question.length > 1150) return {how:"none",text:"That is too long to send in one go. Shorten it to about 1,100 characters, or attach the text as a file and ask about it."};
       if (navigator.onLine && Date.now() >= cloudUntil) {
@@ -2150,7 +2335,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const o = colProfile(c);
     delete o.label;
     if (o.most_common) {
-      if (c.kind !== "cat" || c.p.unique > 30 || /email|phone|address|name|identifier|\bid\b/i.test(c.name)) delete o.most_common;
+      if (c.kind !== "cat" || c.p.unique > 30 || /email|phone|address|name|identifier|\bid\b|ssn|passport|birth|\bdob\b|patient|diagnos|password|token|account|iban|card|note|comment/i.test(c.name)) delete o.most_common;
       else o.most_common = o.most_common.filter(([,n])=>n>1).slice(0,5);
     }
     return o;
@@ -2222,8 +2407,15 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const file={kind:"table",name:"Dataset",brief:summary};
       const seen=new Map();
       const ROUNDS=4;
-      for (let i=0;i<ROUNDS;i++) {
+      for (let i=0;i<=ROUNDS;i++) {
         check();
+        /* it kept calculating and never wrote an answer: one last request, with everything worked out so far laid out in words
+           and no trail of tool calls to continue */
+        if (i===ROUNDS) {
+          say("Writing the answer from the results.");
+          const worked=used.reads.filter(x=>!x.r?.error).slice(-10).map(x=>x.name+" "+JSON.stringify(x.args||{})+" -> "+JSON.stringify(x.r).slice(0,700)).join("\n").slice(0,6500);
+          messages.splice(0,messages.length,{role:"user",content:[{type:"text",text:question.slice(0,1150)+"\n\nAlready calculated from the table:\n"+worked+"\n\nWrite the answer now, in words, from these results. Do not call any tool and do not add figures that are not above."}]});
+        }
         say(i ? "Interpreting the calculated results." : "Analysing the table with cloud AI.");
         if (i===ROUNDS-1 && i>0) {                                          // the last step: answer from what has been calculated, no more tool calls
           const last=messages[messages.length-1];
@@ -2256,8 +2448,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           return text;
         }
         const said=data.content.filter(b=>b.type==="text").map(b=>b.text).join("\n\n").trim();
-        if (i===ROUNDS-1 || (force && said.length>200)) {                  // out of rounds (or an overview already written): use what the model has written
+        if (i>=ROUNDS-1 || (force && said.length>200)) {                  // out of rounds (or an overview already written): use what the model has written
           if (said) { used.provider=PROVIDERS.includes(data.provider)?data.provider:"Cloud AI"; return tidyCloud(said.replace(NEXT,"").trim(),question); }
+          if (i===ROUNDS-1 && used.reads.some(x=>!x.r?.error)) continue;
           throw Error("Step limit");
         }
         calls.splice(6);                                                    // at most six calculations a round; the rest are dropped, not the answer
@@ -2292,6 +2485,15 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
 
   /* the choice offered when a question needs an AI model and none is switched on */
+  /* A document or picture that holds something private is sent to the cloud AI only after a clear yes, asked once per file.
+     "Answer with cloud AI" and "Send every question to cloud AI" are such a yes. */
+  function privateIn() { const d = S.doc; if (S.kind !== "document" || !d || typeof Privacy === "undefined") return []; if (!d._private) { let k = ""; try { k = docKind(d); } catch (e) { k = ""; } d._private = Privacy.scan((d.pages || []).map(p => typeof p === "string" ? p : (p && p.text) || "").join("\n"), { kind: k }); } return d._private; }
+  const mustAsk = () => S.kind === "document" && !!S.doc && S.doc.leave === undefined && !cloudOK() && privateIn().length > 0;
+  const mustStay = () => S.kind === "document" && !!S.doc && S.doc.leave === false && !cloudOK();
+  function leaveChoice(question) {
+    const box = el("div", "cloudask"), row = el("div", "cloudask-row"), d = S.doc, go = yes => async () => { if (S.busy) return; box.querySelectorAll("button").forEach(b => { b.disabled = true; }); d.leave = yes; if (S.chat) S.chat.leave = yes; await ask(question); };
+    const yes = el("button", "primary", "Send its text for this file"), no = el("button", "", "Keep it on this device"); yes.type = no.type = "button"; yes.onclick = go(true); no.onclick = go(false); row.append(yes, no); box.append(row); return box;
+  }
   function cloudChoice(question) {
     const box = el("div", "cloudask"), row = el("div", "cloudask-row");
     const go = always => async () => {
@@ -2455,10 +2657,27 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   /* After a document's table became the open table, a question about the document (its GPA, its date, what it is) is still
      answered from the document; a question about the numbers goes to the table. */
+  /* "Compare both documents", "What is the name in each file?": the documents opened in this visit, asked together. A question each
+     can answer by itself is answered file by file; anything else reads them as one, with every page still named by its file. */
+  const ALLDOCS = /\b(?:both|all|across|between|these|the (?:two|three|four|five))\b(?: (?:of|the|my|these|those|two|three|four|five|\d))*\s+(?:documents|files|papers|pdfs|reports|letters|r[ée]sum[ée]s|cvs|articles|contracts)\b|\b(?:each|every)\b(?: (?:of|the|my|these|those))*\s+(?:documents?|files?|papers?|pdfs?|reports?|letters?|r[ée]sum[ée]s?|cvs?|articles?|contracts?)\b|\bcompare the (?:documents|files|papers|pdfs|reports|letters|r[ée]sum[ée]s|cvs|articles|contracts)\b/i;
+  function together(q) { return S.kind === "document" && S.doc && !S.doc.where && (S.docs || []).length > 1 && ALLDOCS.test(q) ? S.docs : null; }
+  function mergeDocs(list) { const pages = [], where = [], chunks = []; for (const d of list) { for (const c of d.chunks || []) chunks.push({ page: pages.length + c.page, text: c.text }); d.pages.forEach((p, i) => { pages.push(typeof p === "string" ? p : (p && p.text) || ""); where.push([d.name, d.label || "page", i + 1]); }); } const doc = { name: `${list.length} documents`, format: `${list.length} separate files (${list.map(d => d.name).join(", ")}); say which file each fact comes from`, pages, where, chunks, label: "part", words: list.reduce((a, d) => a + (d.words || 0), 0), bytes: 0, leave: list.some(d => d.leave === false) ? false : list.every(d => d.leave === true || (d.leave === undefined && !Privacy.scan(d.pages.join("\n")).length)) ? true : undefined }; index(doc); return doc; }
+  function eachDoc(q, list) {
+    const one = q.replace(ALLDOCS, m => "the document").replace(/\b(?:in|of|from|for|on|across) the document\b/gi, " ").replace(/\s+/g, " ").replace(/\s+([?.!])/g, "$1").trim(); if (/\b(?:compare|differ\w*|similar\w*|common|contradict\w*|agree\w*|which|better|versus|vs)\b/i.test(q) || one.split(" ").length < 3) return null;
+    const got = list.map(d => { try { const r = StudioContext.documentAnswer(d, one, [], docKind(d)); return r && r.text && !/could not|couldn't|not find/i.test(r.text) ? r.text : null; } catch (e) { return null; } }); return got.every(Boolean) ? list.map((d, i) => `**${d.name}**\n\n${got[i]}`).join("\n\n") : null;
+  }
+  async function askTogether(question, list) {
+    const keep = S.doc, answer = eachDoc(question, list); S.doc = mergeDocs(list); S.allDocs = answer; try { return await askHold(question); } finally { if (S.doc && S.doc.where) { if (S.doc.leave !== undefined) list.forEach(d => { if (d.leave === undefined) d.leave = S.doc.leave; }); S.doc = keep; } S.allDocs = null; }
+  }
   async function ask(question, auto) {
     if (!auto) holdTop = false;                                              // the person asked: follow their question down again
-    const jobs = auto || S.planning || S.busy || DATA_AI_URL || S.research || typeof Planner === "undefined" || (S.kind !== "table" && S.kind !== "document") ? null
-      : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t) || !!intelAsk(t) || Intel.general(t, T.cols)); } catch (e) { return false; } } });
+    const sense = auto || S.planning || S.busy ? null : understood(String(question || "").trim());
+    if (sense && ["back", "again", "export", "code"].includes(sense.do) && await converse(sense, String(question).trim())) return;
+    const several = auto || S.planning || S.busy ? null : together(String(question || "")); if (several) { holdTop = false; return askTogether(String(question).trim(), several); }
+    let first = sense;                                                       // "PCA on a and b, then export the report": the method is one job of several
+    if (sense && sense.do === "method" && sense.r.spec && !S.wants && typeof Planner !== "undefined") { const J = Planner.read(question, { kind: S.kind, whole: () => false }); if (J && J.length > 1 && J.some(j => j.kind !== "ask" || !Methods.read(j.text, methodCtx())) && J.some(j => j.kind === "ask" && (r => r && JSON.stringify(r.spec) === JSON.stringify(sense.r.spec))(Methods.read(j.text, methodCtx())))) first = null; }
+    const jobs = first || auto || S.planning || S.busy || DATA_AI_URL || S.research || typeof Planner === "undefined" || (S.kind !== "table" && S.kind !== "document") ? null
+      : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t) || !!intelAsk(t)); } catch (e) { return false; } } });
     if (jobs) return runPlan(String(question).trim(), jobs);
     try { return await askHold(question); } finally { if (holdTop) { follow = false; latestBtn(); } }   // still at the top: the round button takes the reader down to the new answer
   }
@@ -2501,12 +2720,13 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       return { ok: true, note: `${plural(r.cards, "chart")}; click any bar or slice to filter the rest`, files: [{ blob: r.html, name: r.name }], links: [["Open the dashboard", () => { view("explore"); $('#ptabs button[data-t="pane-dash"]').click(); }]] };
     }
     if (job.kind === "image") {
-      const mine = ctx.before.filter(r => r.el).map(r => r.el), from = mine.filter(m => m.querySelector("figure.viz")), figs = await drawn((from.length ? from : msgs().filter(m => m.querySelector("figure.viz")).slice(-1)).flatMap(chartsIn));
+      const mine = ctx.before.filter(r => r.el).map(r => r.el), from = mine.filter(m => m.querySelector("figure.viz")), figs = await drawn((job.all ? msgs() : from.length ? from : msgs().filter(m => m.querySelector("figure.viz")).slice(-1)).flatMap(chartsIn));
       if (!figs.length) return { ok: false, why: "There is no chart yet to save. Ask for one first, such as a bar chart of one column by another." };
       const files = []; for (const f of figs) { const t = (f.closest("figure").querySelector("h4") || {}).textContent; let n = slug(t), k = 2; while (files.some(x => x.name === `${n}.${job.fmt}`)) n = `${slug(t)}-${k++}`; files.push({ blob: await chartFile(f, job.fmt), name: `${n}.${job.fmt}` }); }
       return { ok: true, files };
     }
     if (job.kind === "data") { const files = await caught(() => exportAs(job.fmt)); return files.length ? { ok: true, files, note: `${T.n.toLocaleString("en-US")} rows${T.edited ? ", with your changes" : ""}` } : { ok: false, why: "That file could not be written." }; }
+    if (job.kind === "package") return packageAll(ctx);
     if (job.kind === "notebook") { const nb = notebookOf(); return nb ? { ok: true, files: [{ blob: new Blob([JSON.stringify(nb, null, 1)], { type: "application/x-ipynb+json" }), name: `${base()}.ipynb` }] } : { ok: false, why: "No code has been run yet to put in a notebook. Ask for an analysis in Python first." }; }
     /* documents are made from findings: with none yet, the whole file is analysed first */
     if (!(await Report.turns()).some(t => !t.skip)) { const q = S.kind === "document" ? "Summarise this document" : T.n >= 20 && Deep.main(T) ? "Run a full analysis" : "Summarise this data"; await askHold(q); if (!(await Report.turns()).some(t => !t.skip) && S.kind !== "document") return { ok: false, why: "There were no findings to put in it." }; }
@@ -2518,6 +2738,32 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     else if (job.kind === "word") files = await caught(reportWord);
     else if (job.kind === "markdown") files = [{ blob: new Blob([reportMarkdown()], { type: "text/markdown" }), name: `${base()}-report.md` }];
     return files.length ? { ok: true, files, note } : { ok: false, why: "The file could not be made." };
+  }
+  /* Everything of this project in one zip: the file as opened, the table as it is now, the report, the code, the figures as SVG and
+     PNG, the result tables as CSV and LaTeX, and the results, versions and verification as data another program can read. */
+  async function packageAll(ctx) {
+    const files = [], bytes = async b => new Uint8Array(await b.arrayBuffer()), put = async (n, x) => { let k = n, i = 2; while (files.some(f => f[0] === k)) k = n.replace(/(\.\w+)$/, `-${i++}$1`); files.push([k, typeof x === "string" ? new TextEncoder().encode(x) : await bytes(x)]); };
+    const csv = (c, r) => [c, ...r].map(l => l.map(v => { const x = v === null || v === undefined ? "" : v instanceof Date ? v.toISOString().slice(0, 10) : String(v); return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; }).join(",")).join("\n") + "\n", tex = x => String(x).replace(/[\\{}]/g, "").replace(/[&%$#_]/g, "\\$&").replace(/~/g, " ").replace(/\^/g, "\\^{}").replace(/²/g, "$^2$"), num = v => (typeof v === "number" ? (Number.isInteger(v) ? String(v) : String(+v.toPrecision(5))) : v === null || v === undefined ? "" : tex(v));
+    const lat = t => `% ${t.title}\n\\begin{table}[htbp]\\centering\n\\caption{${tex(t.title)}}\n\\begin{tabular}{l${"r".repeat(Math.max(0, t.columns.length - 1))}}\n\\hline\n${t.columns.map(tex).join(" & ")} \\\\\n\\hline\n${t.rows.map(r => r.map(num).join(" & ")).join(" \\\\\n")} \\\\\n\\hline\n\\end{tabular}\n\\end{table}\n`;
+    for (const r of ctx.before || []) for (const f of (r && r.files) || []) await put(/\.(png|svg|jpg)$/.test(f.name) ? "figures/" + f.name : /\.pdf$/.test(f.name) ? "report.pdf" : /\.ipynb$/.test(f.name) ? "code/analysis.ipynb" : /\.csv$/.test(f.name) ? `data/${base()}.csv` : "extra/" + f.name, f.blob);
+    const table = S.kind === "table" && T, turns = S.log.filter(t => t.how !== "none"), list = turns.map((t, i) => ({ step: i + 1, question: t.q, answer: t.a, ...(t.model ? { model: t.model } : {}), ...(t.result ? { result: (({ charts, code, ...x }) => x)(t.result) } : {}), ...(t.record || t.check ? { verification: t.record || { status: t.check.status || null, issues: t.check.issues, calculated_twice: !!t.check.twice, data: t.check.data } } : {}) }));
+    if (table) {
+      if (!files.some(f => f[0] === `data/${base()}.csv`)) await put(`data/${base()}.csv`, csv(T.cols.map(c => c.name), Plain.table(T, [...Array(T.n).keys()]).rows)); const raw = S.original || T.file; if (raw instanceof Blob && raw.size < 60e6) await put(`data/original-${raw.name || "file"}`, raw); else if (Versions.count() > 1 && Versions.has(1)) { const o = Versions.table(1); await put("data/original.csv", csv(o.columns, o.rows)); }
+      await put("data/dictionary.csv", csv(["column", "type", "meaning", "meaning_from", "empty", "distinct"], T.cols.map(c => [c.name, c.kind, c.desc || (typeof c.label === "string" ? c.label : "") || Overview.semantic(c), c.desc ? "you" : c.label ? "file" : "inferred", c.missing, c.p.unique || 0])));
+      await put("data/versions.csv", csv(["version", "what_was_done", "from_version", "rows", "columns", "content_code"], Versions.list().map(v => [v.n, v.what, v.from || "", v.rows, v.cols, v.code])));
+    } else if (S.doc && S.doc.file instanceof Blob && S.doc.file.size < 60e6) await put(`data/${S.doc.name}`, S.doc.file);
+    let k = 0; for (const t of turns) for (const x of (t.result && t.result.tables) || (t.model ? [{ title: `Regression of ${t.model.y} on ${t.model.xs.join(", ")}`, columns: ["Variable", "Coefficient", "Std. error", "p-value", "95% low", "95% high"], rows: t.model.coef.map(c => [c.name, c.b, c.se, c.p, c.lo, c.hi]) }] : [])) { const n = `tables/${String(++k).padStart(2, "0")}-${slug(x.title || "table")}`; await put(n + ".csv", csv(x.columns, x.rows)); await put(n + ".tex", lat(x)); }
+    for (const f of await drawn(chartsIn(thread()))) { try { const n = `figures/${slug((f.closest("figure").querySelector("h4") || {}).textContent || "figure")}`; await put(n + ".svg", await chartFile(f, "svg")); if (!files.some(x => x[0] === n + ".png")) await put(n + ".png", await chartFile(f, "png")); } catch (e) { /* the PNG is there */ } }
+    /* each analysis runs on the version of the table it was made with, so the figures come out the same */
+    let on = Versions.current(); const kept = {}, load = async n => { if (n === Versions.current() || !n) return `../data/${base()}.csv`; if (!Versions.has(n)) return null; if (!kept[n]) { const o = Versions.table(n); await put(kept[n] = `data/versions/${base()}-v${n}.csv`, csv(o.columns, o.rows)); } return "../" + kept[n]; };
+    const cells = []; if (table) for (const [i, t] of turns.entries()) for (const c of t.result ? [t.result.code] : t.model ? [regPy(liveModel(t.model) || { y: { name: t.model.y }, xs: t.model.xs.map(n => ({ name: n, kind: "num" })), kind: t.model.kind })] : t.code || []) { if (!c) continue; const v = t.version || on, p = v !== on ? await load(v) : ""; let head = ""; if (p) { on = v; head = `df = pd.read_csv("${p}")  # version ${v} of the table\n`; } else if (p === null) head = `# This was worked out on version ${v}, which is no longer kept; the figures here can differ.\n`; cells.push([t.q, `# ${i + 1}. ${t.q.replace(/\n/g, " ")}\n${head}${c}`]); }
+    if (cells.length) { const top = `import pandas as pd\n\ndf = pd.read_csv("../data/${base()}.csv")`; await put("code/analysis.py", `"""${T.name}: the analyses of this project. Run from the code folder: python analysis.py"""\n${top}\n\n${cells.map(c => c[1]).join("\n\n")}\n`);
+      const src = x => x.split(/(?<=\n)/), code = x => ({ cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: src(x) }), nb = { cells: [{ cell_type: "markdown", metadata: {}, source: src(`# Analysis of ${T.name}\n\nMade with Data AI Studio, a product of Sahil Lab. Run the cells from the code folder.`) }, code(top), ...cells.flatMap(([q, c]) => [{ cell_type: "markdown", metadata: {}, source: src("## " + q) }, code(c)])], metadata: { kernelspec: { name: "python3", display_name: "Python 3", language: "python" } }, nbformat: 4, nbformat_minor: 5 }; const at = files.findIndex(f => f[0] === "code/analysis.ipynb"); if (at >= 0) files.splice(at, 1); await put("code/analysis.ipynb", JSON.stringify(nb, null, 1)); }
+    const soft = turns.map(t => t.result && t.result.versions).filter(Boolean).pop(); if (cells.length) await put("code/requirements.txt", soft ? Object.entries(soft).filter(([n]) => n !== "python").map(([n, v]) => `${n === "sklearn" ? "scikit-learn" : n}==${v}`).join("\n") + "\n" : "pandas\nstatsmodels\n");
+    await put("results.json", JSON.stringify({ made_by: "Data AI Studio, a product of Sahil Lab", made: new Date().toISOString(), dataset: table ? { name: T.name, rows: T.n, columns: T.cols.length, version: Versions.current(), content_code: Verify.finger(T) } : { name: S.doc ? S.doc.name : "" }, notes: S.notes || [], software: soft || null, analyses: list }, null, 1));
+    const st = turns.map(t => (t.record || t.check || {}).status).filter(Boolean), c = w => st.filter(x => x === w).length;
+    await put("README.md", `# ${table ? T.name : S.doc ? S.doc.name : "Project"}\n\nMade with Data AI Studio, a product of Sahil Lab, on ${new Date().toISOString().slice(0, 10)}.\n\n${(S.notes || []).map(n => `- **${n.kind}:** ${n.text}`).join("\n")}${(S.notes || []).length ? "\n\n" : ""}## What is inside\n\n- \`report.pdf\`: the findings\n${table ? `- \`data/${base()}.csv\`: the table the analyses used (version ${Versions.current()} of ${Versions.count()}; \`versions.csv\` lists every change); the file as opened is beside it\n- \`data/dictionary.csv\`: what each column means, and whether you, the file or a guess says so\n` : ""}${cells.length ? "- `code/analysis.py`: run it to get the same figures\n" : ""}- \`tables/\`, \`figures/\`: for a paper, as CSV, LaTeX, SVG and PNG\n- \`results.json\`: every result, with its checks, for another program\n\n## Verification\n\n${st.length ? `${c("verified")} result${c("verified") === 1 ? "" : "s"} verified (calculated twice, in different ways), ${c("partial")} partly verified, ${c("failed")} not verified.` : "No statistical model was run, so there is nothing to verify here."} Details are in \`results.json\`.\n\n## Limits\n\nResults describe these rows. An association does not show a cause. Meanings marked \"inferred\" are guesses from column names.\n`);
+    return { ok: true, files: [{ blob: new Blob([Deck.zip(files)], { type: "application/zip" }), name: `${base()}-research-package.zip` }], note: `${files.length} files` };
   }
   /* the Python behind the answers of this chat, or the console's own session, as a notebook */
   function notebookOf() {
@@ -2576,13 +2822,16 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   function columnToo(q) { const c = T && T.cols.find(x => x.kind === "num" && x.p.n && new RegExp(`\\b${x.name.replace(/[^\w]/g, ".")}\\b`, "i").test(q)); return c ? `\n\nIn your table, **${c.name}** runs from ${sig(c.p.min)} to ${sig(c.p.max)}, with an average of ${sig(c.p.mean)}.` : ""; }
   async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
-    const about = S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && Intel.general(question, T.cols);      // a concept, a fact or something to write: the open table has no part in it
-    const design = about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
-    const lastTurn = S.log[S.log.length - 1], modelEdit = !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null;      // "drop rainfall" straight after a regression changes the model, not the table
-    const settled = about || !!design || !!modelEdit;
+    const fact = S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
+    const meant = understood(question), sense = fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
+    S.doing = question.slice(0, 140);                                        // what a change of the table is called in its history
+    const about = !sense && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && Intel.general(question, T.cols);      // a concept, a fact or something to write: the open table has no part in it
+    const design = sense || about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
+    const lastTurn = S.log[S.log.length - 1], modelEdit = !sense && !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null;      // "drop rainfall" straight after a regression changes the model, not the table
+    const settled = !!sense || about || !!design || !!modelEdit;
     const said = question; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
-    if (S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
-    let salesRead = null, plain = null; const planTable = S.kind === "table" && T && !S.research && typeof Plain !== "undefined" ? T : null;
+    if (!sense && S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
+    let salesRead = null, plain = null; const planTable = !sense && S.kind === "table" && T && !S.research && typeof Plain !== "undefined" ? T : null;
     const planned = () => { if (settled || plain || !planTable || /^\s*(?:sql\s*:|select\b|with\b)/i.test(question)) return; const r = Plain.edit(T, question) ? { q: question, used: null } : Plain.synonyms(T, question); try { plain = Plain.plan(T, r.q, S.spec, S.lastAnswer); } catch (e) { console.warn("plain", e); plain = null; } if (plain) { question = r.q; salesRead = r.used; } };
     planned();                                                               // as typed first: a new name or value is never "corrected"
     let fixedTypos = "";                                                     // "totl revenu by regon" read as "total revenue by region"
@@ -2593,8 +2842,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (!settled && S.kind === "table" && T && !DATA_AI_URL && !plain) { try { everyday = StudioContext.rephrase(T, question); if (!everyday.plan) question = everyday.q; } catch (e) { everyday = null; } }
     let study=null;
     // An attached table supplies context without turning a definition into a column query.
-    const withTable=!DATA_AI_URL && S.kind==="table";
-    const context = plain || settled ? null : everyday && everyday.plan && !S.research ? { plan: everyday.plan, rank: everyday.rank } : withTable && !S.research && !(typeof SQL!=="undefined" && SQL.looksLike(question))
+    const withTable=!sense && !DATA_AI_URL && S.kind==="table";
+    const meaning = /^what (?:does|do) (?:the )?(?:(?:variable|column|field) )?\S+ (?:mean|stand for|represent|measure)\??$/i.test(question.trim());      // "mean" here is not the average
+    const context = plain || settled || meaning ? null : everyday && everyday.plan && !S.research ? { plan: everyday.plan, rank: everyday.rank } : withTable && !S.research && !(typeof SQL!=="undefined" && SQL.looksLike(question))
       ? StudioContext.resolve(T,question,S.log) : null;
     const bareStat=withTable && /^(?:what(?:'s|’s| is| are) (?:the )?|show (?:me )?(?:the )?|give me (?:the )?|the )?(?:average|mean|total|sum|median|max(?:imum)?|min(?:imum)?|highest|lowest)s?(?: values?)?\??$/i.test(question.trim());
     const basicReply=withTable && !bareStat && !plain ? Everyday.answer(question,S.deep) : null;
@@ -2627,7 +2877,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const brain = ownSkill ? "own" : limited ? "builtin" : S.brain === "builtin" ? "builtin" : S.brain === "local" ? (AI.local && AI.local.ready() ? "local" : "builtin") : (await serviceCan()) ? "hosted" : AI.local && AI.local.ready() ? "local" : "builtin";
       // the built-in reader answers first, unless Sahil Lab Data AI is on and has passed its exam on this kind of question:
       // then the model answers (its figures checked against the file) and the reader is the fallback
-      if (design && T) { try { res = await intelTurn(design, viz, say, used); how = res.how || "model"; } catch (e) { if (e.reason === "stopped") throw e; console.warn("intel", e); viz.replaceChildren(); res = { text: "That could not be computed on this device: " + (e.message || e) }; how = "none"; } }
+      if (!res && S.allDocs) { res = { text: S.allDocs, next: [] }; how = "builtin"; }
+      if (sense) { try { const r = await senseTurn(sense, question, viz, say, used, live); if (r) { res = r.res; how = r.how; } } catch (e) { if (e.reason === "stopped") throw e; console.warn("follow-up", e); viz.replaceChildren(); res = { text: "That follow-up could not be done: " + (e.message || e) }; how = "none"; } }
+      if (!res && design && T) { try { res = await intelTurn(design, viz, say, used); how = res.how || "model"; } catch (e) { if (e.reason === "stopped") throw e; console.warn("intel", e); viz.replaceChildren(); res = { text: "That could not be computed on this device: " + (e.message || e) }; how = "none"; } }
       if (!res && about) { res = basicReply !== null ? { text: basicReply + columnToo(question) } : await freeChat(question, used, say, live, true); how = basicReply !== null ? "instant" : res.how; if (how === "none" && (res.busy || res.cloudAsk)) { res.text = AI_BUSY(); res.cloudAsk = false; } }
       if (!res && deepQ && T) { say("Analysing every column of your table."); try { const r = Deep.run(T, viz, figure); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("deep analysis", e); } }
       /* a plain request about the table: a change, the rows that match, a share, a follow-up (plain.js) */
@@ -2645,6 +2897,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
       if (!res && S.kind === "table" && T && typeof TableQuick !== "undefined") { try { const r = TableQuick.answer(T, question); if (r) { if (r.chart) Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); res = r; how = "builtin"; } } catch (e) { console.warn("quick answer", e); } }
       /* a file with several tables (a database, a workbook): "what tables are in it", and a question that names another table opens that table first */
+      let sheetNamed = false;                                                  // "How many rows are in the Invoice table": the name is the table's, not a condition
+      if (!res && S.kind === "table" && T && T.sheets && T.sheets.length) { const hit = T.sheets.find(n => n.length > 2 && new RegExp(`\\b${n.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "\\s+")}\\b`).test(question.toLowerCase()) && !T.cols.some(c => norm(c.name) === norm(n))); if (hit && /^how many (?:rows|records) (?:are|does|do)\b/i.test(question.trim())) { sheetNamed = true; if (hit !== T.sheet && T.file && T.sheets.length > 1) { say(`Opening ${hit}.`); await open(T.file, { sheet: hit, keepChat: true }); } if (T.sheet === hit || T.sheets.length === 1) { res = { text: `**${hit}** has **${T.n.toLocaleString("en-US")}** rows and ${plural(T.cols.length, "column")}.` }; how = "builtin"; } } }
       if (!res && S.kind === "table" && T && T.sheets && T.sheets.length > 1 && T.file) {
         const what = /excel|spreadsheet|opendocument|numbers|sheet/i.test(T.format) ? "sheet" : "table", ql = question.toLowerCase();
         if (new RegExp(`\\b(what|which|list|show|how many)\\b.*\\b(${what}s|tables|sheets)\\b`).test(ql) && !/\b(column|row)s?\b/.test(ql)) {
@@ -2669,7 +2923,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (hit.length && new Set(hit).size === 1) question = question.replace(new RegExp(`(\\b(?:from|join)\\s+)["\`\\[]?${hit[0]}["\`\\]]?(?=\\s|;|$|\\))`, "gi"), "$1data");
       }
       if (sqlQ) { say("Running your SQL with DuckDB on this device."); const r = await runTool("run_sql", { sql: question }, used); if (r.error) { res = { text: `That SQL could not run: ${String(r.error).replace(/^(Binder|Parser|Catalog|Conversion|Invalid Input) Error: /, "")}`, next: [] }; how = "none"; } else { res = { text: `**${r.rows_total.toLocaleString("en-US")} ${r.rows_total === 1 ? "row" : "rows"}** from your query, run in ${r.ms} ms.${r.rows_total > r.rows_shown ? ` The first ${r.rows_shown} are above; open **Explore → SQL** to page through or save them all.` : ""}`, next: [] }; how = "sql"; } }
-      if (!res && context && !ownSkill && !(context.text && !context.plan && !context.clarify && OPEN.test(question))) {      // Sahil Lab Data AI answers the kinds of question it has passed its exam on      // a plain description: the fuller first look below answers it
+      if (!res && context && !sheetNamed && !ownSkill && !(context.text && !context.plan && !context.clarify && OPEN.test(question))) {      // Sahil Lab Data AI answers the kinds of question it has passed its exam on      // a plain description: the fuller first look below answers it
         res=context.text ? context : plannedResult(context.plan,viz,context.rank);
         if(context.explanation)res.text=context.explanation+"\n\n"+res.text;
         how="builtin";
@@ -2681,15 +2935,16 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
     const reg = modelEdit ? modelEdit : !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !S.research ? (ownModel(question) || regFollow(question) || regSpec(question)) : null;
       if (reg) { try { res = await regressionTurn(reg, viz, say, used); how = "model"; } catch (e) { if (e.reason === "stopped") throw e; res = { text: "The model could not be fitted on this device: " + (e.message || e) }; how = "none"; } }
-      let insight = null;
+      let insight = null, triedCloud = false;
       if (!res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !study && !auditOnly && !ownSkill) { try { insight = plain ? null : localInsight(question, viz); } catch (e) { console.warn("insight", e); insight = null; } }
       const openQ = !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !study && (OPEN.test(question) || !!plain && plain.kind === "simple" && !!S.lastAnswer);
       if (!res && openQ && S.kind === "table" && T && typeof TableQuick !== "undefined" && /\bwhy\b|\bhow come\b/i.test(question)) { try { const r = TableQuick.why(T, question); if (r) { viz.replaceChildren(); Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); res = r; how = "builtin"; } } catch (e) { console.warn("why", e); } }   // worked out here in a moment; the cloud is asked only when this cannot answer
       if (!res && openQ && (cloudAuto() || cloudOK()) && navigator.onLine && Date.now() >= cloudUntil) {
-        const was = S.forceCloud; S.forceCloud = true;
+        const was = S.forceCloud; S.forceCloud = true; triedCloud = true;
         try { const computed = (insight ? insight.text : "") + (S.lastAnswer ? "\n\nThe previous answer in this chat:\n" + S.lastAnswer.slice(0, 1200) : ""); const reply = await tableTurn(question, used, say, computed || null); if (reply) { res = { text: reply, next: used.next && used.next.length ? used.next : insight && insight.next }; how = "hosted"; note = "To answer this, your question, the column summaries and the results computed on this device were sent to the cloud AI. Your rows were not."; } }
         catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
       }
+      if (!res && insight && /\bwhy\b|\bhow come\b|\bshould\b|\brecommend|\badvice\b|\bwhat explains\b/i.test(question) && !/\bshould (?:i|we) (?:look|check|analy[sz]e|explore|ask|investigate|study|examine|watch|know|test)\b/i.test(question)) insight = { ...insight, text: `_${triedCloud ? "The free AI services are busy, so I couldn't reason about this question yet. Ask again in a minute." : "This question needs the cloud AI, which is off or out of reach."} Here is what the file itself shows._\n\n` + insight.text };
       if (!res && insight) { res = insight; how = "builtin"; if (insight.parts) S.lastParts = insight.parts; }
       if (!res && openQ && /\bwhy\b|\bhow come\b|\bshould\b|\brecommend/i.test(question) && (cloudAuto() || cloudOK()) && navigator.onLine) {
         try { say("Asking the cloud AI another way."); const r = await hostedTurn(question, used, say, live); if (r && r.text) { res = { text: r.text, next: r.next }; how = "hosted"; } } catch (e) { if (e.reason === "stopped") throw e; live(""); }
@@ -2737,8 +2992,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (res) { /* answered from one sentence */ }
         else if (sourceAnswer) { res=sourceAnswer; how="builtin"; }
         else if (fact) { res = { text: fact }; how = "builtin"; }
-        else if (plain && !plain.searched && !(/\b(summar\w*|gist|main (points|ideas?)|key (points|findings)|overview|explain|tl;?dr|about|conclu\w*|argue\w*|findings?|recommend\w*|why|how)\b/i.test(question) && (cloudAuto() || cloudOK()))) { /* something the reader does itself (the whole text, a greeting, a summary of its own sentences, dates and amounts): the usual path below */ }
-        else if ((cloudAuto() || cloudOK()) && navigator.onLine && Date.now() >= cloudUntil) {
+        else if (plain && !plain.searched && !(/\b(summar\w*|gist|main (points|ideas?)|key (points|findings)|overview|explain|tl;?dr|about|conclu\w*|argue\w*|findings?|recommend\w*|why|how)\b/i.test(question) && (cloudAuto() || cloudOK()) && !mustAsk() && !mustStay())) { /* something the reader does itself (the whole text, a greeting, a summary of its own sentences, dates and amounts): the usual path below */ }
+        else if ((cloudAuto() || cloudOK()) && navigator.onLine && mustAsk()) { res = { text: `I couldn't answer this on your device. The cloud AI could, but **${S.doc.name}** looks like it holds ${Privacy.words(privateIn())}, so nothing has been sent.\n\nMay I send its text to a free AI service (outside this studio) to answer your questions about this file?`, after: leaveChoice(said) }; how = "none"; }
+        else if ((cloudAuto() || cloudOK()) && navigator.onLine && Date.now() >= cloudUntil && !mustStay()) {
           try { S.brief = null; res = await hostedTurn(question, used, say, live); how = "hosted"; note = S.doc.picture ? "To answer this, the picture was sent to the cloud AI with the text read from it. It is not stored." : `To answer this, the text of ${S.doc.name}${S.doc.words > 1200 ? " (its opening and the passages that match)" : ""} was sent to the cloud AI. It is not stored.`; }
           catch (e) { if (e.reason === "stopped") throw e; viz.replaceChildren(); text.replaceChildren(); live(""); if (e.reason === "budget") cloudUntil = Date.now() + 600000; note = "The cloud AI could not answer just now, so this is read straight from the document."; }
         }
@@ -2749,7 +3005,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (concept) {
         if(basicReply!==null){res={text:basicReply};how="instant"}
         else {
-          res=await freeChat(question,used,say,live,true);how=res.how;
+          res=await freeChat(question,used,say,live);how=res.how;
+          if(how==="none" && (cloudAuto()||cloudOK()) && navigator.onLine && Date.now()>=cloudUntil){                       // it may be about the table after all ("what is going on with pay here"): the column summary goes with it, and its figures are checked
+            const was=S.forceCloud;S.forceCloud=true;
+            try{const reply=await tableTurn(question,used,say,null);if(reply){res={text:reply};how="hosted";}}catch(e){if(e.reason==="stopped")throw e;}finally{S.forceCloud=was;}
+          }
           if(how==="none"&&(res.busy||res.cloudAsk)){res.text=AI_BUSY();res.cloudAsk=false}
         }
       }
@@ -2818,29 +3078,33 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (study || auditOnly || how === "builtin" || how === "instant" || how === "model") ty.stop();
       else await ty.finish(res.text);
       const line = worked(wait, how); wait.remove(); if (line) ai.b.prepend(line);
-      if (res && res.text && !res.asWritten && ["builtin", "model", "study"].includes(how) && typeof StudioMode !== "undefined") res.text = detailsLast(res.text, StudioMode.id()) + modeLine(StudioMode.id(), res.text);   // the mode changes the wording of a computed answer, never its numbers
+      if (res && res.text && !res.asWritten && ["builtin", "model", "study"].includes(how) && typeof StudioMode !== "undefined") res.text = (res.result ? res.text : detailsLast(res.text, StudioMode.id())) + modeLine(StudioMode.id(), res.text);   // the mode changes the wording of a computed answer, never its numbers
       if (salesRead && how !== "none" && res.text) res.text += `\n\n_“${salesRead[0]}” was read as the column ${salesRead[1]}._`;
-      if (T && planTable === T && how !== "none" && !(plain && (plain.kind === "edit" || plain.kind === "say" || plain.kind === "undo" || plain.kind === "simple"))) { S.spec = res.spec || Plain.remember(T, question) || null; }
+      if (T && planTable === T && how !== "none" && !(plain && (plain.kind === "edit" || plain.kind === "say" || plain.kind === "undo" || plain.kind === "simple"))) { if (!res.cloudAsk) S.spec = res.spec || Plain.remember(T, question) || null; }
       if (madeNote && res && res.text) res.text = madeNote + "\n\n" + res.text;
       if (fixedTypos && how !== "none") res.text = `_Read as: “${fixedTypos}”_\n\n` + res.text;
       if (taught.length && how !== "none") res.text += `\n\n_Read ${taught.map(([w, c]) => `"${w}" as **${c}**`).join(" and ")}, as you taught me._`;
+      if (sense && res.spec) S.spec = res.spec;
       let chk = null;                                                       // a regression is checked before it is shown (checker.js)
       const model = how === "none" || S.kind !== "table" || !T || typeof Checker === "undefined" ? null : res.model || (how === "hosted" ? hostedModel(used) : null);
       if (model) { try {
-        Object.assign(model, { question: said, text: res.text, extra: [...(model.extra || []), ...(madeNote.match(/-?\d[\d,]*(?:\.\d+)?/g) || []).map(x => +x.replace(/,/g, ""))] }); let issues = Checker.code(model); const fixed = [];
+        Object.assign(model, { question: sense ? "" : said, text: res.text, extra: [...(model.extra || []), ...(madeNote.match(/-?\d[\d,]*(?:\.\d+)?/g) || []).map(x => +x.replace(/,/g, ""))] }); let issues = Checker.code(model); const fixed = [];
         const mended = Checker.repair(res.text, issues, model);
         if (mended.did.length) { fixed.push(...issues.filter(i => mended.did.includes(i.id)).map(i => i.id === "cause" ? "wording that claimed a cause now says association." : "it now says how many rows were left out for empty cells.")); res.text = model.text = mended.text; issues = Checker.code(model); }   // once, then checked again
-        model.found = issues.map(i => i.text); chk = { issues, fixed };
+        model.found = issues.map(i => i.text); chk = { issues, fixed, twice: !!issues.twice, seOnce: !!issues.seOnce }; if (typeof Verify !== "undefined") { chk.status = Verify.ofModel(chk); chk.data = { name: T.name, version: typeof Versions !== "undefined" && Versions.count() ? Versions.current() : 1, code: Verify.finger(T), used: model.fit.n, left: model.rows - model.fit.n }; }
       } catch (e) { console.warn("checker", e); } }
+      if (used.steered && res && res.text) res.text += `\n\n_This file holds text written to steer an AI. It was treated as part of the file and not followed._`;
+      if (S.doc && S.doc.where && !S.allDocs && res && res.text) { const at = (a, k) => { const w = S.doc.where[k - 1]; return w ? `${w[0]}, ${w[1]} ${w[2]}` : a; }, names = S.doc.where.map(w => w[0]).filter((x, i, l) => l.indexOf(x) === i).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"); res.text = res.text.replace(new RegExp(`(?:(?:${names}),? *\\(?)?\\bpart (\\d{1,4})\\b(\\))?`, "gi"), (a, k, z) => at(a, k) + (z && !/\(/.test(a) ? z : "")).replace(/\(p\. ?(\d{1,4})\)/g, (a, k) => (S.doc.where[k - 1] ? `(${at(a, k)})` : a)); }
+      if (!sense && how === "builtin" && !reg && !taught.length && !res.cloudAsk && S.kind === "table" && T && planTable === T && res.text && typeof Asks !== "undefined") { try { const out = Asks.unread(T, said, res.text + " " + viz.textContent); if (out.length && out.length < 4) { res.text += `\n\n_This answer does not use ${out.map(w => `“${w}”`).join(" or ")} from your question. If that matters, say it with a column name or a value in the table._`; } } catch (e) { console.warn("unread", e); } }      // an answer that skipped part of the question says so
       text.classList.remove("typing"); text.replaceChildren(mdLite(res.text)); if (res.cloudAsk) text.append(cloudChoice(said)); if (res.cloudAsk && S.kind === "table") teachBox(text, said);
-      else if (S.kind === "table" && how === "builtin" && !taught.length && !study && !plain && !salesRead) teachBox(text, said, true);   /* answered, but a word may have been missed */
+      else if (!sense && S.kind === "table" && how === "builtin" && !taught.length && !study && !plain && !salesRead) teachBox(text, said, true);   /* answered, but a word may have been missed */
       linkCites(text, used.papers); if (res.after) text.append(res.after);
       if (how === "hosted" && (used.reads.length || used.known)) { try { const seen = checkFigures(text, used, question); if (seen && seen.classList.contains("warn")) text.append(seen); } catch (e) { console.warn("figure check", e); } }
       if (note.startsWith("Cloud analysis unavailable") && how==="builtin") how="fallback";
       if (quietNote(note)) ai.b.prepend(el("p", "ainote", quietNote(note)));
       if (false && how !== "none" && !QUIET.has(how)) ai.b.append(el("p", "ainote", how === "hosted" ? hostedNote(used, S.kind === "image" || used.reads.some(x => x.name === "make_table")) : (how === "builtin" && S.kind === "document" && S.doc.picture ? "Read from the text found in your picture, on this device. Nothing left this device." : HOW_NOTE[how] || HOW_NOTE.builtin)));
       evidence(ai.col, used); chips(ai.b, (res.next && res.next.length ? res.next : S.turns < 2 && how !== "none" ? suggestions(how === "hosted").slice(1, 4) : []).filter(x => String(x).trim().toLowerCase() !== said.trim().toLowerCase()).slice(0, 3));
-      if (S.kind === "table" && typeof Learn !== "undefined" && how !== "none" && !res.cloudAsk && !(plain && (plain.kind !== "figure" || Plain.short(said)))) Learn.asked(said, T);
+      if (!sense && S.kind === "table" && typeof Learn !== "undefined" && how !== "none" && !res.cloudAsk && !(plain && (plain.kind !== "figure" || Plain.short(said)))) Learn.asked(said, T);
       const contextState = res.plan && S.kind==="table" ? {schema:StudioContext.key(T),plan:res.plan,rank:context?.rank,clarify:!!res.clarify} :
         res.topic ? {topic:res.topic} : null;
       const turn = { q: said, context:contextState, study, a: res.text, provider: used.provider, how, note, picture: S.kind === "image" || used.reads.some(x => x.name === "make_table"), code: used.reads.filter(x => x.name === "run_python" && !x.r.error).map(x => String(x.args.code || "").trim()), steps: used.reads.filter(x => !x.r.error).map(x => (x.name === "search_papers" ? { name: x.name, args: x.args, r: { query: x.r.searched, matches: x.r.matches, papers: (x.r.papers || []).map(({ abstract, ...p }) => p) } } : { name: x.name, args: x.args })), papers: (used.papers || []).map(p => ({ title: p.title, authors: p.authors, year: p.year, link: p.link })) };
@@ -2850,6 +3114,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (res.pred) turn.pred = res.pred;
       ai.m._turn = turn;
       if (typeof Canvas !== "undefined" && Canvas.stamp) turn.data = Canvas.stamp();      // which table this came from
+      if (model && model.fit && model.coef) turn.model = { ...(turn.model || {}), ...slim(model) }; if (res.result) { turn.result = keepResult(res.result); turn.record = res.record; turn.code = [...turn.code, res.result.code]; } if (sense && sense.do !== "fact") turn.sense = sense.do; if (res.about) turn.about = res.about;
+      if (S.kind === "table" && typeof Versions !== "undefined" && Versions.count()) turn.version = Versions.current();      // the table this answer used, so the package can run it on the same one
       S.log.push(turn); actions(ai, turn, used); persist();
       if (chk) checkLine(ai, turn, model);
       emit("studio:turn", { turn, el: ai.m });
@@ -2858,7 +3124,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (e.reason === "stopped") { emit("studio:failed", { stopped: true }); if (!text.textContent) text.replaceChildren(el("p", "hint", "Stopped.")); else text.append(el("p", "hint", "Stopped.")); }
       else { console.warn(e); text.replaceChildren(el("p", "note blocked", e && e.message && /\.$/.test(e.message) ? e.message : "Something went wrong reading that. Try asking another way.")); emit("studio:failed", { q: said, el: ai.m }); }
     } finally {
-      S.busy = false; state("send"); AI.stop = null;
+      S.busy = false; S.doing = null; state("send"); AI.stop = null;
       const t = thread();
       // On a small screen an entire answer can scroll past before it is read.
       // Keep the first line in view unless the reader has already moved away.
@@ -3017,6 +3283,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     host.querySelector(".question-list")?.remove();
     host.append(actions,more);
   }
+  /* A file that opens gets an overview worked out on this device; nothing is sent and nothing else runs. "off" keeps it to the
+     file's name; "on" (set by hand) also runs the full analysis and the cloud description. */
+  const overviewOn = () => { try { return localStorage.getItem("studio-first-look") !== "off"; } catch (e) { return true; } };
   const firstLook = () => { try { return localStorage.getItem("studio-first-look") === "on"; } catch (e) { return false; } };
   function start(kind) {
     holdTop = !S.restoring && (kind === "table" || kind === "document") && (!!DATA_AI_URL || firstLook());
@@ -3027,7 +3296,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       button.disabled = kind !== "none";
     }
     clearPaste();
-    S.lastReg=null; S.models=null; S.lastModel=null; S.lastResult=null; S.lastQ="";
+    S.lastReg=null; S.models=null; S.lastModel=null; S.lastResult=null; S.lastQ=""; S.wants=null; S.notes=S.restoring&&S.restoring.notes||[];
+    if (!S.restoring && kind !== "none") { if (S.seen && S.seen.qs.length) S.prior = S.seen; } S.seen = null;                    // what was done with the file before this one: "run the same analysis"
     S.kind = kind; S.memory = []; S.log = []; S.brief = null; S.turns = 0; AI.memory = []; saveMenu(false);
     const name0 = kind === "none" ? "Research chat" : kind === "document" ? S.doc.name : kind === "image" ? S.img.name : T.name;
     S.chat = S.restoring ? { id: S.restoring.id, created: S.restoring.created, name: S.restoring.name, kind: S.restoring.kind, source: S.restoring.source } : { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: Date.now(), name: name0, kind, source: source(kind) };
@@ -3035,6 +3305,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const sec = $("#filechat"); sec.hidden = false; sec.classList.add("has-file"); thread().replaceChildren(); $("#drop").classList.add("small"); view("chat"); exploreScroll = 0;
     emit("studio:start", { kind, restoring: !!S.restoring });
     if (kind === "none") { header(); badge(); deviceBox(); return; }      // like any chat app: the question is the first message
+    if (kind === "document" && S.doc && S.restoring && S.restoring.leave !== undefined) S.doc.leave = S.restoring.leave;
     if (kind === "document" && S.doc) StudioContext.indexDoc(S.doc);
     S.tableContext=kind==="table"?{table:T,summary:StudioContext.describe(T)}:null;
     if (kind === "document" && S.doc) setTimeout(() => { try { const j = docIndex(S.doc); if (j && j.catch) j.catch(() => {}); } catch (e) { /* keyword search still works */ } }, 300);   // read the document for meaning search while the visitor types
@@ -3048,7 +3319,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     /* The file is kept and nothing is done with it until the person asks (no analysis, no request to the cloud). "Look at a
        file as soon as it opens", under Privacy & help, brings the automatic first look back. */
     if (!DATA_AI_URL && !firstLook()) {
-      if (kind === "table" || kind === "document" && !S.doc.picture) { w.b.classList.add("file-ready"); body.replaceChildren(mdLite(`**${name}** is ready${kind === "table" ? ` (${T.n.toLocaleString("en-US")} rows, ${plural(T.cols.length, "column")})` : ` (${plural(S.doc.pages.length, S.doc.label)})`}. What would you like me to do?`)); }
+      if (kind === "table" || kind === "document" && !S.doc.picture) { w.b.classList.add("file-ready"); body.replaceChildren(mdLite(`**${name}** is ready${kind === "table" ? ` (${T.n.toLocaleString("en-US")} rows, ${plural(T.cols.length, "column")})` : ` (${plural(S.doc.pages.length, S.doc.label)})`}. ${kind === "document" && (S.docs || []).length > 1 ? "You can also ask about all " + S.docs.length + " documents together. " : ""}What would you like me to do?`)); if (kind === "table" && overviewOn() && !S.restoring && typeof Overview !== "undefined") Overview.render(w.b, T, { short: true }); }
       header(); badge(); deviceBox(); if (kind === "document" && S.doc.picture) pictureTools(w.b); return;
     }
     if (!S.restoring && (kind === "table" || kind === "document")) aboutFile(kind, body);   // the AI reads the file first and says what it is
@@ -3073,7 +3344,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   const ABOUT_TABLE = "Before any questions, explain this dataset so I understand it. From the column names, labels and profiles, say what it most likely records and for whom (the company, organisation or survey, if the labels show it), what one row is, the time span and places covered, the key measures and their units, and any data quality issues worth knowing (missing values, odd codes). Then say in one line what it could answer. Say plainly when something is a guess. Under 170 words, with short bold labels. Do not compute anything new.";
   async function aboutFile(kind, after) {
     if (DATA_AI_URL || !(cloudAuto() || cloudOK()) || !navigator.onLine || Date.now() < cloudUntil) return;   // the published studio; the full-agent setup has its own first look
-    if (kind === "document" && !(S.doc && S.doc.words > 15)) return;                         // nothing to read yet
+    if (kind === "document" && (!(S.doc && S.doc.words > 15) || mustAsk() || mustStay())) return;                         // nothing to read yet
     const chat = S.chat, box = el("div", "about-file"), head = el("div", "about-head", "About this file"), text = el("div", "aitext");
     text.append(el("p", "about-wait", kind === "table" ? "Reading the columns to understand this dataset…" : "Reading the document to understand it…"));
     box.append(head, text); after.after(box);
@@ -3176,7 +3447,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   function showDocument(doc) {
     const st = t => { const s = $("#status"); s.hidden = !t; s.textContent = t || ""; s.classList.remove("blocked"); };
-    T = null; S.img = null; S.doc = doc; S.fromDoc = null; S.fromDocTable = null; st("");
+    T = null; S.img = null; S.doc = doc; S.fromDoc = null; S.fromDocTable = null; st(""); S.docs = [...(S.docs || []).filter(d => d.name !== doc.name), doc].slice(-8);      // the documents of this visit, for a question about all of them
     $("#work").hidden = true; $("#drop").classList.add("small");
     const dw = $("#docwork"); dw.hidden = false;
     $("#docbar").replaceChildren(el("strong", "", doc.name), el("span", "", [doc.format, doc.bytes ? size(doc.bytes) : "", plural(doc.pages.length, doc.label), doc.words.toLocaleString("en-US") + " words"].filter(Boolean).join(", ")));
@@ -3192,15 +3463,19 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       // A table edit invalidates numerical evidence from earlier cloud turns.
       if(S.chat) cloudTurns.delete(S.chat);
       S.tableContext=null;
+      const before = S.kind;
       S.kind = "table";
       S.brief = null;
       header();
       const opening = $("#fc-thread .dataset-start");
       if (!DATA_AI_URL && opening) tableActions(opening);
+      if (typeof Versions !== "undefined" && T) { if (before !== "table" || !Versions.count()) Versions.start(T, S.restoring && S.restoring.versions);      // the first table of a chat that began with a picture, a document or nothing
+        else if (Versions.count() && T.file && T.sheet && S.sheetNow && T.sheet !== S.sheetNow) Versions.start(T); else Versions.note(T, S.doing || "Changed in the sheet or by code"); S.sheetNow = T.sheet; }
       emit("studio:table", { edited: true });
       return;
     }
     start("table");
+    if (typeof Versions !== "undefined") { Versions.start(T, S.restoring && S.restoring.versions); S.sheetNow = T.sheet; } S.original = T.file instanceof Blob ? T.file : null;      // the file itself, as opened: a later change to the table never touches it
     /* a deep analysis on its own, right after the first look (switch off with localStorage studio-auto-deep = off) */
     let autoDeep = firstLook(); try { autoDeep = autoDeep && localStorage.getItem("studio-auto-deep") !== "off"; } catch (e) { /* as set */ }
     const table = T;
@@ -3237,7 +3512,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         return;
       }
       privacy.textContent = S.brain === "auto" ? "Cloud answers may use your data." : "Local answers · Your file and questions stay on this device."; };
-    const look = $("#first-look"); if (look) { look.checked = firstLook(); look.onchange = () => { try { localStorage.setItem("studio-first-look", look.checked ? "on" : "off"); } catch (e) { /* not kept */ } }; }
+    const look = $("#first-look"); if (look) { look.checked = overviewOn(); look.onchange = () => { try { if (look.checked) localStorage.removeItem("studio-first-look"); else localStorage.setItem("studio-first-look", "off"); } catch (e) { /* not kept */ } }; }
     const auto = $("#cloud-auto");
     if (auto) { auto.checked = cloudAuto(); auto.onchange = () => { try { localStorage.setItem("studio-cloud-auto", auto.checked ? "on" : "off"); } catch (e) { /* not kept */ } disclosure(); }; }
     const cloud = $("#cloud-help");

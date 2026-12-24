@@ -36,6 +36,7 @@ const Plain = (() => {
   /* ---------- reading a request: each piece found is taken out; what is left must be ordinary filler ---------- */
   const FILL = new Set("a an the of for in on at to from by and with is are was were be do does did it its this that these those them me my our us we i you your please can could would show give tell list find get see want what whats which how much many just only now then also so ok okay all any each every per across over between vs versus row rows record records entry entries data dataset table file sheet where who whose have has had value values number numbers as chart graph plot draw make made create display visualize visualise using use come comes came goes went go broken down breakdown split group grouped groups result results same again instead about there into out up order orders transaction transactions customer customers people sale purchase purchases item items when during column columns if".split(" "));
   const left = r => r.split(" ").filter(w => w && !FILL.has(w));
+  const SMALL = /^(?:a|an|and|are|as|at|be|but|by|can|did|do|does|for|from|had|has|have|how|if|in|is|it|its|me|my|no|not|of|on|or|our|out|per|so|than|that|the|this|to|top|up|us|was|we|what|when|who|why|will|with|you)$/;   // a value that is also a small word (the country code AND) counts only as the file writes it
   function reader(t, q) {
     let r = " " + norm(q) + " ";
     const take = re => { const m = re.exec(r); if (!m) return null; r = r.slice(0, m.index) + " " + r.slice(m.index + m[0].length); return m; };
@@ -43,7 +44,7 @@ const Plain = (() => {
     const names = t.cols.flatMap(c => alias(c).map(a => [a, c])).sort((a, b) => b[0].length - a[0].length);
     /* a column at a place in the text; `pre` and `post` are patterns around it */
     const col = (pre, post, okc) => { for (const [a, c] of names) { if (okc && !okc(c)) continue; const m = take(new RegExp(`(?<= )${pre}${esc(a)}${post}(?= )`)); if (m) return { c, m }; } return null; };
-    const vals = cats(t).filter(c => c.p.unique <= 400).flatMap(c => [...new Set(c.v)].filter(ok).map(v => [norm(v), c, v])).filter(x => x[0].length > 1 && !/^\d+$/.test(x[0])).sort((a, b) => b[0].length - a[0].length);
+    const vals = cats(t).filter(c => c.p.unique <= 400).flatMap(c => [...new Set(c.v)].filter(ok).map(v => [norm(v), c, v])).filter(x => x[0].length > 1 && !/^\d+$/.test(x[0]) && (!SMALL.test(x[0]) || new RegExp(`(?<![\\w])${esc(String(x[2]).trim())}(?![\\w])`).test(q))).sort((a, b) => b[0].length - a[0].length);
     return { take, col, vals, names, get rest() { return r; }, set rest(v) { r = v; } };
   }
   const NUMBER = "[$€£₹]? ?(-?\\d+(?:\\.\\d+)?) ?(k|m|thousand|million|%)?";
@@ -97,6 +98,7 @@ const Plain = (() => {
     if (how) { R.take(/(?<= )(?:how many|number of|count of)(?= )/); s.count = true; }
     m = R.take(/(?<= )(?:by |per |each |every |over |across )?(?:the )?(day|week|month|quarter|year)(?:ly|s)?(?= )/) || R.take(/(?<= )(daily|weekly|monthly|quarterly|yearly|annual)(?= )/) || R.take(/(?<= )over time(?= )/);
     if (m && dateCol(t)) { const d = dateCol(t); if (!t.cols.some(c => norm(c.name) === m[1])) { s.g = d; s.bucket = d.kind === "date" ? ({ daily: "day", monthly: "month", quarterly: "quarter", yearly: "year", annual: "year" }[m[1]] || (m[1] === "week" || m[1] === "weekly" ? "day" : m[1]) || "month") : null; } else R.rest = R.rest + (m[1] ? "by " + m[1] + " " : ""); }
+    else if (m && m[1]) R.rest = R.rest + "by " + m[1] + " ";               // no date column: a column may be called Month
     for (const [k, re] of STAT) if (R.take(new RegExp(`(?<= )(?:${re})(?= )`))) { s.stat = k; break; }
     if (!s.g) { const g = R.col("(?:by |per |for each |in each |across |each |every |between )(?:the )?(?:different )?", "", c => c.kind !== "num" || isYear(c) || c.p.unique <= 12); if (g) s.g = g.c; }
     const y = R.col("", "", c => isNum(c) && !c.p.idLike); if (y) s.m = y.c;
@@ -300,5 +302,5 @@ const Plain = (() => {
     return S.length ? S.slice(0, 5).map(x => `- ${x.replace(/^[-•]\s*/, "")}`).join("\n") : null;
   }
   const short = q => /^(?:and |now |ok |but |then )*(?:only|just|what about|how about|same|make|turn|show it|draw it|plot it|change|as |in a |by |per |compare|instead|with|without)\b/i.test(q.trim());
-  return { groups, edit, short, plan, run, revive, rows, say, remember, keep, years, simple, synonyms, table, main, aboutLast, spec, norm };
+  return { groups, edit, short, plan, run, revive, rows, say, remember, keep, years, simple, synonyms, table, main, aboutLast, spec, norm, num };
 })();

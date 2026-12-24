@@ -63,9 +63,44 @@
       lv.slice(1).forEach(l => { X.push(Float64Array.from(idx, i => +(c.v[i] === l))); names.push(c.name); });
     }
     // centred and scaled, so the fit stays steady for columns on very different scales
-    const Z = X.map(v => { const m = Stats.mean(v), s = Stats.sd(v); return s > 0 ? Float64Array.from(v, x => (x - m) / s) : null; });
+    const sds = X.map(v => Stats.sd(v)), Z = X.map((v, j) => { const m = Stats.mean(v), s = sds[j]; return s > 0 ? Float64Array.from(v, x => (x - m) / s) : null; });
     const keep = Z.map((z, j) => j).filter(j => Z[j]);
-    return { X: keep.map(j => Z[j]), names: keep.map(j => names[j]) };
+    return { X: keep.map(j => Z[j]), names: keep.map(j => names[j]), sd: keep.map(j => sds[j]), full: keep.length === Z.length };
+  }
+  /* The same least-squares model worked out by the page's own routine (stats.js), which shares no code with statsmodels.
+     idx: the rows to use. Returns { n, k, r2, adj_r2, aic, rss, coef: [{ name, b, se }] } in the columns' own units. */
+  function refit(ctx, idx) {
+    const use = idx || complete(ctx), d = design(ctx, use); if (!d || !d.X.length || !d.full || use.length < d.X.length + 3) return null;
+    if (ctx.kind !== "regress") return ctx.fe ? null : binary(ctx, use, d); if (ctx.fe) return within(ctx, use, d);
+    const y = Float64Array.from(use, i => ctx.y.v[i]), g = ctx.cluster ? use.map(i => ctx.cluster.v[i]) : null; let f; try { f = Stats.ols(y, d.X, ctx.cluster ? { cov: "cluster", groups: g } : ctx.robust ? { cov: "HC1" } : {}); } catch (e) { return null; }
+    let rss = 0; for (const e of f.resid) rss += e * e; const n = use.length, k = d.X.length + 1;
+    return { n, k, r2: f.r2, adj_r2: 1 - (1 - f.r2) * (n - 1) / (n - k), rss, aic: n * (Math.log(2 * Math.PI) + Math.log(rss / n) + 1) + 2 * k, coef: d.names.map((name, j) => ({ name, b: f.coef[j + 1].b / d.sd[j], se: f.coef[j + 1].se / d.sd[j] })) };
+  }
+  /* logit and probit by Newton steps on the likelihood */
+  function solve(M, v) { const n = v.length, A = M.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => +(i === j)), v[i]]); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; if (Math.abs(A[p][c]) < 1e-12) return null; [A[c], A[p]] = [A[p], A[c]]; const q = A[c][c]; for (let j = c; j <= 2 * n; j++) A[c][j] /= q; for (let r = 0; r < n; r++) if (r !== c) { const g = A[r][c]; if (g) for (let j = c; j <= 2 * n; j++) A[r][j] -= g * A[c][j]; } } return { x: A.map(r => r[2 * n]), inv: A.map(r => r.slice(n, 2 * n)) }; }
+  const pdf = z => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI), cdf = z => { const p = Stats.gammq(0.5, z * z / 2); return z >= 0 ? 1 - p / 2 : p / 2; };
+  function binary(ctx, use, d) {
+    const n = use.length, X = [new Float64Array(n).fill(1), ...d.X], k = X.length, logit = ctx.kind === "logit", y = Float64Array.from(use, i => +(ctx.y.v[i] !== 0)); if (n * k > 3e6) return null; let b = new Array(k).fill(0), inv = null, ll = 0, ok = false;
+    for (let it = 0; it < 60 && !ok; it++) {
+      const G = new Array(k).fill(0), H = Array.from({ length: k }, () => new Array(k).fill(0)); ll = 0;
+      for (let i = 0; i < n; i++) { let z = 0; for (let j = 0; j < k; j++) z += b[j] * X[j][i]; let g, h; if (logit) { const p = 1 / (1 + Math.exp(-z)); g = y[i] - p; h = p * (1 - p); ll -= Math.log1p(Math.exp(y[i] ? -z : z)); } else { const q = y[i] ? 1 : -1, P = Math.max(1e-300, cdf(q * z)), l = q * pdf(z) / P; g = l; h = l * (l + z); ll += Math.log(P); } for (let a = 0; a < k; a++) { const v = X[a][i]; G[a] += g * v; for (let c = a; c < k; c++) H[a][c] += h * v * X[c][i]; } }
+      for (let a = 0; a < k; a++) for (let c = 0; c < a; c++) H[a][c] = H[c][a]; const s = solve(H, G); if (!s) return null; inv = s.inv; let m = 0; b = b.map((v, j) => { m = Math.max(m, Math.abs(s.x[j])); return v + s.x[j]; }); ok = m < 1e-9; if (b.some(v => !isFinite(v) || Math.abs(v) > 60)) return null; }
+    if (!ok) return null; const p1 = Stats.mean(y), l0 = n * (p1 * Math.log(p1) + (1 - p1) * Math.log(1 - p1));
+    return { n, k, ll, pseudo_r2: 1 - ll / l0, aic: 2 * k - 2 * ll, coef: d.names.map((name, j) => ({ name, b: b[j + 1] / d.sd[j], se: ctx.robust || ctx.cluster ? null : Math.sqrt(inv[j + 1][j + 1]) / d.sd[j] })) };
+  }
+  /* fixed effects by taking each group's average out first */
+  function within(ctx, use, d) {
+    const n = use.length, g = use.map(i => ctx.fe.v[i]), G = new Set(g).size, k = d.X.length; if (n - G - k < 1) return null; let f; try { const m = Stats.demean([Float64Array.from(use, i => ctx.y.v[i]), ...d.X], g, null); f = Stats.ols(m[0], m.slice(1), { intercept: false }); } catch (e) { return null; }
+    const adj = Math.sqrt((n - k) / (n - G - k)); return { n, k: k + G, within_r2: null, coef: d.names.map((name, j) => ({ name, b: f.coef[j].b / d.sd[j], se: ctx.robust || ctx.cluster ? null : f.coef[j].se * adj / d.sd[j] })) };
+  }
+  const close = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(1e-9, Math.abs(a), Math.abs(b));
+  /* "same", or the first figure that differs, or null when there is no second routine for this kind of model */
+  function twice(ctx, idx) {
+    if (idx.length > MAXROWS * 4) return null; const r = refit(ctx, idx); if (!r || r.n !== ctx.fit.n) return null;
+    if (num(ctx.fit.pseudo_r2) && num(r.pseudo_r2) && Math.abs(r.pseudo_r2 - ctx.fit.pseudo_r2) > 6e-4) return { what: "pseudo R²", first: ctx.fit.pseudo_r2, second: r.pseudo_r2 };
+    if (num(ctx.fit.r2) && num(r.r2) && Math.abs(r.r2 - ctx.fit.r2) > 6e-4) return { what: "R²", first: ctx.fit.r2, second: r.r2 };
+    for (const c of r.coef) { const m = ctx.coef.filter(k => k.name === c.name); if (m.length !== 1 || isCat(ctx.xs.find(x => x.name === c.name))) continue; if (!close(m[0].b, c.b, 2e-3) && Math.abs(m[0].b - c.b) > 1e-3 * c.se) return { what: c.name, first: m[0].b, second: c.b }; if (c.se === null) ctx.seOnce = true; else if (!close(m[0].se, c.se, 5e-3)) return { what: `the standard error of ${c.name}`, first: m[0].se, second: c.se }; }
+    return "same";
   }
 
   /* ctx: { question, rows, y, xs, fe, cluster, robust, kind: "regress"|"logit"|"probit", fit: {n, dropped, r2…}, coef: [{name,b,se,stat,p,lo,hi}], text }
@@ -76,6 +111,7 @@
     misread(ctx.text, ctx).forEach(x => add(x.id, "wrong", x.text));
     if (causal(ctx.text).length) add("cause", "wrong", "The wording claims a cause. A regression on its own shows an association.");
     const idx = complete(ctx), lost = ctx.rows - ctx.fit.n;
+    { ctx.seOnce = false; const t = twice(ctx, idx); if (t === "same") { out.twice = true; out.seOnce = ctx.seOnce; } else if (t) add("twice", "wrong", `A second calculation does not agree: ${t.what} came out as ${show(t.first)} and then ${show(t.second)}. Do not rely on this result.`); }
     if (!ctx.fe && idx.length !== ctx.fit.n) add("rows", "wrong", `The model says it used ${ctx.fit.n.toLocaleString("en-US")} rows, but ${idx.length.toLocaleString("en-US")} rows have every value it needs.`);
     if (lost > 0 && !/\b(left out|dropped|missing|excluded|omitted|incomplete|removed)\b/i.test(said)) add("dropped", "wrong", `${lost.toLocaleString("en-US")} of ${ctx.rows.toLocaleString("en-US")} rows were left out for empty cells, and the answer does not say so.`);
     if (lost / ctx.rows > 0.2) add("lost", "care", `${Math.round(100 * lost / ctx.rows)}% of the rows were left out for empty cells. If those rows differ from the rest, the result is skewed.`);
@@ -154,14 +190,19 @@
   }
 
   /* ---------- the line under the answer ---------- */
-  const label = (c, waiting) => { const n = c.issues.length + (c.second && !c.second.ok ? 1 : 0), who = c.second ? "Checked by code and a second AI" : "Checked by code"; return `${who} · ${n ? `${n} ${n > 1 ? "things" : "thing"} to know` : "no problems found"}${waiting ? " · second AI reading" : ""}`; };
+  const SAY = { verified: "Verified", partial: "Partially verified", failed: "Not verified" };
+  const label = (c, waiting) => { const n = c.issues.length + (c.second && !c.second.ok ? 1 : 0), who = SAY[c.status] || "Checked by code"; return `${who} · ${n ? `${n} ${n > 1 ? "things" : "thing"} to know` : "no problems found"}${waiting ? " · second AI reading" : ""}`; };
   function draw(box, c, waiting, ask) {
     const open = box.open === undefined ? null : box.open, n = c.issues.length + (c.second && !c.second.ok ? 1 : 0);
     box.className = "chk" + (n ? " has" : ""); box.replaceChildren(); const s = document.createElement("summary"); s.textContent = label(c, waiting); box.append(s);
     const ul = document.createElement("ul"), li = (t, q) => { const x = document.createElement("li"), sp = document.createElement("span"); sp.textContent = t; x.append(sp); if (q && ask) { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => ask(q); x.append(b); } ul.append(x); };
+    if (c.status) li(`Sahil Lab Scientific Verification Engine: ${c.status === "verified" ? "the estimates were calculated twice, in different ways, and agree." : c.status === "failed" ? "a check found a mistake. Do not rely on this result as it stands." : "no mistake was found, but the figures could not be calculated a second way."}`);
     c.issues.forEach(i => li(i.text, i.ask)); (c.fixed || []).forEach(t => li("Corrected in the answer: " + t));
     if (c.second && !c.second.ok) li("Second AI: " + c.second.problem + " It can be wrong too, so judge this one yourself.");
-    if (!ul.children.length) li("Figures, rows used, sample size, overlapping predictors, error spread and wording were checked.");
+    if (c.twice) li(c.seOnce ? "Every estimate was worked out a second time by a separate routine, and they agree. The standard errors were calculated once." : "Every estimate and standard error was worked out a second time by a separate routine, and they agree.");
+    if (!n && !(c.fixed || []).length) li("Figures, rows used, sample size, overlapping predictors, error spread and wording were checked.");
+    if (c.data) li(`Data: ${c.data.name}${c.data.version ? `, version ${c.data.version}` : ""} (content code ${c.data.code}). ${c.data.used.toLocaleString("en-US")} rows used${c.data.left ? `, ${c.data.left.toLocaleString("en-US")} left out for empty cells` : ""}.`);
+    li(c.second ? "Checked by code and a second AI. The second AI's opinion does not count towards the status." : "Checked by code.");
     box.append(ul); if (open !== null) box.open = open;
   }
   /* what is kept of a model with the saved answer: enough to compare it, show it and run it again */
@@ -205,6 +246,6 @@
     if ((ctx.fit.r2 || 0) > .999) return { ...base, status: "warn", detail: `The model explains ${ctx.y.name} almost perfectly (R\u00b2 above 0.999). The predictors may be the parts it is calculated from.` };
     return { ...base, status: "pass", detail: `No numeric predictor is a near copy of ${ctx.y.name}. This does not rule out columns recorded after the outcome.` };
   }
-  const Checker = { audit, slim, code, repair, second, parse, evidence, strays, causal, draw, label };
+  const Checker = { audit, slim, refit, complete, code, repair, second, parse, evidence, strays, causal, draw, label };
   root.Checker = Checker; if (typeof module !== "undefined" && module.exports) module.exports = Checker;
 })(typeof globalThis !== "undefined" ? globalThis : this);

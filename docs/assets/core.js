@@ -61,7 +61,7 @@ function voiceInput(btn, input, note, onFinal) {
 const plural = (n, w) => `${n.toLocaleString("en-US")} ${w}${n === 1 ? "" : "s"}`;
 const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
 /* one way of writing a number everywhere in the studio: 9,690 · 24.22 · 0.6. A whole number that is a likely year keeps no comma. */
-const sig = v => { if (v === null || v === undefined || !isFinite(v)) return "–"; v = +v; const a = Math.abs(v); return Number.isInteger(v) && v >= 1900 && v <= 2100 ? String(v) : a >= 1000 ? Math.round(v).toLocaleString("en-US") : a >= 1 ? String(+v.toFixed(2)) : a >= 0.0001 || a === 0 ? String(+v.toPrecision(3)) : v.toPrecision(3); };
+const sig = v => { if (v === null || v === undefined || !isFinite(v)) return "–"; v = +(+v).toPrecision(13); const a = Math.abs(v); return Number.isInteger(v) && v >= 1900 && v <= 2100 ? String(v) : a >= 1000 ? Math.round(v).toLocaleString("en-US") : a >= 1 ? String(+v.toFixed(2)) : a >= 0.0001 || a === 0 ? String(+v.toPrecision(3)) : v.toPrecision(3); };
 const grouped = v => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : sig(v));   // an amount for certain, never a year
 const share100 = x => (x === 0 ? "0%" : x < 0.0001 ? "<0.01%" : x < 0.01 ? `${+(x * 100).toFixed(2)}%` : `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`);   // a part of the whole: 0.05%, 3.9%, 45%
 /* numbers as a person would write them */

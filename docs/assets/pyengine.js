@@ -17,7 +17,7 @@ const Py = (() => {
     return w;
   }
   const call = (op, data, transfer, ms) => new Promise((ok, no) => {
-    const id = ++seq, timer = setTimeout(() => stop(op === "boot" ? "The Python engine took too long to start. Check the connection and try again." : "That took longer than a minute, so it was stopped. Try a smaller step."), ms);
+    const id = ++seq, timer = setTimeout(() => stop(op === "boot" ? "The Python engine took too long to start. Check the connection and try again." : (op === "method" ? "That took longer than three minutes, so it was stopped. Your table and earlier answers are safe. Try fewer columns, or keep only some of the rows." : "That took longer than a minute, so it was stopped. Try a smaller step.")), ms);
     pending.set(id, { ok, no, timer });
     try { worker().postMessage({ id, op, ...(data || {}) }, transfer || []); } catch (e) { pending.delete(id); clearTimeout(timer); no(e); }
   });
@@ -48,5 +48,11 @@ const Py = (() => {
     onStatus = status || null;
     try { await sync(); const m = await call("stata", { code: text }, null, 120000); return m.r; } finally { onStatus = null; }
   }
-  return { run, stata, undo, bytes, warm, stats, stop, raw, supported, isSynced: () => synced === T, adopt: () => { synced = T; }, started: () => !!w };
+  /* a method of methods.py on the open table: its whole result as data */
+  async function method(spec, status, signal) {
+    if (!supported()) throw new Error("This browser cannot run the Python engine.");
+    onStatus = status || null; const end = () => stop(); if (signal) signal.addEventListener("abort", end);
+    try { await sync(); const m = await call("method", { spec }, null, 180000); return m.r; } finally { if (signal) signal.removeEventListener("abort", end); onStatus = null; }
+  }
+  return { run, method, stata, undo, bytes, warm, stats, stop, raw, supported, isSynced: () => synced === T, adopt: () => { synced = T; }, started: () => !!w };
 })();

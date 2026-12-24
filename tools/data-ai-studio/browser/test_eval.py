@@ -117,8 +117,10 @@ with sync_playwright() as pw:
         t, s_, _ = ask(p, "Do they have a LinkedIn or GitHub link?"); case("résumé", f"profile link read from the document ({i + 1})", who[3] in t and not s_, t[:120])
         for q, want in [("What is the name on my résumé?", who[0]), ("Where did this person study?", who[4]), ("What skills are listed?", "Stata"), ("Summarize this résumé", who[5])]:
             t, s_, _ = ask(p, q); br = brief_of(s_)
-            case("résumé", f"{q} → answered from the document, on the device with its source or by the model with the text ({i + 1})", (not s_ and want in t and ("from the file" in t.lower() or "source" in t.lower() or "part 1" in t)) or (s_ and want in br), (len(s_), t[:120]))
-        t, s_, _ = ask(p, "What did they score on the GRE?"); case("résumé", f"a fact the résumé lacks is not read from elsewhere ({i + 1})", s_ and "GRE" not in brief_of(s_).split("[part 1]")[-1], t[:100])
+            case("résumé", f"{q} → answered from the document, on the device with its source or by the model with the text ({i + 1})", (not s_ and want in t and (q.startswith("Summarize") or "from the file" in t.lower() or "source" in t.lower() or "part 1" in t)) or (s_ and want in br), (len(s_), t[:120]))
+        t, s_, _ = ask(p, "What did they score on the GRE?")
+        case("résumé", f"a résumé is not sent before the person says yes ({i + 1})", not s_ and "nothing has been sent" in t, (len(s_), t[:120]))
+        p.click("text=Send its text for this file"); p.wait_for_timeout(1500); t, s_, _ = ask(p, "What did they score on the GRE?"); case("résumé", f"a fact the résumé lacks is not read from elsewhere ({i + 1})", s_ and "GRE" not in brief_of(s_).split("[part 1]")[-1], t[:100])
     opn(p, LET, "document")
     for q, want in [("Who is the letter from?", "Daniel Kim"), ("What is the salary?", "78,500"), ("When is the start date?", "April 14, 2027"), ("What do I need to do and by when?", "March 20, 2027"), ("Who is it addressed to?", "Okafor")]:
         t, s_, _ = ask(p, q); local = want in t and not s_; sent = s_ and want in brief_of(s_)

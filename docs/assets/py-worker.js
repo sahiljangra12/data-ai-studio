@@ -30,8 +30,11 @@ function boot() {
     py = await loadPyodide({ indexURL: BASE, stdout() {}, stderr() {} });
     note("Loading pandas");
     await py.loadPackage(["numpy", "pandas"], { messageCallback() {}, errorCallback() {} });
+    const methodSource = await (await fetch(new URL("methods.py", import.meta.url))).text();   // instrumental variables, matching, cross-validation and the rest
     lockDown();
     py.runPython(source);
+    py.globals.set("_methods_src", methodSource);
+    py.runPython("import types as _t\n_methods = _t.ModuleType('methods')\nexec(compile(_methods_src, 'methods.py', 'exec'), _methods.__dict__)\nmethod_run = lambda s: _methods.run_json(NS['df'], s)\ndel _methods_src, _t");
     py.globals.set("_stata_src", stataSource);                          // in a module of its own, so its helpers never replace the engine's
     py.runPython("import types as _t\n_stata = _t.ModuleType('stata')\n_stata.__dict__.update(NS=NS, STATE=STATE, _finger=_finger, _tidy=_tidy)\nexec(compile(_stata_src, 'stata.py', 'exec'), _stata.__dict__)\nstata_run = _stata.stata_run\ndel _stata_src, _t");
     return true;
@@ -61,6 +64,10 @@ const HANDLERS = {
     const r = JSON.parse(fn("stata_run")(m.code));
     if (r.table_changed) { const t = table(); r.table = t.out; return { r, transfer: t.transfer }; }
     return { r };
+  },
+  method: async m => {                                                    // methods.py: only the methods written there, never code from outside
+    note("Loading the statistics library"); await py.loadPackage(["scipy", "statsmodels", ...(["cv", "kmeans"].includes(m.spec.method) ? ["scikit-learn"] : [])], { messageCallback() {}, errorCallback() {} });
+    note("Running the analysis"); return { r: JSON.parse(fn("method_run")(JSON.stringify(m.spec))) };
   },
   stats: async () => { await py.loadPackage(["scipy", "statsmodels"], { messageCallback() {}, errorCallback() {} }); return {}; },   // fetched while the visitor reads, so the first model or test is quick
   undo: async () => { if (!fn("undo")()) return { r: null }; const t = table(); return { r: { table: t.out }, transfer: t.transfer }; },

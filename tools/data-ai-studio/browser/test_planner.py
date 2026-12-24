@@ -15,6 +15,10 @@ def cloud(r):
     if q.method == "GET": return r.fulfill(json=dict(ok=True, ai=True, file_chat=True, free=["Groq"], left=dict(day=1, month=1)), headers=H)
     b = q.post_data_json; sent.append(b)
     if (b.get("options") or {}).get("task") == "code": t = "```python\nprint(df['revenue'].quantile(0.9))\n```"
+    elif MODE["m"] == "tools":
+        c0 = b["messages"][-1]["content"]; told = isinstance(c0, list) and any("Already calculated" in str(x.get("text")) for x in c0)
+        if not told: return r.fulfill(json=dict(ok=True, provider="Groq", content=[{"type": "tool_use", "id": f"t{len(sent)}", "name": "aggregate", "input": {"stat": "sum", "measure": "revenue", "group_by": "region"}}], stop_reason="tool_use"), headers=H)
+        t = "Start with the region that sells least and find out what differs there."
     elif MODE["m"] == "correct" and len(b["messages"]) > 1: t = "Online orders are part of the picture; the cause cannot be read from this table."
     else: t = "Revenue rose because of a 37.4% jump in repeat buyers, worth $918,273 in total."
     r.fulfill(json=dict(ok=True, provider="Groq", content=[{"type": "text", "text": t}], stop_reason="end_turn"), headers=H)
@@ -35,7 +39,7 @@ state = lambda p: p.evaluate("[...[...document.querySelectorAll('.plan-list')].p
 with sync_playwright() as pw:
     b = pw.chromium.launch(); c, p, errs = fresh(b); p.wait_for_timeout(2500)
     first = p.locator("#fc-thread").inner_text()
-    check("after opening: only the file's name, size and an open question", "shop.csv is ready" in first and "240 rows" in first and len(first) < 160 and p.locator("#fc-thread .msg").count() == 1, first)
+    check("after opening: the file, an open question and an overview worked out on the device", "shop.csv is ready" in first and "240 rows and 5 columns" in first and "What would you like me to do?" in first and p.locator("#fc-thread .msg").count() == 1, first)
     check("after opening: nothing is sent and nothing is analysed", not sent and p.locator("#fc-thread figure, #fc-thread .about-file, #fc-thread .auto-deep").count() == 0, len(sent)); shot(p, "planner-1-ready.png")
     end = ask(p, "Show total revenue by region, draw a line chart of monthly revenue, run a regression of revenue on units, make a dashboard, and give me a PDF report and a PowerPoint")
     s = state(p); t = end.inner_text(); check("six jobs in one prompt are all listed", len(s) == 6, s); check("all six are done", all(x.startswith("done") for x in s) and "All 6 jobs done" in t, [s, t[:200]]); shot(p, "planner-2-done.png")
@@ -62,6 +66,7 @@ with sync_playwright() as pw:
     check("invented figures are marked though the AI ran no calculation", len(marks) == 2 and "figures are marked" in m.inner_text(), [marks, m.inner_text()[:300]])
     check("the AI was asked once to correct them", sum("not produced by any calculation" in str(x.get("messages")) for x in sent) >= 1, len(sent)); c.close()
     c, p, errs = fresh(b); MODE["m"] = "correct"; m = ask(p, "why did revenue rise?"); check("a corrected answer replaces the invented one", "37.4" not in m.inner_text() and m.locator("mark.unchecked").count() == 0, m.inner_text()[:200]); c.close()
+    c, p, errs = fresh(b); MODE["m"] = "tools"; m = ask(p, "What should this shop do next to raise revenue, and why?"); check("an AI that only calculates is made to write its answer, not reported as busy", "sells least" in m.inner_text() and "busy" not in m.inner_text() and p.locator(".plan-list").count() == 0, m.inner_text()[:300]); check("that takes one request more, no more", len(sent) == 5, len(sent)); c.close(); MODE["m"] = "invent"
     # the tabs: code waits for Run
     c, p, errs = fresh(b, cloudy=False)
     for lang, word in [("python", "groupby"), ("stata", "tabstat"), ("r", "aggregate")]:

@@ -36,7 +36,8 @@ const Planner = (() => {
   const OUTPUT = /^(?:what|which|how|is|are|give|show|report)\b.*\b(?:coefficients?|standard errors?|s\.?e\.?|r-?squared|r²|p-?values?|estimates?|significant|intercept)(?=\W|$)/i;      // a question about the model just asked for
   const BARE = /(?:^|\s)(?:the\s+)?(?:mean|average|avg|median|total|sum|minimum|maximum|min|max|highest|lowest|mode|variance|standard deviation|count|number|percentage|share)$/i;
   const CONTEXT = /^(?:at|among|in|for|by|across|within|during|since|after|before|when|if|given|considering|excluding|ignoring|of|on|from|between|over|assuming|controlling|based|looking|only)\b/i;
-  const leans = (left, next, doc) => METHOD.test(next) || (BARE.test(left) && !ACTION.test(next) && !/^(?:the |a |an )?(?:trend|histogram|bar|line|pie|scatter)\b/i.test(next) && !/\bto (?:the )?(?:lowest|highest|min|max|minimum|maximum)$/i.test(left)) || /^how many \w+(?: \w+)?$/i.test(left) || (CONTEXT.test(left) && !/\?$/.test(left)) ||
+  const STUB = /^(?:but |and )?(?:why(?: not| so| is that)?|how(?: so| come| much| many)?|when|where|who|which(?: one| ones)?|what for|by how much|to what extent|is (?:it|that) (?:significant|true|normal|good|bad))[\s?.!]*$/i;      // "…, and why?" belongs to what came before
+  const leans = (left, next, doc) => STUB.test(next) || METHOD.test(next) || (BARE.test(left) && !ACTION.test(next) && !/^(?:the |a |an )?(?:trend|histogram|bar|line|pie|scatter)\b/i.test(next) && !/\bto (?:the )?(?:lowest|highest|min|max|minimum|maximum)$/i.test(left)) || /^how many \w+(?: \w+)?$/i.test(left) || (CONTEXT.test(left) && !/\?$/.test(left)) ||
     (!doc && new RegExp(`^(?:${ASKW})\\b`, "i").test(next) && /\b(?:it|they|them|its|their|that|those|this one|ones)\b/i.test(next) && !/\?\s*$/.test(left));
   function pieces(text, doc) {
     const keep = [], hide = s => s.replace(/"[^"\n]*"|“[^”\n]*”|`[^`\n]*`/g, m => { keep.push(m); return `\u0001${keep.length - 1}\u0001`; }), back = s => s.replace(/\u0001(\d+)\u0001/g, (_, i) => keep[+i]);
@@ -67,7 +68,7 @@ const Planner = (() => {
     }
     const list = out.map(([s, q]) => lead(s) + (q && !/\?$/.test(s.trim()) ? q : "")).map(s => s.trim()).filter(s => words(s) > 0), done = [];
     /* across sentences: "Is income different across type? Run a test." is one question */
-    for (const s of list) { const was = done[done.length - 1]; if (was && (METHOD.test(s) || OUTPUT.test(s) && /\b(?:regress\w*|model|logit|probit|ols|fit)\b/i.test(was) || /^(?:which|who|what)(?: one)? (?:has|have|had|is|was|are) (?:the )?\w+\?*$/i.test(s) || CONTEXT.test(was) && !START.test(was) && words(was) < 9 && !/\?$/.test(was))) done[done.length - 1] = /[?.!,]$/.test(was) ? `${was} ${s}` : `${was}. ${s}`; else done.push(s); }
+    for (const s of list) { const was = done[done.length - 1]; if (was && (STUB.test(s) || METHOD.test(s) || OUTPUT.test(s) && /\b(?:regress\w*|model|logit|probit|ols|fit)\b/i.test(was) || /^(?:which|who|what)(?: one)? (?:has|have|had|is|was|are) (?:the )?\w+\?*$/i.test(s) || CONTEXT.test(was) && !START.test(was) && words(was) < 9 && !/\?$/.test(was))) done[done.length - 1] = /[?.!,]$/.test(was) ? `${was} ${s}` : `${was}. ${s}`; else done.push(s); }
     return done.map(back);
   }
 
@@ -143,7 +144,7 @@ const Planner = (() => {
   }
 
   /* ---------- the name of a job in the checklist ---------- */
-  const TITLE = { dashboard: "Interactive dashboard", report: "Report (PDF)", slides: "Slides (PowerPoint)", word: "Word document", latex: "LaTeX article", markdown: "Markdown file", notebook: "Notebook (.ipynb)", look: "First look at the data" };
+  const TITLE = { package: "Research package (.zip)", dashboard: "Interactive dashboard", report: "Report (PDF)", slides: "Slides (PowerPoint)", word: "Word document", latex: "LaTeX article", markdown: "Markdown file", notebook: "Notebook (.ipynb)", look: "First look at the data" };
   const FMT = { xlsx: "Excel", csv: "CSV", json: "JSON", dta: "Stata", ods: "OpenDocument" }, NAME = { python: "Python", r: "R", stata: "Stata" };
   const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
   const title = j => j.kind === "ask" ? cap(j.text.length > 90 ? j.text.slice(0, 89) + "…" : j.text) : j.kind === "code" ? `${NAME[j.lang]} code: ${j.text.slice(0, 80)}` : j.kind === "data" ? `The table as ${FMT[j.fmt]}` : j.kind === "image" ? `Charts as ${j.fmt.toUpperCase()} images` : TITLE[j.kind];

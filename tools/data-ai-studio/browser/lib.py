@@ -46,7 +46,7 @@ def press_run(p, timeout=300000):
     b.click(); p.wait_for_function("() => !document.querySelector('.cd-entry:last-child .cd-wait') && !(document.querySelector('#cd-run') || {}).disabled && !(document.querySelector('#sh-askgo') || {}).disabled && ![...document.querySelectorAll('.sh-run')].some(x => x.offsetParent && x.disabled)", timeout=timeout)
     p.wait_for_function("() => ![...document.querySelectorAll('.cd-entry')].some(x => x.querySelector('.cd-gen') && !x.classList.contains('cd-ran') && !x.querySelector('.cd-wait') && x === [...document.querySelectorAll('.cd-entry')].pop())", timeout=timeout); return True
 def make(browser, vp=(1280, 900), dark=False, light=False, sw=False, public=False, deep=False, side=True, wait=False, lab=os.environ.get("STUDIO_SHELL") == "lab"):   # the studio opens dark unless the visitor chose light; public: as published, with no hosted AI
-    c = browser.new_context(viewport={"width": vp[0], "height": vp[1]}, service_workers="allow" if sw else "block")
+    c = browser.new_context(viewport={"width": vp[0], "height": vp[1]}, service_workers="allow" if sw else "block", bypass_csp=not public)      # the page's content policy allows https only and the stand-in service is on plain http; the checks of the published page keep the policy on
     if not lab: c.add_init_script("localStorage.setItem('studio-shell', 'classic')")   # these checks were written against the earlier layout, which is still one setting away; test_lab checks the Scientific Glass one
     # These tests exercise returning visitors. First use runs in test_workspace.
     c.add_init_script("localStorage.setItem('studio-profile-v1', '{}')")

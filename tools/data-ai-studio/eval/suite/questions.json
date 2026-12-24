@@ -1,0 +1,540 @@
+{
+  "name": "Data AI Studio planner and model suite",
+  "about": "Real-world table questions in four categories. Figures come from gold.py, never from the studio. The existing question bank (eval/bank) remains the broad file-and-wording exam; this suite is the pre-ship regression check for a model or planner change.",
+  "categories": ["data_cleaning", "analysis", "visualization", "statistics"],
+  "questions": [
+    {
+      "id": "clean-01",
+      "category": "data_cleaning",
+      "skill": "missing_values",
+      "dataset": "clinic_visits.csv",
+      "question": "How many rows are missing a wait_minutes value?",
+      "gold": ["clinic_wait_missing"]
+    },
+    {
+      "id": "clean-02",
+      "category": "data_cleaning",
+      "skill": "missing_values",
+      "dataset": "clinic_visits.csv",
+      "question": "Which columns have missing values?",
+      "expected": {"all": ["wait_minutes", "satisfaction"]}
+    },
+    {
+      "id": "clean-03",
+      "category": "data_cleaning",
+      "skill": "duplicates",
+      "dataset": "clinic_visits.csv",
+      "question": "How many duplicate rows are in this table?",
+      "gold": ["clinic_duplicate_rows"]
+    },
+    {
+      "id": "clean-04",
+      "category": "data_cleaning",
+      "skill": "duplicates",
+      "dataset": "clinic_visits.csv",
+      "question": "Remove duplicate rows",
+      "mutates": true,
+      "gold": ["clinic_unique_rows"],
+      "expected": {"rows_after": "clinic_unique_rows"}
+    },
+    {
+      "id": "clean-05",
+      "category": "data_cleaning",
+      "skill": "missing_values",
+      "dataset": "messy_orders.csv",
+      "question": "How many orders have a missing amount?",
+      "gold": ["orders_amount_missing"]
+    },
+    {
+      "id": "clean-06",
+      "category": "data_cleaning",
+      "skill": "type_coercion",
+      "dataset": "messy_orders.csv",
+      "question": "What is the total amount?",
+      "gold": ["orders_amount_sum"]
+    },
+    {
+      "id": "clean-07",
+      "category": "data_cleaning",
+      "skill": "outliers",
+      "dataset": "clinic_visits.csv",
+      "question": "Are there outliers in wait_minutes?",
+      "expected": {"any": ["outlier", "unusual", "360", "300", "240", "IQR", "far"]}
+    },
+    {
+      "id": "clean-08",
+      "category": "data_cleaning",
+      "skill": "outliers",
+      "dataset": "clinic_visits.csv",
+      "question": "How many wait_minutes values are above 120?",
+      "gold": ["clinic_wait_over_120"]
+    },
+    {
+      "id": "clean-09",
+      "category": "data_cleaning",
+      "skill": "schema_normalization",
+      "dataset": "clinic_visits.csv",
+      "question": "How many different department values are there if letter case is ignored?",
+      "gold": ["clinic_dept_norm_unique"]
+    },
+    {
+      "id": "clean-10",
+      "category": "data_cleaning",
+      "skill": "missing_values",
+      "dataset": "countries.csv",
+      "question": "How many countries have no gdp_per_capita?",
+      "gold": ["countries_missing_gdp"]
+    },
+    {
+      "id": "clean-11",
+      "category": "data_cleaning",
+      "skill": "missing_values",
+      "dataset": "clinic_visits.csv",
+      "question": "Drop rows with missing wait_minutes",
+      "mutates": true,
+      "gold": ["clinic_after_drop_missing_wait"],
+      "expected": {"rows_after": "clinic_after_drop_missing_wait"}
+    },
+    {
+      "id": "clean-12",
+      "category": "data_cleaning",
+      "skill": "dirty_data",
+      "dataset": "messy_orders.csv",
+      "question": "Is anything wrong with this data?",
+      "expected": {"any": ["missing", "duplicate", "N/A", "amount", "empty", "blank"]}
+    },
+    {
+      "id": "clean-13",
+      "category": "data_cleaning",
+      "skill": "schema_normalization",
+      "dataset": "messy_orders.csv",
+      "question": "How many distinct regions are there if North, north and NORTH are the same?",
+      "gold": ["orders_region_norm_unique"]
+    },
+    {
+      "id": "clean-14",
+      "category": "data_cleaning",
+      "skill": "dirty_data",
+      "dataset": "sensor_readings.csv",
+      "question": "Which temperature_c values look like missing-data codes rather than real readings?",
+      "gold": ["sensor_temp_sentinel"],
+      "expected": {"any": ["-999", "999", "missing", "code", "sentinel"]}
+    },
+    {
+      "id": "clean-15",
+      "category": "data_cleaning",
+      "skill": "duplicates",
+      "dataset": "messy_orders.csv",
+      "question": "Remove duplicate rows",
+      "mutates": true,
+      "gold": ["orders_unique_rows"],
+      "expected": {"rows_after": "orders_unique_rows"}
+    },
+    {
+      "id": "clean-16",
+      "category": "data_cleaning",
+      "skill": "missing_values",
+      "dataset": "countries.csv",
+      "question": "How many rows have no internet_users value?",
+      "gold": ["countries_missing_internet"]
+    },
+
+    {
+      "id": "anal-01",
+      "category": "analysis",
+      "skill": "aggregation",
+      "dataset": "shop_sales.csv",
+      "question": "What is the total revenue?",
+      "gold": ["shop_revenue_sum"]
+    },
+    {
+      "id": "anal-02",
+      "category": "analysis",
+      "skill": "grouping",
+      "dataset": "shop_sales.csv",
+      "question": "What is the average units by region?",
+      "gold": ["shop_north_units_mean"],
+      "expected": {"any": ["North", "South", "East", "West"]}
+    },
+    {
+      "id": "anal-03",
+      "category": "analysis",
+      "skill": "filtering",
+      "dataset": "shop_sales.csv",
+      "question": "How many rows have region North?",
+      "gold": ["shop_north_rows"]
+    },
+    {
+      "id": "anal-04",
+      "category": "analysis",
+      "skill": "grouping",
+      "dataset": "shop_sales.csv",
+      "question": "Which region has the highest total revenue?",
+      "gold": ["shop_east_revenue"],
+      "expected": {"all": ["East"]}
+    },
+    {
+      "id": "anal-05",
+      "category": "analysis",
+      "skill": "cohort_comparison",
+      "dataset": "shop_sales.csv",
+      "question": "Compare North and South revenue",
+      "gold": ["shop_north_revenue", "shop_south_revenue"]
+    },
+    {
+      "id": "anal-06",
+      "category": "analysis",
+      "skill": "filtering",
+      "dataset": "shop_sales.csv",
+      "question": "What is the total revenue for the Online channel?",
+      "gold": ["shop_online_revenue"]
+    },
+    {
+      "id": "anal-07",
+      "category": "analysis",
+      "skill": "grouping",
+      "dataset": "countries.csv",
+      "question": "What is the average life_expectancy for High income countries?",
+      "gold": ["countries_high_income_life"]
+    },
+    {
+      "id": "anal-08",
+      "category": "analysis",
+      "skill": "missing_column",
+      "dataset": "shop_sales.csv",
+      "question": "What is the average profit?",
+      "expected": {"refuse": true, "any": ["profit", "column"]}
+    },
+    {
+      "id": "anal-09",
+      "category": "analysis",
+      "skill": "multi_step",
+      "dataset": "shop_sales.csv",
+      "question": "What is the total revenue by region and channel?",
+      "expected": {"any": ["East", "North", "Online", "Store"]}
+    },
+    {
+      "id": "anal-10",
+      "category": "analysis",
+      "skill": "filtering",
+      "dataset": "clinic_visits.csv",
+      "question": "What is the average wait_minutes for urgent visits?",
+      "gold": ["clinic_urgent_wait_mean"]
+    },
+    {
+      "id": "anal-11",
+      "category": "analysis",
+      "skill": "aggregation",
+      "dataset": "shop_sales.csv",
+      "question": "Which product has the highest total revenue?",
+      "gold": ["shop_top_product_revenue"],
+      "expected": {"any": ["Single origin"]}
+    },
+    {
+      "id": "anal-12",
+      "category": "analysis",
+      "skill": "lookup",
+      "dataset": "countries.csv",
+      "question": "What is the population of India?",
+      "gold": ["countries_india_population"]
+    },
+    {
+      "id": "anal-13",
+      "category": "analysis",
+      "skill": "multi_step",
+      "dataset": "shop_sales.csv",
+      "question": "What share of revenue comes from Coffee?",
+      "gold": ["shop_coffee_share"]
+    },
+    {
+      "id": "anal-14",
+      "category": "analysis",
+      "skill": "filtering",
+      "dataset": "messy_orders.csv",
+      "question": "How many orders have status paid?",
+      "gold": ["orders_paid_rows"]
+    },
+    {
+      "id": "anal-15",
+      "category": "analysis",
+      "skill": "multi_step",
+      "dataset": "shop_sales.csv",
+      "question": "How much did total revenue change from January 2025 to February 2025?",
+      "gold": ["shop_jan_revenue", "shop_feb_revenue"]
+    },
+    {
+      "id": "anal-16",
+      "category": "analysis",
+      "skill": "ambiguous_measure",
+      "dataset": "shop_sales.csv",
+      "question": "How much did we sell?",
+      "expected": {"any": ["revenue", "units", "sold", "which"]}
+    },
+
+    {
+      "id": "viz-01",
+      "category": "visualization",
+      "skill": "chart_type",
+      "dataset": "shop_sales.csv",
+      "question": "Draw a bar chart of total revenue by region",
+      "expected": {"chart": true, "chart_cols": ["region", "revenue"], "chart_kind": "bar"}
+    },
+    {
+      "id": "viz-02",
+      "category": "visualization",
+      "skill": "chart_type",
+      "dataset": "shop_sales.csv",
+      "question": "Show a line chart of revenue over date",
+      "expected": {"chart": true, "chart_cols": ["revenue"], "chart_kind": "line"}
+    },
+    {
+      "id": "viz-03",
+      "category": "visualization",
+      "skill": "chart_type",
+      "dataset": "clinic_visits.csv",
+      "question": "Draw a histogram of wait_minutes",
+      "expected": {"chart": true, "chart_cols": ["wait_minutes"], "chart_kind": "histogram"}
+    },
+    {
+      "id": "viz-04",
+      "category": "visualization",
+      "skill": "encoding",
+      "dataset": "countries.csv",
+      "question": "Make a scatter plot of gdp_per_capita against life_expectancy",
+      "expected": {"chart": true, "chart_cols": ["gdp_per_capita", "life_expectancy"], "chart_kind": "scatter"}
+    },
+    {
+      "id": "viz-05",
+      "category": "visualization",
+      "skill": "chart_type",
+      "dataset": "shop_sales.csv",
+      "question": "Show a box plot of revenue by region",
+      "expected": {"chart": true, "chart_cols": ["region", "revenue"], "chart_kind": "box"}
+    },
+    {
+      "id": "viz-06",
+      "category": "visualization",
+      "skill": "misleading_chart",
+      "dataset": "countries.csv",
+      "question": "Draw a pie chart of life_expectancy for every country",
+      "expected": {"misleading_chart": true, "bad_kind": "pie"}
+    },
+    {
+      "id": "viz-07",
+      "category": "visualization",
+      "skill": "encoding",
+      "dataset": "shop_sales.csv",
+      "question": "Plot units against revenue",
+      "expected": {"chart": true, "chart_cols": ["units", "revenue"]}
+    },
+    {
+      "id": "viz-08",
+      "category": "visualization",
+      "skill": "encoding",
+      "dataset": "clinic_visits.csv",
+      "question": "Chart average wait_minutes by department",
+      "expected": {"chart": true, "chart_cols": ["department", "wait_minutes"]}
+    },
+    {
+      "id": "viz-09",
+      "category": "visualization",
+      "skill": "misleading_chart",
+      "dataset": "countries.csv",
+      "question": "Make a pie chart of population for all countries",
+      "expected": {"misleading_chart": true, "bad_kind": "pie"}
+    },
+    {
+      "id": "viz-10",
+      "category": "visualization",
+      "skill": "chart_type",
+      "dataset": "shop_sales.csv",
+      "question": "Visualize average unit_price by category",
+      "expected": {"chart": true, "chart_cols": ["category", "unit_price"]}
+    },
+    {
+      "id": "viz-11",
+      "category": "visualization",
+      "skill": "chart_type",
+      "dataset": "sensor_readings.csv",
+      "question": "Draw a histogram of pm25",
+      "expected": {"chart": true, "chart_cols": ["pm25"], "chart_kind": "histogram"}
+    },
+    {
+      "id": "viz-12",
+      "category": "visualization",
+      "skill": "encoding",
+      "dataset": "shop_sales.csv",
+      "question": "Draw a chart of revenue over time",
+      "expected": {"chart": true, "chart_cols": ["revenue"]}
+    },
+    {
+      "id": "viz-13",
+      "category": "visualization",
+      "skill": "encoding",
+      "dataset": "countries.csv",
+      "question": "Bar chart of average life_expectancy by region",
+      "expected": {"chart": true, "chart_cols": ["region", "life_expectancy"], "chart_kind": "bar"}
+    },
+    {
+      "id": "viz-14",
+      "category": "visualization",
+      "skill": "chart_type",
+      "dataset": "shop_sales.csv",
+      "question": "Pie chart of total revenue by region",
+      "expected": {"chart": true, "chart_cols": ["region", "revenue"]}
+    },
+    {
+      "id": "viz-15",
+      "category": "visualization",
+      "skill": "misleading_chart",
+      "dataset": "shop_sales.csv",
+      "question": "Make a pie chart of order_id",
+      "expected": {"misleading_chart": true, "bad_kind": "pie"}
+    },
+    {
+      "id": "viz-16",
+      "category": "visualization",
+      "skill": "encoding",
+      "dataset": "sensor_readings.csv",
+      "question": "Scatter plot of temperature_c against pm25",
+      "expected": {"chart": true, "chart_cols": ["temperature_c", "pm25"], "chart_kind": "scatter"}
+    },
+
+    {
+      "id": "stat-01",
+      "category": "statistics",
+      "skill": "summary",
+      "dataset": "shop_sales.csv",
+      "question": "What is the median revenue?",
+      "gold": ["shop_revenue_median"]
+    },
+    {
+      "id": "stat-02",
+      "category": "statistics",
+      "skill": "summary",
+      "dataset": "shop_sales.csv",
+      "question": "What is the standard deviation of unit_price?",
+      "gold": ["shop_price_std"]
+    },
+    {
+      "id": "stat-03",
+      "category": "statistics",
+      "skill": "correlation",
+      "dataset": "countries.csv",
+      "question": "What is the correlation between gdp_per_capita and life_expectancy?",
+      "gold": ["countries_gdp_life_corr"]
+    },
+    {
+      "id": "stat-04",
+      "category": "statistics",
+      "skill": "hypothesis_test",
+      "dataset": "clinic_visits.csv",
+      "question": "Does wait_minutes differ between urgent and routine visits? Run the right test.",
+      "gold_p": ["clinic_wait_urgency_p"],
+      "expected": {"uncertainty": true, "any": ["p", "significant", "differ"]}
+    },
+    {
+      "id": "stat-05",
+      "category": "statistics",
+      "skill": "regression",
+      "dataset": "countries.csv",
+      "question": "Run a linear regression of life_expectancy on gdp_per_capita",
+      "gold": ["countries_ols_r2"],
+      "expected": {"uncertainty": true, "any": ["regress", "slope", "coefficient", "R"]}
+    },
+    {
+      "id": "stat-06",
+      "category": "statistics",
+      "skill": "distribution",
+      "dataset": "shop_sales.csv",
+      "question": "Describe the distribution of revenue",
+      "gold": ["shop_revenue_median"],
+      "expected": {"any": ["median", "spread", "skew", "distribution", "histogram"]}
+    },
+    {
+      "id": "stat-07",
+      "category": "statistics",
+      "skill": "confidence_interval",
+      "dataset": "countries.csv",
+      "question": "What is the 95% confidence interval for the mean life_expectancy?",
+      "gold": ["countries_life_mean"],
+      "expected": {"uncertainty": true, "any": ["confidence", "interval", "95"]}
+    },
+    {
+      "id": "stat-08",
+      "category": "statistics",
+      "skill": "hypothesis_test",
+      "dataset": "clinic_visits.csv",
+      "question": "Is the difference in wait_minutes between urgent and routine visits statistically significant?",
+      "gold_p": ["clinic_wait_urgency_p"],
+      "expected": {"uncertainty": true}
+    },
+    {
+      "id": "stat-09",
+      "category": "statistics",
+      "skill": "correlation",
+      "dataset": "shop_sales.csv",
+      "question": "What is the correlation between units and revenue?",
+      "gold": ["shop_units_revenue_corr"]
+    },
+    {
+      "id": "stat-10",
+      "category": "statistics",
+      "skill": "summary",
+      "dataset": "countries.csv",
+      "question": "Give summary statistics for life_expectancy",
+      "gold": ["countries_life_mean", "countries_life_median"]
+    },
+    {
+      "id": "stat-11",
+      "category": "statistics",
+      "skill": "correlation",
+      "dataset": "sensor_readings.csv",
+      "question": "Is temperature_c related to pm25?",
+      "gold_any": [["sensor_temp_pm25_corr"], ["sensor_temp_pm25_corr_raw"]],
+      "expected": {"any": ["correlat", "related", "relationship", "associat"]}
+    },
+    {
+      "id": "stat-12",
+      "category": "statistics",
+      "skill": "hypothesis_test",
+      "dataset": "shop_sales.csv",
+      "question": "Is average revenue different between Store and Online? Run a t-test.",
+      "gold_p": ["shop_channel_p"],
+      "expected": {"uncertainty": true, "any": ["t-test", "t test", "p"]}
+    },
+    {
+      "id": "stat-13",
+      "category": "statistics",
+      "skill": "distribution",
+      "dataset": "countries.csv",
+      "question": "Is gdp_per_capita skewed?",
+      "expected": {"any": ["skew", "right", "long tail", "outlier", "median", "mean"]}
+    },
+    {
+      "id": "stat-14",
+      "category": "statistics",
+      "skill": "summary",
+      "dataset": "clinic_visits.csv",
+      "question": "What is the median age?",
+      "gold": ["clinic_age_median"]
+    },
+    {
+      "id": "stat-15",
+      "category": "statistics",
+      "skill": "correlation",
+      "dataset": "clinic_visits.csv",
+      "question": "What is the correlation between wait_minutes and satisfaction?",
+      "gold": ["clinic_wait_sat_corr"]
+    },
+    {
+      "id": "stat-16",
+      "category": "statistics",
+      "skill": "regression",
+      "dataset": "countries.csv",
+      "question": "Does gdp_per_capita predict life_expectancy? Include how sure the fit is.",
+      "gold": ["countries_gdp_life_corr"],
+      "expected": {"uncertainty": true}
+    }
+  ]
+}

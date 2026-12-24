@@ -1,0 +1,431 @@
+{
+ "recorded": "2026-12-23T10:03Z",
+ "suite": "Data AI Studio planner and model suite",
+ "base": "http://localhost:8770/",
+ "overall": {
+  "passed": 52,
+  "total": 64,
+  "accuracy": 0.8125
+ },
+ "by_category": {
+  "data_cleaning": {
+   "passed": 11,
+   "total": 16,
+   "accuracy": 0.6875
+  },
+  "analysis": {
+   "passed": 15,
+   "total": 16,
+   "accuracy": 0.9375
+  },
+  "visualization": {
+   "passed": 16,
+   "total": 16,
+   "accuracy": 1.0
+  },
+  "statistics": {
+   "passed": 10,
+   "total": 16,
+   "accuracy": 0.625
+  }
+ },
+ "latency": {
+  "n": 64,
+  "median": 0.53,
+  "p90": 0.63,
+  "max": 9.97,
+  "mean": 0.7
+ },
+ "failures": {
+  "wrong_number": 10,
+  "content": 2,
+  "passed": 52,
+  "failed": 12
+ },
+ "questions": {
+  "clean-01": {
+   "pass": true,
+   "secs": 0.51,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-02": {
+   "pass": true,
+   "secs": 0.5,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-03": {
+   "pass": false,
+   "secs": 0.5,
+   "why": "numbers",
+   "category": "data_cleaning"
+  },
+  "clean-04": {
+   "pass": true,
+   "secs": 0.57,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-07": {
+   "pass": false,
+   "secs": 0.55,
+   "why": "content",
+   "category": "data_cleaning"
+  },
+  "clean-08": {
+   "pass": true,
+   "secs": 0.54,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-09": {
+   "pass": false,
+   "secs": 0.45,
+   "why": "numbers",
+   "category": "data_cleaning"
+  },
+  "clean-11": {
+   "pass": true,
+   "secs": 0.54,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "anal-10": {
+   "pass": false,
+   "secs": 0.53,
+   "why": "numbers",
+   "category": "analysis"
+  },
+  "viz-03": {
+   "pass": true,
+   "secs": 0.52,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-08": {
+   "pass": true,
+   "secs": 0.46,
+   "why": "",
+   "category": "visualization"
+  },
+  "stat-04": {
+   "pass": false,
+   "secs": 0.49,
+   "why": "numbers",
+   "category": "statistics"
+  },
+  "stat-08": {
+   "pass": true,
+   "secs": 0.51,
+   "why": "",
+   "category": "statistics"
+  },
+  "stat-14": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "statistics"
+  },
+  "stat-15": {
+   "pass": true,
+   "secs": 0.45,
+   "why": "",
+   "category": "statistics"
+  },
+  "clean-05": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-06": {
+   "pass": true,
+   "secs": 0.48,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-12": {
+   "pass": true,
+   "secs": 0.48,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-13": {
+   "pass": false,
+   "secs": 0.49,
+   "why": "numbers",
+   "category": "data_cleaning"
+  },
+  "clean-15": {
+   "pass": true,
+   "secs": 0.57,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "anal-14": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "analysis"
+  },
+  "clean-10": {
+   "pass": true,
+   "secs": 0.51,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "clean-16": {
+   "pass": true,
+   "secs": 0.47,
+   "why": "",
+   "category": "data_cleaning"
+  },
+  "anal-07": {
+   "pass": true,
+   "secs": 0.51,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-12": {
+   "pass": true,
+   "secs": 0.46,
+   "why": "",
+   "category": "analysis"
+  },
+  "viz-04": {
+   "pass": true,
+   "secs": 0.56,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-06": {
+   "pass": true,
+   "secs": 0.49,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-09": {
+   "pass": true,
+   "secs": 0.6,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-13": {
+   "pass": true,
+   "secs": 0.52,
+   "why": "",
+   "category": "visualization"
+  },
+  "stat-03": {
+   "pass": true,
+   "secs": 0.56,
+   "why": "",
+   "category": "statistics"
+  },
+  "stat-05": {
+   "pass": true,
+   "secs": 9.97,
+   "why": "",
+   "category": "statistics"
+  },
+  "stat-07": {
+   "pass": false,
+   "secs": 0.48,
+   "why": "numbers",
+   "category": "statistics"
+  },
+  "stat-10": {
+   "pass": false,
+   "secs": 0.5,
+   "why": "numbers",
+   "category": "statistics"
+  },
+  "stat-13": {
+   "pass": false,
+   "secs": 0.47,
+   "why": "content",
+   "category": "statistics"
+  },
+  "stat-16": {
+   "pass": false,
+   "secs": 0.53,
+   "why": "numbers, clarity",
+   "category": "statistics"
+  },
+  "clean-14": {
+   "pass": false,
+   "secs": 0.53,
+   "why": "numbers, content",
+   "category": "data_cleaning"
+  },
+  "viz-11": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-16": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "visualization"
+  },
+  "stat-11": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "statistics"
+  },
+  "anal-01": {
+   "pass": true,
+   "secs": 0.54,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-02": {
+   "pass": true,
+   "secs": 0.51,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-03": {
+   "pass": true,
+   "secs": 0.46,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-04": {
+   "pass": true,
+   "secs": 0.47,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-05": {
+   "pass": true,
+   "secs": 0.46,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-06": {
+   "pass": true,
+   "secs": 0.51,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-08": {
+   "pass": true,
+   "secs": 0.52,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-09": {
+   "pass": true,
+   "secs": 0.73,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-11": {
+   "pass": true,
+   "secs": 0.47,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-13": {
+   "pass": true,
+   "secs": 0.52,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-15": {
+   "pass": true,
+   "secs": 0.46,
+   "why": "",
+   "category": "analysis"
+  },
+  "anal-16": {
+   "pass": true,
+   "secs": 0.53,
+   "why": "",
+   "category": "analysis"
+  },
+  "viz-01": {
+   "pass": true,
+   "secs": 0.47,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-02": {
+   "pass": true,
+   "secs": 0.6,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-05": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-07": {
+   "pass": true,
+   "secs": 0.87,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-10": {
+   "pass": true,
+   "secs": 0.58,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-12": {
+   "pass": true,
+   "secs": 0.8,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-14": {
+   "pass": true,
+   "secs": 0.63,
+   "why": "",
+   "category": "visualization"
+  },
+  "viz-15": {
+   "pass": true,
+   "secs": 0.68,
+   "why": "",
+   "category": "visualization"
+  },
+  "stat-01": {
+   "pass": true,
+   "secs": 0.55,
+   "why": "",
+   "category": "statistics"
+  },
+  "stat-02": {
+   "pass": true,
+   "secs": 0.57,
+   "why": "",
+   "category": "statistics"
+  },
+  "stat-06": {
+   "pass": false,
+   "secs": 0.56,
+   "why": "numbers, content",
+   "category": "statistics"
+  },
+  "stat-09": {
+   "pass": true,
+   "secs": 1.01,
+   "why": "",
+   "category": "statistics"
+  },
+  "stat-12": {
+   "pass": true,
+   "secs": 1.0,
+   "why": "",
+   "category": "statistics"
+  }
+ }
+}

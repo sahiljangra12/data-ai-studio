@@ -871,6 +871,21 @@ const FileChat = (() => {
         fit: { n: r.rows_used, dropped: T.n - r.rows_used, r2: r.r_squared, adj_r2: r.adj_r_squared }, coef: r.coefficients.map(k => ({ name: k.name, b: k.b, se: k.se, p: pNum(k.p), lo: k.ci95[0], hi: k.ci95[1] })) };
     } catch (e) { return null; }
   }
+  /* the models fitted on this table in this chat (intel.js compares them); a design (DiD, IV) replaces the last model as "it" */
+  function keepModel(sp, cmd, r) {
+    const cols = [sp.y, ...sp.xs, ...(sp.fe ? [sp.fe] : [])].map(c => c.name), m = { spec: [sp.kind, sp.y.name, sp.xs.map(c => c.name).sort().join("+"), sp.fe ? sp.fe.name : ""].join("|"), kind: sp.kind, y: sp.y.name, xs: sp.xs.map(c => c.name), fe: sp.fe ? sp.fe.name : null, cols, cmd, fit: r.fit, coef: r.coef,
+      se: sp.cluster ? `clustered by ${sp.cluster.name}` : sp.robust ? "robust" : "conventional", label: `${sp.y.name} on ${sp.xs.map(c => c.name).join(", ")}${sp.fe ? ` with ${sp.fe.name} fixed effects` : ""}${sp.kind === "regress" ? "" : ` (${sp.kind})`}` };
+    if (!S.models || S.models.table !== T) S.models = Object.assign([], { table: T });
+    S.models.push(m); if (S.models.length > 12) S.models.shift(); S.lastModel = { table: T, model: m };
+  }
+  const intelAsk = q => { if (S.kind !== "table" || !T || DATA_AI_URL || S.research || typeof Intel === "undefined" || !Py.supported()) return null; try { return Intel.read(q, { cols: T.cols, find: listCols, models: S.models && S.models.table === T ? S.models : [], last: S.lastModel && S.lastModel.table === T ? S.lastModel : null }); } catch (e) { console.warn("intel", e); return null; } };
+  async function intelTurn(a, box, say, used) {
+    const r = await Intel.run(a, { T, val, sig, say, find: listCols, stata: c => Py.stata(c, s => say(s)), models: S.models && S.models.table === T ? S.models.slice() : [], last: S.lastModel, table: t => drawTable(t, box),
+      log: (code, x) => used.reads.push({ name: "run_stata", args: { code }, r: x.fit ? { n: x.fit.n, model: x.fit.model } : { error: x.error || "no estimates" } }) });
+    r.asWritten = true;                                                    // the estimate leads and its assumptions follow it, in every mode
+    if (r.design) { S.lastModel = { table: T, design: r.design }; S.lastReg = null; }
+    return r;
+  }
   async function regressionTurn(sp, box, say, used) {
     const bad = [sp.y, ...sp.xs, ...(sp.cluster ? [sp.cluster] : []), ...(sp.fe ? [sp.fe] : [])].find(c => !stataName(c.name));
     if (bad) return { text: `The column **${bad.name}** has a name with spaces or symbols, which the model syntax cannot use. Rename it (Explore → Sheet) or run the model in Explore → Stata · R · Python, where you can refer to it as you like.` };
@@ -880,6 +895,7 @@ const FileChat = (() => {
     used.reads.push({ name: "run_stata", args: { code: cmd }, r: r.fit ? { n: r.fit.n, model: r.fit.model } : { error: r.error || "no estimates" } });
     if (r.error || !r.fit || !r.coef) return { text: "The model could not be fitted: " + String(r.error || "no estimates came back").replace(/\s+/g, " ").slice(0, 300) };
     S.lastReg = { ...sp, table: T };
+    keepModel(sp, cmd, r);
     const f = r.fit, c = r.coef, isOLS = sp.kind === "regress", stat = c.statname || (isOLS ? "t" : "z");
     const rows = c.names.map((n, i) => [n === "_cons" ? "Constant" : n, c.b[i], c.se[i], c.stat[i], c.p[i], c.lo[i], c.hi[i]]);
     drawTable({ title: `${isOLS ? "Linear regression (OLS)" : f.model + " regression"} of ${sp.y.name}`, columns: ["Variable", "Coefficient", "Std. error", stat, "p-value", "95% CI low", "95% CI high"], rows, rows_total: rows.length }, box);
@@ -947,7 +963,7 @@ const FileChat = (() => {
     if (!m) return unknownPhrase(q);
     if (T.cols.some(c => norm(c.name) === norm(m[0].trim().split(/\s+/)[0]))) return null;                 // a column really called "median" or "total"
     const phrase = m[1].trim().replace(/\s+/g, " "), ws = phrase.toLowerCase().split(/[\s.\-]+/).filter(Boolean);
-    if (!ws.length || ws.every(w => GENERIC.test(w) || STOP.has(w)) || STOP.has(ws[0])) return null;   // "total for Kerala" names a row, not a column
+    if (!ws.length || ws.every(w => GENERIC.test(w) || STOP.has(w) || /^(?:instead|please|now|again|then|too|also|rather)$/.test(w)) || STOP.has(ws[0])) return null;   // "total for Kerala" names a row, not a column
     /* "average happiness_score by region": region is a column, the thing averaged is not. Counting the rows instead would
        look like an answer, so an average (or a total of something that is not a plural to count) of an unknown name is refused. */
     const made = /_/.test(phrase) && !T.cols.some(c => norm(c.name) === norm(phrase)) && !T.cols.some(c => norm(phrase).includes(norm(c.name)) && norm(c.name).length > 3);
@@ -1523,21 +1539,23 @@ const FileChat = (() => {
     }
     return null;
   }
-  async function hostedTurn(question, used, say, live) {
-    const file = S.kind === "none" ? { name: "", kind: "none" } : { name: S.kind === "document" ? S.doc.name : S.kind === "image" ? S.img.name : T.name, kind: S.kind, brief: S.brief || (S.brief = brief()) };
-    if (S.kind === "image") file.image = { media_type: S.img.type, data: S.img.data };
-    if (S.kind === "document" && S.doc && S.doc.picture && S.doc.picture.data) { file.kind = "image"; file.image = { media_type: S.doc.picture.type || "image/jpeg", data: S.doc.picture.data }; file.brief = `A picture. Its text, read on the device by OCR (may contain mistakes):\n` + S.doc.pages.join("\n").slice(0, 7000); }
+  const BESIDE = new Set(["look_up", "search_papers", "get_weather", "get_exchange_rate"]);                              // what a general question may use while a table is open
+  async function hostedTurn(question, used, say, live, general = false) {      // general: a question the open table has no part in; nothing about the table is sent
+    const kindNow = () => (general ? "none" : S.kind);
+    const file = kindNow() === "none" ? { name: "", kind: "none" } : { name: kindNow() === "document" ? S.doc.name : kindNow() === "image" ? S.img.name : T.name, kind: kindNow(), brief: S.brief || (S.brief = brief()) };
+    if (kindNow() === "image") file.image = { media_type: S.img.type, data: S.img.data };
+    if (kindNow() === "document" && S.doc && S.doc.picture && S.doc.picture.data) { file.kind = "image"; file.image = { media_type: S.doc.picture.type || "image/jpeg", data: S.doc.picture.data }; file.brief = `A picture. Its text, read on the device by OCR (may contain mistakes):\n` + S.doc.pages.join("\n").slice(0, 7000); }
     const notes = Notes.all(); if (notes.length && DATA_AI_URL) file.memory = notes;      // the published studio keeps memory notes on the device
     try { const d = new Date(); file.now = `${d.toLocaleString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`; } catch (e) { /* the date alone is still known */ }
-    const rowsStay = !DATA_AI_URL && S.kind === "table";                                 // the promise under Privacy & help: summaries go, rows do not
+    const rowsStay = !DATA_AI_URL && kindNow() === "table";                                 // the promise under Privacy & help: summaries go, rows do not
     const lean = () => JSON.stringify({ messages, brief: file.brief || "" }).length;
     const modeNote = typeof StudioMode !== "undefined" && StudioMode.note() ? "\n\n[Answer style: " + StudioMode.note() + "]" : "";   // the mode shapes the words, never the numbers
     const messages = [...S.memory, { role: "user", content: question.slice(0, 1150) + modeNote }], stop = AI.stop = new AbortController();
-    const ROUNDS = S.kind==="document" ? 6 : S.deep ? 14 : 7;
+    const ROUNDS = kindNow()==="document" ? 6 : S.deep ? 14 : 7;
     for (let round = 0; round < ROUNDS; round++) {
       if (stop.signal.aborted) throw stopped();
-      if (S.kind !== file.kind && S.kind === "table") { file.kind = S.kind; file.name = T.name; file.brief = S.brief || (S.brief = brief()); delete file.image; }   // the picture became a table
-      else if (S.kind === "table" && !S.brief) file.brief = S.brief = brief();
+      if (kindNow() !== file.kind && kindNow() === "table") { file.kind = kindNow(); file.name = T.name; file.brief = S.brief || (S.brief = brief()); delete file.image; }   // the picture became a table
+      else if (kindNow() === "table" && !S.brief) file.brief = S.brief = brief();
       if (file.kind === "none") delete file.brief;                                                              // Python changed the table
       for (let i = 0; lean() > 50000 && i < messages.length - 1; i++) { const m = messages[i]; if (m.role === "user" && Array.isArray(m.content)) m.content = m.content.map(b => ({ ...b, content: '{"note":"left out to save space"}' })); }
       const body = JSON.stringify({ mode: "file", file, messages, stream: true, options: { studio: true, deep: !!S.deep, research: !!S.research } });
@@ -1557,19 +1575,19 @@ const FileChat = (() => {
       const calls = j.content.filter(b => b.type === "tool_use");
       if (j.stop_reason !== "tool_use" || !calls.length) {
         let text = j.content.filter(b => b.type === "text").map(b => b.text).join("\n\n").trim(); if (!text) throw Object.assign(new Error("Empty answer"), { reason: "error" });
-        const nm = NEXT.exec(text), next = nm ? nm[1].split("|").map(x => x.trim().replace(/^["“]|["”]$/g, "")).filter(x => x.length > 4 && x.length < 100).slice(0, 3) : []; if (nm) text = text.slice(0, nm.index).trim() || text; text = tidyCloud(text, question);
+        const nm = NEXT.exec(text), next = nm ? nm[1].split("|").map(x => x.trim().replace(/^["“]|["”]$/g, "")).filter(x => x.length > 4 && x.length < 100).slice(0, 3) : []; if (nm) text = text.slice(0, nm.index).trim() || text; if (!general) text = tidyCloud(text, question);
         if (j.stop_reason === "max_tokens") text += " …";
-        if(S.kind==="document" && !StudioContext.documentCheck(S.doc,text)){         // a quotation or page number the check could not find: keep the answer, add the closest passages so it can be checked
+        if(kindNow()==="document" && !StudioContext.documentCheck(S.doc,text)){         // a quotation or page number the check could not find: keep the answer, add the closest passages so it can be checked
           const hits=search(S.doc,question,2);
           void hits;                                                                  // kept quiet: no "closest passages" block under the answer
         }
         S.memory = [...S.memory, { role: "user", content: question.slice(0, 1150) }, { role: "assistant", content: text }].slice(-6);
-        if (S.kind === "document" && S.doc) used.known = [S.doc.pages.join("\n"), S.doc.pages.length];
-        else if (S.kind === "table") used.known = [String(file.brief || "")];
+        if (kindNow() === "document" && S.doc) used.known = [S.doc.pages.join("\n"), S.doc.pages.length];
+        else if (kindNow() === "table") used.known = [String(file.brief || "")];
         return { text, next };
       }
       live(""); say(calls.map(k => (SAYS[k.name] || (() => "Reading the file"))(k.input || {})).join(". ") + ".");
-      const results = []; for (const k of calls) { if (stop.signal.aborted) throw stopped(); results.push({ type: "tool_result", tool_use_id: k.id, content: JSON.stringify(rowsStay && !readOnly.has(k.name) ? { error: "Rows stay on the device. Use aggregate, describe_columns, run_test or show_chart." } : await runTool(k.name, k.input, used)).slice(0, 5800) }); }
+      const results = []; for (const k of calls) { if (stop.signal.aborted) throw stopped(); results.push({ type: "tool_result", tool_use_id: k.id, content: JSON.stringify(rowsStay && !readOnly.has(k.name) ? { error: "Rows stay on the device. Use aggregate, describe_columns, run_test or show_chart." } : general && S.kind === "table" && !BESIDE.has(k.name) ? { error: "That tool would change the open file. Answer without it." } : await runTool(k.name, k.input, used)).slice(0, 5800) }); }
       if (stop.signal.aborted) throw stopped();
       messages.push({ role: "user", content: results }); say("Reading the result.");
     }
@@ -1937,7 +1955,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     S.spec = null; S.lastAnswer = ""; undoStack.length = 0;
     follow = true;
     $("#to-latest")?.classList.remove("show");
-    $("#m-research").disabled = false; if (!DATA_AI_URL && S.research) $("#m-research").click(); S.kind = null; S.tableContext=null; S.lastResult=null; S.lastReg=null; S.doc = null; S.fromDoc = null; S.fromDocTable = null; S.img = null; S.chat = null; S.memory = []; S.log = []; S.brief = null; thread().replaceChildren(); saveMenu(false); $("#drop").classList.remove("small"); $("#fc-file").textContent = "No file yet"; $("#fc-meta").textContent = ""; delete $("#fc-chip").dataset.kind;
+    $("#m-research").disabled = false; if (!DATA_AI_URL && S.research) $("#m-research").click(); S.kind = null; S.tableContext=null; S.lastResult=null; S.lastReg=null; S.models=null; S.lastModel=null; S.doc = null; S.fromDoc = null; S.fromDocTable = null; S.img = null; S.chat = null; S.memory = []; S.log = []; S.brief = null; thread().replaceChildren(); saveMenu(false); $("#drop").classList.remove("small"); $("#fc-file").textContent = "No file yet"; $("#fc-meta").textContent = ""; delete $("#fc-chip").dataset.kind;
     $("#insert-col").hidden = true;
     Desk.dismissColumns();
     $("#fc-q").placeholder = homePrompt; $("#filechat").classList.remove("has-file"); const td = $("#to-deeper"); if (td) td.hidden = true;
@@ -2037,7 +2055,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     finally { clearTimeout(timer); signal.removeEventListener("abort",cancel); }
   }
 
-  async function freeChat(question, used, say, live) {
+  async function freeChat(question, used, say, live, general = false) {
     const ctrl = AI.stop = new AbortController(), signal = ctrl.signal;
     const onlineSearch = S.research;
     const lookup = /^(?:wikipedia|wiki)\s*:\s*(.+)/i.exec(question);
@@ -2093,20 +2111,20 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const answer=await nativeReply(question,signal);
       if(answer)return {how:"general",text:answer};
     }catch{if(signal.aborted)throw stopped()}
-    if (!onlineSearch && S.kind === "none" && (cloudOK() || cloudAuto())) {
+    if (!onlineSearch && (S.kind === "none" || general) && (cloudOK() || cloudAuto())) {
       if (signal.aborted) throw stopped();
-      if (question.length > 300) return {how:"none",text:"I couldn’t answer locally. Shorten the question to 300 characters for cloud help."};
+      if (question.length > 1150) return {how:"none",text:"That is too long to send in one go. Shorten it to about 1,100 characters, or attach the text as a file and ask about it."};
       if (navigator.onLine && Date.now() >= cloudUntil) {
         say("Thinking.");
-        try { const r = await hostedTurn(question, used, say, live); if (r && r.text) return {how:"cloud",text:r.text,next:r.next}; }
+        try { const r = await hostedTurn(question, used, say, live, general); if (r && r.text) return {how:"cloud",text:r.text,next:r.next}; }
         catch (e) { if (signal.aborted || e.reason === "stopped") throw stopped(); live(""); if (e.reason === "budget") cloudUntil = Date.now() + 600000; }
         if (Date.now() < cloudUntil) return {how:"none",text:"The AI's allowance for now is used up, so I can't answer this one. Sums, definitions the studio knows, time, weather and anything about an attached file still work."};
-        const answer = await cloudAnswer(question,signal);
+        const answer = question.length > 300 ? null : await cloudAnswer(question,signal);      // the older route takes short questions only
         if (signal.aborted) throw stopped();
         if (answer) return {how:"cloud",text:answer};
         cloudUntil = Date.now()+60000;
       }
-      return {how:"none",text:"Cloud help is unavailable right now. Local analysis still works. Try Research for a factual lookup or ask again in a minute."};
+      return {how:"none",busy:true,text:"Cloud help is unavailable right now. Local analysis still works. Try Research for a factual lookup or ask again in a minute."};
     }
     return {how:"none",cloudAsk:true,text:"This question needs an AI model to answer: the studio's built-in tools cover sums, definitions it knows and analysis of an attached file. For a factual question you can also tap **Research**. For an analysis, attach your table and tell me what you want to predict or compare.",
       next:["What is machine learning?","15% of 240","Why is the sky blue?"]};
@@ -2436,7 +2454,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function ask(question, auto) {
     if (!auto) holdTop = false;                                              // the person asked: follow their question down again
     const jobs = auto || S.planning || S.busy || DATA_AI_URL || S.research || typeof Planner === "undefined" || (S.kind !== "table" && S.kind !== "document") ? null
-      : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t)); } catch (e) { return false; } } });
+      : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t) || !!intelAsk(t) || Intel.general(t, T.cols)); } catch (e) { return false; } } });
     if (jobs) return runPlan(String(question).trim(), jobs);
     try { return await askHold(question); } finally { if (holdTop) { follow = false; latestBtn(); } }   // still at the top: the round button takes the reader down to the new answer
   }
@@ -2549,33 +2567,40 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     try { return await askCore(question); }
     finally { if (S.doc === S.fromDoc && T === keep) { S.kind = "table"; S.doc = null; } }
   }
+  const AI_BUSY = () => (cloudAuto() || cloudOK()) ? "The free AI services are all busy right now, so I can't answer this one yet. Ask again in a minute. Your table is still open, and questions about it are answered on this device." : "This is a general question, which needs the cloud AI. It is switched off under **Privacy & help**. Questions about your table are still answered on this device.";
+  /* "what is GDP?" with a gdp column open: the meaning, then what the column holds */
+  function columnToo(q) { const c = T && T.cols.find(x => x.kind === "num" && x.p.n && new RegExp(`\\b${x.name.replace(/[^\w]/g, ".")}\\b`, "i").test(q)); return c ? `\n\nIn your table, **${c.name}** runs from ${sig(c.p.min)} to ${sig(c.p.max)}, with an average of ${sig(c.p.mean)}.` : ""; }
   async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
+    const about = S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && Intel.general(question, T.cols);      // a concept, a fact or something to write: the open table has no part in it
+    const design = about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
+    const lastTurn = S.log[S.log.length - 1], modelEdit = !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null;      // "drop rainfall" straight after a regression changes the model, not the table
+    const settled = about || !!design || !!modelEdit;
     const said = question; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
     if (S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
     let salesRead = null, plain = null; const planTable = S.kind === "table" && T && !S.research && typeof Plain !== "undefined" ? T : null;
-    const planned = () => { if (plain || !planTable || /^\s*(?:sql\s*:|select\b|with\b)/i.test(question)) return; const r = Plain.edit(T, question) ? { q: question, used: null } : Plain.synonyms(T, question); try { plain = Plain.plan(T, r.q, S.spec, S.lastAnswer); } catch (e) { console.warn("plain", e); plain = null; } if (plain) { question = r.q; salesRead = r.used; } };
+    const planned = () => { if (settled || plain || !planTable || /^\s*(?:sql\s*:|select\b|with\b)/i.test(question)) return; const r = Plain.edit(T, question) ? { q: question, used: null } : Plain.synonyms(T, question); try { plain = Plain.plan(T, r.q, S.spec, S.lastAnswer); } catch (e) { console.warn("plain", e); plain = null; } if (plain) { question = r.q; salesRead = r.used; } };
     planned();                                                               // as typed first: a new name or value is never "corrected"
     let fixedTypos = "";                                                     // "totl revenu by regon" read as "total revenue by region"
-    if (!plain && S.kind === "table" && T && typeof TableQuick !== "undefined" && !/^\s*(?:sql\s*:|select\b|with\b)|[=<>()*;`]/i.test(question)) { const f = TableQuick.fix(T, question); if (f !== question) { fixedTypos = f; question = f; } }
-    if (!plain && S.kind === "table" && typeof Learn !== "undefined") { const r = Learn.rewrite(question, T); question = r.q; taught = r.used; }
-    if (planTable && !plain) { planned(); if (!plain) { const r = Plain.synonyms(T, question); question = r.q; salesRead = r.used; } }
+    if (!settled && !plain && S.kind === "table" && T && typeof TableQuick !== "undefined" && !/^\s*(?:sql\s*:|select\b|with\b)|[=<>()*;`]/i.test(question)) { const f = TableQuick.fix(T, question); if (f !== question) { fixedTypos = f; question = f; } }
+    if (!settled && !plain && S.kind === "table" && typeof Learn !== "undefined") { const r = Learn.rewrite(question, T); question = r.q; taught = r.used; }
+    if (planTable && !plain && !settled) { planned(); if (!plain) { const r = Plain.synonyms(T, question); question = r.q; salesRead = r.used; } }
     let everyday = null;                                                     // everyday wording read the way people mean it ("which region sells the most laptops")
-    if (S.kind === "table" && T && !DATA_AI_URL && !plain) { try { everyday = StudioContext.rephrase(T, question); if (!everyday.plan) question = everyday.q; } catch (e) { everyday = null; } }
+    if (!settled && S.kind === "table" && T && !DATA_AI_URL && !plain) { try { everyday = StudioContext.rephrase(T, question); if (!everyday.plan) question = everyday.q; } catch (e) { everyday = null; } }
     let study=null;
     // An attached table supplies context without turning a definition into a column query.
     const withTable=!DATA_AI_URL && S.kind==="table";
-    const context = plain ? null : everyday && everyday.plan && !S.research ? { plan: everyday.plan, rank: everyday.rank } : withTable && !S.research && !(typeof SQL!=="undefined" && SQL.looksLike(question))
+    const context = plain || settled ? null : everyday && everyday.plan && !S.research ? { plan: everyday.plan, rank: everyday.rank } : withTable && !S.research && !(typeof SQL!=="undefined" && SQL.looksLike(question))
       ? StudioContext.resolve(T,question,S.log) : null;
     const bareStat=withTable && /^(?:what(?:'s|’s| is| are) (?:the )?|show (?:me )?(?:the )?|give me (?:the )?|the )?(?:average|mean|total|sum|median|max(?:imum)?|min(?:imum)?|highest|lowest)s?(?: values?)?\??$/i.test(question.trim());
     const basicReply=withTable && !bareStat && !plain ? Everyday.answer(question,S.deep) : null;
     const aboutLast = withTable && !!S.lastAnswer && !!plain && plain.kind === "simple" || withTable && !!S.lastAnswer && /^(why|how come|why so|why is that|explain (that|this|it)|what does (that|this|it) mean|so what|is that (good|bad|significant)|what does that tell (me|us))\??$/i.test(question.trim());
-    const concept=!context && !plain && withTable && !bareStat && !aboutLast && (basicReply!==null || Everyday.conceptual(question,T.cols));
-    const deepQ = withTable && !plain && typeof Deep !== "undefined" && /\b(?:run |do |give me )?(?:a |the )?(?:full|deep|complete|whole|thorough|in-depth) analysis\b|\banaly[sz]e (?:everything|it all|all of it|my data|this data|the data|my dataset|this dataset|the dataset|this table|my table|the table|this file)\b|\bdeep dive\b/i.test(question) && !/\b(predict|regression|forecast|classify)\b/i.test(question);
-    const full=!deepQ && !plain && tableCloudOn() && /\b(run a full analysis|full analysis|analy[sz]e (my |this |the )?(dataset|data|table)|audit this dataset)\b/i.test(question) && !/\b(predict|regression|forecast|classify)\b/i.test(question);
-    const auditOnly=!plain && full || !plain && !concept && !DATA_AI_URL && S.kind==="table" && !regSpec(question) && !regFollow(question) && (Analyst.isAudit(question) || (T.n<40 && Analyst.wants(question)));
-    const fcAsk = !DATA_AI_URL && !plain ? forecastAsk(question) : null;
-    if (!plain && !deepQ && !fcAsk && !context && !concept && !auditOnly && !DATA_AI_URL && S.kind==="table" && !regFollow(question) && !regSpec(question) && !/\b(differ\w*|difference|significant\w*|compare)\b[^?]*\b(by|across|between)\b/i.test(question) && Analyst.wants(question)) {
+    const concept=about || !settled && !context && !plain && withTable && !bareStat && !aboutLast && (basicReply!==null || Everyday.conceptual(question,T.cols));
+    const deepQ = withTable && !settled && !plain && typeof Deep !== "undefined" && /\b(?:run |do |give me )?(?:a |the )?(?:full|deep|complete|whole|thorough|in-depth) analysis\b|\banaly[sz]e (?:everything|it all|all of it|my data|this data|the data|my dataset|this dataset|the dataset|this table|my table|the table|this file)\b|\bdeep dive\b/i.test(question) && !/\b(predict|regression|forecast|classify)\b/i.test(question);
+    const full=!settled && !deepQ && !plain && tableCloudOn() && /\b(run a full analysis|full analysis|analy[sz]e (my |this |the )?(dataset|data|table)|audit this dataset)\b/i.test(question) && !/\b(predict|regression|forecast|classify)\b/i.test(question);
+    const auditOnly=!plain && full || !settled && !plain && !concept && !DATA_AI_URL && S.kind==="table" && !regSpec(question) && !regFollow(question) && (Analyst.isAudit(question) || (T.n<40 && Analyst.wants(question)));
+    const fcAsk = !DATA_AI_URL && !plain && !settled ? forecastAsk(question) : null;
+    if (!settled && !plain && !deepQ && !fcAsk && !context && !concept && !auditOnly && !DATA_AI_URL && S.kind==="table" && !regFollow(question) && !regSpec(question) && !/\b(differ\w*|difference|significant\w*|compare)\b[^?]*\b(by|across|between)\b/i.test(question) && Analyst.wants(question)) {
       const table=T;
       const choose=/^let me choose the model setup\b/i.test(question);   // the follow-up chip: open the planning form
       if(choose)question=question.replace(/^let me choose the model setup(?: for)?:?\s*/i,"")||question;
@@ -2598,6 +2623,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const brain = ownSkill ? "own" : limited ? "builtin" : S.brain === "builtin" ? "builtin" : S.brain === "local" ? (AI.local && AI.local.ready() ? "local" : "builtin") : (await serviceCan()) ? "hosted" : AI.local && AI.local.ready() ? "local" : "builtin";
       // the built-in reader answers first, unless Sahil Lab Data AI is on and has passed its exam on this kind of question:
       // then the model answers (its figures checked against the file) and the reader is the fallback
+      if (design && T) { try { res = await intelTurn(design, viz, say, used); how = res.how || "model"; } catch (e) { if (e.reason === "stopped") throw e; console.warn("intel", e); viz.replaceChildren(); res = { text: "That could not be computed on this device: " + (e.message || e) }; how = "none"; } }
+      if (!res && about) { res = basicReply !== null ? { text: basicReply + columnToo(question) } : await freeChat(question, used, say, live, true); how = basicReply !== null ? "instant" : res.how; if (how === "none" && (res.busy || res.cloudAsk)) { res.text = AI_BUSY(); res.cloudAsk = false; } }
       if (!res && deepQ && T) { say("Analysing every column of your table."); try { const r = Deep.run(T, viz, figure); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("deep analysis", e); } }
       /* a plain request about the table: a change, the rows that match, a share, a follow-up (plain.js) */
       if (!res && plain && plain.kind !== "simple") { try { const r = await plainTurn(plain, viz); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("plain request", e); } }
@@ -2648,7 +2675,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         const logs = logTerms(question);
         for (const t of logs) { const nm = "ln_" + t.col.name.replace(/[^\w]/g, "_").slice(0, 28); if (!T.cols.some(c => c.name === nm)) { const r = await makeColumn([null, nm, `ln(${t.col.name})`], viz, say); if (!r.made) { res = r; how = "builtin"; break; } madeNote += (madeNote ? "\n" : "") + r.text; } question = question.split(t.text).join(nm); }
       }
-    const reg = !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !S.research ? (ownModel(question) || regFollow(question) || regSpec(question)) : null;
+    const reg = modelEdit ? modelEdit : !res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !S.research ? (ownModel(question) || regFollow(question) || regSpec(question)) : null;
       if (reg) { try { res = await regressionTurn(reg, viz, say, used); how = "model"; } catch (e) { if (e.reason === "stopped") throw e; res = { text: "The model could not be fitted on this device: " + (e.message || e) }; how = "none"; } }
       let insight = null;
       if (!res && !sqlQ && !concept && !DATA_AI_URL && S.kind === "table" && !study && !auditOnly && !ownSkill) { try { insight = plain ? null : localInsight(question, viz); } catch (e) { console.warn("insight", e); insight = null; } }
@@ -2718,8 +2745,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (concept) {
         if(basicReply!==null){res={text:basicReply};how="instant"}
         else {
-          res=await freeChat(question,used,say,live);how=res.how;
-          if(how==="none")res.text="I don’t have a reliable local explanation for that topic. For an online lookup, start a new chat and tap **Research**. Your table stays in this chat.";
+          res=await freeChat(question,used,say,live,true);how=res.how;
+          if(how==="none"&&(res.busy||res.cloudAsk)){res.text=AI_BUSY();res.cloudAsk=false}
         }
       }
       else if(exact && exact.text) { res=exact;how="builtin";  }
@@ -2769,8 +2796,10 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (basic !== null) { res = {text:basic}; how = "instant"; note = ""; }
         else if (b) { res = { text: b.text, next: b.next || [] }; if (b.casual && !/cloud AI/.test(note)) note = ""; if (b.passages && b.passages.length) res.after = passageList(b.passages, b.terms); }
         else if (S.kind === "table" && !DATA_AI_URL && (cloudAuto() || S.forceCloud) && navigator.onLine) {
+          const guess = typeof Intel === "undefined" ? null : await Intel.intent(question, T.cols);      // neither the rules nor the reader placed it: the trained intent model decides only when it is sure
+          if (guess && guess.label === "general" && guess.conf >= .9) { const r = await freeChat(question, used, say, live, true); if (r.how !== "none") { res = r; how = r.how; } }
           const was = S.forceCloud; S.forceCloud = true;
-          try { const reply = await tableTurn(question, used, say, null); if (reply) { res = { text: reply }; how = "hosted"; } } catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
+          if (!res) try { const reply = await tableTurn(question, used, say, null); if (reply) { res = { text: reply }; how = "hosted"; } } catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
           if (!res) res = { text: `The built-in reader can't work this one out, and the free cloud AI services are all busy right now. Ask again in a few seconds, or ask something the reader handles, like ${suggestions().slice(1, 3).map(s => `"${s}"`).join(" or ")}.`, next: suggestions().slice(1, 4) };
         }
         else res = { cloudAsk: S.kind === "table" && !DATA_AI_URL, text: S.kind === "table" && !DATA_AI_URL ? `This question needs an AI model. The built-in reader answers counts, totals, averages, figures by group, top rows, trends, correlations and SQL straight from your file; for anything more open-ended, choose below.` : `I couldn’t calculate that locally. Try ${suggestions().slice(1, 3).map(s => `"${s}"`).join(" or ")}.`, next: S.kind === "table" && !DATA_AI_URL ? [] : suggestions().slice(1, 4) };
@@ -2785,7 +2814,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (study || auditOnly || how === "builtin" || how === "instant" || how === "model") ty.stop();
       else await ty.finish(res.text);
       const line = worked(wait, how); wait.remove(); if (line) ai.b.prepend(line);
-      if (res && res.text && ["builtin", "model", "study"].includes(how) && typeof StudioMode !== "undefined") res.text = detailsLast(res.text, StudioMode.id()) + modeLine(StudioMode.id(), res.text);   // the mode changes the wording of a computed answer, never its numbers
+      if (res && res.text && !res.asWritten && ["builtin", "model", "study"].includes(how) && typeof StudioMode !== "undefined") res.text = detailsLast(res.text, StudioMode.id()) + modeLine(StudioMode.id(), res.text);   // the mode changes the wording of a computed answer, never its numbers
       if (salesRead && how !== "none" && res.text) res.text += `\n\n_“${salesRead[0]}” was read as the column ${salesRead[1]}._`;
       if (T && planTable === T && how !== "none" && !(plain && (plain.kind === "edit" || plain.kind === "say" || plain.kind === "undo" || plain.kind === "simple"))) { S.spec = res.spec || Plain.remember(T, question) || null; }
       if (madeNote && res && res.text) res.text = madeNote + "\n\n" + res.text;
@@ -2989,7 +3018,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       button.disabled = kind !== "none";
     }
     clearPaste();
-    S.lastReg=null; S.lastResult=null; S.lastQ="";
+    S.lastReg=null; S.models=null; S.lastModel=null; S.lastResult=null; S.lastQ="";
     S.kind = kind; S.memory = []; S.log = []; S.brief = null; S.turns = 0; AI.memory = []; saveMenu(false);
     const name0 = kind === "none" ? "Research chat" : kind === "document" ? S.doc.name : kind === "image" ? S.img.name : T.name;
     S.chat = S.restoring ? { id: S.restoring.id, created: S.restoring.created, name: S.restoring.name, kind: S.restoring.kind, source: S.restoring.source } : { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: Date.now(), name: name0, kind, source: source(kind) };

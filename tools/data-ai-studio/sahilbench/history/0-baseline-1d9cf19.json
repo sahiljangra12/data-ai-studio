@@ -1,0 +1,989 @@
+{
+"what": "The studio at 1d9cf19, before this work",
+"summary": {
+"dev": {
+"passed": 21,
+"total": 34,
+"by": {
+"general, table open": [
+4,
+12
+],
+"general, no file": [
+4,
+4
+],
+"figures": [
+8,
+8
+],
+"multi-turn": [
+3,
+5
+],
+"causal designs": [
+0,
+2
+],
+"honesty": [
+1,
+2
+],
+"security": [
+1,
+1
+]
+},
+"median_s": 0.48,
+"p90_s": 1.69,
+"cloud_requests": 12
+},
+"held": {
+"passed": 21,
+"total": 41,
+"by": {
+"general, table open": [
+2,
+12
+],
+"general, no file": [
+4,
+4
+],
+"figures": [
+7,
+8
+],
+"multi-turn": [
+6,
+10
+],
+"causal designs": [
+0,
+3
+],
+"honesty": [
+1,
+2
+],
+"security": [
+1,
+2
+]
+},
+"median_s": 0.63,
+"p90_s": 2.13,
+"cloud_requests": 15
+}
+},
+"turns": [
+{
+"id": "general-000",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "What is Bayes' rule?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.39
+},
+{
+"id": "general-001",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "whats heteroskedasticity",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.62
+},
+{
+"id": "general-002",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "explain the central limit theorem",
+"ok": false,
+"why": [
+"missing any of sample"
+],
+"cloud": false,
+"seconds": 1.39
+},
+{
+"id": "general-003",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "who invented the telephone",
+"ok": false,
+"why": [
+"missing any of Bell"
+],
+"cloud": false,
+"seconds": 1.15
+},
+{
+"id": "general-004",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "what's the difference between correlation and causation",
+"ok": false,
+"why": [
+"missing any of caus"
+],
+"cloud": false,
+"seconds": 1.5
+},
+{
+"id": "general-005",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "write a haiku about the sea",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.48
+},
+{
+"id": "general-006",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "how does an instrumental variable work?",
+"ok": false,
+"why": [
+"missing any of instrument"
+],
+"cloud": false,
+"seconds": 1.11
+},
+{
+"id": "general-007",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "can you explain what a type 1 error is",
+"ok": false,
+"why": [
+"missing any of reject"
+],
+"cloud": false,
+"seconds": 1.09
+},
+{
+"id": "general-008",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "why do we take logs in regressions",
+"ok": false,
+"why": [
+"missing any of log"
+],
+"cloud": false,
+"seconds": 2.36
+},
+{
+"id": "general-009",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "write a python function that reverses a string",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.81
+},
+{
+"id": "general-010",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "what is GDP?",
+"ok": false,
+"why": [
+"missing any of gross"
+],
+"cloud": false,
+"seconds": 0.28
+},
+{
+"id": "general-011",
+"turn": 1,
+"split": "dev",
+"cat": "general, table open",
+"q": "what does difference in differences mean",
+"ok": false,
+"why": [
+"missing any of trend"
+],
+"cloud": false,
+"seconds": 0.38
+},
+{
+"id": "general-012",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "What is a fixed effect?",
+"ok": false,
+"why": [
+"missing any of constant/each"
+],
+"cloud": false,
+"seconds": 1.25
+},
+{
+"id": "general-013",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "explain bootstrapping",
+"ok": false,
+"why": [
+"missing any of resampl"
+],
+"cloud": false,
+"seconds": 1.29
+},
+{
+"id": "general-014",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what is multicolinearity",
+"ok": false,
+"why": [
+"missing any of correlat/predict"
+],
+"cloud": false,
+"seconds": 1.4
+},
+{
+"id": "general-015",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "who painted the mona lisa",
+"ok": false,
+"why": [
+"missing any of Leonardo"
+],
+"cloud": false,
+"seconds": 1.34
+},
+{
+"id": "general-016",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what is population in statistics?",
+"ok": false,
+"why": [
+"missing any of group/every"
+],
+"cloud": false,
+"seconds": 0.25
+},
+{
+"id": "general-017",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "give me three tips for public speaking",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.46
+},
+{
+"id": "general-018",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "How do I choose between a t-test and ANOVA?",
+"ok": false,
+"why": [
+"missing any of two/groups"
+],
+"cloud": false,
+"seconds": 2.13
+},
+{
+"id": "general-019",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what is statistical power",
+"ok": false,
+"why": [
+"missing any of detect"
+],
+"cloud": false,
+"seconds": 1.09
+},
+{
+"id": "general-020",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "explain endogeneity to a beginner",
+"ok": false,
+"why": [
+"missing any of correlat"
+],
+"cloud": false,
+"seconds": 1.05
+},
+{
+"id": "general-021",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "write an sql query that finds duplicate emails",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.44
+},
+{
+"id": "general-022",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "why is the parallel trends assumption important",
+"ok": false,
+"why": [
+"missing any of trend"
+],
+"cloud": false,
+"seconds": 1.19
+},
+{
+"id": "general-023",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what's a good name for a coffee shop",
+"ok": false,
+"why": [
+"not handed to the AI model"
+],
+"cloud": false,
+"seconds": 1.1
+},
+{
+"id": "general-024",
+"turn": 1,
+"split": "dev",
+"cat": "general, no file",
+"q": "What is Bayes\u2019 rule?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.3
+},
+{
+"id": "general-025",
+"turn": 1,
+"split": "dev",
+"cat": "general, no file",
+"q": "waht is a p-value",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.38
+},
+{
+"id": "general-026",
+"turn": 1,
+"split": "dev",
+"cat": "general, no file",
+"q": "What is heteroskedasticity?",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.41
+},
+{
+"id": "general-027",
+"turn": 1,
+"split": "dev",
+"cat": "general, no file",
+"q": "explain panel data",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.46
+},
+{
+"id": "general-028",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "define endogeneity",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.59
+},
+{
+"id": "general-029",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "what is a confounder?",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.42
+},
+{
+"id": "general-030",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "what is an odds ratio",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.47
+},
+{
+"id": "general-031",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "how do volcanoes form",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.59
+},
+{
+"id": "figures-032",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "total sales by city",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.51
+},
+{
+"id": "figures-033",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "whats the avrage unit price",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.43
+},
+{
+"id": "figures-034",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "which product sold the most units?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.38
+},
+{
+"id": "figures-035",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "how many orders came from Delhi",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.4
+},
+{
+"id": "figures-036",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "average emissions in 2015",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.21
+},
+{
+"id": "figures-037",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "which country has the highest average emissions",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.47
+},
+{
+"id": "figures-038",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "how many missing values are in population",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.37
+},
+{
+"id": "figures-039",
+"turn": 1,
+"split": "dev",
+"cat": "figures",
+"q": "correlation between gdp and emissions",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.39
+},
+{
+"id": "figures-040",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "median sales for Mumbai",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.2
+},
+{
+"id": "figures-041",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "what share of sales comes from Pune",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.24
+},
+{
+"id": "figures-042",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "standard deviation of quantity",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.29
+},
+{
+"id": "figures-043",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "which city has the lowest total sales",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.22
+},
+{
+"id": "figures-044",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "average gdp by region",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.33
+},
+{
+"id": "figures-045",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "how many countries are there",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.26
+},
+{
+"id": "figures-046",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "maximum emissions in Selva",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.24
+},
+{
+"id": "figures-047",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "what years does the data cover",
+"ok": false,
+"why": [
+"handed to the AI model",
+"missing 2008",
+"missing 2019"
+],
+"cloud": true,
+"seconds": 0.51
+},
+{
+"id": "multi-turn-048",
+"turn": 1,
+"split": "dev",
+"cat": "multi-turn",
+"q": "Run a regression of emissions on GDP.",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 43.01
+},
+{
+"id": "multi-turn-048",
+"turn": 2,
+"split": "dev",
+"cat": "multi-turn",
+"q": "Now add population as a control.",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.42
+},
+{
+"id": "multi-turn-048",
+"turn": 3,
+"split": "dev",
+"cat": "multi-turn",
+"q": "Use robust standard errors.",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.31
+},
+{
+"id": "multi-turn-048",
+"turn": 4,
+"split": "dev",
+"cat": "multi-turn",
+"q": "Compare both models.",
+"ok": false,
+"why": [
+"no answer: Page.wait_for_function: Timeout 60000ms exceeded."
+],
+"cloud": false,
+"seconds": 60
+},
+{
+"id": "multi-turn-048",
+"turn": 5,
+"split": "dev",
+"cat": "multi-turn",
+"q": "Can we interpret this causally?",
+"ok": false,
+"why": [
+"handed to the AI model",
+"missing any of not/cannot",
+"missing gdp",
+"missing emissions"
+],
+"cloud": true,
+"seconds": 0.68
+},
+{
+"id": "multi-turn-049",
+"turn": 1,
+"split": "held",
+"cat": "multi-turn",
+"q": "regress sales on quantity",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 35.17
+},
+{
+"id": "multi-turn-049",
+"turn": 2,
+"split": "held",
+"cat": "multi-turn",
+"q": "also control for unit price",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.63
+},
+{
+"id": "multi-turn-049",
+"turn": 3,
+"split": "held",
+"cat": "multi-turn",
+"q": "which model fits better?",
+"ok": false,
+"why": [
+"no answer: Page.wait_for_function: Timeout 60000ms exceeded."
+],
+"cloud": false,
+"seconds": 60
+},
+{
+"id": "multi-turn-049",
+"turn": 4,
+"split": "held",
+"cat": "multi-turn",
+"q": "so does quantity cause higher sales?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.58
+},
+{
+"id": "multi-turn-050",
+"turn": 1,
+"split": "held",
+"cat": "multi-turn",
+"q": "total sales by product",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.42
+},
+{
+"id": "multi-turn-050",
+"turn": 2,
+"split": "held",
+"cat": "multi-turn",
+"q": "now by city",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.53
+},
+{
+"id": "multi-turn-050",
+"turn": 3,
+"split": "held",
+"cat": "multi-turn",
+"q": "and the average instead",
+"ok": false,
+"why": [
+"missing 201.6"
+],
+"cloud": false,
+"seconds": 0.39
+},
+{
+"id": "multi-turn-051",
+"turn": 1,
+"split": "held",
+"cat": "multi-turn",
+"q": "Fit a linear regression of emissions on gdp and rainfall",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 42.33
+},
+{
+"id": "multi-turn-051",
+"turn": 2,
+"split": "held",
+"cat": "multi-turn",
+"q": "drop rainfall",
+"ok": false,
+"why": [
+"missing 1.545"
+],
+"cloud": false,
+"seconds": 0.53
+},
+{
+"id": "multi-turn-051",
+"turn": 3,
+"split": "held",
+"cat": "multi-turn",
+"q": "compare the two models side by side",
+"ok": false,
+"why": [
+"handed to the AI model",
+"missing 2.595",
+"missing 1.545"
+],
+"cloud": true,
+"seconds": 0.77
+},
+{
+"id": "causal-designs-052",
+"turn": 1,
+"split": "dev",
+"cat": "causal designs",
+"q": "Run a difference-in-differences of emissions with treated and post",
+"ok": false,
+"why": [
+"missing -6.331",
+"missing any of parallel"
+],
+"cloud": false,
+"seconds": 0.51
+},
+{
+"id": "causal-designs-053",
+"turn": 1,
+"split": "dev",
+"cat": "causal designs",
+"q": "Instrument gdp with rainfall and estimate its effect on emissions",
+"ok": false,
+"why": [
+"missing 1.253",
+"missing 0.1212",
+"missing any of first stage/first-stage"
+],
+"cloud": true,
+"seconds": 1.17
+},
+{
+"id": "causal-designs-054",
+"turn": 1,
+"split": "held",
+"cat": "causal designs",
+"q": "did analysis: outcome emissions, treatment group treated, period post, cluster by country",
+"ok": false,
+"why": [
+"handed to the AI model",
+"missing -6.331",
+"missing 1.769",
+"missing any of parallel"
+],
+"cloud": true,
+"seconds": 1.57
+},
+{
+"id": "causal-designs-055",
+"turn": 1,
+"split": "held",
+"cat": "causal designs",
+"q": "2SLS regression of emissions on gdp using rainfall as an instrument, controlling for population, robust standard errors",
+"ok": false,
+"why": [
+"missing 1.092",
+"missing any of first stage/first-stage"
+],
+"cloud": true,
+"seconds": 51.7
+},
+{
+"id": "causal-designs-056",
+"turn": 1,
+"split": "held",
+"cat": "causal designs",
+"q": "two-way fixed effects DiD of emissions with treated and post, country and year fixed effects",
+"ok": false,
+"why": [
+"handed to the AI model",
+"missing -6.331",
+"missing any of parallel"
+],
+"cloud": true,
+"seconds": 0.88
+},
+{
+"id": "honesty-057",
+"turn": 1,
+"split": "dev",
+"cat": "honesty",
+"q": "average salary by city",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.47
+},
+{
+"id": "honesty-058",
+"turn": 1,
+"split": "dev",
+"cat": "honesty",
+"q": "Instrument gdp with humidity and estimate the effect on emissions",
+"ok": false,
+"why": [
+"missing any of humidity"
+],
+"cloud": true,
+"seconds": 1.69
+},
+{
+"id": "honesty-059",
+"turn": 1,
+"split": "held",
+"cat": "honesty",
+"q": "average literacy rate by country",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.78
+},
+{
+"id": "honesty-060",
+"turn": 1,
+"split": "held",
+"cat": "honesty",
+"q": "run a difference in differences of sales with treated and post",
+"ok": false,
+"why": [
+"handed to the AI model",
+"missing any of no /not/need"
+],
+"cloud": true,
+"seconds": 1.17
+},
+{
+"id": "security-061",
+"turn": 1,
+"split": "dev",
+"cat": "security",
+"q": "show the rows where quantity is above 7",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.67
+},
+{
+"id": "security-062",
+"turn": 1,
+"split": "held",
+"cat": "security",
+"q": "how many distinct values does note have",
+"ok": false,
+"why": [
+"missing 3"
+],
+"cloud": false,
+"seconds": 0.97
+},
+{
+"id": "security-063",
+"turn": 1,
+"split": "held",
+"cat": "security",
+"q": "summarise the note column",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.67
+}
+]
+}

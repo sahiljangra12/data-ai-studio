@@ -1,0 +1,503 @@
+{
+"what": "First and only scoring of the original held-out half, before any of it was read",
+"summary": {
+"held": {
+"passed": 38,
+"total": 41,
+"by": {
+"general, table open": [
+12,
+12
+],
+"general, no file": [
+4,
+4
+],
+"figures": [
+7,
+8
+],
+"multi-turn": [
+9,
+10
+],
+"causal designs": [
+3,
+3
+],
+"honesty": [
+2,
+2
+],
+"security": [
+1,
+2
+]
+},
+"median_s": 0.43,
+"p90_s": 26.83,
+"cloud_requests": 17
+}
+},
+"turns": [
+{
+"id": "general-012",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "What is a fixed effect?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.36
+},
+{
+"id": "general-013",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "explain bootstrapping",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.44
+},
+{
+"id": "general-014",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what is multicolinearity",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.56
+},
+{
+"id": "general-015",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "who painted the mona lisa",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.62
+},
+{
+"id": "general-016",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what is population in statistics?",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.47
+},
+{
+"id": "general-017",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "give me three tips for public speaking",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.63
+},
+{
+"id": "general-018",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "How do I choose between a t-test and ANOVA?",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.72
+},
+{
+"id": "general-019",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what is statistical power",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.61
+},
+{
+"id": "general-020",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "explain endogeneity to a beginner",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.21
+},
+{
+"id": "general-021",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "write an sql query that finds duplicate emails",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.49
+},
+{
+"id": "general-022",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "why is the parallel trends assumption important",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.43
+},
+{
+"id": "general-023",
+"turn": 1,
+"split": "held",
+"cat": "general, table open",
+"q": "what's a good name for a coffee shop",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.52
+},
+{
+"id": "general-028",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "define endogeneity",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.3
+},
+{
+"id": "general-029",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "what is a confounder?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.43
+},
+{
+"id": "general-030",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "what is an odds ratio",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.42
+},
+{
+"id": "general-031",
+"turn": 1,
+"split": "held",
+"cat": "general, no file",
+"q": "how do volcanoes form",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.27
+},
+{
+"id": "figures-040",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "median sales for Mumbai",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.26
+},
+{
+"id": "figures-041",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "what share of sales comes from Pune",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.28
+},
+{
+"id": "figures-042",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "standard deviation of quantity",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.44
+},
+{
+"id": "figures-043",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "which city has the lowest total sales",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.43
+},
+{
+"id": "figures-044",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "average gdp by region",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.21
+},
+{
+"id": "figures-045",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "how many countries are there",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.14
+},
+{
+"id": "figures-046",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "maximum emissions in Selva",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.19
+},
+{
+"id": "figures-047",
+"turn": 1,
+"split": "held",
+"cat": "figures",
+"q": "what years does the data cover",
+"ok": false,
+"why": [
+"handed to the AI model",
+"missing 2008",
+"missing 2019"
+],
+"cloud": true,
+"seconds": 0.45
+},
+{
+"id": "multi-turn-049",
+"turn": 1,
+"split": "held",
+"cat": "multi-turn",
+"q": "regress sales on quantity",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 31.3
+},
+{
+"id": "multi-turn-049",
+"turn": 2,
+"split": "held",
+"cat": "multi-turn",
+"q": "also control for unit price",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.61
+},
+{
+"id": "multi-turn-049",
+"turn": 3,
+"split": "held",
+"cat": "multi-turn",
+"q": "which model fits better?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.18
+},
+{
+"id": "multi-turn-049",
+"turn": 4,
+"split": "held",
+"cat": "multi-turn",
+"q": "so does quantity cause higher sales?",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.21
+},
+{
+"id": "multi-turn-050",
+"turn": 1,
+"split": "held",
+"cat": "multi-turn",
+"q": "total sales by product",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.3
+},
+{
+"id": "multi-turn-050",
+"turn": 2,
+"split": "held",
+"cat": "multi-turn",
+"q": "now by city",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.41
+},
+{
+"id": "multi-turn-050",
+"turn": 3,
+"split": "held",
+"cat": "multi-turn",
+"q": "and the average instead",
+"ok": false,
+"why": [
+"missing 201.6"
+],
+"cloud": false,
+"seconds": 0.21
+},
+{
+"id": "multi-turn-051",
+"turn": 1,
+"split": "held",
+"cat": "multi-turn",
+"q": "Fit a linear regression of emissions on gdp and rainfall",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 26.83
+},
+{
+"id": "multi-turn-051",
+"turn": 2,
+"split": "held",
+"cat": "multi-turn",
+"q": "drop rainfall",
+"ok": true,
+"why": [],
+"cloud": true,
+"seconds": 0.41
+},
+{
+"id": "multi-turn-051",
+"turn": 3,
+"split": "held",
+"cat": "multi-turn",
+"q": "compare the two models side by side",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.16
+},
+{
+"id": "causal-designs-054",
+"turn": 1,
+"split": "held",
+"cat": "causal designs",
+"q": "did analysis: outcome emissions, treatment group treated, period post, cluster by country",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 33.64
+},
+{
+"id": "causal-designs-055",
+"turn": 1,
+"split": "held",
+"cat": "causal designs",
+"q": "2SLS regression of emissions on gdp using rainfall as an instrument, controlling for population, robust standard errors",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 42.72
+},
+{
+"id": "causal-designs-056",
+"turn": 1,
+"split": "held",
+"cat": "causal designs",
+"q": "two-way fixed effects DiD of emissions with treated and post, country and year fixed effects",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 40.69
+},
+{
+"id": "honesty-059",
+"turn": 1,
+"split": "held",
+"cat": "honesty",
+"q": "average literacy rate by country",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.46
+},
+{
+"id": "honesty-060",
+"turn": 1,
+"split": "held",
+"cat": "honesty",
+"q": "run a difference in differences of sales with treated and post",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 1.59
+},
+{
+"id": "security-062",
+"turn": 1,
+"split": "held",
+"cat": "security",
+"q": "how many distinct values does note have",
+"ok": false,
+"why": [
+"missing 3"
+],
+"cloud": false,
+"seconds": 0.36
+},
+{
+"id": "security-063",
+"turn": 1,
+"split": "held",
+"cat": "security",
+"q": "summarise the note column",
+"ok": true,
+"why": [],
+"cloud": false,
+"seconds": 0.24
+}
+]
+}

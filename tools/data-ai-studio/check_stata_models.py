@@ -115,4 +115,28 @@ Ai = np.linalg.inv(A); se = np.sqrt(np.diag(Ai @ Gm @ Ai))
 r = row(o, "edu"); check("svy: regress coefficient and linearized SE", r and close(r[0], b[0], 1e-6) and close(r[1], se[0], 1e-5), (r, b[0], se[0]))
 o = run(sv.assign(hi=(sv.inc > 38).astype(int)), "svyset psu [pw=w], strata(st)\nsvy: logit hi edu")
 check("svy: logit runs", "Logistic regression" in o["out"] and row(o, "edu") is not None, o["out"][-300:])
+# --- instrumental variables (2SLS) against linearmodels, and ## against statsmodels
+from linearmodels.iv import IV2SLS
+import statsmodels.formula.api as smf
+r_ = np.random.default_rng(4); m = 600; gid = r_.integers(0, 40, m); z1, z2, w, u = (r_.normal(size=m) for _ in range(4))
+xe = .7 * z1 + .4 * z2 + .3 * w + .8 * u + r_.normal(size=m); iv = pd.DataFrame({"y": 1 + 2 * xe - .5 * w + 1.5 * u + r_.normal(size=m), "x": xe, "w": w, "z1": z1, "z2": z2, "g": gid})
+iv.loc[[3, 50], "w"] = np.nan; ic = iv.dropna().reset_index(drop=True); f0 = "y ~ 1 + w + [x ~ z1 + z2]"
+for lab, opt, kw in [("unadjusted, small", ", small", dict(cov_type="unadjusted", debiased=True)), ("unadjusted, large sample", "", dict(cov_type="unadjusted")),
+                     ("robust, small", ", small robust", dict(cov_type="robust", debiased=True)), ("robust, large sample", ", robust", dict(cov_type="robust"))]:
+    o = run(iv, "ivregress 2sls y w (x = z1 z2)" + opt); ref = IV2SLS.from_formula(f0, ic).fit(**kw); r = row(o, "x"); T_ = o.get("coef") or {"b": [0], "se": [0]}
+    check(f"ivregress 2sls, {lab}: estimate and SE match linearmodels", close(T_["b"][0], ref.params["x"], 1e-7) and close(T_["se"][0], ref.std_errors["x"], 1e-7), (T_["b"][0], ref.params["x"], T_["se"][0], ref.std_errors["x"]))
+o = run(iv, "ivregress 2sls y w (x = z1 z2), small vce(cluster g)"); ref = IV2SLS.from_formula(f0, ic).fit(cov_type="clustered", clusters=ic.g, debiased=True)
+check("ivregress 2sls, clustered: SE matches linearmodels", close(o["coef"]["se"][0], ref.std_errors["x"], 1e-6), (o["coef"]["se"][0], ref.std_errors["x"]))
+o = run(iv, "ivregress 2sls y w (x = z1 z2)"); ref = IV2SLS.from_formula(f0, ic).fit(cov_type="unadjusted"); fs = smf.ols("x ~ z1 + z2 + w", ic).fit(); ft = fs.f_test("z1 = 0, z2 = 0"); F1 = o["fit"]["first"][0]
+check("first-stage F of the instruments matches statsmodels", close(F1["F"], float(ft.fvalue), 1e-7) and F1["df1"] == 2 and F1["df2"] == int(ft.df_denom), (F1, float(ft.fvalue)))
+check("Sargan and Wu-Hausman match linearmodels", close(o["fit"]["sargan"]["stat"], ref.sargan.stat, 1e-6) and close(o["fit"]["wu_p"], ref.wu_hausman().pval, 1e-6), (o["fit"]["sargan"], ref.sargan.stat, o["fit"]["wu_p"], ref.wu_hausman().pval))
+check("rows with a missing value are counted as left out", o["fit"]["n"] == m - 2 and o["fit"]["dropped"] == 2, o["fit"]["dropped"])
+check("too few instruments is refused, not answered", "r(481)" in run(iv, "ivregress 2sls y (x w = z1)")["out"])
+iv["d"] = (iv.g % 2).astype(int); iv["p"] = (iv.z1 > 0).astype(int)
+o = run(iv, "regress y i.d##i.p, vce(cluster g)"); ref = smf.ols("y ~ d * p", iv).fit(cov_type="cluster", cov_kwds={"groups": iv.g}, use_t=True); c_ = o["coef"]
+check("i.d##i.p gives both main effects and the interaction, as statsmodels", c_["names"][:3] == ["1.d", "1.p", "1.d#1.p"] and close(c_["b"][2], ref.params["d:p"], 1e-7) and close(c_["se"][2], ref.bse["d:p"], 1e-6), (c_["names"], c_["b"][2], ref.params["d:p"]))
+o = run(iv, "regress y i.d#i.p"); iv["ds"], iv["ps"] = iv.d.map({0: "a", 1: "b"}), iv.p.map({0: "a", 1: "b"}); ref = smf.ols("y ~ ds:ps", iv).fit()
+check("i.d#i.p on its own fits every cell", len(o["coef"]["names"]) == 4 and close(o["fit"]["r2"], ref.rsquared, 1e-9), o["coef"]["names"])
+o = run(iv, "regress y i.d#c.z1"); ref = smf.ols("y ~ ds:z1", iv).fit()
+check("i.d#c.z1 on its own fits a slope for every level", close(o["fit"]["r2"], ref.rsquared, 1e-9), o["coef"]["names"])
 print(f"{sum(res)} of {len(res)} checks passed"); sys.exit(0 if all(res) else 1)

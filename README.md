@@ -38,6 +38,11 @@ counts orders instead of adding up their ID numbers.
 with a sentence for the person. A job that breaks becomes a failure in the list and the others carry on; a fault in the program
 is shown as a plain sentence, with the technical error in the browser console. Checked by `tools/data-ai-studio/check_result.mjs`.
 
+**A saved chat reopens with the table as it was left.** Changes asked for in the chat are carried out again on the file. The final
+table is kept with the chat too (up to 3 million cells), so changes made in the Sheet or a console come back as well; every cell,
+in order, is compared by fingerprint. A table that cannot be put back is said to be different, never used silently. Checked by
+`browser/test_reopen.py`.
+
 **A finished plan can be read, undone and run again.** Under a prompt with several jobs, *What each step did* lists each step's tool,
 outcome and the table's size before and after. *Undo the whole plan* reopens the table it began with (tables are never changed
 in place, so it is the same one, types and labels included); it is refused when the table was changed after the plan. *Run again*

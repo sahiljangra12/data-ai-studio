@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     # a saved chat whose plan changed the table with Python: replayed as it was left, undone or not
     for back, want in [(None, 3), (1, 4)]:
         n = p.evaluate("""async back => { const raw = { columns: ["a", "b", "c", "d"], rows: [[1, 2, 3, 4], [5, 6, 7, 8], [9, 1, 2, 3]] }, turn = (q, code, x = {}) => ({ q, a: "Done.", how: "hosted", steps: code ? [{ name: "run_python", args: { code } }] : [], code: [], ...x });
-          await FileChat.restore({ id: "t", created: 1, name: "t.csv", kind: "table", source: { raw: { ...raw, name: "t.csv", format: "CSV", notes: [], labels: {} } }, turns: [turn("one", ""), turn("two", "df = df.drop(columns=['a'])"), turn("three", "", back === null ? {} : { back })] }); return T.cols.length; }""", back)
+          await FileChat.restore({ id: "t", created: 1, name: "t.csv", kind: "table", source: { raw: { ...raw, name: "t.csv", format: "CSV", notes: [], labels: {} } }, turns: [turn("one", ""), turn("two", "df = df.drop(columns=['a'])"), turn("three", "", back === null ? {} : { after: [back] })] }); return T.cols.length; }""", back)
         check(f"a saved chat replays the plan{' and its undo' if back else ''}", n == want, n)
     check("no page errors with saved chats", not errs, errs[:3]); c.close()
     # phone

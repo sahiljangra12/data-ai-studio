@@ -278,6 +278,7 @@ const FileChat = (() => {
     const r = await Py.stata(`${known.has(name) ? "replace" : "generate"} ${name} = ${expr}`, s => say(s));
     if (r.error) return { text: `That column could not be made: ${String(r.error).slice(0, 200)}` };
     if (r.table && r.table_changed) { await adopt(r.table, T.name, T.format, true); header(); changeNote(r.table_changed, box); }
+    (box._made = box._made || []).push([name, m[2]]);                       // done again when the chat is reopened
     const c = T.cols.find(x => x.name === name);
     return { made: name, text: c && c.p ? `Made **${name}** = ${expr}: ${c.p.n.toLocaleString("en-US")} values from ${sig(c.p.min)} to ${sig(c.p.max)}, average ${sig(c.p.mean)}${c.missing ? ` (${c.missing.toLocaleString("en-US")} rows left empty where an input was missing or the formula had no value)` : ""}. Undo removes it.` : `Made **${name}**.` };
   }
@@ -286,6 +287,8 @@ const FileChat = (() => {
   async function reopen(raw, was) { const keep = T; await open({ name: keep.name, size: 0 }, { table: { ...raw, name: keep.name, format: keep.format, notes: [], labels: Object.fromEntries((was || keep).cols.filter(c => c.label && typeof c.label === "object").map(c => [c.name, c.label])) }, keepChat: true, edited: true }); S.brief = null; header(); }
   /* a table is never changed in place, so going back is opening the earlier one itself: its types, labels and sheets come with it */
   function backTo(table) { T = table; render(true); S.kind = "table"; S.brief = null; S.spec = null; S.lastResult = null; S.lastReg = null; header(); }
+  /* what was pressed after an answer, in order: a saved chat does the same */
+  const mark = what => { const t = S.log[S.log.length - 1]; if (t) (t.after = t.after || []).push(what); };
   async function undoPlain() { const b = undoStack.pop(); if (!b) return false; backTo(b.table); return true; }
   async function plainTurn(p, box) {
     if (p.kind === "say") return { text: p.text, next: p.next || [] };
@@ -294,7 +297,7 @@ const FileChat = (() => {
       const was = { rows: T.n, cols: T.cols.map(c => c.name) }, token = { table: T }; undoStack.push(token); if (undoStack.length > (T.n > 100000 ? 2 : 8)) undoStack.shift();
       await reopen(p.table); const now = T.cols.map(c => c.name), n = v => v.toLocaleString("en-US"), note = el("div", "changed"), u = el("button", "", "Undo"), sv = el("button", "", "Save as…");
       note.append(el("b", "", "Your table was updated"), el("span", "", was.rows === T.n && was.cols.length === now.length ? `${n(T.n)} rows × ${now.length} columns.` : `${n(T.n)} rows × ${now.length} columns (was ${n(was.rows)} × ${was.cols.length}).`));
-      u.type = sv.type = "button"; u.onclick = async () => { if (undoStack[undoStack.length - 1] !== token) { note.querySelector("span").textContent = "Undo the later changes first."; return; } u.disabled = true; await undoPlain(); note.replaceChildren(el("b", "", "Undone"), el("span", "", `The table is back to ${n(T.n)} rows × ${T.cols.length} columns.`)); persist(); };
+      u.type = sv.type = "button"; u.onclick = async () => { if (undoStack[undoStack.length - 1] !== token) { note.querySelector("span").textContent = "Undo the later changes first."; return; } u.disabled = true; await undoPlain(); mark("undo"); note.replaceChildren(el("b", "", "Undone"), el("span", "", `The table is back to ${n(T.n)} rows × ${T.cols.length} columns.`)); persist(); };
       sv.onclick = e => { e.stopPropagation(); saveMenu(true); }; note.append(u, sv); box.append(note);
       return { text: p.text + " Your original file is not changed.", next: [] };
     }
@@ -1804,10 +1807,41 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const rows = new Array(T.n); for (let i = 0; i < T.n; i++) rows[i] = T.cols.map(c => { const v = c.v[i]; return c.kind === "date" ? (isNaN(v) ? null : new Date(v)) : c.kind === "num" ? (isNaN(v) ? null : v) : v; });
     return { raw: { columns: T.cols.map(c => c.name), rows, name: T.name, format: T.format, notes: [], labels: {} } };
   }
+  /* The table as it was left, kept with the chat when it is no longer the one the file gave. Reopening a chat carries out its
+     changes again; this is what they must come to, and what is used when they cannot (a change made in the Sheet, or in Stata or
+     R). null: the table is the file's own. An open table is never changed in place, so keeping it needs no copy here. */
+  const cells = t => t.n * t.cols.length;
+  /* every cell, in order (Canvas.key describes the columns, so it is the same for a sorted table) */
+  const prints = new WeakMap(), bits = new Float64Array(1), half = new Uint32Array(bits.buffer);
+  function print(t) {
+    if (prints.has(t)) return prints.get(t);
+    let h = 5381, g = 52711; const add = x => { h = Math.imul(h, 33) ^ x; g = Math.imul(g ^ x, 16777619); }, text = x => { for (let i = 0; i < x.length; i++) add(x.charCodeAt(i)); add(65536); };
+    add(t.n); for (const c of t.cols) { text(c.name); text(c.kind); for (let i = 0; i < t.n; i++) { const v = c.v[i]; if (typeof v === "number") { bits[0] = Number.isNaN(v) ? NaN : v; add(half[0]); add(half[1]); } else if (v === null || v === undefined) add(65537); else text(String(v)); } }
+    const k = (h >>> 0).toString(36) + "." + (g >>> 0).toString(36); prints.set(t, k); return k;
+  }
+  function tableNow() {
+    if (S.kind !== "table" || !T || !S.chat || !S.chat.first) return undefined;
+    if (T === S.chat.first || print(T) === print(S.chat.first)) return null;
+    const { file, ...t } = T; return { key: print(T), n: T.n, cols: T.cols.length, ...(cells(T) <= 3e6 ? { table: t } : {}) };
+  }
+  let later = 0;
+  function persistSoon() { const chat = S.chat; clearTimeout(later); if (chat && !S.restoring) later = setTimeout(() => { if (S.chat === chat && !S.restoring) persist(); }, 400); }
+  /* after the replay: is this the table the person left? If not, it is put back; if it cannot be, that is said */
+  function settleTable(chat) {
+    if (S.kind !== "table" || !T) return;
+    const want = chat.now, last = [...chat.turns].reverse().find(t => t.data && t.data.key);
+    if (want === undefined) { if (!last || typeof Canvas === "undefined" || !Canvas.key || Canvas.key(T) === last.data.key) return; }      // saved before the table was kept: only its description is known
+    else {
+      const key = want ? want.key : print(S.chat.first); if (print(T) === key) return;
+      const back = want ? want.table && { ...want.table, file: T.file } : S.chat.first;
+      if (back) { backTo(back); undoStack.length = 0; return; }
+    }
+    const a = bubble("ai"), n = el("p", "note blocked restore-note", `The table is not as you left it. It had ${plural(want ? want.n : last ? last.data.n : 0, "row")} and ${plural(want ? want.cols : last ? last.data.cols : 0, "column")}; the changes that made it could not be carried out again. The answers above are as they were, but make those changes again before asking anything new.`); a.b.append(n);
+  }
   function persist() {
     if (!S.chat || !S.log.length || typeof Chats === "undefined") return;
     if (!Chats.shouldSave(S.chat)) return;
-    Chats.save({ id: S.chat.id, created: S.chat.created, updated: Date.now(), title: (S.log.find(t => !/^run a full analysis\.?$/i.test(t.q)) || S.log[0]).q.slice(0, 90), name: S.chat.name, kind: S.chat.kind, source: S.chat.source, turns: S.log });
+    Chats.save({ id: S.chat.id, now: tableNow(), created: S.chat.created, updated: Date.now(), title: (S.log.find(t => !/^run a full analysis\.?$/i.test(t.q)) || S.log[0]).q.slice(0, 90), name: S.chat.name, kind: S.chat.kind, source: S.chat.source, turns: S.log });
   }
   /* "Teach me": when a question about a table cannot be answered, say which word means which column, once. The studio
      offers its best guess by meaning; the choice is kept in this browser (learn.js) and the question is asked again. */
@@ -1853,7 +1887,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const copy = el("button"); copy.type = "button"; copy.innerHTML = icon("M9 9h10v11H9zM5 15V4h10") + "<span>Copy</span>"; copy.setAttribute("aria-label", "Copy this answer");
     copy.onclick = async () => { try { await navigator.clipboard.writeText(turn.a); copy.lastChild.textContent = "Copied"; } catch (e) { copy.lastChild.textContent = "Select and copy"; } setTimeout(() => { copy.lastChild.textContent = "Copy"; }, 1600); };
     row.append(copy);
-    const changed = used.reads.some(x => x.r && x.r.table_changed) || turn.steps.some(x => x.name === "make_table" || x.name === "_undo") || turn.back !== undefined;
+    const changed = used.reads.some(x => x.r && x.r.table_changed) || turn.steps.some(x => x.name === "make_table" || x.name === "_undo") || !!turn.after;
     if (!changed && !turn.study && turn.how !== "none") { const again = el("button", "regen"); again.type = "button"; again.innerHTML = icon("M19 12a7 7 0 1 1-2.1-5M19 4.5V8h-3.5") + "<span>Regenerate</span>"; again.setAttribute("aria-label", "Ask this again for a fresh answer");
       again.onclick = () => { if (S.busy || S.log[S.log.length - 1] !== turn) return; const ms = [...thread().querySelectorAll(".msg")]; ms.slice(-2).forEach(m => m.remove()); S.log.pop(); S.memory = S.memory.slice(0, -2); S.turns = Math.max(0, S.turns - 1); ask(turn.q); };
       row.append(again); }
@@ -1903,7 +1937,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           viz.append(reopen);
         }
         /* a plain request, such as "remove duplicate rows" or a chart of the last figure, is carried out again on the file, in order */
-        let redone = false; if (t.plain && S.kind === "table") { try { const p = Plain.plan(T, t.plain, S.spec, S.lastAnswer), r = p && await plainTurn(p, viz); redone = !!r; if (p && !["edit", "say", "undo", "simple"].includes(p.kind)) S.spec = (r && r.spec) || Plain.remember(T, t.plain) || null; else if (p && p.kind === "edit") S.spec = null; } catch (e) { console.warn("not redone", e); } }
+        let redone = !!t.madeOnly; if (S.kind === "table") for (const [name, x] of t.made || []) { try { await makeColumn([null, name, x], viz, used.say); } catch (e) { console.warn("not redone", e); } }
+        if (t.plain && S.kind === "table") { try { const p = Plain.plan(T, t.plain, S.spec, S.lastAnswer), r = p && await plainTurn(p, viz); redone = !!r; if (p && !["edit", "say", "undo", "simple"].includes(p.kind)) S.spec = (r && r.spec) || Plain.remember(T, t.plain) || null; else if (p && p.kind === "edit") S.spec = null; } catch (e) { console.warn("not redone", e); } }
         S.lastAnswer = `Q: ${t.q}\nA: ${String(t.a).replace(/\n+/g, " ").slice(0, 1200)}`;
         if (!redone && t.how === "builtin" && S.kind === "table") { try {
           if(t.context?.plan && t.context.schema===StudioContext.key(T)) {
@@ -1916,12 +1951,13 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           else if (st.name === "remember") continue;                        // memory is managed under Memory; reopening a chat never puts a deleted note back
           else await runTool(st.name, st.args, used);
         }
-        if (t.back !== undefined && tables[t.back]) backTo(tables[t.back]);
+        for (const x of t.after || []) { if (x === "undo") await undoPlain(); else if (tables[x]) backTo(tables[x]); }
         used.provider = t.provider;
         text.append(mdLite(t.a)); linkCites(text, t.papers); if (quietNote(t.note)) ai.b.prepend(el("p", "ainote", quietNote(t.note)));
         if (t.how !== "none" && !QUIET.has(t.how)) ai.b.append(el("p", "ainote", t.how === "hosted" ? hostedNote(used, !!t.picture) : HOW_NOTE[t.how] || HOW_NOTE.builtin));
         evidence(ai.col, used); ai.m._turn = t; S.log.push(t); actions(ai, t, used); if (t.check && typeof Checker !== "undefined") checkLine(ai, t, null);
       }
+      settleTable(chat);
       wait.stop(); wait.remove(); S.turns = S.log.length;
       S.memory = S.log.slice(-3).flatMap(t => [{ role: "user", content: t.q.slice(0, 1150) }, { role: "assistant", content: String(t.a).slice(0, 7000) }]).slice(-6);
       if (typeof Chats !== "undefined") Chats.setActive(chat.id); scrollDown(); emit("studio:restored", { chat });
@@ -2545,7 +2581,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const undo = () => {
       backTo(start.table); undoStack.splice(0, undoStack.length, ...start.stack);
       start.notes().forEach(n => { n.querySelectorAll("button").forEach(b => { if (b.textContent === "Undo") b.remove(); }); });      // the plan's own steps can no longer be undone one by one
-      const turn = S.log[S.log.length - 1]; if (turn) turn.back = start.turn;                                   // a saved chat goes back here too
+      mark(start.turn);
       thread().querySelectorAll(".mact .regen").forEach(b => b.remove());
       S.memory = [...S.memory, { role: "user", content: "(I undid the whole plan: the table is back to how it was before it.)" }, { role: "assistant", content: "Understood. The table is as it was before that plan." }].slice(-6); persist();
     };
@@ -2882,6 +2918,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       const turn = { q: said, context:contextState, study, a: res.text, provider: used.provider, how, note, picture: S.kind === "image" || used.reads.some(x => x.name === "make_table"), code: used.reads.filter(x => x.name === "run_python" && !x.r.error).map(x => String(x.args.code || "").trim()), steps: used.reads.filter(x => !x.r.error).map(x => (x.name === "search_papers" ? { name: x.name, args: x.args, r: { query: x.r.searched, matches: x.r.matches, papers: (x.r.papers || []).map(({ abstract, ...p }) => p) } } : { name: x.name, args: x.args })), papers: (used.papers || []).map(p => ({ title: p.title, authors: p.authors, year: p.year, link: p.link })) };
       if (answering !== S.chat) return;
       if (plain && how !== "none" && plain.kind !== "say") turn.plain = question;      // done again when the project is reopened (restore)
+      if (viz._made) { turn.made = viz._made; if (!madeNote) turn.madeOnly = true; }
       if (chk) { turn.check = chk; turn.model = Checker.slim(model); turn.audit = Checker.audit(model, chk.issues, chk.fixed); }      // kept with the project: Model Lab and the Verification Center read these, never the words
       if (res.pred) turn.pred = res.pred;
       ai.m._turn = turn;
@@ -3067,6 +3104,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     S.kind = kind; S.memory = []; S.log = []; S.brief = null; S.turns = 0; AI.memory = []; saveMenu(false);
     const name0 = kind === "none" ? "Research chat" : kind === "document" ? S.doc.name : kind === "image" ? S.img.name : T.name;
     S.chat = S.restoring ? { id: S.restoring.id, created: S.restoring.created, name: S.restoring.name, kind: S.restoring.kind, source: S.restoring.source } : { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: Date.now(), name: name0, kind, source: source(kind) };
+    S.chat.first = kind === "table" ? T : null;                         // the table the file gave
     if (!S.restoring && typeof Chats !== "undefined") Chats.setActive(null);
     const sec = $("#filechat"); sec.hidden = false; sec.classList.add("has-file"); thread().replaceChildren(); $("#drop").classList.add("small"); view("chat"); exploreScroll = 0;
     emit("studio:start", { kind, restoring: !!S.restoring });
@@ -3233,6 +3271,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       header();
       const opening = $("#fc-thread .dataset-start");
       if (!DATA_AI_URL && opening) tableActions(opening);
+      persistSoon();
       emit("studio:table", { edited: true });
       return;
     }

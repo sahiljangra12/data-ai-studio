@@ -53,4 +53,5 @@ python3 tools/data-ai-studio/sahilbench/run.py --quiet --floor 95; z16=$?   # Sa
 python3 tools/data-ai-studio/browser/test_lab.py; z17=$?         # the Scientific Glass workspace: every page, view and size, by mouse, touch and keyboard
 node tools/data-ai-studio/check_result.mjs; z18=$?              # the one shape for worked / did not work, and how the planner uses it
 python3 tools/data-ai-studio/browser/test_plan_tools.py; z19=$?   # a finished plan: what each step did, undone whole, run again
-exit $(( z19 || z18 || z17 || z15 || z16 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+python3 tools/data-ai-studio/browser/test_reopen.py; z20=$?      # a saved chat reopens with the very table it was left with
+exit $(( z20 || z19 || z18 || z17 || z15 || z16 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

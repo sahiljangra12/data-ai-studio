@@ -4,6 +4,13 @@
 
 Upload a table and ask a question. Simple calculations, charts, missing-value checks, model fitting and exports run in the browser. Open Explore to inspect columns or run a statistical analysis. For prediction, review the outcome, available inputs and validation split before fitting a model.
 
+## The Intelligence Engine (24 Dec 2026)
+
+`assets/intel.js`. With a table open, a general question is answered as one and nothing about the table is sent. Causal designs
+can be asked for in words: "Instrument gdp with rainfall and estimate its effect on emissions", "difference-in-differences of
+emissions with treated and post". Models fitted in a chat can be compared ("compare both models") and questioned ("can we
+interpret this causally?"). What was found, measured and left undone: `tools/data-ai-studio/INTELLIGENCE.md`.
+
 ## How a request is worked (24 Dec 2026)
 
 1. **A file is opened and kept.** Nothing is analysed and nothing is sent. The chat shows the file's name and size and asks what
@@ -310,14 +317,14 @@ published on GitHub Pages: computing happens in the visitor's browser.
 | 3 | Automatic data dictionary and first analysis | Built today | overview.js, all deterministic | `test_overview.py` | Semantic types are name/value guesses (marked Inferred) | Free |
 | 4 | Intent routing | Built: greetings, sums, concepts, live time and weather, table questions, documents, research, cloud | chat.js, everyday.js, Open-Meteo | `test_router.py` (105 questions: local 52, cloud 16, table 33, general-with-a-table 6; table figures checked against pandas), `test_studio.py`, `test_free.py`, `test_live.py`, `test_cloud_choice.py` | Routing is rules plus a model, not a trained classifier; the benchmark runs the published (no hosted service) set-up | Free (cloud model: see 10) |
 | 5 | Engine selection | Built: DuckDB for SQL and big files, pandas/numpy/statsmodels in Pyodide, webR, Stata-syntax interpreter | Browser runtimes | `test_sql.py`, `test_code.py`, `check_engine.mjs` | Stata is the studio's own interpreter, not licensed Stata (said in the console); no SPSS, SAS or MATLAB runtime; no PyTorch | Free |
-| 6 | Research-grade statistics | Built: OLS, logit, probit, Poisson, robust and clustered SE, fixed effects (xtreg, reghdfe), t-tests, ANOVA, correlation, `margins` (AME, predictive margins, at(), atmeans; delta method), survival (stset, Kaplan–Meier, log-rank, Cox), multilevel (`mixed`, random intercepts and slopes), survey (`svyset`, `svy:` mean, total, regress, logit with linearized SEs) | stata.py, analyse.js, Analyst | `check_engine.mjs`, `check_stata_models.py` (against statsmodels, lifelines, samplics), `test_models.py`, `test_analyst.py` | No causal-inference estimators (IV, DiD, matching) yet; `mixed` has one grouping level and no SEs for variance components; no FPC in svy | Free |
+| 6 | Research-grade statistics | Built: OLS, logit, probit, Poisson, robust and clustered SE, fixed effects (xtreg, reghdfe), t-tests, ANOVA, correlation, `margins` (AME, predictive margins, at(), atmeans; delta method), survival (stset, Kaplan–Meier, log-rank, Cox), multilevel (`mixed`, random intercepts and slopes), survey (`svyset`, `svy:` mean, total, regress, logit with linearized SEs) | stata.py, analyse.js, Analyst | `check_engine.mjs`, `check_stata_models.py` (against statsmodels, lifelines, samplics), `test_models.py`, `test_analyst.py` | IV (`ivregress 2sls`) and difference-in-differences since 24 Dec 2026, no matching yet; `mixed` has one grouping level and no SEs for variance components; no FPC in svy | Free |
 | 7 | Visualization | Built: Vega-Lite charts, dashboards with cross-filtering, maps (countries and US states), Sankey flows, ROC curves (`lroc`), forest plots (`coefplot`), PNG/SVG/PDF export of any answer chart, tested palette | vl.js, dash.js, deck.js, vendor/geo | `test_charts.py`, `test_dash.py`, `test_charts_more.py` | Maps cover countries and US states only (no counties, no own shapefiles on a dashboard); point maps use scatter | Free |
 | 8 | Reports and presentations | Built: Typst PDF report, PowerPoint with native charts, LaTeX article (.zip), Word, Markdown, Excel, notebooks (.ipynb), scripts | report.js, deck.js, Typst WASM, PptxGenJS | `test_report.py`, `test_deck.py` (opened with python-pptx, compiled with pdflatex), `test_script.py` | Word is an HTML-based .doc, not .docx | Free |
 | 9 | Persistent workspace | Built: chats with their file in IndexedDB, replayed without AI; projects; dictionary corrections | history.js, projects.js | `test_workspace.py` | Per browser only: no accounts, sync or cross-device projects | Free |
 | 10 | Speed and cost | Built: local first, cloud only when needed, bounded requests, no keys in the page | Shared Data AI service on Netlify (Open Data Company) | `test_free.py` (no hosted requests in local mode) | Hosted answers draw on that service's free allowance; when it is used up the studio says so and answers locally | Free tier |
 | 11 | Production testing | Partly: full suite green on 20 Dec 2026 | `run.sh` | 27 browser check files, engine, reader and model checks | No load test of the hosted service; no independent statistical audit beyond the reference checks | — |
 
-Still open: causal-inference estimators (IV, difference-in-differences, matching), a .docx (not .doc) Word export, county maps and maps from the person's own shapefiles, accounts and sync across devices (needs a server), and a load test of the hosted service.
+Still open: matching and other causal estimators beyond IV and difference-in-differences (added 24 Dec 2026), a .docx (not .doc) Word export, county maps and maps from the person's own shapefiles, accounts and sync across devices (needs a server), and a load test of the hosted service.
 
 ## Slides and LaTeX (20 Dec 2026)
 
@@ -417,7 +424,7 @@ weather from Open-Meteo, document facts read locally, OCR.
 
 ### Missing (not built)
 
-Causal-inference estimators (IV, difference-in-differences, matching); accounts and sync across devices (needs a
+Matching estimators (IV and difference-in-differences were added on 24 Dec 2026); accounts and sync across devices (needs a
 server and sign-in, which you chose to add later); county maps or maps from your own shapefiles on a dashboard; a load
 test of the cloud service; news (no live news source is connected).
 

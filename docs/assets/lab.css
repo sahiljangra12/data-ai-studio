@@ -278,7 +278,7 @@ select.lb-field{padding-right:28px}
 /* ================================ tablet and phone ================================ */
 #lab-tabs,#lab-seg{display:none}
 @media screen and (max-width:1180px){.lb-sync span,.lb-search kbd{display:none}.lb-search{min-width:0}.lab .lb-ds small{display:none}}
-@media screen and (min-width:901px) and (max-width:1100px){.lb-search span{display:none}.lb-crumb .root,.lb-crumb .root+i{display:none}}
+@media screen and (min-width:901px) and (max-width:1100px){.cv-head{gap:2px;padding-left:8px}.cv-tabs{gap:0}.cv-tabs button{padding:0 6px}.cv-head .lb-more{padding:0 2px 0 6px}.lb-search span{display:none}.lb-crumb .root,.lb-crumb .root+i{display:none}}
 @media screen and (max-width:900px){
   :root.lab{--foot:66px}
   .lab .navside{width:min(300px,86vw);border-radius:0 var(--r4) var(--r4) 0;padding:max(10px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom));background:var(--g-thick)}
@@ -322,7 +322,8 @@ select.lb-field{padding-right:28px}
   .cv-dots{display:flex;justify-content:center;gap:2px}.cv-dots button{width:24px;height:24px;padding:0;border:0;background:none;display:grid;place-items:center}.cv-dots button::before{content:"";width:7px;height:7px;border-radius:9px;background:var(--line2);transition:width var(--quick)}.cv-dots button[aria-current=true]::before{width:18px;background:var(--lav-ink)}
 }
 @media screen and (min-width:901px){.cv-dots{display:none}}
-@media screen and (max-width:380px){.lab .studio:not(.has-file) .composer .attach.starter::after{content:"Add a file"}.lab .studio:not(.has-file) .composer-note{display:none}.lb-hello p{font-size:16px}}
+@media screen and (max-width:380px){.lab .studio:not(.has-file) #fc-form.composer #fc-attach.attach.starter{flex:none;display:inline-flex;flex-direction:row;width:auto;max-width:none;padding:0 12px;white-space:nowrap;min-height:44px}.lab .studio:not(.has-file) .composer #m-research{display:none}#lab-seg button{flex:1 1 auto;padding:0 4px;font-size:13px}#lab-tabs button{font-size:10.5px}.lb-start .cv-facts dt{white-space:nowrap;font-size:12px}
+  .lab .studio:not(.has-file) .composer .attach.starter::after{content:"Add a file"}.lab .studio:not(.has-file) .composer-note{display:none}.lb-hello p{font-size:16px}}
 @media screen and (max-width:900px) and (max-height:480px){.lab .studio:not(.has-file){grid-template-rows:auto auto auto;grid-template-areas:"hello mark" "ask ask" "home home"}.lab .studio:not(.has-file) .askbar{position:relative}.lab .studio:not(.has-file) .studio-signature{height:72px!important}}
 @media screen and (min-width:600px) and (max-width:900px){#lab-home{grid-template-columns:1fr 1fr;gap:28px}.lab .studio:not(.has-file){padding-inline:28px;grid-template-rows:auto auto auto;grid-template-areas:"hello mark" "ask ask" "home home"}.lab .studio:not(.has-file) .askbar{position:relative;margin:0}#lab-seg{max-width:520px;width:calc(100% - 20px);align-self:center}}
 /* a foldable, open flat or half open: the two panels take a screen each, and nothing sits on the hinge */

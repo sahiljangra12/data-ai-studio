@@ -38,7 +38,7 @@ Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) 
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".
 
-## The Scientific Glass workspace (24 Dec 2026, branch `scientific-glass`)
+## The Scientific Glass workspace (24 Dec 2026, branch `studio-next`)
 
 The studio's new layout. The layout from before is still in the same files, and switching back takes one press (see *Going back*).
 
@@ -56,6 +56,11 @@ The studio's new layout. The layout from before is still in the same files, and 
 | `grid.js` | The table: only the rows on screen are drawn; sort, filter, search, column details |
 | `papers.js` | Report Studio: edit a report's sections; PDF, Word, LaTeX, Markdown, print |
 | `pages.js` | Home and the pages |
+
+**One press away.** The canvas shows the views used most (Overview, Data, Results, Model Lab, Verify, Report); every other one is under
+**More**, by name (Spreadsheet, SQL, Python, R, Stata, SPSS, Dashboard and so on). Where the conversation is out of sight, a question
+box leads back to it. On a phone an opened table shows its size and four things to run. `/` goes to the question box, Ctrl or
+Cmd + K searches everything.
 
 **Materials.** The glass is CSS blur and tint. It is not Apple's native Liquid Glass, which web pages cannot use. Tables, charts, code
 and reports sit on solid panels so that they stay readable.

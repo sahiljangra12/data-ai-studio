@@ -278,7 +278,7 @@ const Canvas = (() => {
   /* where the canvas is not beside the conversation (a phone, or a closed canvas), an opened table says what it is and what could be asked first */
   function welcome() {
     const m = $("#fc-thread .msg.ai"), at = m && (m.querySelector(".bubble") || m); if (!at || !table() || S().log.length || at.querySelector(".lb-start")) return;
-    const o = look(), t = T, w = el("div", "lb-start"), dl = el("dl", "cv-facts"); fact(dl, "Rows", nf(t.n)); fact(dl, "Columns", nf(t.cols.length)); fact(dl, "Empty cells", nf(o.miss)); fact(dl, "Repeated rows", nf(o.dup.count)); w.append(dl, el("h3", "", "Start with"));
+    const o = look(), t = T, w = el("div", "lb-start"), dl = el("dl", "cv-facts"); fact(dl, "Rows", nf(t.n)); fact(dl, "Columns", nf(t.cols.length)); fact(dl, "Empty cells", nf(o.miss)); fact(dl, "Repeats", nf(o.dup.count)); w.append(dl, el("h3", "", "Start with"));
     const l = el("div", "go"); [["Full analysis", "Run a full analysis"], ...Overview.recommend(t, o).slice(0, 3).map(([n, why, q]) => [plainly(n, why, q), q])].forEach(([n, q]) => { const b = el("button"); b.type = "button"; b.innerHTML = ic("run"); b.append(el("span", "", n)); b.onclick = () => ask(q); l.append(b); }); w.append(l);
     const v = el("button", "lb-link", "See the overview and the rows"); v.type = "button"; v.onclick = () => open("overview"); w.append(v); at.append(w);
   }

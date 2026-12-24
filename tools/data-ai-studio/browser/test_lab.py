@@ -114,6 +114,13 @@ def large(b):
     step = """async s => { const v = document.querySelector(s), t = []; for (let i = 0; i < 40; i++) { const a = performance.now(); v.scrollTop = v.scrollHeight * i / 40; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[20], t[37]]; }"""; ms, base = p.evaluate(step, ".dg-view"), p.evaluate(step, "#plain")
     p.evaluate("document.querySelector('.dg-view').scrollTop = 1e9"); p.wait_for_timeout(300); check("250,000 rows: the last is reachable and few are drawn", "250,000" in text(p, ".dg-r:last-child .no") and p.evaluate("Grid.drawn()") < 80, f"scroll step median {ms[0]:.0f} ms, 95th {ms[1]:.0f} ms"); check("scrolling them costs little more than scrolling nothing", ms[0] - base[0] < 30, f"{ms[0]:.0f} ms a step, {base[0]:.0f} ms for an empty box on this machine"); c.close()
 
+def small(b):
+    """words that do not fit their button, on the narrowest phone and the narrowest two-panel window"""
+    CUT = "() => [...document.querySelectorAll('#lab-seg button, #lab-tabs button, .cv-tabs button, .lb-more, #fc-attach')].filter(e => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)"
+    c = b.new_context(viewport={"width": 320, "height": 640}, is_mobile=True, has_touch=True, service_workers="block"); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1','{}')"); p = c.new_page(); p.goto(BASE); p.wait_for_timeout(700); cut = p.evaluate(CUT); load(p); p.wait_for_timeout(500); cut += p.evaluate(CUT)
+    for v in ["table", "results"]: p.evaluate("v => Canvas.open(v)", v); p.wait_for_timeout(300); cut += p.evaluate(CUT)
+    check("every label fits its button at 320 px", cut == [], cut); c.close()
+    c, p, errs = lab(b, vp=(1024, 768), light=True); p.goto(BASE); p.wait_for_timeout(600); load(p); p.wait_for_timeout(500); check("every canvas tab shows whole at 1024 px", p.evaluate("() => { const t = document.querySelector('.cv-tabs'); return t.scrollWidth <= t.clientWidth; }"), p.evaluate("() => { const t = document.querySelector('.cv-tabs'); return [t.scrollWidth, t.clientWidth]; }")); c.close()
 def phone(b):
     c = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, service_workers="block"); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1','{}')"); p = c.new_page(); errs = []; p.on("pageerror", lambda e: errs.append(str(e))); p.goto(BASE); p.wait_for_timeout(700)
     check("phone: four places at the foot", p.locator("#lab-tabs button:visible").count() == 4 and [x.strip() for x in p.locator("#lab-tabs button").all_inner_texts()] == ["Home", "Workspace", "Explore", "Profile"]); f, n = p.locator("#fc-form").bounding_box(), p.locator("#lab-tabs").bounding_box(); check("the composer clears them", f["y"] + f["height"] <= n["y"] + 1, (f, n))
@@ -158,7 +165,7 @@ def keyboard(b):
 def slow(b):
     c, p, errs = lab(b); s = c.new_cdp_session(p); s.send("Network.enable"); s.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300, "downloadThroughput": 90000, "uploadThroughput": 40000}); p.goto(BASE, wait_until="domcontentloaded", timeout=120000); p.wait_for_selector("#lab-home .lb-row", timeout=120000); check("a slow connection still gets a working page", p.locator("#fc-q").is_enabled()); load(p); ask(p, "Total revenue by region"); check("and an answer worked out here", "East" in text(p, ".msg.ai:last-child .aitext")); c.close()
 
-ALL = [onboarding, desktop, failures, document_, model, large, phone, sizes, keyboard, slow]
+ALL = [onboarding, desktop, failures, document_, model, large, phone, small, sizes, keyboard, slow]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for f in ALL:

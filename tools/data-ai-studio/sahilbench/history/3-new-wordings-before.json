@@ -1,0 +1,348 @@
+{
+ "summary": {
+  "held": {
+   "passed": 1,
+   "total": 22,
+   "by": {
+    "wording": [
+     1,
+     22
+    ]
+   },
+   "median_s": 0.39,
+   "p90_s": 0.47,
+   "cloud_requests": 11
+  }
+ },
+ "turns": [
+  {
+   "id": "wording-068",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many records are complete, with no missing data?",
+   "ok": false,
+   "why": [
+    "missing 249"
+   ],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "I could not verify \u201ccomplete no missing\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-069",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "mean, median and max of cost",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing 5117",
+    "missing 5221",
+    "missing 8989"
+   ],
+   "cloud": true,
+   "seconds": 0.39,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-070",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many patients are smokers",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing 72"
+   ],
+   "cloud": true,
+   "seconds": 0.47,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-071",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "tabulate ward",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing 133",
+    "missing 72",
+    "missing 55"
+   ],
+   "cloud": true,
+   "seconds": 0.44,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-072",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "what share of cost is in the 65+ age band",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing 29.59"
+   ],
+   "cloud": true,
+   "seconds": 0.49,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-073",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "is anything strange in pain?",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing any of -9"
+   ],
+   "cloud": true,
+   "seconds": 0.49,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-074",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "can fee be used as a number",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing any of text/symbol"
+   ],
+   "cloud": true,
+   "seconds": 0.46,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-075",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "are there inconsistent labels in city",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing any of different ways/capital",
+    "missing Leeds",
+    "missing leeds"
+   ],
+   "cloud": true,
+   "seconds": 0.45,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-076",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "Do women and men have different cost? run a test",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing any of 0.59/0.589"
+   ],
+   "cloud": true,
+   "seconds": 0.45,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-077",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "average cost for smoker = yes and smoker = no",
+   "ok": false,
+   "why": [
+    "missing 4824",
+    "missing 5229"
+   ],
+   "cloud": false,
+   "seconds": 0.2,
+   "answer": "Average cost: 5,117\n\nFrom 260 rows where smoker is yes or no.\n\nShow those rows\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-078",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "are stay_days getting shorter over the years?",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing any of falling"
+   ],
+   "cloud": true,
+   "seconds": 0.4,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-079",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "average cost_usd",
+   "ok": false,
+   "why": [
+    "missing any of no column",
+    "contains average of"
+   ],
+   "cloud": false,
+   "seconds": 0.2,
+   "answer": "The average of cost is 5,117, over 260 non-empty rows.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-080",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "what is in ward in row 3?",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing any of Birch"
+   ],
+   "cloud": true,
+   "seconds": 0.4,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-081",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many patients came from each ward?",
+   "ok": false,
+   "why": [
+    "missing 72"
+   ],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "I could not verify \u201cward\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-082",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "what are the first two column names",
+   "ok": false,
+   "why": [
+    "handed to the AI model"
+   ],
+   "cloud": true,
+   "seconds": 0.46,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-083",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "highest average cost by ward",
+   "ok": false,
+   "why": [
+    "contains stay_cost"
+   ],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "Average cost by ward\nMaple133 rows\n5,232\nCedar72 rows\n5,185\nBirch55 rows\n4,749\nSave\nPNG\nSVG\nPDF\n\nAverage cost by ward: Maple 5,232, Cedar 5,185, Birch 4,749. Maple is highest.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-084",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "top 3 countries by exports in 2020 (countries only)",
+   "ok": false,
+   "why": [
+    "missing Italy",
+    "missing Turkey",
+    "contains Europe",
+    "contains food_exports"
+   ],
+   "cloud": false,
+   "seconds": 0.24,
+   "answer": "Highest food_exports by country\nAsia20 rows\n6,118\nEurope20 rows\n3,679\nIndia20 rows\n735.84\n\nThe 3 highest of 7 groups.\n\nSave\nPNG\nSVG\nPDF\n\nHighest food_exports by country: Asia 6,118, Europe 3,679, India 735.84, and 2 more. Asia is highest.\n\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-085",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "plot exports over year for India, Italy and Norway",
+   "ok": false,
+   "why": [
+    "contains is AND"
+   ],
+   "cloud": false,
+   "seconds": 0.28,
+   "answer": "Average exports by country by year (country is Norway or India or Italy, code is AND)\nSave\nPNG\nSVG\nPDF\n\nAverage exports by country by year (country is Norway or India or Italy, code is AND)\n\nyear\tNorway\tIndia\tItaly\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-086",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "Are exports in India growing since 2010?",
+   "ok": false,
+   "why": [
+    "missing any of rising"
+   ],
+   "cloud": false,
+   "seconds": 0.22,
+   "answer": "I could not verify \u201cgrowing since\u201d as a condition. Please give the column and exact value. I have not applied this change.\n\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-087",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "total exports for Norway and Turkey",
+   "ok": false,
+   "why": [
+    "missing 643",
+    "contains is AND"
+   ],
+   "cloud": false,
+   "seconds": 0.19,
+   "answer": "No rows match: country is Norway or Turkey, code is AND.\n\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-088",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many rows does each country have",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.23,
+   "answer": "Rows by country\nAndorra20 rows\n20\nIndia20 rows\n20\nNorway20 rows\n20\nItaly20 rows\n20\nTurkey20 rows\n20\nEurope20 rows\n20\nAsia20 rows\n20\nSave\nPNG\nSVG\nPDF\n\nRows by country: Andorra 20, India 20, Norway 20, Italy 20, Turkey 20, and 2 more. Andorra is highest.\n\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-089",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many Norway and how many Turkey rows",
+   "ok": false,
+   "why": [
+    "missing 20",
+    "contains is AND"
+   ],
+   "cloud": false,
+   "seconds": 0.12,
+   "answer": "No rows match: country is Norway or Turkey, code is AND.\n\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  }
+ ]
+}

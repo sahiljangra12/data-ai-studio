@@ -7,7 +7,10 @@ not been collected yet. Then:
   2. applies the graduation rule (scorecard.py)
   3. if at least one skill graduated and HF_TOKEN is set: uploads the model to Hugging Face under a new version
      (a branch named after the run, so visitors' browsers fetch the new weights instead of an old cached copy)
-  4. writes docs/model/scorecard.json and keeps the exams in tools/sahil-lab-data-ai/results/
+  4. with "release": {"needs_approval": true} in config.json (the default), keeps the version as a candidate: the studio goes on
+     using the version it has until someone runs the workflow "Sahil Lab Data AI · release" (release.py). Otherwise writes
+     docs/model/scorecard.json at once
+  5. keeps the exams in tools/sahil-lab-data-ai/results/
 
 Environment: KAGGLE_USERNAME and KAGGLE_KEY (or KAGGLE_API_TOKEN), HF_TOKEN.
 """
@@ -27,6 +30,7 @@ CARD = ROOT / "docs" / "model" / "scorecard.json"
 RESULTS = HERE / "results"
 SLUG = "data-ai-studio-training"
 sys.path.insert(0, str(HERE))
+import release  # noqa: E402
 import scorecard  # noqa: E402
 
 
@@ -84,8 +88,11 @@ def publish(m, entry, mlc: Path, cfg):
     api.model_info(repo)  # Only publish to preconfigured model repositories.
     entry_for_card = dict(entry, model_url=f"https://huggingface.co/{repo}/resolve/{entry['version']}/")
     (mlc / "README.md").write_text(model_card(cfg, m, entry_for_card, user))
-    api.upload_folder(repo_id=repo, folder_path=str(mlc), commit_message=f"{m['label']} {entry['version']}")
-    api.create_branch(repo, branch=entry["version"], exist_ok=True)      # the version the studio loads; main always has the newest
+    waits = release.needs_approval(cfg)
+    if waits:                                             # its own branch only: the repository's front page keeps the released version
+        api.create_branch(repo, branch=entry["version"], exist_ok=True)
+    api.upload_folder(repo_id=repo, folder_path=str(mlc), revision=entry["version"] if waits else None, commit_message=f"{m['label']} {entry['version']}" + (" (candidate, not released)" if waits else ""))
+    api.create_branch(repo, branch=entry["version"], exist_ok=True)      # the version the studio loads
     return user
 
 
@@ -197,7 +204,10 @@ def process_run(out: Path, cfg, may_publish: bool, already_published_by: str = "
     gf = next((f for f in (out / "mlc" / "gguf.json", out / "gguf.json") if f.exists()), None)        # Kaggle: in mlc/; Colab: beside the exams
     gguf = json.loads(gf.read_text()) if gf and published else None
     entry = scorecard.build(cfg, m, exam, base, log, run["version"], hf_user, published, gguf, **everyday)
-    if published or not CARD.exists() or not any(x.get("key") == key and x.get("published") for x in json.loads(CARD.read_text()).get("models", [])):
+    if published and release.needs_approval(cfg):
+        release.keep_candidate(RESULTS, entry)
+        print(f"{entry['version']} passed its exam and waits for approval. The studio is unchanged. To release it, run the workflow \"Sahil Lab Data AI · release\" with model {key} and version {entry['version']}.")
+    elif published or not CARD.exists() or not any(x.get("key") == key and x.get("published") for x in json.loads(CARD.read_text()).get("models", [])):
         scorecard.merge(CARD, cfg, entry)
     print(f"{m['label']} {run['version']} ({run.get('where', 'kaggle')}): {entry['exam']['accuracy']} overall; "
           f"graduated: {', '.join(entry['graduated']) or 'none yet'}; published: {published}")

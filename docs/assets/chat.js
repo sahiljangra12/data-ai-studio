@@ -247,7 +247,7 @@ const FileChat = (() => {
   const cellText = v => (v === null || v === undefined ? "" : typeof v === "number" ? sig(v) : String(v));
   function drawTable(d, box) {
     S.lastResult = { columns: d.columns, rows: d.rows, title: d.title || "result" };
-    const v = el("figure", "viz tcard"), wrap = el("div", "anstable"), t = el("table"), hr = el("tr"), numeric = d.columns.map((_, j) => d.rows.some(r => typeof r[j] === "number") && d.rows.every(r => r[j] === null || typeof r[j] === "number")), FIRST = 12;
+    const v = Object.assign(el("figure", "viz tcard"), { _table: d }), wrap = el("div", "anstable"), t = el("table"), hr = el("tr"), numeric = d.columns.map((_, j) => d.rows.some(r => typeof r[j] === "number") && d.rows.every(r => r[j] === null || typeof r[j] === "number")), FIRST = 12;
     /* one way of writing numbers down each column: whole numbers with thousands marks (years and codes left plain), others to the decimals the column needs */
     const fmt = d.columns.map((name, j) => { if (!numeric[j]) return cellText; if (/^(p|p[-_ .]?val(ue)?s?|p>\|[tz]\||pr\(.*\)|.*[ _]p[-_ ]?value)$/i.test(String(name).trim())) return x => (x === null ? "" : x < 0.001 ? "< 0.001" : x.toFixed(3)); const xs = d.rows.map(r => r[j]).filter(x => x !== null), whole = xs.every(Number.isInteger), big = Math.max(...xs.map(Math.abs));
       if (whole) { const plain = /(^|[^a-z])(year|yr|id|code|zip|postcode)([^a-z]|$)/i.test(name) || xs.every(x => x >= 1000 && x <= 2200); return x => (x === null ? "" : plain ? String(x) : x.toLocaleString("en-US")); }
@@ -1642,6 +1642,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   const thread = () => $("#fc-thread");
   const mdLite = text => Markdown.render(text);                       // full Markdown: markdown.js
   function bubble(role) { const m = el("div", `msg ${role}`), col = el("div", "col"), b = el("div", "bubble"); if (role === "ai") m.append(Object.assign(el("span", "avatar", "AI"), { ariaHidden: "true" })); col.append(b); m.append(col); thread().append(m); return { m, col, b }; }
+  const emit = (name, detail) => { try { document.dispatchEvent(new CustomEvent(name, { detail })); } catch (e) { console.warn(name, e); } };      // what the workspace around the chat (lab.js, canvas.js) listens to
   /* The thread follows new words only while the reader is at the bottom. Scrolling up to read stops it, and the
      round button above the box brings the reader back down. */
   let follow = true;
@@ -1901,7 +1902,10 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           };
           viz.append(reopen);
         }
-        if (t.how === "builtin" && S.kind === "table") { try {
+        /* a plain request, such as "remove duplicate rows" or a chart of the last figure, is carried out again on the file, in order */
+        let redone = false; if (t.plain && S.kind === "table") { try { const p = Plain.plan(T, t.plain, S.spec, S.lastAnswer), r = p && await plainTurn(p, viz); redone = !!r; if (p && !["edit", "say", "undo", "simple"].includes(p.kind)) S.spec = (r && r.spec) || Plain.remember(T, t.plain) || null; else if (p && p.kind === "edit") S.spec = null; } catch (e) { console.warn("not redone", e); } }
+        S.lastAnswer = `Q: ${t.q}\nA: ${String(t.a).replace(/\n+/g, " ").slice(0, 1200)}`;
+        if (!redone && t.how === "builtin" && S.kind === "table") { try {
           if(t.context?.plan && t.context.schema===StudioContext.key(T)) {
             if(!t.context.clarify)plannedResult(t.context.plan,viz,t.context.rank);
           } else if(!t.context) builtinTable(t.q, viz);
@@ -1915,11 +1919,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         used.provider = t.provider;
         text.append(mdLite(t.a)); linkCites(text, t.papers); if (quietNote(t.note)) ai.b.prepend(el("p", "ainote", quietNote(t.note)));
         if (t.how !== "none" && !QUIET.has(t.how)) ai.b.append(el("p", "ainote", t.how === "hosted" ? hostedNote(used, !!t.picture) : HOW_NOTE[t.how] || HOW_NOTE.builtin));
-        evidence(ai.col, used); S.log.push(t); actions(ai, t, used); if (t.check && typeof Checker !== "undefined") checkLine(ai, t, null);
+        evidence(ai.col, used); ai.m._turn = t; S.log.push(t); actions(ai, t, used); if (t.check && typeof Checker !== "undefined") checkLine(ai, t, null);
       }
       wait.stop(); wait.remove(); S.turns = S.log.length;
       S.memory = S.log.slice(-3).flatMap(t => [{ role: "user", content: t.q.slice(0, 1150) }, { role: "assistant", content: String(t.a).slice(0, 7000) }]).slice(-6);
-      if (typeof Chats !== "undefined") Chats.setActive(chat.id); scrollDown();
+      if (typeof Chats !== "undefined") Chats.setActive(chat.id); scrollDown(); emit("studio:restored", { chat });
     } catch (e) { console.warn("chat not reopened", e); }
     finally { S.busy = false; S.restoring = null; go.disabled = false; }
   }
@@ -2850,13 +2854,18 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         res.topic ? {topic:res.topic} : null;
       const turn = { q: said, context:contextState, study, a: res.text, provider: used.provider, how, note, picture: S.kind === "image" || used.reads.some(x => x.name === "make_table"), code: used.reads.filter(x => x.name === "run_python" && !x.r.error).map(x => String(x.args.code || "").trim()), steps: used.reads.filter(x => !x.r.error).map(x => (x.name === "search_papers" ? { name: x.name, args: x.args, r: { query: x.r.searched, matches: x.r.matches, papers: (x.r.papers || []).map(({ abstract, ...p }) => p) } } : { name: x.name, args: x.args })), papers: (used.papers || []).map(p => ({ title: p.title, authors: p.authors, year: p.year, link: p.link })) };
       if (answering !== S.chat) return;
-      if (chk) turn.check = chk;
+      if (plain && how !== "none" && plain.kind !== "say") turn.plain = question;      // done again when the project is reopened (restore)
+      if (chk) { turn.check = chk; turn.model = Checker.slim(model); turn.audit = Checker.audit(model, chk.issues, chk.fixed); }      // kept with the project: Model Lab and the Verification Center read these, never the words
+      if (res.pred) turn.pred = res.pred;
+      ai.m._turn = turn;
+      if (typeof Canvas !== "undefined" && Canvas.stamp) turn.data = Canvas.stamp();      // which table this came from
       S.log.push(turn); actions(ai, turn, used); persist();
       if (chk) checkLine(ai, turn, model);
+      emit("studio:turn", { turn, el: ai.m });
     } catch (e) {
       ty.stop(); text.classList.remove("typing"); wait.stop(); wait.remove();
-      if (e.reason === "stopped") { if (!text.textContent) text.replaceChildren(el("p", "hint", "Stopped.")); else text.append(el("p", "hint", "Stopped.")); }
-      else { console.warn(e); text.replaceChildren(el("p", "note blocked", e && e.message && /\.$/.test(e.message) ? e.message : "Something went wrong reading that. Try asking another way.")); }
+      if (e.reason === "stopped") { emit("studio:failed", { stopped: true }); if (!text.textContent) text.replaceChildren(el("p", "hint", "Stopped.")); else text.append(el("p", "hint", "Stopped.")); }
+      else { console.warn(e); text.replaceChildren(el("p", "note blocked", e && e.message && /\.$/.test(e.message) ? e.message : "Something went wrong reading that. Try asking another way.")); emit("studio:failed", { q: said, el: ai.m }); }
     } finally {
       S.busy = false; state("send"); AI.stop = null;
       const t = thread();
@@ -3033,6 +3042,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     S.chat = S.restoring ? { id: S.restoring.id, created: S.restoring.created, name: S.restoring.name, kind: S.restoring.kind, source: S.restoring.source } : { id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: Date.now(), name: name0, kind, source: source(kind) };
     if (!S.restoring && typeof Chats !== "undefined") Chats.setActive(null);
     const sec = $("#filechat"); sec.hidden = false; sec.classList.add("has-file"); thread().replaceChildren(); $("#drop").classList.add("small"); view("chat"); exploreScroll = 0;
+    emit("studio:start", { kind, restoring: !!S.restoring });
     if (kind === "none") { header(); badge(); deviceBox(); return; }      // like any chat app: the question is the first message
     if (kind === "document" && S.doc) StudioContext.indexDoc(S.doc);
     S.tableContext=kind==="table"?{table:T,summary:StudioContext.describe(T)}:null;
@@ -3196,6 +3206,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       header();
       const opening = $("#fc-thread .dataset-start");
       if (!DATA_AI_URL && opening) tableActions(opening);
+      emit("studio:table", { edited: true });
       return;
     }
     start("table");
@@ -3270,5 +3281,5 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { const open = VIEWS.filter(k => { const b = $("#v-" + k); return b && !b.hidden; }), now = document.documentElement.dataset.tool || document.documentElement.dataset.view || "chat"; const next = open[(open.indexOf(now) + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : open.length - 1)) % open.length]; const tab = $("#v-" + next); tab.click(); tab.focus(); e.preventDefault(); } });
     view("chat");
   })();
-  return { runPlan, chartsIn, firstFindings, view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
+  return { persist, undo: undoPlain, exportMenu: saveMenu, reportWord, makeNotebook: notebookOf, runPlan, chartsIn, firstFindings, view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
 })();

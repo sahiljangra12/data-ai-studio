@@ -1,13 +1,13 @@
 {
   "name": "Data AI Studio by Sahil Lab",
   "short_name": "Data AI",
-  "description": "Explore spreadsheets, read documents and ask everyday questions locally. Online research is optional.",
+  "description": "A scientific workspace for your data: upload, understand, analyse, verify, visualise and publish, mostly on your own device.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0b0c",
-  "theme_color": "#0b0b0c",
+  "background_color": "#101318",
+  "theme_color": "#101318",
   "categories": [
     "productivity",
     "education",

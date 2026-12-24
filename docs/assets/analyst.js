@@ -341,7 +341,13 @@ const Analyst = (() => {
   async function run(table,plan,signal,box){
     const data=inputOf(table,plan),result=await compute(data,signal),text=explain(data,result);
     tools(box,data,result,text);
-    return {text};
+    /* the figures behind the words, for the Model Lab and the Verification Center */
+    const s=v=>data.binary?v:Math.sqrt(v);
+    const pred={binary:data.binary,target:data.target.name,inputs:data.features.map(f=>f.name),split:data.split,key:data.key?data.key.name:null,seed:data.seed,
+      train:result.train.length,test:result.predictions.length,missing:result.missing,duplicates:result.duplicates,lambda:result.lambda,metric:data.binary?"Brier score":"RMSE",
+      loss:s(result.loss),baseline:s(result.baseline),mae:result.mae,r2:result.r2,confusion:result.confusion||null,candidates:result.candidates.map(c=>({lambda:c.lambda,cv:s(c.cv)})),
+      leak:result.coefficients.filter(c=>Math.abs(c.corr)>.95).map(c=>c.label),pairs:result.predictions.slice(0,600).map(p=>[p.actual,p.prediction])};
+    return {text,pred};
   }
   const isAudit=q=>/\b(audit (?:this |my |the )?(?:table|data|dataset)|data quality|profile (?:this |my |the )?(?:table|data|dataset)|check for leakage)\b/i.test(q);
   function audit(table){

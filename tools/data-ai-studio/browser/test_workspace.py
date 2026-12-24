@@ -6,6 +6,7 @@ from lib import BASE
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(has_touch=True, viewport={"width":390, "height":844}, service_workers="block")
+    page.add_init_script("localStorage.setItem('studio-shell', 'classic')")   # written against the earlier layout; test_lab checks the new one
     page.add_init_script("localStorage.getItem('studio-first-look')||localStorage.setItem('studio-first-look','on');Object.defineProperty(navigator,'onLine',{get:()=>true,configurable:true})")   # these checks were written with the first look on
     page.route("https://**/*", lambda r: r.abort())
     page.goto(BASE)
@@ -156,7 +157,11 @@ with sync_playwright() as pw:
     }""")
     assert page.is_visible("#paste") and not page.input_value("#fc-q")
     page.press("#paste","Control+Enter")
-    page.get_by_text("View rows",exact=True).click()
+    try:
+        page.get_by_text("View rows",exact=True).click()
+    except Exception:                                    # slow machines have failed here: say what the page showed
+        print("STATE", page.evaluate("""[typeof T !== 'undefined' && T ? [T.name, T.n] : null, document.querySelector('#fc-thread').innerText.slice(-500), document.querySelector('#paste').value, document.querySelector('#status').textContent, FileChat.S.kind, !!FileChat.S.busy]"""))
+        raise
     page.click("#row-gaps")
     page.wait_for_function("document.querySelectorAll('#rowtable tbody tr').length === 1")
     assert "Denver" in page.inner_text("#rowtable tbody") and page.evaluate("T.n") == 3

@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); DOCS = os.path.join(HERE, "..
 def check(name, ok, why=""):
     global bad, n; n += 1; bad += not ok; print(("ok   " if ok else "FAIL ") + name + ("" if ok else f"  {why}"))
 def page(b, **k):
-    c = b.new_context(**k); c.add_init_script("localStorage.setItem('studio-profile-v1',JSON.stringify({name:'S',avatar:0,profession:'Researcher'}));localStorage.setItem('studio-cloud-auto','off')"); p = c.new_page(); p.errs = []; p.on("pageerror", lambda e: p.errs.append(str(e))); p.goto(URL); p.wait_for_timeout(900); return p
+    c = b.new_context(**k); c.add_init_script("localStorage.setItem('studio-shell','classic')"); c.add_init_script("localStorage.setItem('studio-profile-v1',JSON.stringify({name:'S',avatar:0,profession:'Researcher'}));localStorage.setItem('studio-cloud-auto','off')"); p = c.new_page(); p.errs = []; p.on("pageerror", lambda e: p.errs.append(str(e))); p.goto(URL); p.wait_for_timeout(900); return p
 def opened(p): p.set_input_files("#file", F); p.wait_for_function("() => T && document.querySelector('.studio').classList.contains('has-file')", timeout=30000); p.wait_for_timeout(1500)
 BLUE = "s => { const c = getComputedStyle(document.querySelector(s)).backgroundColor.match(/[\\d.]+/g).map(Number); return c[2] > 200 && c[0] < 60 && (c[3] === undefined || c[3] === 1); }"
 css = open(os.path.join(DOCS, "assets", "motion.css")).read(); times = [float(x) for x in re.findall(r"(?<![\w.])(\.\d+)s\b", css)]

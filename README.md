@@ -38,9 +38,52 @@ Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) 
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".
 
+## The Scientific Glass workspace (24 Dec 2026, branch `studio-next`)
+
+The studio's new layout. The layout from before is still in the same files, and switching back takes one press (see *Going back*).
+
+- **Computer**: navigation, the conversation, and the **Research Canvas** beside it. The canvas holds the overview, the table, charts
+  and results, Model Lab, checks, code, the dashboard and the report. The divider can be dragged, or moved with the arrow keys.
+- **Phone**: a bottom bar (Home, Workspace, Explore, Profile), and inside a project four views: Intelligence, Data, Results, Reports.
+- **Pages**: Projects, Datasets, Explore, Analyses, Reports, Research history, Settings. They read what this browser has saved. A
+  project is a saved chat, so chats from before are there as projects.
+
+| File in `docs/assets` | What it does |
+|---|---|
+| `lab.css` | Colours, glass and solid materials, every size from 320 to 2560 px, reduced motion, reduced transparency, high contrast, print |
+| `lab.js` | The shell: navigation, toolbar, menus, dialogs, search (Ctrl or Cmd + K), addresses such as `#/projects`, retry and offline messages |
+| `canvas.js` | The Research Canvas: versions of the table, fingerprints, running an analysis again to compare, model comparison, checks |
+| `grid.js` | The table: only the rows on screen are drawn; sort, filter, search, column details |
+| `papers.js` | Report Studio: edit a report's sections; PDF, Word, LaTeX, Markdown, print |
+| `pages.js` | Home and the pages |
+
+**One press away.** The canvas shows the views used most (Overview, Data, Results, Model Lab, Verify, Report); every other one is under
+**More**, by name (Spreadsheet, SQL, Python, R, Stata, SPSS, Dashboard and so on). Where the conversation is out of sight, a question
+box leads back to it. On a phone an opened table shows its size and four things to run. `/` goes to the question box, Ctrl or
+Cmd + K searches everything.
+
+**Materials.** The glass is CSS blur and tint. It is not Apple's native Liquid Glass, which web pages cannot use. Tables, charts, code
+and reports sit on solid panels so that they stay readable.
+
+**What stays the same.** The question engine, planner, checks, cloud AI service and saved data. The layout calls no new service and
+adds no paid dependency. New keys in this browser's storage: `studio-shell`, `studio-projects-meta-v1`, `studio-reports-v1`,
+`studio-lab-chat`, `studio-lab-canvas`.
+
+**Going back.**
+
+- One person: Settings → Earlier layout → Switch. To return: Privacy & help → Use the new layout.
+- Everyone, after a merge: `git revert -m 1 <merge commit>`, then push. The last commit before this work is `1d9cf19`.
+
+**Tests.** `browser/test_lab.py` covers this layout. Give it part names to run only those (`test_lab.py phone keyboard`). The older
+tests run on the earlier layout; `STUDIO_SHELL=lab` runs them on the new one, though those that press the earlier layout's own
+buttons will not find them.
+
+**Limits.** Tested in Chrome only. Safari, Firefox, a real phone, a real foldable and a real screen reader have not been tried. Only
+the browser's own calculations work offline, after a first visit. Projects live in one browser and do not sync.
+
 ## The Intelligence Workspace (22 Dec 2026)
 
-The studio's design since December 2026: `assets/os.css` and `assets/os.js`, loaded last, over the same modules as before.
+The earlier layout, still included: `assets/os.css` and `assets/os.js`, loaded last, over the same modules as before.
 Nothing in this layer answers a question or computes a number, and it makes no network request.
 
 - **Home**: `assets/orb.js` draws a glass sphere with the studio's mark inside it and the dotted data waves passing through

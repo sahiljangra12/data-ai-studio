@@ -6,7 +6,7 @@
   const split = document.querySelector('#split-view'), tabs = document.querySelector('#viewtabs');
   let paired = false, frame;
   const divider = document.querySelector("#divider"), main = pane.querySelector("main");
-  const key = "studio-results-width", initial = 34;
+  const inLab = root.classList.contains('lab'), key = inLab ? "studio-lab-chat" : "studio-results-width", initial = inLab ? 40 : 34;
   let width = initial;
   try { const n = Number(localStorage.getItem(key)); if (n > 0 && n < 100) width = n; } catch {}
   function resize(percent, persist = false) {
@@ -49,8 +49,8 @@
     if (tabs.hidden) paired = false;
     const available = pane.clientWidth >= 750 && !tabs.hidden;
     /* the workbench: on a wide screen with a file open, the data and the results are always side by side */
-    const wb = available && wide.matches; root.classList.toggle('wb', wb); if (wb) paired = true;
-    split.hidden = !available || wb;
+    const lab = root.classList.contains('lab'), wb = available && wide.matches && !lab; root.classList.toggle('wb', wb); if (wb || (lab && available && wide.matches)) paired = true;      // the Scientific Glass workspace (lab.css): conversation left, Research Canvas right
+    split.hidden = !available || wb || lab;
     const active = available && paired;
     split.setAttribute('aria-pressed', String(active));
     root.classList.toggle('paired', active);
@@ -65,7 +65,7 @@
     }
     const drawer = !wide.matches && root.classList.contains('ns-on');
     pane.inert = drawer;
-    side.inert = root.classList.contains('ns-off');
+    side.inert = root.classList.contains('ns-off') && !(lab && wide.matches);      // folded, it is still a rail of icons there
     if (drawer && !side.contains(document.activeElement)) document.querySelector('#side-close').focus();
     if (viewport && Math.abs(viewport.scale - 1) < 0.02 && matchMedia('(pointer:coarse)').matches) {
       root.style.setProperty('--screen', viewport.height + 'px');
@@ -88,7 +88,7 @@
   }
   function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); }
   split.onclick = () => { paired = !paired; layout(); window.dispatchEvent(new Event('resize')); };
-  tabs.addEventListener('click', () => { paired = false; layout(); });
+  tabs.addEventListener('click', () => { if (inLab) return; paired = false; layout(); });
   new MutationObserver(schedule).observe(tabs, {attributes:true, attributeFilter:['hidden']});
   new MutationObserver(schedule).observe(root, {attributes:true, attributeFilter:['class']});
   new ResizeObserver(schedule).observe(pane);

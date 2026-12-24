@@ -6,7 +6,7 @@
   const split = document.querySelector('#split-view'), tabs = document.querySelector('#viewtabs');
   let paired = false, frame;
   const divider = document.querySelector("#divider"), main = pane.querySelector("main");
-  const inLab = root.classList.contains('lab'), key = inLab ? "studio-lab-chat" : "studio-results-width", initial = inLab ? 38 : 34;
+  const inLab = root.classList.contains('lab'), key = inLab ? "studio-lab-chat" : "studio-results-width", initial = inLab ? 40 : 34;
   let width = initial;
   try { const n = Number(localStorage.getItem(key)); if (n > 0 && n < 100) width = n; } catch {}
   function resize(percent, persist = false) {

@@ -170,7 +170,7 @@ const Intel = (() => {
       if (c2.length === 2) for (const n of shared.slice(0, 4)) { const [p, r] = c2.map(x => x.coef.b[x.coef.names.indexOf(n)]), ch = 100 * (r - p) / Math.abs(p), added = c2[1].cols.filter(c => !c2[0].cols.includes(c)), gone = c2[0].cols.filter(c => !c2[1].cols.includes(c));
         out.push(`**${n}** goes from ${S(p)} to ${S(r)}${isFinite(ch) ? ` (${ch >= 0 ? "+" : ""}${ch.toFixed(0)}%)` : ""}${Math.sign(p) !== Math.sign(r) ? ", **changing sign**" : ""}. ${Math.abs(ch) >= 10 && added.length ? `Part of what the first model credited to ${n} goes with ${added.join(", ")}.` : Math.abs(ch) >= 10 && gone.length ? `Leaving out ${gone.join(", ")} shifts it.` : "It is stable across the two."}`); }
     }
-    out.push("Stars mark p below 0.10 (*), 0.05 (**) and 0.01 (***). A better fit does not make a model more causal. Choose controls for what they are, not for R²."); return { text: out.join("\n\n"), next: ["Can we interpret this causally?", "Same model with robust standard errors"] };
+    out.push("One star marks p below 0.10, two below 0.05 and three below 0.01. A better fit does not make a model more causal. Choose controls for what they are, not for R²."); return { text: out.join("\n\n"), next: ["Can we interpret this causally?", "Same model with robust standard errors"] };
   }
 
   async function causal(a, api) {

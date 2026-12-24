@@ -198,5 +198,5 @@ const Overview = (() => {
     return o;
   }
   const descFor = (t, name) => (t && t.cols ? (loadAll()[tableKey(t)] || {})[name] || "" : "");
-  return { render, compute, semantic, applyDesc, tableKey, descFor };
+  return { recommend, render, compute, semantic, applyDesc, tableKey, descFor };
 })();

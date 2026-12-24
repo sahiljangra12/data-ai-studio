@@ -259,7 +259,8 @@ const Plain = (() => {
     if (!lead) return null;
     const cmp = /\bcompare\w*\b|\bagainst\b|\bvs\.?\b|\bversus\b/i.test(q), n = { ...old, n: 0, by: null };
     if (s.g2 || (s.m && s.g && !cmp) || (s.n && s.g) || (cmp && s.filters.some(f => f.op === "in" && f.v.length > 1))) return null;                                       // a whole question of its own
-    if (!s.m && !s.g && !s.filters.length && !s.chart && !s.share && !s.n) return null;
+    const statOnly = n.m && STAT.some(x => new RegExp(`\\b(${x[1]})\\b`, "i").test(q));                      // "and the average instead": the same figure, another statistic
+    if (!s.m && !s.g && !s.filters.length && !s.chart && !s.share && !s.n && !statOnly) return null;
     if (s.m) { n.m = s.m; n.stat = s.stat; } else if (new RegExp(`\\b(${STAT.map(x => x[1]).join("|")})\\b`, "i").test(q) && n.m) { const k = STAT.find(x => new RegExp(`\\b(${x[1]})\\b`, "i").test(q)); n.stat = k[0]; }
     if (s.g) { n.g = s.g; n.bucket = s.bucket; if (n.chart === "line" && s.g.kind !== "date") n.chart = null; }
     if (s.chart) n.chart = s.chart; if (s.share) n.share = true; else if (s.chart && s.chart !== "pie") n.share = old.share; if (s.n) { n.n = s.n; n.low = s.low; }

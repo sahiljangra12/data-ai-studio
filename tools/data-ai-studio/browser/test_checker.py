@@ -44,7 +44,7 @@ with sync_playwright() as pw:
     for q, cmd in [("Regress wage on educ, clustered by firm", "regress wage educ, vce(cluster firm)"), ("Regress spend on educ and firm with robust standard errors", "regress spend educ i.firm, robust"), ("Logistic regression of senior on educ", "logit senior educ"),
                    ("Regress wage on educ and exper with firm fixed effects", "reghdfe wage educ exper, absorb(firm)"), ("Regress log(wage) on educ", "regress ln_wage educ")]:   # a new model after another one is a new model; and no false alarm on any kind
         m = ask(p, q); a = m.inner_text(); m.locator(".chk summary").click(); t = line(m); check(f"runs what was asked, no false alarm: {q}", cmd in a and "not in the model" not in t and "not in this model" not in t, (cmd in a, t))
-        if "fixed effects" in q: check("left-out rows the answer did not mention are added to it", "30 of 300 rows were left out" in a, a[-300:])
+        if "fixed effects" in q: check("rows left out of a fixed-effects model are disclosed, once", "30 rows with a missing value in one of these columns were left out" in a and "30 of 300 rows were left out" not in a, a[-300:])
     check("no errors on the page", not errs, errs[:3]); c.close()
     c, p, errs = fresh(vp=(390, 844)); c.add_init_script("localStorage.setItem('studio-cloud-auto','off')"); opened(p); n0 = len(SENT)
     m = ask(p, "Regress spend on exper"); check("cloud AI off: nothing is sent, code checks still run", len(SENT) == n0 and "Checked by code ·" in line(m), line(m))

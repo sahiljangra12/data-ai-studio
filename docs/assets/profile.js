@@ -33,6 +33,11 @@
   const clean = name => typeof name === "string" ? name.trim().replace(/\s+/g," ").slice(0,36) : "";
   let profile, editing;
   try { profile = JSON.parse(localStorage.getItem(key)); } catch {}
+  /* names used before December 2026, read as today's */
+  const WAS = { Educator: "Professor", Engineer: "Data engineer", "Software developer": "Developer", "Business analyst": "Business professional", "Finance professional": "Business professional", "Product manager": "Business professional", Founder: "Business professional", Consultant: "Business professional", Designer: "Other", "Prefer not to say": "" };
+  if (profile && profile.profession in WAS) profile.profession = WAS[profile.profession];
+  /* how deep an answer goes follows the profession, until the person picks a style themselves (modes.js) */
+  const DEPTH = { Student: "student", Researcher: "researcher", Professor: "researcher", "Data analyst": "professional", "Data scientist": "professional", "Data engineer": "professional", Developer: "professional", "Business professional": "business", "Healthcare professional": "researcher" };
   function greet() {
     const hour = new Date().getHours();
     const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -64,6 +69,7 @@
     catch { note.textContent = "Browser storage is unavailable. Changes last until you reload."; }
     apply();
     dialog.close();
+    document.dispatchEvent(new Event("studio:profile"));
   }
   opener.onclick = () => openProfile(true);
   $("#profile-skip").onclick = () => editing ? dialog.close() : save({});
@@ -74,9 +80,13 @@
     event.preventDefault();
     const name = clean(input.value);
     if (!name) { input.setCustomValidity("Enter a name or skip this step."); input.reportValidity(); return; }
+    const was = profile?.profession;
     save({name, avatar:Number(form.elements.avatar.value), profession:profession.value});
+    if (typeof StudioMode !== "undefined" && DEPTH[profession.value] && profession.value !== was) StudioMode.set(DEPTH[profession.value]);
   };
   apply();
+  if (document.documentElement.classList.contains("lab") && profile && DEPTH[profile.profession] && typeof StudioMode !== "undefined" && !StudioMode.id()) StudioMode.set(DEPTH[profile.profession]);
+  window.StudioProfile = { get: () => ({ name: clean(profile?.name), profession: profile?.profession || "" }), portrait: () => portrait(Number.isInteger(profile?.avatar) ? profile.avatar : -1), edit: () => openProfile(true) };
   if (!profile) openProfile(false);
   window.addEventListener("pageshow", greet);
   document.addEventListener("visibilitychange", greet);

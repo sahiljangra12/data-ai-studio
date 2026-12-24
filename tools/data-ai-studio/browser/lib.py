@@ -45,8 +45,9 @@ def press_run(p, timeout=300000):
     if not b.count(): return False
     b.click(); p.wait_for_function("() => !document.querySelector('.cd-entry:last-child .cd-wait') && !(document.querySelector('#cd-run') || {}).disabled && !(document.querySelector('#sh-askgo') || {}).disabled && ![...document.querySelectorAll('.sh-run')].some(x => x.offsetParent && x.disabled)", timeout=timeout)
     p.wait_for_function("() => ![...document.querySelectorAll('.cd-entry')].some(x => x.querySelector('.cd-gen') && !x.classList.contains('cd-ran') && !x.querySelector('.cd-wait') && x === [...document.querySelectorAll('.cd-entry')].pop())", timeout=timeout); return True
-def make(browser, vp=(1280, 900), dark=False, light=False, sw=False, public=False, deep=False, side=True, wait=False):   # the studio opens dark unless the visitor chose light; public: as published, with no hosted AI
+def make(browser, vp=(1280, 900), dark=False, light=False, sw=False, public=False, deep=False, side=True, wait=False, lab=os.environ.get("STUDIO_SHELL") == "lab"):   # the studio opens dark unless the visitor chose light; public: as published, with no hosted AI
     c = browser.new_context(viewport={"width": vp[0], "height": vp[1]}, service_workers="allow" if sw else "block")
+    if not lab: c.add_init_script("localStorage.setItem('studio-shell', 'classic')")   # these checks were written against the earlier layout, which is still one setting away; test_lab checks the Scientific Glass one
     # These tests exercise returning visitors. First use runs in test_workspace.
     c.add_init_script("localStorage.setItem('studio-profile-v1', '{}')")
     if side: c.add_init_script("try{if(!localStorage.getItem('studio-side'))localStorage.setItem('studio-side','on')}catch(e){}")   # past work is tucked away by default (History opens it); most checks here were written with it open

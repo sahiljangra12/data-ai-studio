@@ -207,6 +207,8 @@ const VL = (() => {
       return blob ? { blob, w: c.width, h: c.height } : null;
     } finally { palette = null; }
   }
+  /* the same chart in another place (the Research Canvas), alive there too: hover, zoom, theme. False when it was not drawn from data kept here */
+  const copy = (src, dst) => { const x = live.get(src); if (!x || !Charts[x.kind]) return false; Charts[x.kind](dst, x.o); return true; };
   const idle = () => Promise.all([...live.values()].map(() => load().catch(() => null))).then(() => new Promise(r => setTimeout(r, 30)));
-  return { load, theme, live, idle, specs: SPEC, printSVG, printPNG };
+  return { load, theme, live, copy, idle, specs: SPEC, printSVG, printPNG };
 })();

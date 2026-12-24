@@ -1259,8 +1259,8 @@ def _design(c, df, needy=True):
     mask = _rows(df, c)
     cols, names = [], []
 
-    def expand(t):
-        if t.startswith(("i.", "ib")):
+    def expand(t, every=False):
+        if "#" not in t and t.startswith(("i.", "ib")):
             m = _re.match(r"^i(?:b(\d+|n|first|last)?)?\.(.+)$", t)
             base, v = (m.group(1), m.group(2)) if m else (None, t[2:])
             v = _unab(v, list(df.columns))
@@ -1269,20 +1269,34 @@ def _design(c, df, needy=True):
                 b = levels[-1] if base == "last" else type(levels[0])(base) if levels else None
             else:
                 b = levels[0] if levels else None
-            return [(f"{lev}.{v}" if not isinstance(lev, str) else f"{v}={lev}", (df[v] == lev).astype("float64").where(df[v].notna())) for lev in levels if lev != b]
+            return [(f"{lev}.{v}" if not isinstance(lev, str) else f"{v}={lev}", (df[v] == lev).astype("float64").where(df[v].notna())) for lev in levels if every or lev != b]
         if "#" in t:
             parts = [p for p in t.split("#") if p]
+            # with every part in the model on its own, only the contrasts; otherwise every cell, less the first when no part is a number
+            alone = not all(p in terms or p.replace("c.", "") in terms for p in parts)
+            cells = alone and any(p.startswith("i.") for p in parts)
+            all_factors = all(p.startswith("i.") for p in parts)
             out = [("", _pd.Series(1.0, index=df.index))]
             for p in parts:
                 cont = p.startswith("c.") or not p.startswith("i.")
-                ex = [(p.replace("c.", ""), _asnum(df[_unab(p.replace("c.", ""), list(df.columns))]))] if cont else expand(p)
+                ex = [(p.replace("c.", ""), _asnum(df[_unab(p.replace("c.", ""), list(df.columns))]))] if cont else expand(p, cells)
                 out = [((a + "#" if a else "") + b, sa * sb) for a, sa in out for b, sb in ex]
-            return out
+            return out[1:] if cells and all_factors else out
         v = _unab(t.replace("c.", ""), list(df.columns))
         s = df[v]
         if s.dtype.kind not in "biufM":
             raise StataError(f"{v}: string variables are not allowed in this list; use i.{v} for its categories", 109)
         return [(v, _asnum(s))]
+    if any("##" in t for t in terms):                              # a##b is a, b and a#b, as in Stata
+        from itertools import combinations
+        full = []
+        for t in terms:
+            parts = [p for p in t.split("##") if p]
+            for r in range(1, len(parts) + 1) if len(parts) > 1 else ():
+                full += ["#".join(q) for q in combinations(parts, r)]
+            if len(parts) < 2:
+                full.append(t)
+        terms = list(dict.fromkeys(full))
     for t in terms:
         if any(ch in t for ch in "*?") or ("-" in t and not t.startswith("-")):
             for v in _vars(t, df):
@@ -1437,6 +1451,116 @@ def c_probit(c):
 
 def c_poisson(c):
     _binary(c, "poisson")
+
+
+def _names_only(c, df, terms):
+    """the column names a list of terms becomes, without printing anything"""
+    if not terms:
+        return []
+    at = len(OUT)
+    try:
+        return [n for n in _design(dict(c, args=terms, weight=None), df, needy=False)[2] if n != "_cons"]
+    finally:
+        del OUT[at:]
+
+
+def c_ivregress(c):
+    """ivregress 2sls y [w] (x = z ...) [if] [, small robust vce(cluster g) first]: two-stage least squares"""
+    from scipy import stats
+    df = _df()
+    m = _re.match(r"^\s*(?:(\w+)\s+)?(.*?)\(\s*([^=()]+?)\s*=\s*([^()]+?)\s*\)\s*(.*)$", c["args"])
+    if not m or not m.group(2).strip():
+        raise StataError("syntax: ivregress 2sls depvar [controls] (endogenous = instruments)", 198)
+    est, head, endo, inst, tail = m.groups()
+    if (est or "").lower() != "2sls":
+        raise StataError("only the 2sls estimator is available: ivregress 2sls y (x = z)", 198)
+    if c["weight"]:
+        raise StataError("weights are not available with ivregress here", 101)
+    toks = head.split()
+    exog = " ".join(toks[1:] + tail.split())
+    at = len(OUT)
+    y, X, names, ok, _, yname = _design(dict(c, args=" ".join([toks[0], exog, endo, inst])), df)
+    del OUT[at:]                                                   # what is left out is reported by role, below
+    c1 = dict(c)
+    W, D, Z = (_names_only(c1, df, t) for t in (exog, endo, inst))
+    W, D, Z = [n for n in W if n in names], [n for n in D if n in names], [n for n in Z if n in names]
+    if not D:
+        raise StataError("the endogenous variable does not vary, or repeats another variable", 459)
+    if len(Z) < len(D):
+        raise StataError("equation not identified; must have at least as many instruments not in the regression as there are instrumented variables", 481)
+    one = _np.ones((len(y), 1))
+    yv, Wv = y.values.astype("float64"), _np.column_stack([X[W].values, one]) if W else one
+    Dv, Zv = X[D].values.astype("float64"), X[Z].values.astype("float64")
+    XX, ZZ = _np.column_stack([Dv, Wv]), _np.column_stack([Zv, Wv])
+    n, k = XX.shape
+    if n <= ZZ.shape[1]:
+        raise StataError("insufficient observations", 2001)
+    fitted = lambda A, B: A @ _np.linalg.lstsq(A, B, rcond=None)[0]
+    Xh = fitted(ZZ, XX)
+    bread = _np.linalg.pinv(Xh.T @ Xh)
+    b = bread @ (Xh.T @ yv)
+    e = yv - XX @ b
+    rss, tss = float(e @ e), float(((yv - yv.mean()) ** 2).sum())
+    small = _opt(c["opts"], "small") is not None
+    vce, clname, cl = _cluster_opt(c["opts"], df, ok)
+
+    def sandwich(A, br, u, kk, adj):
+        if vce == "robust":
+            return br @ ((A * (u ** 2)[:, None]).T @ A) @ br * (n / (n - kk) if adj else 1)
+        G = int(cl.max()) + 1
+        S = _np.zeros((G, A.shape[1]))
+        _np.add.at(S, cl, A * u[:, None])
+        return br @ (S.T @ S) @ br * G / (G - 1) * ((n - 1) / (n - kk) if adj else 1)
+    V = bread * rss / ((n - k) if small else n) if vce == "ols" else sandwich(Xh, bread, e, k, small)
+    dfr = int(cl.max()) if vce == "cluster" else n - k
+    se = _np.sqrt(_np.diag(V))
+    dist = stats.t(dfr) if small else stats.norm
+    t = b / se
+    p, q = 2 * dist.sf(_np.abs(t)), dist.ppf(.975)
+    # how strongly the instruments move each endogenous variable, given the controls (the first stage)
+    first, res1 = [], []
+    for j, d in enumerate(D):
+        g = _np.linalg.lstsq(ZZ, Dv[:, j], rcond=None)[0]
+        u = Dv[:, j] - ZZ @ g
+        res1.append(u)
+        br, qz = _np.linalg.pinv(ZZ.T @ ZZ), len(Z)
+        Vf = br * float(u @ u) / (n - ZZ.shape[1]) if vce == "ols" else sandwich(ZZ, br, u, ZZ.shape[1], True)
+        d2 = dfr if vce == "cluster" else n - ZZ.shape[1]
+        F = float(g[:qz] @ _np.linalg.pinv(Vf[:qz, :qz]) @ g[:qz]) / qz
+        r0 = Dv[:, j] - fitted(Wv, Dv[:, j])
+        first.append({"name": d, "F": F, "df1": qz, "df2": int(d2), "p": float(stats.f.sf(F, qz, d2)), "partial_r2": 1 - float(u @ u) / float(r0 @ r0)})
+    # is instrumenting needed? (Wu-Hausman) and do several instruments agree? (Sargan)
+    A = _np.column_stack([XX, _np.column_stack(res1)])
+    ra, r0 = yv - fitted(A, yv), yv - fitted(XX, yv)
+    dw = n - A.shape[1]
+    wuF = ((float(r0 @ r0) - float(ra @ ra)) / len(D)) / (float(ra @ ra) / dw)
+    wu = float(stats.f.sf(wuF, len(D), dw))
+    over = len(Z) - len(D)
+    sarg = None
+    if over:
+        s_ = n * (1 - float(((e - fitted(ZZ, e)) ** 2).sum()) / rss)
+        sarg = {"stat": s_, "df": over, "p": float(stats.chi2.sf(s_, over))}
+    r2 = 1 - rss / tss
+    _say(f"{'Instrumental variables 2SLS regression':<47}Number of obs     = {n:>9,}")
+    _say(f"{'':<47}R-squared         = {_f(r2, 4, 9) if r2 >= 0 else '        .'}")
+    _say(f"{'':<47}Root MSE          = {_g(_math.sqrt(rss / ((n - k) if small else n)), 9)}")
+    _say("")
+    if vce == "cluster":
+        _say(f"{'':>30}(Std. err. adjusted for {int(cl.max()) + 1:,} clusters in {clname})")
+    nm = D + W + ["_cons"]
+    _coef_table(yname, nm, b, se, t, p, b - q * se, b + q * se, "t" if small else "z")
+    _say(f"Endogenous: {' '.join(D)}")
+    _say(f"Exogenous:  {' '.join(W + Z)}")
+    _say("")
+    for f in first:
+        _say(f"First stage, {f['name']}: F({f['df1']}, {f['df2']}) = {f['F']:.2f}, Prob > F = {f['p']:.4f}, partial R-squared = {f['partial_r2']:.4f}")
+    _say(f"Wu-Hausman test of endogeneity: F({len(D)}, {dw}) = {wuF:.2f}, Prob > F = {wu:.4f}")
+    if sarg:
+        _say(f"Sargan test of overidentification: chi2({over}) = {sarg['stat']:.2f}, Prob > chi2 = {sarg['p']:.4f}")
+    ols = _np.linalg.lstsq(XX, yv, rcond=None)[0]
+    _ST["est"] = None
+    _ST["fit"] = {"model": "2SLS", "n": n, "r2": float(r2), "vce": vce, "small": small, "first": first, "wu_p": wu, "sargan": sarg, "ols": {a: float(v) for a, v in zip(nm, ols)},
+                  "endog": D, "inst": Z, "exog": W, "clusters": int(cl.max()) + 1 if vce == "cluster" else None, "dropped": int((~ok).sum() - (~_rows(df, c)).sum())}
 
 
 # ------------------------------------------------------------------ panel data and absorbed fixed effects
@@ -1701,7 +1825,7 @@ def c_areg(c, cmd="areg"):
     se, t, p, lo, hi = _panel_table(yname, xn + ["_cons"], bb, VV, dfr)
     _coef_table(yname, xn + ["_cons"], bb, se, t, p, lo, hi, "t")
     _ST["fit"] = {"model": "OLS with fixed effects", "n": n, "r2": float(r2), "adj_r2": float(r2a), "within_r2": float(r2w), "f": float(F) if k else None,
-                  "p_f": float(stats.f.sf(F, k, dfr)) if k else None, "vce": vce, "dropped": 0, "absorbed": list(abs_names)}   # the chat reads these, as after regress
+                  "p_f": float(stats.f.sf(F, k, dfr)) if k else None, "vce": vce, "dropped": int(_rows(df, c).sum()) - n, "absorbed": list(abs_names)}   # the chat reads these, as after regress
     if cmd == "areg":
         if vce == "ols":
             X1 = _np.column_stack([Xv, _np.ones(n)])
@@ -2177,6 +2301,7 @@ def c_help(c):
         ("Multilevel", "mixed y x || school: [x] [, reml]   (one grouping level; independent random effects)"),
         ("Survey", "svyset psu [pw=w], strata(s)  svy: mean x  svy: total x  svy: regress y x  svy: logit y x   (linearized standard errors)"),
         ("Panel", "xtset id [time]  xtreg y x, fe|re|be [vce(cluster g)]  areg y x, absorb(g)  reghdfe y x, absorb(g1 g2) [vce(cluster g)]"),
+        ("Causal", "ivregress 2sls y [w] (x = z) [, small robust vce(cluster g)]   regress y i.treated##i.post, vce(cluster unit)   (difference-in-differences)"),
         ("Graphs", "histogram x  scatter y x  twoway (scatter y x) (lfit y x)  line y x  graph bar (mean) y, over(g)  graph box y, over(g)"),
         ("Other", "display  set seed #  by g: / bysort g:  if  in  [aw=w] [fw=w] [pw=w]  i.factor  c.x#c.z   * comments and // comments"),
     ]
@@ -2786,7 +2911,7 @@ CMDS = {
     "regress": c_regress, "logit": c_logit, "logistic": c_logistic, "probit": c_probit, "poisson": c_poisson, "predict": c_predict, "test": c_test,
     "ttest": c_ttest, "correlate": c_correlate, "pwcorr": c_pwcorr, "tabstat": c_tabstat, "oneway": c_oneway, "anova": c_anova,
     "margins": c_margins, "lroc": c_lroc, "coefplot": c_coefplot, "stset": c_stset, "sts": c_sts, "stcox": c_stcox, "mixed": c_mixed, "svyset": c_svyset,
-    "xtset": c_xtset, "xtreg": c_xtreg, "areg": c_areg, "reghdfe": c_reghdfe, "merge": c_merge, "append": c_merge, "histogram": c_histogram, "scatter": c_scatter, "line": c_line, "twoway": c_twoway, "graph": c_graph, "help": c_help, "codebook": c_codebook,
+    "ivregress": c_ivregress, "xtset": c_xtset, "xtreg": c_xtreg, "areg": c_areg, "reghdfe": c_reghdfe, "merge": c_merge, "append": c_merge, "histogram": c_histogram, "scatter": c_scatter, "line": c_line, "twoway": c_twoway, "graph": c_graph, "help": c_help, "codebook": c_codebook,
 }
 ABBR = {"d": "describe", "de": "describe", "des": "describe", "desc": "describe", "su": "summarize", "sum": "summarize", "summ": "summarize", "summa": "summarize",
         "ta": "tabulate", "tab": "tabulate", "tabu": "tabulate", "tab1": "tabulate", "tab2": "tabulate", "l": "list", "li": "list", "g": "generate", "gen": "generate", "gene": "generate",

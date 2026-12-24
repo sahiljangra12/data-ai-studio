@@ -308,7 +308,9 @@ select.lb-field{padding-right:28px}
   .lb-btn{min-height:44px}.lb-ic{width:44px;height:44px}.lb-field,.lb-find{min-height:44px}.lb-find input,.lb-field{font-size:16px}.cv-fig .acts .lb-btn,.lab .mact button,.lab .studio .bubble .quick button,.lab .saves button{min-height:44px}
   .lp{padding:8px 16px 40px}.lp h1{font-size:24px}
   .lab .studio:not(.has-file){grid-template-columns:minmax(0,1fr) 120px;column-gap:8px;padding:clamp(8px,2dvh,24px) 16px 0;min-height:100%;grid-template-rows:auto auto 1fr auto;grid-template-areas:"hello mark" "home home" ". ." "ask ask"}
-  .lab .studio:not(.has-file) .studio-signature{height:104px!important}.lab #orb{-webkit-mask:none;mask:none;width:180px;left:-30px}
+  .lab .studio:not(.has-file) .studio-signature{height:104px!important}.lab #orb{-webkit-mask:none;mask:none;width:180px;left:-46px}
+  /* a screen moves up and down only; what may be wider (a table, code, the results you swipe) slides inside itself */
+  .lab,.lab body{overflow-x:hidden;overscroll-behavior-x:none}.lab .pane>main,#lab-page,#cv-body,.lab #work:not([hidden]),.lab #docwork:not([hidden]),.lab .studio .msgs,.lab dialog.lb-sheet{overflow-x:hidden!important}.cv-swipe,.cv-scroll,.lab .anstable{position:relative}
   .lab .studio:not(.has-file) .askbar{position:sticky;bottom:0;z-index:4;width:calc(100% + 16px);margin:0 -8px;padding:10px 0 8px;background:linear-gradient(to top,var(--bg) 70%,transparent)}.lab .studio:not(.has-file) .composer{padding:10px;border-radius:24px}.lab .studio:not(.has-file) .composer textarea{min-height:36px;font-size:16px}
   .lb-hello{padding-bottom:14px}
   #lab-home{grid-template-columns:minmax(0,1fr);gap:20px;margin:4px 0 16px;align-content:start}

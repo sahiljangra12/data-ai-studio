@@ -1,0 +1,161 @@
+"""The Scientific Glass workspace (lab.css, lab.js, grid.js, canvas.js, papers.js, pages.js), used the way a person uses it.
+The studio is opened as published, the real AI service is never reached, and nothing is sent anywhere."""
+import io, re, zipfile, tempfile, sys
+from lib import *
+CSV = "docs/data/sample-shop-sales.csv"; tmp = tempfile.mkdtemp()
+def settled(p, n, t=240000): p.wait_for_function(f"() => FileChat.S.log.length > {n} && !FileChat.S.busy && !FileChat.S.planning", timeout=t); p.wait_for_timeout(500)
+def ask(p, q):
+    n = p.evaluate("FileChat.S.log.length"); p.fill("#fc-q", q); p.press("#fc-q", "Enter"); settled(p, n)
+def load(p, f=CSV): p.set_input_files("#file", f); p.wait_for_selector(".studio.has-file", timeout=60000); p.wait_for_timeout(900)
+def saved(p, click):
+    with p.expect_download(timeout=180000) as d: click()
+    path = os.path.join(tmp, d.value.suggested_filename); d.value.save_as(path); return path
+def view(p, v): p.locator(f".cv-tabs button[data-v='{v}']").click(); p.wait_for_timeout(350)
+def sub(p, v): p.locator(f".cv-sub button[data-s='{v}']").click(); p.wait_for_timeout(350)
+text = lambda p, s: p.locator(s).first.inner_text()
+WIDE = "() => document.documentElement.scrollWidth - innerWidth"
+
+def lab(b, vp=(1440, 900), **k): return make(b, vp=vp, side=False, wait=True, public=True, lab=True, **k)
+def onboarding(b):
+    c = b.new_context(viewport={"width": 1280, "height": 850}, service_workers="block"); c.route("https://**", lambda r: r.abort()); p = c.new_page(); p.goto(BASE); p.wait_for_timeout(700)
+    check("first visit asks for a name, an avatar and a profession, and nothing else", p.locator("#profile[open]").count() == 1 and p.locator("#profile label:visible").count() >= 3 and p.locator("#profession option").count() == 11)
+    p.click("#profile-skip"); check("it can be skipped", p.locator("#profile[open]").count() == 0 and re.match(r"Good (morning|afternoon|evening)\.", text(p, ".greet")))
+    p.click(".lb-user"); p.fill("#profile-name", "Asha"); p.select_option("#profession", "Researcher"); p.click("#profile-save"); p.wait_for_timeout(300)
+    check("a name and a profession change the greeting and the depth of answers", ", Asha." in text(p, ".greet") and p.evaluate("StudioMode.id()") == "researcher", text(p, ".greet")); c.close()
+
+def desktop(b):
+    c, p, errs = lab(b, light=True); p.goto(BASE); p.wait_for_timeout(900)
+    check("home: one composer, projects, workflows; no AI model to choose", p.locator("#fc-q").is_visible() and p.locator("#lab-home .lb-row").count() == 6 and not p.locator("#fc-brain, #fc-model").first.is_visible() and p.get_attribute("#fc-q", "placeholder").startswith("Ask, analyze, research"))
+    ask(p, "What is 15% of 240?"); check("a general question gets a conversation and no canvas", "36" in text(p, ".msg.ai .aitext") and not p.locator("#explore").is_visible())
+    p.locator(".lb-new").click(); p.wait_for_timeout(300); load(p)
+    check("opening a file makes a project, saved before any question", p.evaluate("Chats.list().some(c => c.name === 'sample-shop-sales.csv')"))
+    o = text(p, "#cv-body"); check("the overview gives counted facts, and marks its guess about the subject", all(x in o for x in ["3,092", "Duplicate rows", "14", "Inferred from column names", "What you could find out"]), o[:120])
+    check("opening a file runs no analysis by itself", p.evaluate("FileChat.S.log.length") == 0)
+    # data explorer
+    view(p, "data"); p.wait_for_timeout(300); check("the table draws only the rows in view", 10 < p.evaluate("Grid.drawn()") < 80 and "3,092 rows" in text(p, ".dg-note"))
+    p.evaluate("document.querySelector('.dg-view').scrollTop = 1e7"); p.wait_for_timeout(300); check("and scrolls to the last one", "3,092" in text(p, ".dg-r:last-child .no"))
+    p.locator(".dg-h button[title=revenue]").click(); p.wait_for_timeout(200); t = text(p, ".dg-side"); check("a number column's inspector", all(x in t for x in ["Mean", "Median", "Std. deviation", "quartile", "Possible outliers", "Missing"]))
+    truth = p.evaluate("() => { const c = T.cols.find(x => x.name === 'revenue'), v = [...c.v].filter(x => !isNaN(x)).sort((a, b) => a - b), q = f => { const h = (v.length - 1) * f, l = Math.floor(h); return v[l] + (v[Math.ceil(h)] - v[l]) * (h - l); }, i = q(.75) - q(.25); return v.filter(x => x < q(.25) - 1.5 * i || x > q(.75) + 1.5 * i).length; }"); check("its outlier count is right", f"{truth} (" in t, truth)
+    p.locator(".dg-side .pair input").first.fill("100"); p.locator(".dg-side .pair input").first.press("Tab"); p.wait_for_timeout(300); n = p.evaluate("[...T.cols.find(c => c.name === 'revenue').v].filter(x => x >= 100).length"); check("a filter keeps the matching rows and leaves the table alone", f"{n} of 3,092" in text(p, ".dg-note") and p.evaluate("T.n") == 3092, n)
+    p.locator(".dg-side button:has-text('Sort')").click(); p.wait_for_timeout(200); p.locator(".dg-bar button:has-text('Clear')").click(); p.wait_for_timeout(200)
+    sub(p, "quality"); check("the quality page names the repeated rows", "3 rows exactly repeat" in text(p, "#cv-body")); sub(p, "sheet"); check("the spreadsheet opens in the canvas", p.locator("#pane-sheet").is_visible()); sub(p, "sql"); check("so does SQL", p.locator("#sql-text").is_visible())
+    # results
+    ask(p, "Total revenue by region"); p.wait_for_timeout(1200); check("a chart opens in Results; the conversation keeps a card for it", p.locator(".cv-res .fig svg").count() >= 1 and p.locator(".lb-card:visible").count() == 1 and "Highest: East" in text(p, ".cv-fig .cap"))
+    f = saved(p, lambda: p.locator(".cv-fig .acts button:has-text('SVG')").first.click()); check("the chart saves as SVG", b"<svg" in open(f, "rb").read()[:200])
+    p.locator(".cv-fig .acts button:has-text('Expand')").first.click(); p.wait_for_timeout(900); check("and opens full size", p.locator(".cv-zoom[open] svg").count() >= 1); p.keyboard.press("Escape")
+    ask(p, "Run a regression of revenue on units, unit_price"); t = text(p, "#cv-body"); check("a regression: table, fit, checks", all(x in t for x in ["Rows used", "Adjusted R²", "95% interval", "unit_price", "warning"]), t[:90])
+    b1 = p.evaluate("FileChat.S.log.at(-1).model.coef.find(c => c.name === 'units').b"); own = p.evaluate("() => { const g = n => T.cols.find(c => c.name === n).v; return Stats.ols ? Stats.ols(Float64Array.from(g('revenue')), [Float64Array.from(g('units')), Float64Array.from(g('unit_price'))]).coef[1].b : null; }"); check("its coefficient agrees with a second calculation", own is not None and abs(b1 - own) < 1e-6, (b1, own))
+    ask(p, "Add region as a control"); check("a follow-up adds a control to the same model", p.evaluate("FileChat.S.log.at(-1).model.xs.join()") == "units,unit_price,region")
+    view(p, "models"); sub(p, "compare"); t = text(p, "#cv-body"); check("the two models stand side by side", "(1)" in t and "(2)" in t and "region=West" in t and "Adjusted R²" in t); f = saved(p, lambda: p.locator("#cv-body button:has-text('LaTeX')").click()); check("the comparison saves as a LaTeX table", "\\toprule" in open(f).read())
+    # verification
+    view(p, "verify"); t = text(p, "#cv-body"); check("verification separates passed, warnings and not checked", all(x in t for x in ["Passed", "Warning", "Not checked", "Dataset identity", "Second reader"])); check("it notices that revenue is units × unit_price", "revenue is units × unit_price" in t)
+    p.locator("#cv-body button:has-text('Run it again')").click(); p.wait_for_function("() => /came out the same|numbers differ/.test(document.querySelector('#cv-body').innerText)", timeout=120000); check("running it again reproduces it", "came out the same" in text(p, "#cv-body"))
+    view(p, "code"); t = text(p, "#cv-body"); check("the code that ran is there", "regress revenue units unit_price" in t and "smf.ols" in t); sub(p, "python"); check("the Python console opens", p.locator("#pane-code").is_visible())
+    # a change to the table
+    ask(p, "remove duplicate rows"); check("a change leaves the original file alone", p.evaluate("T.n") == 3089 and p.evaluate("FileChat.S.chat.source.blob.size") == os.path.getsize(CSV)); view(p, "data"); sub(p, "changes"); t = text(p, "#cv-body"); check("and is listed as a version", "Version 2" in t and "3 fewer rows" in t, t[:200])
+    p.evaluate("t => Canvas.open('verify', { turn: FileChat.S.log.find(x => x.model) })", None); check("an earlier model now says its table has changed", "The table has changed since this answer" in text(p, "#cv-body"))
+    p.locator("#cv-body button:has-text('Run it again')").click(); p.wait_for_function("() => /came out the same|numbers differ/.test(document.querySelector('#cv-body').innerText)", timeout=120000); check("and running it again fails honestly", "Failed" in text(p, "#cv-body") and "numbers differ" in text(p, "#cv-body"))
+    # panels
+    w = p.locator("#filechat").bounding_box()["width"]; d = p.locator("#divider").bounding_box(); p.mouse.move(d["x"] + 4, 400); p.mouse.down(); p.mouse.move(d["x"] + 124, 400, steps=4); p.mouse.up(); p.wait_for_timeout(400); w2 = p.locator("#filechat").bounding_box()["width"]; check("panels resize by dragging", 90 < w2 - w < 150, (w, w2))
+    p.locator("[aria-label='Fill the window']").click(); p.wait_for_timeout(200); check("the canvas fills the window", not p.locator("#filechat").is_visible()); p.keyboard.press("Escape"); p.locator("[aria-label='Close the canvas']").click(); p.wait_for_timeout(300); check("it can be closed, and the charts come back into the conversation", not p.locator("#explore").is_visible() and p.locator("#fc-thread .vizzes figure").first.bounding_box()["x"] > 0); p.locator("#lab-bar [aria-label='Show or hide the Research Canvas']").click(); p.wait_for_timeout(300)
+    # report
+    view(p, "report"); check("the report starts from the results", p.locator(".rs-s").count() >= 9 and "Linear regression" in p.locator("textarea[aria-label=Methodology]").input_value()); p.fill("textarea[aria-label=Interpretation]", "Region matters little here."); p.wait_for_timeout(600)
+    def export(n): p.locator(".rs-bar button:has-text('Export')").click(); p.wait_for_timeout(150); return saved(p, lambda: p.locator(f".lb-pop button.it:has-text('{n}')").click())
+    f = export("PDF"); check("PDF", open(f, "rb").read(5) == b"%PDF-", os.path.getsize(f))
+    f = export("Word"); import docx; d = docx.Document(f); body = "\n".join(x.text for x in d.paragraphs); check("Word opens, with the edited words, tables and the figure", "Region matters little here." in body and len(d.tables) >= 3 and len(d.inline_shapes) >= 1, (len(d.tables), len(d.inline_shapes)))
+    f = export("LaTeX"); z = zipfile.ZipFile(f); check("LaTeX with its figures", "main.tex" in z.namelist() and any(n.endswith(".png") for n in z.namelist())); open(os.path.join(tmp, "main.tex"), "wb").write(z.read("main.tex")); z.extractall(os.path.join(tmp, "tex"))
+    f = export("Markdown"); check("Markdown", "Region matters little here." in open(f).read())
+    pid = p.evaluate("Lab.active()"); p.wait_for_timeout(500)
+    # library
+    p.locator(".lb-nav button[data-k=projects]").click(); p.wait_for_timeout(500); check("the project library counts what is in each project", "1 dataset" in text(p, "#lab-page") and re.search(r"[4-9] analyses", text(p, "#lab-page")), text(p, "#lab-page")[-160:])
+    p.locator("#lab-page [aria-label^='Options for sample-shop-sales']").click(); p.locator(".lb-pop button.it:has-text('Rename')").click(); p.keyboard.type("Shop 2026"); p.keyboard.press("Enter"); p.wait_for_timeout(500); check("rename", "Shop 2026" in text(p, "#lab-page") and "Shop 2026" in text(p, "#side-list"))
+    p.locator("#lab-page [aria-label='Options for Shop 2026']").click(); p.locator(".lb-pop button.it:has-text('Duplicate')").click(); p.wait_for_timeout(600); check("duplicate", "Shop 2026 copy" in text(p, "#lab-page"))
+    p.locator("#lab-page [aria-label='Options for Shop 2026 copy']").click(); p.locator(".lb-pop button.it:has-text('Archive')").click(); p.wait_for_timeout(400); gone = "Shop 2026 copy" not in text(p, "#lab-page .lb-rows"); p.locator("#lab-page button:has-text('Archived')").click(); p.wait_for_timeout(300); check("archive", gone and "Shop 2026 copy" in text(p, "#lab-page"))
+    p.locator("#lab-page [aria-label='Options for Shop 2026 copy']").click(); p.locator(".lb-pop button.it:has-text('Delete')").click(); p.wait_for_timeout(200); asked = "cannot be undone" in text(p, "dialog.lb-dlg"); p.locator("dialog.lb-dlg button:has-text('Delete')").click(); p.wait_for_timeout(500); check("delete asks first", asked and p.evaluate("Chats.list().filter(c => c.kind === 'table').length") == 1)
+    for k, w in [("datasets", "sample-shop-sales.csv"), ("analyses", "Add region as a control"), ("history", "remove duplicate rows"), ("reports", "Analysis of")]: p.locator(f".lb-nav button[data-k={k}]").click(); p.wait_for_timeout(500); check(f"{k} lists the work", w in text(p, "#lab-page"))
+    p.locator(".lb-nav button[data-k=explore]").click(); p.wait_for_timeout(300); p.fill("#lab-page input[type=search]", "forecast"); p.wait_for_timeout(300); check("workflows can be searched", p.locator(".wf").count() >= 1 and "Forecast" in text(p, ".wf h4"))
+    # reopen after a reload
+    p.goto(BASE + "?again"); p.wait_for_timeout(900); check("home offers the project again", "Shop 2026" in text(p, "#lab-home")); p.locator("#lab-home .lb-row").first.click(); p.wait_for_function("() => FileChat.S.log.length >= 4 && !FileChat.S.busy && document.querySelectorAll('.cv-res').length >= 3", timeout=240000)
+    check("reopening brings back the table, the answers, their models and checks", p.evaluate("T.n") == 3089 and p.evaluate("FileChat.S.log.filter(t => t.model && t.audit).length") == 2 and p.locator(".cv-res").count() >= 3, p.evaluate("[T.n, FileChat.S.log.map(t => [t.q, !!t.model, !!t.audit]), document.querySelectorAll('.cv-res').length, Canvas.cur()]"))
+    stuck = 0
+    for i in range(12):                                                 # however fast the project comes back, it opens on its results
+        p.goto(BASE + f"?again{i}"); p.wait_for_selector("#lab-home .lb-row"); p.wait_for_timeout(60 * (i % 4)); p.locator("#lab-home .lb-row").first.click(); p.wait_for_function("() => FileChat.S.log.length >= 4 && !FileChat.S.busy", timeout=60000); p.wait_for_timeout(250); stuck += p.evaluate("Canvas.cur()") != "results"
+    check("a reopened project always opens on its results", stuck == 0, stuck)
+    p.evaluate("Canvas.open('report')"); p.wait_for_timeout(400); check("and the edited report", p.locator("textarea[aria-label=Interpretation]").input_value() == "Region matters little here.")
+    # themes and search by keyboard
+    bg = lambda: p.evaluate("getComputedStyle(document.body).backgroundColor"); a = bg(); p.locator("[aria-label=Appearance]").click(); p.locator(".lb-pop button:has-text('Dark')").click(); p.wait_for_timeout(300); check("light to dark, exact colours", a == "rgb(247, 247, 244)" and bg() == "rgb(16, 19, 24)", (a, bg()))
+    p.keyboard.press("Control+k"); p.wait_for_timeout(200); p.keyboard.type("unit_pr"); p.wait_for_timeout(200); p.keyboard.press("Enter"); p.wait_for_timeout(600); check("search finds a column and opens it", text(p, ".dg-side h3") == "unit_price")
+    check("no page errors", not errs, errs[:3]); check("nothing wider than the window", p.evaluate(WIDE) <= 0); c.close()
+
+def failures(b):
+    c, p, errs = lab(b, dark=True); p.goto(BASE); p.wait_for_timeout(600); load(p)
+    p.evaluate("() => { window.__py = Py.stata; Py.stata = async () => { throw new Error('The engine stopped.'); }; }"); n = 0
+    p.fill("#fc-q", "Run a regression of revenue on units"); p.press("#fc-q", "Enter"); p.wait_for_selector(".lb-retry", timeout=60000); t = text(p, ".msg.ai:last-child"); check("a failure says what happened, what is kept, and offers another try", "The engine stopped." in t and "are kept" in t and "Try again" in t, t)
+    p.evaluate("() => { Py.stata = window.__py; }"); p.locator(".lb-retry").click(); settled(p, 0); check("and the retry works", p.evaluate("!!FileChat.S.log.at(-1).model"))
+    c.set_offline(True); p.evaluate("() => { Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true }); dispatchEvent(new Event('offline')); }"); check("offline is said, and local work goes on", "Offline" in text(p, ".lb-sync")); ask(p, "Average units by channel"); check("a local answer without a connection", p.evaluate("FileChat.S.log.at(-1).how") == "builtin"); c.close()
+
+def document_(b):
+    from reportlab.pdfgen import canvas as rc
+    f = os.path.join(tmp, "policy.pdf"); d = rc.Canvas(f)
+    for lines in [["Travel insurance policy", "Issued by Harbour Mutual to J. Rivera.", "This policy covers emergency medical care up to 50,000 dollars."], ["Exclusions", "Skiing and scuba diving injuries are excluded from cover.", "Claims must be filed within 30 days of the incident."]]:
+        for i, l in enumerate(lines): d.drawString(72, 740 - 24 * i, l)
+        d.showPage()
+    d.save(); c, p, errs = lab(b, light=True); p.goto(BASE); p.wait_for_timeout(500); load(p, f); p.wait_for_timeout(500); check("a PDF opens with its own overview", "Pages" in text(p, "#cv-body") and p.locator(".cv-tabs button").count() == 5, text(p, "#cv-body")[:80])
+    ask(p, "Which injuries are excluded?"); p.wait_for_timeout(600); t = text(p, "#cv-body"); check("the passage and its page are shown beside the answer", "Page 2" in t and "scuba" in t, t[:160]); check("no page errors with a document", not errs, errs[:2]); c.close()
+
+def model(b):
+    c, p, errs = lab(b, light=True); p.goto(BASE); p.wait_for_timeout(500); load(p); p.evaluate("Canvas.ask('Predict units')"); settled(p, 0); t = text(p, "#cv-body"); check("a prediction is scored on unseen rows, against guessing the average", "Held-out RMSE" in t and "Always guessing the average" in t and "Train / test rows" in t, t[:140]); view(p, "verify"); t = text(p, "#cv-body"); check("with its own checks", "Tested on unseen rows" in t and "Leakage" in t and "Better than guessing" in t); c.close()
+
+def large(b):
+    f = os.path.join(tmp, "big.csv")
+    with open(f, "w") as o: o.write("id,group,x,y\n"); o.writelines(f"{i},{'abcd'[i % 4]},{(i * 7919) % 1000 / 10},{(i * 104729) % 5000 / 7:.3f}\n" for i in range(250000))
+    c, p, errs = lab(b); p.goto(BASE); p.set_input_files("#file", f); p.wait_for_selector(".studio.has-file", timeout=180000); p.wait_for_timeout(1500); p.evaluate("Canvas.open('table')"); p.wait_for_timeout(500)
+    p.evaluate("() => { const d = document.createElement('div'); d.id = 'plain'; d.style.cssText = 'position:fixed;left:0;top:0;width:20px;height:20px;overflow:auto'; d.innerHTML = '<div style=\"height:9999px\"></div>'; document.body.append(d); }")
+    step = """async s => { const v = document.querySelector(s), t = []; for (let i = 0; i < 40; i++) { const a = performance.now(); v.scrollTop = v.scrollHeight * i / 40; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[20], t[37]]; }"""; ms, base = p.evaluate(step, ".dg-view"), p.evaluate(step, "#plain")
+    p.evaluate("document.querySelector('.dg-view').scrollTop = 1e9"); p.wait_for_timeout(300); check("250,000 rows: the last is reachable and few are drawn", "250,000" in text(p, ".dg-r:last-child .no") and p.evaluate("Grid.drawn()") < 80, f"scroll step median {ms[0]:.0f} ms, 95th {ms[1]:.0f} ms"); check("scrolling them costs little more than scrolling nothing", ms[0] - base[0] < 30, f"{ms[0]:.0f} ms a step, {base[0]:.0f} ms for an empty box on this machine"); c.close()
+
+def phone(b):
+    c = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, service_workers="block"); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1','{}')"); p = c.new_page(); errs = []; p.on("pageerror", lambda e: errs.append(str(e))); p.goto(BASE); p.wait_for_timeout(700)
+    check("phone: four places at the foot", p.locator("#lab-tabs button:visible").count() == 4 and [x.strip() for x in p.locator("#lab-tabs button").all_inner_texts()] == ["Home", "Workspace", "Explore", "Profile"]); f, n = p.locator("#fc-form").bounding_box(), p.locator("#lab-tabs").bounding_box(); check("the composer clears them", f["y"] + f["height"] <= n["y"] + 1, (f, n))
+    SMALL = "() => [...document.querySelectorAll('.sbar button, #fc-form button, #lab-tabs button, #lab-seg button, .cv-tabs button, .lb-btn')].filter(e => e.checkVisibility()).map(e => [e.id || e.textContent || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 43.5 || r.width < 43.5)).map(([n, r]) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`)"
+    check("touch targets are 44 px", p.evaluate(SMALL) == [], p.evaluate(SMALL))
+    p.locator("#fc-attach").tap(); p.wait_for_timeout(300); t = text(p, "dialog.lb-sheet"); check("Add opens a sheet with files, camera and paste", all(x in t for x in ["Upload a file", "Take a photo", "Paste a table"])); p.keyboard.press("Escape"); load(p); ask(p, "Total revenue by region")
+    for k in ["data", "results", "reports", "chat"]: p.locator(f"#lab-seg button[data-v={k}]").tap(); p.wait_for_timeout(500); check(f"phone view: {k}, and its touch targets", p.evaluate(SMALL) == [] and p.locator("#filechat" if k == "chat" else "#explore").is_visible() and p.evaluate(WIDE) <= 0, p.evaluate(SMALL))
+    p.locator("#lab-seg button[data-v=data]").tap(); p.locator(".cv-tabs button[data-v=table]").tap(); p.wait_for_timeout(400); p.locator(".dg-h button").nth(1).tap(); p.wait_for_timeout(400); check("a column's details come up as a sheet", "Distinct values" in text(p, "dialog.lb-sheet")); p.keyboard.press("Escape"); p.locator("#lab-seg button[data-v=chat]").tap()
+    p.locator("#fc-q").tap(); p.set_viewport_size({"width": 390, "height": 500}); p.wait_for_timeout(900); q = p.locator("#fc-form").bounding_box(); check("with the keyboard up the navigation steps aside and the composer stays in view", not p.locator("#lab-tabs").is_visible() and q["y"] >= 0 and q["y"] + q["height"] <= 501, q); p.set_viewport_size({"width": 390, "height": 844}); p.locator("#fc-q").blur(); p.wait_for_timeout(900)
+    p.set_viewport_size({"width": 820, "height": 1000}); p.wait_for_timeout(500); same = p.evaluate("FileChat.S.log.length") == 1; p.set_viewport_size({"width": 1180, "height": 820}); p.wait_for_timeout(900); check("unfolding or turning keeps the project, and wide enough shows both panels", same and p.locator("#filechat").is_visible() and p.locator("#explore").is_visible() and p.evaluate("FileChat.S.log.length") == 1); check("no page errors on a phone", not errs, errs[:3]); c.close()
+
+def sizes(b):
+    for w in (320, 375, 390, 430, 600, 768, 1024, 1280, 1440, 1920, 2560):
+        c, p, errs = lab(b, vp=(w, 900), light=w % 20 == 0); p.goto(BASE); p.wait_for_timeout(500); bad = [("home", p.evaluate(WIDE))]; load(p)
+        for v in ["overview", "table", "quality", "verify", "report", "sheet", "dashboard"]: p.evaluate("v => Canvas.open(v)", v); p.wait_for_timeout(250); bad.append((v, p.evaluate(WIDE)))
+        for g in ["projects", "explore", "settings"]: p.evaluate("g => Lab.go(g)", g); p.wait_for_timeout(200); bad.append((g, max(p.evaluate(WIDE), p.evaluate("() => { const e = document.querySelector('#lab-page'); return e.scrollWidth - e.clientWidth; }"))))
+        bad = [x for x in bad if x[1] > 0]; check(f"{w} px: nothing runs off the side", not bad and not errs, (bad, errs[:1])); c.close()
+
+def keyboard(b):
+    c, p, errs = lab(b, vp=(1280, 850), light=True); c.add_init_script(""); p.goto(BASE); p.wait_for_timeout(600); load(p); names = []; ring = 0
+    p.evaluate("document.activeElement.blur()")
+    for _ in range(45):
+        p.keyboard.press("Tab"); r = p.evaluate("() => { const e = document.activeElement, s = getComputedStyle(e); return [e.getAttribute('aria-label') || e.innerText || e.placeholder || e.id || e.tagName, s.outlineStyle !== 'none' || s.boxShadow !== 'none' || !!e.closest('.composer,.lb-find,.ns-search'), !e.checkVisibility()]; }"); names.append(r)
+    check("Tab reaches the navigation, toolbar, composer and canvas, and shows where it is", all(any(k in str(n[0]) for n in names) for k in ["Projects", "Export", "Overview"]) and all(n[1] for n in names) and not any(n[2] for n in names), [n for n in names if not n[1] or n[2]][:3])
+    kept = []
+    for q, again in [(".lb-crumb .name", "Lab.show()"), ("#lab-ctx button", "Lab.show()"), ("#explore [role=tab][aria-selected=true]", "Canvas.redraw()"), ("#explore .lb-seg button[aria-pressed=true]", "Canvas.redraw()")]:
+        if "lb-seg" in q: p.evaluate("Canvas.open('table')"); p.wait_for_timeout(300)
+        p.locator(q).first.focus(); n = p.evaluate("document.activeElement.innerText"); p.evaluate(again); kept.append(p.evaluate("document.activeElement.innerText") == n)
+    check("bars that are drawn again keep the keyboard where it was", all(kept), kept); p.evaluate("Canvas.open('overview')"); p.wait_for_timeout(300)
+    p.locator(".cv-tabs button[aria-selected=true]").focus(); p.keyboard.press("ArrowRight"); p.wait_for_timeout(300); check("arrow keys move between canvas tabs", p.evaluate("document.activeElement.textContent") == "Data")
+    p.locator("#lab-bar [aria-label='Project settings']").focus(); p.keyboard.press("Enter"); p.wait_for_timeout(200); inn = p.evaluate("!!document.activeElement.closest('.lb-pop')"); p.keyboard.press("Escape"); check("menus take focus and give it back", inn and p.evaluate("document.activeElement.getAttribute('aria-label')") == "Project settings"); c.close()
+    for media in [{"reduced_motion": "reduce"}]:
+        c = b.new_context(viewport={"width": 1280, "height": 850}, service_workers="block", **media); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1','{}')"); p = c.new_page(); p.goto(BASE); p.wait_for_timeout(600); load(p); check("reduced motion: nothing animates", p.evaluate("() => document.getAnimations().filter(a => a.effect.getTiming().duration > 20).length") == 0); c.close()
+
+def slow(b):
+    c, p, errs = lab(b); s = c.new_cdp_session(p); s.send("Network.enable"); s.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300, "downloadThroughput": 90000, "uploadThroughput": 40000}); p.goto(BASE, wait_until="domcontentloaded", timeout=120000); p.wait_for_selector("#lab-home .lb-row", timeout=120000); check("a slow connection still gets a working page", p.locator("#fc-q").is_enabled()); load(p); ask(p, "Total revenue by region"); check("and an answer worked out here", "East" in text(p, ".msg.ai:last-child .aitext")); c.close()
+
+ALL = [onboarding, desktop, failures, document_, model, large, phone, sizes, keyboard, slow]
+with sync_playwright() as pw:
+    b = pw.chromium.launch()
+    for f in ALL:
+        if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
+            try: f(b)
+            except Exception as e: check(f"{f.__name__} ran to its end", False, str(e)[:400])
+print(f"{sum(res)}/{len(res)}"); sys.exit(0 if all(res) else 1)

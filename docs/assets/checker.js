@@ -164,6 +164,47 @@
     if (!ul.children.length) li("Figures, rows used, sample size, overlapping predictors, error spread and wording were checked.");
     box.append(ul); if (open !== null) box.open = open;
   }
-  const Checker = { code, repair, second, parse, evidence, strays, causal, draw, label };
+  /* what is kept of a model with the saved answer: enough to compare it, show it and run it again */
+  const slim = c => ({ rows: c.rows, y: c.y.name, xs: c.xs.map(x => x.name), fe: c.fe ? c.fe.name : null, cluster: c.cluster ? c.cluster.name : null, robust: !!c.robust, kind: c.kind, cmd: c.cmd || "", fit: c.fit, coef: c.coef.slice(0, 60) });
+
+  /* ---------- the Verification Center's list: what was checked, what was found, and what was not checked ----------
+     status: pass | warn | fail | na (does not apply here) | none (not checked). A row says "pass" only when a check that
+     can fail was run on this model and did not fail. */
+  function audit(ctx, issues, fixed) {
+    const by = id => issues.filter(i => i.id === id), first = ids => ids.flatMap(by), out = [], n = ctx.fit.n, ols = ctx.kind === "regress", idx = ctx.fe ? 0 : complete(ctx).length;
+    const terms = ctx.coef.filter(c => !/^(_cons|constant|\(intercept\))$/i.test(c.name)).length, looked = !ctx.fe && idx >= terms + 5 && !!design(ctx, complete(ctx).slice(0, 200));
+    const row = (id, name, ids, pass, how, extra) => { const f = first(ids); out.push(extra || { id, name, status: f.some(i => i.level === "wrong") ? "fail" : f.length ? "warn" : "pass", detail: f.length ? f.map(i => i.text).join(" ") : pass, how }); };
+    row("figures", "Numerical consistency", ["figures"], "Every figure in the answer's words matches the computed results.", "Each number in the text is matched against the model's output, to the decimals written.");
+    row("sample", "Sample size", ["rows", "dropped", "lost", "small"], `${n.toLocaleString("en-US")} of ${ctx.rows.toLocaleString("en-US")} rows used, with at least 10 for each estimate.`, "Rows with complete values are counted again and compared with the rows the model says it used.");
+    row("spec", "Model specification", ["asked", "id", "binary"], "Every column named in the question is in the model, no predictor is a row number, and the outcome suits this kind of model.", "Column names in the question are compared with the model; the outcome's distinct values are counted.");
+    row("overlap", "Overlapping predictors", ["overlap"], "No numeric predictor is more than 90% explained by the others.", "Each numeric predictor is regressed on the others.", !looked ? { id: "overlap", name: "Overlapping predictors", status: "none", detail: ctx.fe ? "Not checked for models with fixed effects." : "Not checked: too few rows or too many groups.", how: "" } : ctx.xs.length < 2 ? { id: "overlap", name: "Overlapping predictors", status: "na", detail: "There is only one predictor.", how: "" } : null);
+    row("spread", "Even error spread", ["spread"], "The Breusch-Pagan test found no uneven spread (p of 0.01 or more).", "Breusch-Pagan test on the residuals, with the 5% verdicts compared under robust errors.", !ols ? { id: "spread", name: "Even error spread", status: "na", detail: "This assumption belongs to linear regression.", how: "" } : ctx.robust || ctx.cluster ? { id: "spread", name: "Even error spread", status: "na", detail: `${ctx.cluster ? "Clustered" : "Robust"} standard errors do not assume it.`, how: "" } : !looked || n < 30 || ctx.y.unique <= 2 ? { id: "spread", name: "Even error spread", status: "none", detail: "Not checked for this model.", how: "" } : null);
+    out.push({ id: "shape", name: "Linearity and normal residuals", status: "none", detail: "Not checked here. Build the same model in the Model Lab to see its residual and Q-Q plots.", how: "" });
+    row("meaning", "Interpretation", ["direction", "certainty", "cause"], "Directions, significance and causal wording agree with the numbers.", "Sentences naming one predictor are compared with its sign and p-value; wording that claims a cause is looked for.");
+    if (out[out.length - 1].status === "pass" && (fixed || []).some(t => /cause/.test(t))) Object.assign(out[out.length - 1], { detail: "Wording that claimed a cause was corrected before you saw it. The rest agrees with the numbers." });
+    out.push(leakage(ctx));
+    return out;
+  }
+  /* the outcome is two of the predictors multiplied, divided, added or subtracted (revenue = units × price) */
+  function arithmetic(ctx) {
+    const xs = ctx.xs.filter(x => !isCat(x)).slice(0, 14), step = Math.max(1, Math.floor(ctx.rows / 4000)), OPS = [["×", (a, b) => a * b], ["÷", (a, b) => a / b], ["+", (a, b) => a + b], ["−", (a, b) => a - b]];
+    for (const a of xs) for (const b of xs) if (a !== b) for (const [op, f] of OPS) {
+      if ((op === "×" || op === "+") && xs.indexOf(a) > xs.indexOf(b)) continue; let n = 0, ok = 0;
+      for (let i = 0; i < ctx.rows; i += step) { const p = a.v[i], q = b.v[i], y = ctx.y.v[i]; if (!num(p) || !num(q) || !num(y)) continue; n++; if (Math.abs(f(p, q) - y) <= Math.max(.011, Math.abs(y) * .005)) ok++; if (n === 60 && ok < 40) break; }
+      if (n >= 20 && ok / n > .97) return { a: a.name, b: b.name, op };
+    }
+    return null;
+  }
+  /* a predictor that is the outcome in other clothes: nearly perfect correlation, or a fit with nothing left over */
+  function leakage(ctx) {
+    const base = { id: "leak", name: "Leakage", how: "Predictors are compared with the outcome, one at a time and in pairs (multiplied, divided, added, subtracted), and R\u00b2 with a near-perfect value." };
+    if (isCat(ctx.y)) return { ...base, status: "none", detail: "Not checked for this outcome." };
+    const hot = ctx.xs.filter(x => !isCat(x)).filter(x => { let k = 0, a = 0, b = 0, aa = 0, bb = 0, ab = 0; for (let i = 0; i < ctx.rows; i++) { const p = x.v[i], q = ctx.y.v[i]; if (!num(p) || !num(q)) continue; k++; a += p; b += q; aa += p * p; bb += q * q; ab += p * q; } const v = (aa - a * a / k) * (bb - b * b / k); return k > 9 && v > 0 && Math.abs((ab - a * b / k) / Math.sqrt(v)) > .995; }).map(x => x.name);
+    if (hot.length) return { ...base, status: "warn", detail: `${hot.join(" and ")} ${hot.length > 1 ? "are" : "is"} almost the same as ${ctx.y.name} (correlation above 0.995). It may be the outcome in another form.` };
+    const made = arithmetic(ctx); if (made) return { ...base, status: "warn", detail: `${ctx.y.name} is ${made.a} ${made.op} ${made.b} in this table, and both are in the model. It is explaining its own arithmetic, so the fit says little about anything else.` };
+    if ((ctx.fit.r2 || 0) > .999) return { ...base, status: "warn", detail: `The model explains ${ctx.y.name} almost perfectly (R\u00b2 above 0.999). The predictors may be the parts it is calculated from.` };
+    return { ...base, status: "pass", detail: `No numeric predictor is a near copy of ${ctx.y.name}. This does not rule out columns recorded after the outcome.` };
+  }
+  const Checker = { audit, slim, code, repair, second, parse, evidence, strays, causal, draw, label };
   root.Checker = Checker; if (typeof module !== "undefined" && module.exports) module.exports = Checker;
 })(typeof globalThis !== "undefined" ? globalThis : this);

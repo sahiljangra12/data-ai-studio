@@ -74,6 +74,9 @@ const Planner = (() => {
   /* ---------- what a piece asks for ---------- */
   const has = (s, re) => new RegExp(`\\b(?:${re})\\b`, "i").test(s);
   const MAKE = /\b(?:make|create|build|design|generate|prepare|write|give|get|produce|export|save|download|convert|turn|put|send|provide|want|need|as|into|in|do|show)\b/i;
+  /* reading or summarising the uploaded file is a question, not a request to make a new report, slides or Word document */
+  const reading = t => /\b(?:summari[sz]e|summary|read|explain|describe|interpret|outline|recap|review)\b/i.test(t) && !/\b(?:make|create|build|generate|produce|export|save|download|convert)\b/i.test(t);
+  const wants = (t, noun) => !reading(t) && (MAKE.test(t) || new RegExp(`^${ADJ}(?:${noun})\\b`, "i").test(t));
   /* the subject of a document: "a report on revenue by region" -> "revenue by region" */
   function topic(s) {
     const m = /\b(?:dashboards?|reports?|pptx?|powerpoint(?: presentation| deck| slides)?|slides?(?: deck)?|decks?|presentations?|pdf(?: report)?|word(?: document| doc| file| report)?|docx?|latex(?: report| article)?)\b\s*(?:file\s*)?(?:on|about|of|for|showing|with|that shows?|which shows?|covering|including|containing|to show|from|based on)\s+(.+)$/i.exec(s);
@@ -90,11 +93,11 @@ const Planner = (() => {
       if (lang && table && !has(t, "notebook|ipynb")) return [{ kind: "code", lang, text: t.replace(/\s*\b(?:in|using|with|use) (?:python|pandas|stata|r)\b(?: code)?/i, "").replace(/^(?:please )?(?:write|give me|show me|generate|create|make)\s+(?:me\s+)?(?:an?\s+|the\s+|some\s+)?(?:python |pandas |r |stata )?(?:code|script|program|do-?file)\s*(?:to|for|that|which)?\s*/i, "").trim() || t, said: t }];
       const about = topic(t), first = about && table ? subjects(about) : [];
       if (has(t, "dashboards?")) return [{ kind: "dashboard", text: about || "" }];
-      if (has(t, "pptx?s?|powerpoints?|slides?|slide ?decks?|decks?|presentations?") && MAKE.test(t + " as") && !/\bslide \d/i.test(t)) return [...first, { kind: "slides" }];
-      if (has(t, "latex|tex file") && (has(t, "report|article|file|paper|document") || words(t) <= 4)) return [...first, { kind: "latex" }];
-      if (has(t, "word|docx?") && (has(t, "document|doc|docx|file|report") || /\b(?:in|as|to|into) word\b/i.test(t) || words(t) <= 3)) return [...first, { kind: "word" }];
-      if (has(t, "markdown")) return [...first, { kind: "markdown" }];
-      if (has(t, "notebooks?|ipynb")) return [{ kind: "notebook" }];
+      if (has(t, "pptx?s?|powerpoints?|slides?|slide ?decks?|decks?|presentations?") && wants(t, "pptx?s?|powerpoints?(?: presentation| deck| slides)?|slides?(?: deck)?|slide ?decks?|decks?|presentations?") && !/\bslide \d/i.test(t)) return [...first, { kind: "slides" }];
+      if (!reading(t) && has(t, "latex|tex file") && (has(t, "report|article|file|paper|document") || words(t) <= 4)) return [...first, { kind: "latex" }];
+      if (has(t, "word|docx?") && wants(t, "word(?: document| doc| file| report)?|docx?") && (has(t, "document|doc|docx|file|report") || /\b(?:in|as|to|into) word\b/i.test(t) || words(t) <= 3)) return [...first, { kind: "word" }];
+      if (!reading(t) && has(t, "markdown")) return [...first, { kind: "markdown" }];
+      if (!reading(t) && has(t, "notebooks?|ipynb")) return [{ kind: "notebook" }];
       /* a chart as a picture: draw it if the words describe one, then save it */
       if (has(t, "images?|pictures?|png|jpe?g|svg|photo") && !has(t, "describe|read") && (has(t, "charts?|graphs?|plots?|figures?|histogram|visuals?|save|export|download|as|it|them") || words(t) <= 3)) {
         const draw = t.replace(/^(?:save|export|download|give(?: me)?|get|send|make|create)\s+(?:an?\s+|the\s+|me\s+)*(?:images?|pictures?|png|jpe?g|svg)\s+(?:files?\s+)?(?:of|for|with|showing)\s+/i, "").replace(/\s*(?:,|and)?\s*(?:save|export|download)?\s*(?:it|them|this|that)?\s*\b(?:as|in|to|into)\s+(?:an?\s+|the\s+)*(?:high[- ]quality\s+)?(?:images?|pictures?|png|jpe?g|svg)\b(?:\s+(?:files?|format|image|picture))*/i, "").replace(/^(?:save|export|download|give me|get|send)\s+/i, "").trim();
@@ -103,7 +106,7 @@ const Planner = (() => {
         return real ? [{ kind: "ask", text: has(draw, "charts?|graphs?|plots?|histogram|scatter|trend") ? draw : "chart of " + draw, chart: true }, pic] : [pic];
       }
       if (/\b(?:save|export|download|give|get|convert|send|as|make)\b/i.test(t) && has(t, "excel|xlsx|csv|json|stata file|dta|ods|spreadsheet") && !has(t, "column|columns|formula|report")) return [{ kind: "data", fmt: has(t, "csv") ? "csv" : has(t, "json") ? "json" : has(t, "dta|stata file") ? "dta" : has(t, "ods") ? "ods" : "xlsx" }];
-      if (has(t, "reports?|pdfs?") && MAKE.test(t + " as") || new RegExp(`^${ADJ}(?:reports?|pdfs?(?: report)?)\\b`, "i").test(t)) return [...first, { kind: "report" }];
+      if (!reading(t) && (has(t, "reports?|pdfs?") && MAKE.test(t) || new RegExp(`^${ADJ}(?:reports?|pdfs?(?: report)?)\\b`, "i").test(t))) return [...first, { kind: "report" }];
       if (table && /\b(?:first look|data dictionary|data quality (?:report|overview)|overview of (?:the |my |this )?(?:data(?:set)?|table|file))\b/i.test(t) && words(t) <= 9) return [{ kind: "look" }];
     }
     /* "clean the data": what is safe to change is changed, and the rest is reported, never guessed at */

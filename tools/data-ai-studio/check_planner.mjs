@@ -34,6 +34,16 @@ is("make an interactive dashboard of revenue by region and channel", "dashboard:
 is("create a presentation for my boss", "slides"); is("make a report of the data", "report"); is("Make a dashboard for this data", "dashboard");
 is("can you clean the data and make a dashboard and also give me the excel file", "ask:remove duplicates | ask:is anything wrong with this data? | dashboard | data-xlsx");
 is("summarise this document and make a word file", "ask:summarise this document | word", D);
+// reading or summarising an uploaded file is not a request to make a new one
+for (const q of ["Summarise this report", "summarise this PDF", "Read this PDF", "explain this report", "give me a summary of this report",
+  "summarise these slides", "read the slides", "read this Word document", "summarise this Word document", "explain this Word document"]) is(q, "null", D);
+is("summarise this report and make a word file", "ask:summarise this report | word", D);
+is("read this PDF and make a report", "ask:read this PDF | report", D);
+// genuine create and export requests still make the file
+is("make a report", "report"); is("make a pdf report", "report"); is("export as pdf", "report"); is("give me a pdf", "report");
+is("pdf report", "report"); is("a report", "report"); is("save as pdf", "report"); is("turn this into a report", "report");
+is("create a powerpoint", "slides"); is("make slides", "slides"); is("a ppt", "slides"); is("give me a word document", "word");
+is("word document", "word"); is("make a PDF report", "report", D); is("export as pdf", "report", D);
 is("show me the data dictionary", "look");
 is("make a report, then regress revenue on units", "ask:regress revenue on units | report");
 is("what are the main findings and who wrote it?", "ask:what are the main findings | ask:who wrote it?", D);

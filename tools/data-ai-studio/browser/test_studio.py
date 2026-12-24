@@ -250,7 +250,7 @@ with sync_playwright() as pw:
     with p.expect_download() as dl: t.locator(".filecard button").click()
     check("files: the Download button saves a real Excel file", dl.value.suggested_filename.endswith(".xlsx"), dl.value.suggested_filename)
     t = fask(p, "made up: average sales by region")
-    check("figure check: a figure no tool computed is marked, a total of a computed column is not, with no note line", t.locator("mark.unchecked", has_text="98,765").count() == 1 and t.locator("mark.unchecked").count() == 1 and t.locator(".figcheck").count() == 0, t.locator("mark.unchecked").all_inner_texts())
+    check("figure check: a figure no tool computed is marked, a total of a computed column is not, and one line says so", t.locator("mark.unchecked", has_text="98,765").count() == 1 and t.locator("mark.unchecked").count() == 1 and t.locator(".figcheck.warn").count() == 1, t.locator("mark.unchecked").all_inner_texts())
     t = fask(p, "show the sales month by month")
     check("figure check: an answer whose figures all come from the results has nothing marked", t.locator(".figcheck").count() == 0 and t.locator("mark.unchecked").count() == 0, t.locator("mark.unchecked").all_inner_texts())
     t = fask(p, "remember that I like short answers")

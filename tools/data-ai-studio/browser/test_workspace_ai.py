@@ -4,7 +4,7 @@ loads into the editor once the data is open."""
 import os, tempfile
 import pandas as pd
 from playwright.sync_api import sync_playwright
-from lib import BASE, make, check, res
+from lib import press_run, BASE, make, check, res
 
 D = tempfile.mkdtemp()
 df = pd.DataFrame({"hh_id": range(60), "village": [f"V{i % 5}" for i in range(60)], "income": [1000 + 37 * i - 120 * (i % 2) for i in range(60)],
@@ -15,7 +15,7 @@ DO = f"{D}/analysis.do"; open(DO, "w").write("summarize income\nregress income f
 def run(p, cmd, wait=60000):
     n = p.locator("#cd-log .cd-entry").count(); p.fill("#cd-box", cmd); p.click("#cd-run")
     p.wait_for_function("n => document.querySelectorAll('#cd-log .cd-entry').length > n && !document.querySelector('#cd-run').disabled", arg=n, timeout=wait)
-    p.wait_for_timeout(300); return p.locator("#cd-log .cd-entry").last
+    press_run(p, wait); p.wait_for_timeout(300); return p.locator("#cd-log .cd-entry").last
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(); c, p, errs = make(b, vp=(1400, 900), public=True)

@@ -4,7 +4,7 @@ Every request below must run without an error in every language; the numbers are
 import os, csv, sys, tempfile, json
 import numpy as np
 from playwright.sync_api import sync_playwright
-from lib import BASE, make, check, res
+from lib import BASE, make, check, res, press_run
 
 rng = np.random.default_rng(11); n = 120
 year = 2000 + np.arange(n) % 20; region = np.where(np.arange(n) % 3 == 0, "East", np.where(np.arange(n) % 3 == 1, "West", "North"))
@@ -35,7 +35,7 @@ only = sys.argv[1:]  # e.g. python stata
 def run(p, text, timeout=300000):
     k = p.locator("#cd-log .cd-entry").count(); p.fill("#cd-box", text); p.click("#cd-run")
     p.wait_for_function("k => document.querySelectorAll('#cd-log .cd-entry').length > k && !document.querySelector('#cd-run').disabled", arg=k, timeout=timeout)
-    return p.locator("#cd-log .cd-entry").last
+    press_run(p); return p.locator("#cd-log .cd-entry").last
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(); c, p, errs = make(b, public=True, side=False)
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         e = run(p, "mean of land_total by region"); nxt = e.locator(".cd-next .cd-chip")
         check(f"{label} tab: a result is followed by next analyses to run", nxt.count() >= 2, e.inner_text()[-200:])
         k = p.locator("#cd-log .cd-entry").count(); nxt.first.click()
-        p.wait_for_function("k => document.querySelectorAll('#cd-log .cd-entry').length > k && !document.querySelector('#cd-run').disabled", arg=k, timeout=300000)
+        p.wait_for_function("k => document.querySelectorAll('#cd-log .cd-entry').length > k && !document.querySelector('#cd-run').disabled", arg=k, timeout=300000); press_run(p)
         e2 = p.locator("#cd-log .cd-entry").last
         check(f"{label} tab: a suggested next analysis runs when pressed", e2.locator(".cd-out.err:not(.soft)").count() == 0 and e2.locator(".cd-gen").count() == 1, e2.inner_text()[:200])
         real = {"python": "df['land_total'].max()", "r": "max(data$land_total)", "stata": "summarize land_total"}[lang]
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
         p.add_style_tag(content="#sh-ask{display:flex!important}"); p.click("#v-excel"); p.wait_for_selector("#sh-askin")   # its own ask row shows on narrow screens; the command bar takes its place on wide ones
         alone = p.evaluate("() => ({ tool: document.documentElement.dataset.tool, sel: document.querySelector('#viewtabs [aria-selected=true]').textContent.trim(), sheet: !document.querySelector('#pane-sheet').hidden, chips: document.querySelectorAll('#sh-chips button').length })")
         check("Excel tab: the sheet on its own page with an ask box and things to ask", alone["tool"] == "excel" and alone["sel"] == "Excel" and alone["sheet"] and alone["chips"] >= 2, str(alone))
-        def ask(q): p.fill("#sh-askin", q); p.click("#sh-askgo"); p.wait_for_function("() => !document.querySelector('#sh-askgo').disabled && !document.querySelector('#sh-answer').hidden"); return p.inner_text("#sh-answer")
+        def ask(q): p.fill("#sh-askin", q); p.click("#sh-askgo"); p.wait_for_function("() => !document.querySelector('#sh-askgo').disabled && !document.querySelector('#sh-answer').hidden"); press_run(p); return p.inner_text("#sh-answer")
         a = ask("total of land_total"); check("Excel tab: a total in words, with its formula", f"{land_total.sum():.1f}"[:6] in a.replace(",", "") and "=SUM(C:C)" in a, a)
         a = ask("average land_total by region"); pv = p.inner_text("#pv-out"); check("Excel tab: an average by group opens the pivot table", "AVERAGEIF" in a and f"{east:.2f}"[:5] in pv, a + " | " + pv[:200])
         a = ask("add a column ratio = land_total / crop_yield"); v = p.evaluate("() => [Sheet.names().at(-1), Sheet.value(7, Sheet.names().length - 1), Sheet.value(7, 2) / Sheet.value(7, 3)]")   # the rows may have been sorted in another tab
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
             if soft: p.click(f'#cc-pick button[data-s="{soft}"]')
             k = p.locator("#cc-thread .cc-ai").count(); p.fill("#cc-q", text); p.click("#cc-send")
             p.wait_for_function("k => document.querySelectorAll('#cc-thread .cc-ai').length > k && !document.querySelector('#cc-send').disabled", arg=k, timeout=300000)
-            return p.locator("#cc-thread .cc-ai").last
+            press_run(p); return p.locator("#cc-thread .cc-ai").last
         st = p.evaluate("() => ({ tool: document.documentElement.dataset.tool, sel: document.querySelector('#viewtabs [aria-selected=true]').textContent.trim(), picks: [...document.querySelectorAll('#cc-pick button')].map(b => b.textContent), chips: document.querySelectorAll('#cc-chips button').length, shown: !document.querySelector('#pane-codechat').hidden })")
         check("Code chat tab: its own page with Python, R, Stata and Excel to talk to, and things to ask", st == {"tool": "codechat", "sel": "Code chat", "picks": ["Python", "R", "Stata", "Excel"], "chips": 3, "shown": True}, str(st))
         m = say("mean of land_total by region", "python"); t = m.inner_text()
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
         m = say("total of land_total"); t = m.inner_text()
         check("Code chat, Excel: a total with its formula", "=SUM(C:C)" in t, t[:200])
         k = p.locator("#cc-thread .cc-ai").count(); m.locator(".cd-next .cd-chip").first.click()
-        p.wait_for_function("k => document.querySelectorAll('#cc-thread .cc-ai').length > k && !document.querySelector('#cc-send').disabled", arg=k, timeout=120000)
+        p.wait_for_function("k => document.querySelectorAll('#cc-thread .cc-ai').length > k && !document.querySelector('#cc-send').disabled", arg=k, timeout=120000); press_run(p)
         check("Code chat: a next step pressed is asked in the conversation", p.locator("#cc-thread .cc-user").count() == 6 and p.locator("#cc-thread .cc-ai").last.locator(".sh-atitle").count() == 1, p.locator("#cc-thread .cc-ai").last.inner_text()[:200])
         m = say("df['land_total'].max()", "python"); check("Code chat: real code runs as code", f"{top:.2f}".rstrip("0").rstrip(".")[:5] in m.inner_text() and m.locator(".cd-gen").count() == 0, m.inner_text()[:200])
         leak = p.evaluate("() => document.querySelectorAll('#cd-log .cd-entry').length"); p.click("#v-python"); p.wait_for_timeout(300); val = p.input_value("#cd-box")
@@ -129,7 +129,7 @@ with sync_playwright() as pw:
         def cmd(soft, text):
             p.click('#fc-q'); p.click(f'#wb-soft button[data-s="{soft}"]'); k = p.locator("#fc-thread .wb-card").count(); p.fill("#fc-q", text); p.press("#fc-q", "Enter")
             p.wait_for_function("k => document.querySelectorAll('#fc-thread .wb-card').length > k && !document.querySelector('#fc-thread .wb-card:last-child .cc-status')", arg=k, timeout=300000)
-            return p.locator("#fc-thread .wb-card").last
+            press_run(p); return p.locator("#fc-thread .wb-card").last
         m = cmd("stata", "mean of land_total by region"); t = m.inner_text()
         check("workbench: a request given to Stata is answered as a result card with Stata code and its numbers", "tabstat land_total, by(region)" in t and f"{east:.2f}"[:5] in t and p.locator("#fc-thread .msg.user").last.inner_text().strip() == "mean of land_total by region", t[:300])
         m = cmd("excel", "total of land_total"); check("workbench: a request given to Excel shows the formula it used", "=SUM(C:C)" in m.inner_text(), m.inner_text()[:200])

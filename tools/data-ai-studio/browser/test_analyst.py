@@ -8,6 +8,7 @@ csv='income,hours,education,region,person_id\n'+''.join(f'{i*3+rng.gauss(0,20):.
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     browser=pw.chromium.launch()
     page=browser.new_page(service_workers='block',viewport={'width':390,'height':844})
+    page.add_init_script("localStorage.getItem('studio-first-look')||localStorage.setItem('studio-first-look','on');Object.defineProperty(navigator,'onLine',{get:()=>true,configurable:true})")   # these checks were written with the first look on
     page.set_default_timeout(12000)
     errors=[];outside=[]
     page.on('pageerror',lambda e: errors.append(str(e)))

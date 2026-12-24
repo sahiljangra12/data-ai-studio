@@ -1,8 +1,8 @@
 /* Data AI Studio: the Code chat tab. One conversation with the software of your choice.
 
    Pick Python, R, Stata or Excel at the top and say what you want in plain words (or type real code). The studio writes
-   the code in that software's language from the open table's own column names, runs it on the table in this browser,
-   and answers in the conversation: the code, the result, what it means, and next steps to press. Excel answers with the
+   the code in that software's language from the open table's own column names, waits for the person to press Run, then runs
+   it on the table in this browser and answers in the conversation: the code, the result, what it means, and next steps to press. Excel answers with the
    formula it used and the table or rows it made. The software can be changed between messages; each answer says which
    one gave it. The code of the last answer is also waiting in that software's own tab, to edit and run again.
    Needs core.js ($, el), analyse.js (T), code.js (Code), assist.js (CodeAssist) and sheet.js (Sheet). Sets CodeChat. */
@@ -55,7 +55,7 @@ const CodeChat = (() => {
 <div class="cc-pick" id="cc-pick" role="radiogroup" aria-labelledby="cc-lab">${Object.entries(SOFT).map(([k, v]) => `<button type="button" role="radio" data-s="${k}" aria-checked="false">${v}</button>`).join("")}</div>
 <button type="button" class="linkish cc-clear" id="cc-clear">Clear</button></div>
 <div class="cc-thread" id="cc-thread" role="log" aria-live="polite" aria-label="Conversation"></div>
-<div class="cc-empty" id="cc-empty"><p><b></b> Say what you want in plain words. It writes the code from your column names, runs it on your table here, and explains the result. Real code works too.</p></div>
+<div class="cc-empty" id="cc-empty"><p><b></b> Say what you want in plain words. It writes the code from your column names; you press Run, and it explains the result. Real code works too.</p></div>
 <div class="cc-dock"><div class="cd-chips" id="cc-chips" aria-label="Things to ask"></div>
 <form class="cc-form" id="cc-form"><textarea id="cc-q" rows="1" autocomplete="off" spellcheck="false"></textarea><button type="submit" id="cc-send">Send</button></form></div>`;
     thread = $("#cc-thread"); box = $("#cc-q"); send = $("#cc-send"); chips = $("#cc-chips"); empty = $("#cc-empty");

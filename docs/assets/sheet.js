@@ -400,8 +400,45 @@ const Sheet = (() => {
   function setPivot(rowsBy, colsBy, valueCol, how) { const box = $("#sh-pivot"); if (box.hidden) pivotPanel(); $("#pv-rows").value = String(rowsBy); $("#pv-cols").value = String(colsBy); $("#pv-val").value = String(valueCol); $("#pv-how").value = how; $("#pv-rows").onchange(); box.scrollIntoView({ block: "nearest" }); }
   function newFormulaColumn(name, f) { const at = nCols(); change(() => { addColumnRaw(uniqueName(name), at); colF[at] = { tree: Formula.parse(f, 0, at, colIndex) }; sel = { r: 0, c: at, r2: 0, c2: at }; }, "add column"); scrollTo(0, at); draw(); return at; }
   let asking = false;
-  async function ask(text) {
+  /* What a request would do, shown first: the formula it will use, or the change in words. Nothing in the sheet moves until
+     Run is pressed. { say, formula?, code? } or null when there is nothing to run (the answer itself says why). */
+  async function propose(q) {
+    const t = asTable(), find = s2 => (typeof CodeAssist !== "undefined" ? CodeAssist.col(t, s2) : null), low = " " + q.toLowerCase().replace(/[?!.]+$/, "").replace(/\s+/g, " ") + " ", r = typeof CodeAssist !== "undefined" ? CodeAssist.parse(t, q) : null; let m;
+    const FN = { sum: "SUM", total: "SUM", average: "AVERAGE", mean: "AVERAGE", avg: "AVERAGE", median: "MEDIAN", max: "MAX", maximum: "MAX", highest: "MAX", largest: "MAX", min: "MIN", minimum: "MIN", lowest: "MIN", smallest: "MIN", count: "COUNT", "standard deviation": "STDEV", sd: "STDEV" };
+    if (/^=/.test(q)) return { say: "A new column with your formula in every row", formula: q };
+    if ((m = /^\s*(sum|total|average|mean|avg|median|max|maximum|highest|largest|min|minimum|lowest|smallest|count|standard deviation|sd)\s+(?:value\s+)?(?:of\s+|in\s+)?(?:the\s+)?(.+?)\s*$/.exec(low)) && find(m[2]) && !/\b(by|per|for each|across)\b/.test(m[2])) return { say: `One number from ${find(m[2]).name}`, formula: `=${FN[m[1]]}(${colRef(find(m[2]).c)})` };
+    if ((m = /^\s*(?:count|how many|number of)\s+(?:rows\s+|records\s+)?(?:by|per|for each|in each)\s+(.+?)\s*$/.exec(low)) && find(m[1])) return { say: `A pivot table: rows counted for each ${find(m[1]).name}`, formula: `=COUNTIF(${colRef(find(m[1]).c)}, value)` };
+    if (r && r.kind === "agg") { const fn = { mean: "AVERAGEIF", sum: "SUMIF", count: "COUNTIF", max: "MAXIFS", min: "MINIFS" }[r.stat]; return { say: `A pivot table: ${r.stat} of ${r.y.name} for each ${r.g.name}`, formula: !fn ? null : fn === "COUNTIF" ? `=COUNTIF(${colRef(r.g.c)}, value)` : fn.endsWith("IFS") ? `=${fn}(${colRef(r.y.c)}, ${colRef(r.g.c)}, value)` : `=${fn}(${colRef(r.g.c)}, value, ${colRef(r.y.c)})` }; }
+    if (r && (r.kind === "tab" || r.kind === "col" && r.x.kind !== "num")) return { say: `A pivot table: rows counted for each ${(r.a || r.x).name}`, formula: `=COUNTIF(${colRef((r.a || r.x).c)}, value)` };
+    if (r && r.kind === "col" && r.g) return { say: `A pivot table: average ${r.x.name} for each ${r.g.name}`, formula: `=AVERAGEIF(${colRef(r.g.c)}, value, ${colRef(r.x.c)})` };
+    if (r && (r.kind === "col" || r.kind === "sum")) { const c = r.x || r.vs[0] || t.cols.find(x => x.kind === "num"); if (c) return { say: `${c.name} at a glance: count, blanks, average, median, spread, lowest, highest and total`, formula: `=AVERAGE(${colRef(c.c)})` }; }
+    if (r && r.kind === "sort") return { say: `Sort the sheet by ${r.x.name}, ${r.desc ? "largest or Z" : "smallest or A"} first` };
+    if (r && r.kind === "top") return { say: `Sort by ${r.y.name} and select the ${r.low ? "lowest" : "top"} ${r.n} rows`, formula: `=${r.low ? "SMALL" : "LARGE"}(${colRef(r.y.c)}, 1)` };
+    if (r && ["keep", "show", "dropif"].includes(r.kind)) return { say: `Filter the sheet on ${r.c.name}. The other rows are hidden, not deleted` };
+    if (/^\s*(clear|remove|reset|show all)\s+(the\s+)?(filters?|rows)\s*$/.test(low)) return { say: "Clear every filter" };
+    if (r && r.kind === "calc") return { say: `A new column, ${r.name}, in every row`, formula: `=[${r.a.name}]${r.op}${r.b.lit !== undefined ? r.b.lit : `[${r.b.name}]`}` };
+    if (r && r.kind === "gen") return { say: "A new column in every row", formula: r.fn === "log" ? `=IF([${r.x.name}]>0,LOG([${r.x.name}],EXP(1)),"")` : `=[${r.x.name}]^2` };
+    if (r && r.kind === "corr" && r.vs.length >= 2) return { say: `The correlation between ${r.vs[0].name} and ${r.vs[1].name}`, formula: `=CORREL(${colRef(r.vs[0].c)}, ${colRef(r.vs[1].c)})` };
+    if (r && r.kind === "rename") return { say: `Rename ${r.x.name} to ${r.to}` };
+    if (r && r.kind === "miss") return { say: "Count the blank cells in every column", formula: `=COUNTBLANK(${colRef(0)})` };
+    if (r && r.kind === "reg") return null;
+    answer("Writing a formula with the AI…", []);
+    const code = await CodeAssist.cloud(q, "excel", { n: t.n, cols: t.cols }, new AbortController().signal), f = code.split("\n").map(x => x.trim()).find(x => x.startsWith("="));
+    if (!f) throw new Error("The AI did not return a formula. Try naming the columns, for example: add a column total = price * units.");
+    return { say: "Written by the AI from your column names. Check it, then run it", formula: f, code };
+  }
+  async function ask(text, run, ready) {
     const q = String(text || "").trim(); if (!q || asking || !T) return; if (editing) commit(editing.box.value);
+    if (!run) {
+      const host = chatHost, go0 = $("#sh-askgo"); asking = true; go0.disabled = true; let p = null, failed = false;
+      try { p = await propose(q); } catch (e) { failed = true; const t = asTable(), y = t.cols.find(c => c.kind === "num" && !c.p.idLike) || t.cols[0]; answer("I could not work that one out.", ["Say it with a column's name, like one of these:"]); nextChips([`Sort by ${y.name} descending`, `Total of ${y.name}`, `Analyse ${y.name}`]); }
+      finally { asking = false; go0.disabled = false; }
+      if (failed) return;
+      if (p) {
+        const out = answer(p.say + ".", ["It has not run yet."], p.formula), b = el("button", "sh-run", p.formula ? "Run this formula" : "Run"); b.type = "button"; out.append(b);
+        b.onclick = async () => { b.disabled = true; const keep = chatHost, chips0 = chatChips; if (host) { chatHost = host; chatChips = []; } try { await ask(q, true, p.code); if (host) chatDone(host); } finally { chatHost = keep; chatChips = chips0; } }; return;
+      }
+    }
     asking = true; const go = $("#sh-askgo"); go.disabled = true;
     try {
       const t = asTable(), find = s2 => (typeof CodeAssist !== "undefined" ? CodeAssist.col(t, s2) : null), low = " " + q.toLowerCase().replace(/[?!.]+$/, "").replace(/\s+/g, " ") + " ";
@@ -435,7 +472,7 @@ const Sheet = (() => {
       if (r && r.kind === "reg") { answer("A regression needs the Stata, R or Python tab.", [`Ask the same thing there: “${q}”. Here, =CORREL(…) gives the correlation between two columns.`]); return; }
       /* anything else: the AI writes one formula for a new column */
       answer("Writing a formula with the AI…", []);
-      const code = await CodeAssist.cloud(q, "excel", { n: t.n, cols: t.cols }, new AbortController().signal);
+      const code = ready || await CodeAssist.cloud(q, "excel", { n: t.n, cols: t.cols }, new AbortController().signal);
       const lines = code.split("\n").map(x => x.trim()).filter(Boolean), f = lines.find(x => x.startsWith("=")), nm = (/name\s*[:=]\s*([\w ]{1,40})/i.exec(lines.find(x => /name\s*[:=]/i.test(x)) || "") || [0, "AI column"])[1].trim();
       if (!f) throw new Error("The AI did not return a formula. Try naming the columns, for example: add a column total = price * units.");
       const whole = !/\[[^\]]+\]/.test(f) && /^=\s*[A-Z.]+\(\s*[A-Z]+:[A-Z]+/.test(f);
@@ -531,10 +568,15 @@ const Sheet = (() => {
   const tab = () => $('#ptabs button[data-t="pane-sheet"]');
   (function wire() { const t = tab(); if (t) t.addEventListener("click", () => requestAnimationFrame(show)); })();
   /* Code chat: the sheet does what was asked and the message shows the answer, the formula, and the table or rows it made */
+  let chatNext = null;
   async function chat(text, host, onNext) {
     show(); if (!T) return;
-    chatHost = host; chatChips = [];
+    chatHost = host; chatChips = []; chatNext = onNext;
     try { await ask(text); } finally { chatHost = null; }
+    if (!host.querySelector(".sh-run")) chatDone(host);
+  }
+  function chatDone(host) {
+    const onNext = chatNext;
     const title = host.querySelector(".sh-atitle"), said = title ? title.textContent : "";
     if (/in the pivot table below/.test(said)) { const t = $("#pv-out table"); if (t) { title.textContent = said.replace(", in the pivot table below", ""); const w = el("div", "tablewrap"); w.append(t.cloneNode(true)); host.append(w); } }
     else if (/^(Sorted|Showing|Added|Renamed|All )/.test(said)) {

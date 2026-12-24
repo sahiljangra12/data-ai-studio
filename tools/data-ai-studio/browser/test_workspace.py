@@ -6,6 +6,7 @@ from lib import BASE
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(has_touch=True, viewport={"width":390, "height":844}, service_workers="block")
+    page.add_init_script("localStorage.getItem('studio-first-look')||localStorage.setItem('studio-first-look','on');Object.defineProperty(navigator,'onLine',{get:()=>true,configurable:true})")   # these checks were written with the first look on
     page.route("https://**/*", lambda r: r.abort())
     page.goto(BASE)
     assert page.is_visible("#profile") and page.locator("#portraits input").count() == 6

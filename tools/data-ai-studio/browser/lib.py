@@ -39,11 +39,19 @@ def _db(route):
     route.fulfill(status=404, body="")
 WIKI_SEARCH = {"query": {"search": [{"pageid": 4120, "title": "Baltimore"}]}}
 WIKI_PAGES = {"query": {"pages": {"4120": {"pageid": 4120, "title": "Baltimore", "fullurl": "https://en.wikipedia.org/wiki/Baltimore", "revisions": [{"timestamp": "2026-12-01T10:00:00Z"}], "extract": "Baltimore is the most populous city in the U.S. state of Maryland."}}}}
-def make(browser, vp=(1280, 900), dark=False, light=False, sw=False, public=False, deep=False, side=True):   # the studio opens dark unless the visitor chose light; public: as published, with no hosted AI
+def press_run(p, timeout=300000):
+    """The person presses Run on code the studio has just written (it waits for that), if there is any."""
+    b = p.locator(".cd-runthis:visible, .sh-run:visible").last
+    if not b.count(): return False
+    b.click(); p.wait_for_function("() => !document.querySelector('.cd-entry:last-child .cd-wait') && !(document.querySelector('#cd-run') || {}).disabled && !(document.querySelector('#sh-askgo') || {}).disabled && ![...document.querySelectorAll('.sh-run')].some(x => x.offsetParent && x.disabled)", timeout=timeout)
+    p.wait_for_function("() => ![...document.querySelectorAll('.cd-entry')].some(x => x.querySelector('.cd-gen') && !x.classList.contains('cd-ran') && !x.querySelector('.cd-wait') && x === [...document.querySelectorAll('.cd-entry')].pop())", timeout=timeout); return True
+def make(browser, vp=(1280, 900), dark=False, light=False, sw=False, public=False, deep=False, side=True, wait=False):   # the studio opens dark unless the visitor chose light; public: as published, with no hosted AI
     c = browser.new_context(viewport={"width": vp[0], "height": vp[1]}, service_workers="allow" if sw else "block")
     # These tests exercise returning visitors. First use runs in test_workspace.
     c.add_init_script("localStorage.setItem('studio-profile-v1', '{}')")
     if side: c.add_init_script("try{if(!localStorage.getItem('studio-side'))localStorage.setItem('studio-side','on')}catch(e){}")   # past work is tucked away by default (History opens it); most checks here were written with it open
+    if not wait: c.add_init_script("try{if(!localStorage.getItem('studio-first-look'))localStorage.setItem('studio-first-look','on')}catch(e){}")   # the first look is off by default (test_planner checks that); most checks here were written with it on
+    c.add_init_script("Object.defineProperty(navigator, 'onLine', { get: () => true, configurable: true })")   # the stand-in services answer even on a machine with no network
     if not deep: c.add_init_script("localStorage.setItem('studio-auto-deep', 'off')")   # most checks count messages; test_deep turns the automatic analysis on
     if dark or light: c.add_init_script("try{localStorage.setItem('studio-theme','%s')}catch(e){}" % ("light" if light else "dark"))
     def core(route):

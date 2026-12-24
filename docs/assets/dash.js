@@ -291,11 +291,11 @@ const Dash = (() => {
   const dateX = c => { const X = c.x && col(c.x); return !!X && isDate(X); };
 
   /* ---------- the page ---------- */
-  let grid, bar, chipsBox;
+  let grid, bar, chipsBox, drawing = [];
   function render() {
     if (!grid) return;
     drawFilters();
-    grid.replaceChildren(); views.clear();
+    grid.replaceChildren(); views.clear(); drawing = [];
     if (!cards.length) { const e = el("div", "db-empty"); e.append(el("p", "", "No charts yet."), el("p", "hint", "Choose + Chart to build one, or Suggest to draft a dashboard from your columns.")); grid.append(e); return; }
     const kpis = el("div", "db-kpis"); if (cards.some(c => c.type === "kpi")) grid.append(kpis);
     cards.forEach((card, k) => {
@@ -310,7 +310,7 @@ const Dash = (() => {
       b("×", "Remove", () => { cards = cards.filter(c => c !== card); filters = filters.filter(f => f.from !== card.id); save(); render(); });
       head.append(tools); box.append(head);
       const host = el("div", "db-body"); box.append(host); (card.type === "kpi" ? kpis : grid).append(box);
-      requestAnimationFrame(() => drawCard(card, host).catch(e => { host.replaceChildren(el("p", "hint", "This chart could not be drawn: " + (e.message || e))); }));
+      drawing.push(new Promise(ok => requestAnimationFrame(() => drawCard(card, host).catch(e => { host.replaceChildren(el("p", "hint", "This chart could not be drawn: " + (e.message || e))); }).then(ok))));
     });
   }
   function drawFilters() {
@@ -423,7 +423,9 @@ const Dash = (() => {
     }
     const a = el("a"); a.href = cv.toDataURL("image/png"); a.download = `${T.name.replace(/\.[^.]+$/, "")}-dashboard.png`; a.click();
   }
-  function dashHTML() {
+  function dashHTML() { const a = el("a"); a.href = URL.createObjectURL(htmlBlob()); a.download = htmlName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  const htmlName = () => `${T.name.replace(/\.[^.]+$/, "")}-dashboard.html`;
+  function htmlBlob() {
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const parts = cards.map(card => {
       const b = grid.querySelector(`.db-card[data-id="${card.id}"]`), v = views.get(card.id), title = esc(card.title || defaultTitle(card));
@@ -440,7 +442,34 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 8px;b
 <div class="grid">${parts.map(p => p.html).join("\n")}</div>
 <script>const specs=${JSON.stringify(parts.filter(p => p.spec).map(p => p.spec)).replace(/</g, "\\u003c")};const light={background:null,axis:{labelColor:"#555",titleColor:"#333",gridColor:"#eee",domainColor:"#bbb"},legend:{labelColor:"#333",titleColor:"#333"}};
 specs.forEach(s=>{s.spec.config=Object.assign({},s.spec.config,light);vegaEmbed("#"+s.id,s.spec,{actions:{export:true,source:false,compiled:false,editor:false},renderer:"svg"})});<\/script></body></html>`;
-    const a = el("a"); a.href = URL.createObjectURL(new Blob([page], { type: "text/html" })); a.download = `${T.name.replace(/\.[^.]+$/, "")}-dashboard.html`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return new Blob([page], { type: "text/html" });
+  }
+  /* A dashboard asked for in the chat: made from the columns named (all of them when none is), drawn off screen once so the
+     web page can be handed over, and left open in the Dashboard tab. names: column names from the request. */
+  async function make(names) {
+    build(); src = T; filters = [];
+    const want = (names || []).map(col).filter(Boolean), all = suggest(), uses = (c, n) => c.x === n || c.y === n || c.color === n;
+    if (!want.length) cards = all;
+    else {
+      const nums = want.filter(c => isNum(c) && !(c.p && c.p.yearLike)), by = want.filter(c => !nums.includes(c)), out = [], key = c => [c.type, c.x, c.y, c.agg, c.color].join("|");
+      const add = c => { const k = { id: "c" + ++seq, title: "", wide: false, color: null, ...c }; if (!out.some(o => key(o) === key(k))) out.push(k); };
+      const base = all.find(c => c.type === "kpi" && c.y), ys = nums.length ? nums.map(c => c.name) : base ? [base.y] : [];
+      const rate = n => /(price|rate|avg|average|mean|pct|percent|ratio|share|score|index|age|temp|margin|rating)/i.test(n) ? "mean" : "sum", date = T.cols.find(isDate);
+      add({ type: "kpi", y: null, agg: "count" }); ys.forEach(y => { add({ type: "kpi", y, agg: "sum" }); add({ type: "kpi", y, agg: "mean" }); });
+      (by.length ? by : T.cols.filter(c => isCat(c) && c.p && c.p.unique > 1 && c.p.unique <= 40).slice(0, 2)).forEach(g => (ys.length ? ys : [null]).forEach(y => add({ type: isDate(g) || isNum(g) ? "line" : "bar", x: g.name, y, agg: y ? rate(y) : "count", wide: isDate(g) })));
+      if (date && !by.includes(date)) ys.forEach(y => add({ type: "line", x: date.name, y, agg: rate(y), wide: true }));
+      const cats = by.filter(isCat); if (cats.length > 1 && ys.length) add({ type: "heat", x: cats[0].name, color: cats[1].name, y: ys[0], agg: rate(ys[0]), wide: true });
+      all.filter(c => c.type !== "kpi" && want.some(w => uses(c, w.name)) && (!c.color || c.type !== "heat")).forEach(c => add({ ...c, id: "c" + ++seq })); cards = out.slice(0, 14);
+    }
+    save();
+    /* draw it where it can be measured but not seen, whichever tab is open */
+    const pane = $("#pane-dash"), at = document.createComment("dashboard"), was = pane.hidden, css = pane.getAttribute("style"); pane.replaceWith(at); document.body.append(pane);
+    pane.hidden = false; pane.style.cssText = "position:fixed;left:-4000px;top:0;width:1100px;display:block"; let failed = 0, html = null;
+    try {
+      addFilterBox(); render(); await Promise.all(drawing);
+      failed = [...grid.querySelectorAll(".db-body")].filter(b => !b.childElementCount || /could not be drawn/.test(b.textContent)).length; html = htmlBlob();
+    } finally { if (css === null) pane.removeAttribute("style"); else pane.setAttribute("style", css); pane.hidden = was; at.replaceWith(pane); }
+    return { cards: cards.length, failed, html, name: htmlName() };
   }
 
   function build() {
@@ -487,5 +516,5 @@ specs.forEach(s=>{s.spec.config=Object.assign({},s.spec.config,light);vegaEmbed(
     addFilterBox(); render();
   }
   (function wire() { const t = $('#ptabs button[data-t="pane-dash"]'); if (t) t.addEventListener("click", () => requestAnimationFrame(show)); })();
-  return { show, view: id => (views.get(id) || {}).view, data: c => dataFor(c), cards: () => cards, filters: () => filters, suggest, crossFilter: (id, field, value) => { const c = cards.find(x => x.id === id); if (c) crossFilter(c, field, value); }, add: c => { cards.push({ id: "c" + ++seq, ...c }); save(); render(); }, clear: () => { cards = []; filters = []; save(); render(); } };
+  return { show, make, view: id => (views.get(id) || {}).view, data: c => dataFor(c), cards: () => cards, filters: () => filters, suggest, crossFilter: (id, field, value) => { const c = cards.find(x => x.id === id); if (c) crossFilter(c, field, value); }, add: c => { cards.push({ id: "c" + ++seq, ...c }); save(); render(); }, clear: () => { cards = []; filters = []; save(); render(); } };
 })();

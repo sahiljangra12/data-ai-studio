@@ -634,7 +634,9 @@ const FileChat = (() => {
   }
   function checkFigures(textEl, used, question) {
     const got = [used.reads.map(x => x.r), used.shown || []];
-    const pool = numbersIn([got, T && S.kind === "table" ? [T.n, T.cols.length] : []], []).concat(totalsIn(got, []));
+    /* known: what the AI was given (column summaries, results worked out here, the document's text). An answer that ran no
+       calculation is checked against these too, so a figure made up from nothing is marked like any other. */
+    const pool = numbersIn([got, used.known || [], String(question || ""), T && S.kind === "table" ? [T.n, T.cols.length] : []], []).concat(totalsIn(got, []));
     if (!pool.length) return null;
     const found = [], missing = [], skip = new Set(["CODE", "PRE", "A", "SUP", "KBD"]);
     const walker = document.createTreeWalker(textEl, NodeFilter.SHOW_TEXT, { acceptNode: n => { for (let p = n.parentElement; p && p !== textEl; p = p.parentElement) if (skip.has(p.tagName) || p.classList.contains("katex")) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; } });
@@ -651,7 +653,8 @@ const FileChat = (() => {
         const mult = unit === "million" ? 1e6 : unit === "billion" ? 1e9 : unit === "thousand" || unit === "k" ? 1e3 : 1;
         const tol = 0.5005 * Math.pow(10,-dec);
         const near = v => Math.abs(v - n) <= tol;
-        const ok = pool.some(v => near(v / mult) || (unit === "%" || unit === "percent" ? near(v * 100) : false));
+        const ok = pool.some(v => near(v / mult) || (unit === "%" || unit === "percent" ? near(v * 100) : false)) ||
+          (!m[1] && !dec && !unit && n >= 0 && n <= 12) || (dec > 0 && [0.05, 0.01, 0.001].includes(n)) || (unit === "%" && [95, 99, 5, 1, 100].includes(n));   // "3 steps", "the 5% level", "a 95% interval" are not findings
         (ok ? found : missing).push(m[0].trim()); if (!ok) marks.push([m.index, m[0].length]);
       }
       if (marks.length) {                                                // mark each figure that no tool computed
@@ -934,16 +937,27 @@ const FileChat = (() => {
   const GENERIC = /^(each|every|all|the|a|an|column|columns|row|rows|value|values|number|numbers|them|it|this|that|these|those|data|dataset|table|file|sheet|everything|one|ones|group|groups|category|categories|total|overall|above|below|result|results|answer|score|scores)$/;
   function editDist(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
     for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+  /* "total orders by region" with a column order_id asks how many, not for the sum of the ID numbers */
+  function countIds(q) {
+    return q.replace(/\b(?:total|sum of|sum)\s+(?:number of\s+|count of\s+)?(?:the\s+|all\s+)?([\p{L}]{3,30}s)\b(?=\s*(?:by|per|for each|in each|across|[?.!]|$))/iu, (all, w) => { const k = norm(w).replace(/s$/, ""), c = T.cols.find(x => x.p && x.p.idLike && norm(x.name).replace(/(id|no|number|code|key)$/, "") === k); return c && !T.cols.some(x => x !== c && !x.p.idLike && norm(x.name).replace(/s$/, "") === k) ? "number of rows" : all; });
+  }
   function unknownColumn(q) {
     if (!T || !T.cols || !T.cols.length || T.fromDoc) return null;                 // a table read from a document has rough headers: leave it to the document reader
     const m = /\b(?:average|mean|median|total|sum|max(?:imum)?|min(?:imum)?|highest|lowest|standard deviation|variance|distribution|histogram|range)\s+(?:of\s+)?(?:the\s+|all\s+)?(?:column\s+|variable\s+)?["'`“]?([\p{L}_][\p{L}\p{N}_.\- ]{1,40}?)["'`”]?\s*(?:\b(?:by|per|for|in|over|across|between|and|vs|versus|among|from|on|of|at)\b|[?.!,]|$)/iu.exec(q);
     if (!m) return unknownPhrase(q);
+    if (T.cols.some(c => norm(c.name) === norm(m[0].trim().split(/\s+/)[0]))) return null;                 // a column really called "median" or "total"
     const phrase = m[1].trim().replace(/\s+/g, " "), ws = phrase.toLowerCase().split(/[\s.\-]+/).filter(Boolean);
     if (!ws.length || ws.every(w => GENERIC.test(w) || STOP.has(w)) || STOP.has(ws[0])) return null;   // "total for Kerala" names a row, not a column
-    if (mentioned(phrase).length || mentioned(q).length || valuesIn(phrase).size) return null;
+    /* "average happiness_score by region": region is a column, the thing averaged is not. Counting the rows instead would
+       look like an answer, so an average (or a total of something that is not a plural to count) of an unknown name is refused. */
+    const made = /_/.test(phrase) && !T.cols.some(c => norm(c.name) === norm(phrase)) && !T.cols.some(c => norm(phrase).includes(norm(c.name)) && norm(c.name).length > 3);
+    const measured = /\b(?:average|mean|median|standard deviation|variance)\s+(?:of\s+)?(?:the\s+|all\s+)?(?:column\s+|variable\s+)?["'`“]?$/i.test(q.slice(0, q.indexOf(m[1], m.index))) || /\b(?:total|sum)\b/i.test(m[0]) && (made || !/s$/i.test(phrase) || /ss$/i.test(phrase));
+    const hits = mentioned(phrase), onlyId = hits.length && hits.every(c => c.p && c.p.idLike && norm(c.name) !== norm(phrase));      // "order value" is not order_id
+    if (valuesIn(phrase).size || (hits.length && !made && !(onlyId && measured)) || (mentioned(q).length && !(measured && (made || /\b(?:by|per|for each|across)\b/i.test(q.slice(m.index)))))) return null;
     if (T.cols.some(c => c.label && words(c.label).some(w => ws.map(stem).includes(w)))) return null;
     const key = norm(phrase), close = T.cols.map(c => ({ c, d: editDist(key, norm(c.name)) })).sort((a, b) => a.d - b.d)[0];
     const near = close && close.d <= Math.max(1, Math.floor(key.length / 4)) ? close.c.name : null;
+    if (/^(?:top|bottom|first|last|best|worst)\b/i.test(phrase)) return null;                 // "top 5 states by murder rate" ranks rows
     const list = T.cols.slice(0, 25).map(c => c.name).join(", ") + (T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : "");
     return { text: `There is no column called **${phrase}** in ${T.name || "this table"}, so I can't give that figure without guessing.${near ? ` Did you mean **${near}**?` : ""}\n\nThe columns are: ${list}.`, next: near ? [q.replace(m[1], near)] : [] };
   }
@@ -1043,7 +1057,7 @@ const FileChat = (() => {
     // what a column means
     const mean = /\b(what (does|is)|meaning of|what's|whats)\b[^?]*\b(mean|stand for|measure|represent)\w*|^(what is|what's|whats|define)\s+(the\s+)?[\w-]+\??$/.exec(l);
     if (mean && M.length === 1 && typeof Overview !== "undefined") { const c = M[0], d = Overview.descFor(T, c.name), p = c.p;
-      return { text: `**${c.name}**: ${d ? d + " (as you described it)" : c.label ? c.label + " (the label stored in the file)" : Overview.semantic(c).toLowerCase() + " — inferred from its name and values; the file does not say, so check its documentation"}.\n\n` + (c.kind === "num" ? `Its values run from ${sig(p.min)} to ${sig(p.max)} (middle ${sig(p.median)}, average ${sig(p.mean)}), ${(c.n - c.missing).toLocaleString("en-US")} filled.` : `It has ${p.unique} different values; the most common are ${(p.top || []).slice(0, 4).map(([k, n]) => `${k} (${n})`).join(", ")}.`) + (d ? "" : " You can write what it means in the data dictionary above, and it will be used from then on.") }; }
+      return { text: `**${c.name}**: ${d ? d + " (as you described it)" : c.label ? c.label + " (the label stored in the file)" : Overview.semantic(c).toLowerCase() + " — inferred from its name and values; the file does not say, so check its documentation"}.\n\n` + (c.kind === "num" ? `Its values run from ${sig(p.min)} to ${sig(p.max)} (middle ${sig(p.median)}, average ${sig(p.mean)}), ${(c.n - c.missing).toLocaleString("en-US")} filled.` : `It has ${p.unique} different values; the most common are ${(p.top || []).slice(0, 4).map(([k, n]) => `${k} (${n})`).join(", ")}.`) + (d ? "" : " You can write what it means in the data dictionary (ask for “the data dictionary”), and it will be used from then on.") }; }
     // how many / what share of a yes-no column
     const bin = nums.find(isBin) || (/\b(pass\w*|fail\w*|yes|churn\w*|default\w*|survived|died|converted|won|lost)\b/.test(l) ? T.cols.find(c => isBin(c) && l.includes(c.name.toLowerCase().replace(/_/g, " ").slice(0, 4))) : null);
     if (bin && /\b(how many|number of|count|percent\w*|share|proportion|rate|fraction|%)\b/.test(l)) {
@@ -1550,6 +1564,8 @@ const FileChat = (() => {
           void hits;                                                                  // kept quiet: no "closest passages" block under the answer
         }
         S.memory = [...S.memory, { role: "user", content: question.slice(0, 1150) }, { role: "assistant", content: text }].slice(-6);
+        if (S.kind === "document" && S.doc) used.known = [S.doc.pages.join("\n"), S.doc.pages.length];
+        else if (S.kind === "table") used.known = [String(file.brief || "")];
         return { text, next };
       }
       live(""); say(calls.map(k => (SAYS[k.name] || (() => "Reading the file"))(k.input || {})).join(". ") + ".");
@@ -2202,8 +2218,16 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           const text=tidyCloud(answer.replace(NEXT,"").trim(),question)+(data.stop_reason==="max_tokens"?"\n\nResponse shortened at the service limit.":"");
           // Reject ungrounded numeric claims before saving them or using them as history.
           const probe=el("div"); probe.append(mdLite(text));
-          const sources={reads:used.reads.filter(x=>!x.r?.error),shown:[profiles,computed||""]};
+          used.known=[profiles,summary,computed||""];
+          const sources={reads:used.reads.filter(x=>!x.r?.error),shown:used.shown,known:used.known};
           checkFigures(probe,sources,question);
+          /* figures that no calculation produced: the AI is told which, once, and asked to calculate them or leave them out */
+          const loose=[...probe.querySelectorAll("mark.unchecked")].map(x=>x.textContent);
+          if (loose.length && !used.asked && i<ROUNDS-1) {
+            used.asked=true; say("Checking the figures against your table.");
+            messages.push({role:"assistant",content:data.content},{role:"user",content:"These figures were not produced by any calculation: "+loose.slice(0,8).join(", ")+". Calculate them with the tools, or write the answer again without them. Never guess a figure."});
+            continue;
+          }
           // A figure the check cannot match is marked in the answer (the chat runs the same check when it shows it); the answer itself is kept.
           const history=previous?.table===table ? previous.context : [];
           cloudTurns.set(chat,{table,context:[...history,question.slice(0,200)+"\n"+text.slice(0,300)].slice(-3)});
@@ -2411,7 +2435,110 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
      answered from the document; a question about the numbers goes to the table. */
   async function ask(question, auto) {
     if (!auto) holdTop = false;                                              // the person asked: follow their question down again
+    const jobs = auto || S.planning || S.busy || DATA_AI_URL || S.research || typeof Planner === "undefined" || (S.kind !== "table" && S.kind !== "document") ? null
+      : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t)); } catch (e) { return false; } } });
+    if (jobs) return runPlan(String(question).trim(), jobs);
     try { return await askHold(question); } finally { if (holdTop) { follow = false; latestBtn(); } }   // still at the top: the round button takes the reader down to the new answer
+  }
+  /* ================= several jobs in one prompt, and files made on request (planner.js) ================= */
+  const MADE = { report: "Report", slides: "Slides", word: "Word document", latex: "LaTeX article", markdown: "Markdown file", notebook: "Notebook", data: "Table" };
+  /* charts are drawn at once and redrawn when Vega-Lite has loaded: wait for the drawing that can be saved */
+  async function drawn(figs) { for (let k = 0; k < 60 && figs.some(f => f.isConnected && f.childElementCount && !f.querySelector("svg")); k++) { if (typeof VL !== "undefined") await VL.idle(); await new Promise(ok => setTimeout(ok, 100)); } return figs.filter(f => f.querySelector("svg")); }
+  const chartsIn = root => [...root.querySelectorAll("figure.viz .fig")];
+  /* what a maker saves is kept for the person to download, instead of downloading by itself */
+  async function caught(go) { const was = saveBlob.hold, got = saveBlob.hold = []; try { await go(); } finally { saveBlob.hold = was; } return got; }
+  async function doJob(job, ctx) {
+    const last = () => S.log[S.log.length - 1], msgs = () => [...thread().querySelectorAll(".msg.ai")];
+    if (job.kind === "ask") {
+      const before = S.log.length, table = T; await askHold(job.text);
+      const turn = S.log.length > before ? last() : null, m = msgs().pop(), text = m ? (m.querySelector(".aitext") || m).innerText : "";
+      if (!turn || turn.how === "none") return { ok: false, why: Planner.reason(turn ? turn.a : text) || "No answer came back." };
+      if (job.chart && !m.querySelector("figure") && T === table) return { ok: false, why: "It was answered, but no chart could be drawn." };
+      const loose = m.querySelectorAll("mark.unchecked").length;
+      return { ok: true, text: turn.a, el: m, ...(loose ? { care: `${plural(loose, "figure")} to check, underlined in the answer` } : {}) };
+    }
+    if (S.kind === "document" && ["dashboard", "data", "code", "look"].includes(job.kind)) {      // these need a table: the one printed in the document, when there is one
+      let tb = null; try { tb = StudioContext.docTable(S.doc.pages); } catch (e) { tb = null; }
+      if (!tb) return { ok: false, why: "This document holds no table to work on. Open a data file for this." };
+      const box = el("div"); await docToTable(tb, "table", box);
+    }
+    if (job.kind === "code") {
+      const step = stepHead(job.said || job.text, ctx.many), a = bubble("ai"), st = el("p", "cc-status", "Writing the code…"); a.b.classList.add("roomy", "plan-code"); a.b.append(st); scrollDown(true);
+      let into = null; try { into = await Code.chat(job.text, job.lang, a.b, st, t => ask(t), true); } finally { st.remove(); }
+      const code = into && into._code, err = into && into.querySelector(".cd-out.err:not(.soft)");
+      if (!code) return { ok: false, why: (into && into.querySelector(".cd-out.err") || {}).textContent || "No code could be written for that." };
+      if (!err) (S.planCode = S.planCode || []).push({ chat: S.chat, q: job.said || job.text, lang: job.lang, code });
+      const file = new Blob([code + "\n"], { type: "text/plain" }), name = `${base()}.${{ python: "py", r: "R", stata: "do" }[job.lang]}`;
+      const open = el("button", "linkish", `Edit this code in the ${{ python: "Python", r: "R", stata: "Stata" }[job.lang]} tab`); open.type = "button"; open.onclick = () => $("#v-" + job.lang).click(); a.b.append(open);
+      return err ? { ok: false, why: "The code was written but failed: " + err.textContent.trim().split("\n").pop().slice(0, 140) } : { ok: true, files: [{ blob: file, name }] };
+    }
+    if (job.kind === "look") { stepHead("First look at the data", ctx.many); const a = bubble("ai"); a.b.classList.add("roomy", "dataset-start"); a.b.append(el("div", "aitext")); Desk.preview(a.b, T); Overview.render(a.b, T); return { ok: true }; }
+    if (job.kind === "dashboard") {
+      const r = await Dash.make(job.text ? mentioned(job.text).map(c => c.name) : []); if (!r.cards) return { ok: false, why: "No chart could be made from these columns." };
+      if (r.failed) return { ok: false, why: `${r.failed} of ${r.cards} charts could not be drawn.` };
+      return { ok: true, note: `${plural(r.cards, "chart")}; click any bar or slice to filter the rest`, files: [{ blob: r.html, name: r.name }], links: [["Open the dashboard", () => { view("explore"); $('#ptabs button[data-t="pane-dash"]').click(); }]] };
+    }
+    if (job.kind === "image") {
+      const mine = ctx.before.filter(r => r.el).map(r => r.el), from = mine.filter(m => m.querySelector("figure.viz")), figs = await drawn((from.length ? from : msgs().filter(m => m.querySelector("figure.viz")).slice(-1)).flatMap(chartsIn));
+      if (!figs.length) return { ok: false, why: "There is no chart yet to save. Ask for one first, such as a bar chart of one column by another." };
+      const files = []; for (const f of figs) { const t = (f.closest("figure").querySelector("h4") || {}).textContent; let n = slug(t), k = 2; while (files.some(x => x.name === `${n}.${job.fmt}`)) n = `${slug(t)}-${k++}`; files.push({ blob: await chartFile(f, job.fmt), name: `${n}.${job.fmt}` }); }
+      return { ok: true, files };
+    }
+    if (job.kind === "data") { const files = await caught(() => exportAs(job.fmt)); return files.length ? { ok: true, files, note: `${T.n.toLocaleString("en-US")} rows${T.edited ? ", with your changes" : ""}` } : { ok: false, why: "That file could not be written." }; }
+    if (job.kind === "notebook") { const nb = notebookOf(); return nb ? { ok: true, files: [{ blob: new Blob([JSON.stringify(nb, null, 1)], { type: "application/x-ipynb+json" }), name: `${base()}.ipynb` }] } : { ok: false, why: "No code has been run yet to put in a notebook. Ask for an analysis in Python first." }; }
+    /* documents are made from findings: with none yet, the whole file is analysed first */
+    if (!(await Report.turns()).some(t => !t.skip)) { const q = S.kind === "document" ? "Summarise this document" : T.n >= 20 && Deep.main(T) ? "Run a full analysis" : "Summarise this data"; await askHold(q); if (!(await Report.turns()).some(t => !t.skip) && S.kind !== "document") return { ok: false, why: "There were no findings to put in it." }; }
+    await drawn(chartsIn(thread()));
+    let files = [], note = "";
+    if (job.kind === "report") { const r = await Report.make(); files = [r]; note = plural(r.pages, "page"); }
+    else if (job.kind === "slides") files = await caught(async () => { const r = await Deck.slides(); note = plural(r.slides, "slide"); });
+    else if (job.kind === "latex") files = await caught(() => Deck.latex());
+    else if (job.kind === "word") files = await caught(reportWord);
+    else if (job.kind === "markdown") files = [{ blob: new Blob([reportMarkdown()], { type: "text/markdown" }), name: `${base()}-report.md` }];
+    return files.length ? { ok: true, files, note } : { ok: false, why: "The file could not be made." };
+  }
+  /* the Python behind the answers of this chat, or the console's own session, as a notebook */
+  function notebookOf() {
+    const nb = typeof Code !== "undefined" ? Code.session() : null; if (nb) return nb;
+    const mine = (S.planCode || []).filter(x => x.chat === S.chat), lang = mine.length ? mine[mine.length - 1].lang : "python";
+    const cells = [...(lang === "python" ? S.log.flatMap(t => [...(t.code || []), ...[...String(t.a || "").matchAll(/```python\n([\s\S]*?)```/g)].map(m => m[1].trim())].map(c => [t.q, c])) : []), ...mine.filter(x => x.lang === lang).map(x => [x.q, x.code])]; if (!cells.length || !T) return null;
+    const K = { python: ["python3", "Python 3", "python"], r: ["ir", "R", "R"], stata: ["stata", "Stata", "stata"] }[lang], load = { python: `import pandas as pd\ndf = pd.read_csv("${base()}.csv")`, r: `data <- read.csv("${base()}.csv")`, stata: `import delimited "${base()}.csv", clear` }[lang];
+    const src = s => String(s).split(/(?<=\n)/), md = s => ({ cell_type: "markdown", metadata: {}, source: src(s) }), py = s => ({ cell_type: "code", execution_count: null, metadata: {}, outputs: [], source: src(s) });
+    return { cells: [md(`# Analysis of ${T.name}\n\nSave the table from the studio as ${base()}.csv beside this notebook, then run the cells.`), py(load), ...cells.flatMap(([q, c]) => [md("## " + q), py(c)])], metadata: { kernelspec: { name: K[0], display_name: K[1], language: K[2] } }, nbformat: 4, nbformat_minor: 5 };
+  }
+  /* in a plan the question is on screen once; each job then starts with its own small heading */
+  function stepHead(text, many) { if (!many) return null; const me = bubble("user"); me.m.classList.add("plan-step"); me.b.append(el("p", "you", text)); return me; }
+  async function runPlan(question, jobs) {
+    if (S.busy || S.planning) return; const go = $("#fc-go"), chat = S.chat; S.planning = true; S.planStop = false; watchScroll();
+    const q = $("#fc-q"); q.value = ""; q.style.height = ""; Desk.dismissColumns();
+    const hold = () => { go.dataset.state = "stop"; go.setAttribute("aria-label", "Stop"); }; hold();
+    const me = bubble("user"); me.m.classList.add("plan-ask"); me.b.append(el("p", "you", question)); let work = null;
+    if (jobs.length === 1) { work = bubble("ai"); work.b.classList.add("roomy"); work.wait = typing(); work.b.append(work.wait); work.wait.lastChild.textContent = `Making: ${Planner.title(jobs[0])}`; }
+    scrollDown(true);
+    const MARK = { wait: "", run: "", done: "✓", care: "!", bad: "×" }, SAY = { wait: "waiting", run: "working", done: "done", care: "done, with something to check", bad: "not done" };
+    try {
+      await Planner.run(question, jobs, {
+        stopped: () => S.planStop || S.chat !== chat,
+        checklist(titles) {
+          const a = bubble("ai"), box = el("div", "plan"), ol = el("ol", "plan-list"); a.b.classList.add("roomy"); box.append(el("b", "plan-head", `${titles.length} jobs in your request`), ol); a.b.append(box); box.setAttribute("role", "status");
+          const li = titles.map(t => { const x = el("li", "wait"), i = el("i", ""); i.setAttribute("aria-label", SAY.wait); x.append(i, el("span", "", t)); ol.append(x); return x; }); scrollDown(true);
+          return { set: (i, s, why) => { li[i].className = s; li[i].firstChild.textContent = MARK[s]; li[i].firstChild.setAttribute("aria-label", SAY[s]); li[i].querySelector("small")?.remove(); if (why) li[i].append(el("small", "", why)); } };
+        },
+        do: async (job, ctx) => { hold(); S.inPlan = ctx.many; try { return await doJob(job, ctx); } finally { S.inPlan = false; if (S.planning) hold(); } },
+        finish({ many, titles, done, files, links }) {
+          if (S.chat !== chat) return;
+          if (work) { work.wait.stop(); work.wait.remove(); }
+          if (!many && done[0].ok && !files.length && !links.length && jobs[0].kind !== "code") { if (work) work.m.remove(); return; }
+          const a = work || bubble("ai"); a.b.classList.add("roomy", "plan-end"); if (work) thread().append(a.m);
+          const good = done.filter(r => r.ok).length, text = el("div", "aitext"), miss = done.map((r, i) => [r, titles[i]]).filter(([r]) => !r.ok);
+          text.append(mdLite(many ? (miss.length ? `**${good} of ${done.length} jobs done.**` : `**All ${done.length} jobs done.**`) : done[0].ok ? `**${titles[0]}** is ready${done[0].note ? `: ${done[0].note}` : ""}.` : `**${titles[0]}** could not be made. ${done[0].why}`));
+          if (many && miss.length) { const ul = el("ul", "plan-miss"); miss.forEach(([r, t]) => { const x = el("li", ""); x.append(el("b", "", t + ": "), document.createTextNode(r.why || "not done.")); ul.append(x); }); text.append(el("p", "", "Not done:"), ul); }
+          a.b.append(text);
+          if (files.length || links.length) { const row = el("div", "plan-files"); links.forEach(([t, fn]) => { const b = el("button", "primary", t); b.type = "button"; b.onclick = fn; row.append(b); });
+            files.forEach(f => { const b = el("button", "plan-file"); b.type = "button"; b.append(el("b", "", f.name), el("small", "", `Download · ${size(f.blob.size)}`)); b.onclick = () => saveBlob(f.blob, f.name); row.append(b); }); a.b.append(row); }
+          follow = true; scrollDown(true); setTimeout(() => { if (S.chat === chat && follow) scrollDown(true); }, 350);      // the finished work is what the person waited for
+        } });
+    } finally { S.planning = false; S.planStop = false; S.inPlan = false; if (!S.busy) { go.dataset.state = "send"; go.setAttribute("aria-label", "Send"); } scrollDown(); }
   }
   async function askHold(question) {
     const q = String(question || "").trim(), back = S.fromDoc && S.kind === "table" && T && T.fromDoc === S.fromDoc.name && q && !S.busy;
@@ -2425,6 +2552,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
     const said = question; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
+    if (S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
     let salesRead = null, plain = null; const planTable = S.kind === "table" && T && !S.research && typeof Plain !== "undefined" ? T : null;
     const planned = () => { if (plain || !planTable || /^\s*(?:sql\s*:|select\b|with\b)/i.test(question)) return; const r = Plain.edit(T, question) ? { q: question, used: null } : Plain.synonyms(T, question); try { plain = Plain.plan(T, r.q, S.spec, S.lastAnswer); } catch (e) { console.warn("plain", e); plain = null; } if (plain) { question = r.q; salesRead = r.used; } };
     planned();                                                               // as typed first: a new name or value is never "corrected"
@@ -2458,7 +2586,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const answering = S.chat;
     Desk.dismissColumns();
     S.busy = true; const go = $("#fc-go"), state = v => { go.dataset.state = v; go.setAttribute("aria-label", v === "stop" ? "Stop" : "Send"); }; state("stop"); $("#fc-q").value = ""; $("#fc-q").style.height = ""; S.turns++;
-    S.lastQ = said; watchScroll(); const me = bubble("user"); me.b.append(el("p", "you", said)); scrollDown(true);
+    S.lastQ = said; watchScroll(); const me = bubble("user"); if (S.inPlan || S.planning) me.m.classList.add("plan-step"); me.b.append(el("p", "you", said)); scrollDown(true);
     const ai = bubble("ai"), wait = typing(), viz = el("div", "vizzes"), text = el("div", "aitext"); ai.b.classList.add("roomy"); ai.b.append(wait, viz, text); scrollDown();
     const say = s => { const last = wait.querySelector("li.run:last-child"); wait.lastChild.textContent = last && String(last.textContent).replace(/[.…\s]+$/, "") === String(s).replace(/[.…\s]+$/, "") ? "" : s; wait.hidden = false; scrollDown(); }, used = { reads: [], usd: 0, box: viz, say, wait };
     const ty = typer(s => { text.classList.add("typing"); text.replaceChildren(mdLite(s)); scrollDown(); }), live = s => { ty.set(s); if (s) wait.hidden = true; };
@@ -2674,7 +2802,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       text.classList.remove("typing"); text.replaceChildren(mdLite(res.text)); if (res.cloudAsk) text.append(cloudChoice(said)); if (res.cloudAsk && S.kind === "table") teachBox(text, said);
       else if (S.kind === "table" && how === "builtin" && !taught.length && !study && !plain && !salesRead) teachBox(text, said, true);   /* answered, but a word may have been missed */
       linkCites(text, used.papers); if (res.after) text.append(res.after);
-      if (how === "hosted" && used.reads.length) { try { checkFigures(text, used, question); } catch (e) { console.warn("figure check", e); } }
+      if (how === "hosted" && (used.reads.length || used.known)) { try { const seen = checkFigures(text, used, question); if (seen && seen.classList.contains("warn")) text.append(seen); } catch (e) { console.warn("figure check", e); } }
       if (note.startsWith("Cloud analysis unavailable") && how==="builtin") how="fallback";
       if (quietNote(note)) ai.b.prepend(el("p", "ainote", quietNote(note)));
       if (false && how !== "none" && !QUIET.has(how)) ai.b.append(el("p", "ainote", how === "hosted" ? hostedNote(used, S.kind === "image" || used.reads.some(x => x.name === "make_table")) : (how === "builtin" && S.kind === "document" && S.doc.picture ? "Read from the text found in your picture, on this device. Nothing left this device." : HOW_NOTE[how] || HOW_NOTE.builtin)));
@@ -2851,8 +2979,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     host.querySelector(".question-list")?.remove();
     host.append(actions,more);
   }
+  const firstLook = () => { try { return localStorage.getItem("studio-first-look") === "on"; } catch (e) { return false; } };
   function start(kind) {
-    holdTop = !S.restoring && (kind === "table" || kind === "document");
+    holdTop = !S.restoring && (kind === "table" || kind === "document") && (!!DATA_AI_URL || firstLook());
     follow = true; $("#to-latest")?.classList.remove("show");
     if (!DATA_AI_URL) {
       const button = $("#m-research");
@@ -2877,6 +3006,12 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       : kind === "image" ? `I can see **${name}**. Ask me to describe it, read its text and numbers, explain a chart in it, or turn a table in it into data you can analyse and save.`
       : "**Dataset ready**";
     const body = el("div", "aitext"); body.append(mdLite(hello)); w.b.append(body);
+    /* The file is kept and nothing is done with it until the person asks (no analysis, no request to the cloud). "Look at a
+       file as soon as it opens", under Privacy & help, brings the automatic first look back. */
+    if (!DATA_AI_URL && !firstLook()) {
+      if (kind === "table" || kind === "document" && !S.doc.picture) { w.b.classList.add("file-ready"); body.replaceChildren(mdLite(`**${name}** is ready${kind === "table" ? ` (${T.n.toLocaleString("en-US")} rows, ${plural(T.cols.length, "column")})` : ` (${plural(S.doc.pages.length, S.doc.label)})`}. What would you like me to do?`)); }
+      header(); badge(); deviceBox(); if (kind === "document" && S.doc.picture) pictureTools(w.b); return;
+    }
     if (!S.restoring && (kind === "table" || kind === "document")) aboutFile(kind, body);   // the AI reads the file first and says what it is
     if (kind === "table") {
       w.b.classList.add("dataset-start");
@@ -3027,7 +3162,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     }
     start("table");
     /* a deep analysis on its own, right after the first look (switch off with localStorage studio-auto-deep = off) */
-    let autoDeep = true; try { autoDeep = localStorage.getItem("studio-auto-deep") !== "off"; } catch (e) { /* on */ }
+    let autoDeep = firstLook(); try { autoDeep = autoDeep && localStorage.getItem("studio-auto-deep") !== "off"; } catch (e) { /* as set */ }
     const table = T;
     if (!DATA_AI_URL && autoDeep && typeof Deep !== "undefined" && T && T.n >= 20 && T.n <= 300000 && Deep.main(T))
       setTimeout(() => { if (T === table && S.kind === "table" && !S.busy && S.turns === 0) ask("Run a full analysis", true).then(() => foldAuto(table)); }, 900);
@@ -3046,7 +3181,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
 
   (function wire() {
     const form = $("#fc-form"), q = $("#fc-q"); if (!form) return;
-    form.onsubmit = e => { e.preventDefault(); if (S.busy) { if (AI.stop) AI.stop.abort(); return; } ask(q.value); };
+    form.onsubmit = e => { e.preventDefault(); if (S.planning) S.planStop = true; if (S.busy) { if (AI.stop) AI.stop.abort(); return; } if (S.planning) return; ask(q.value); };
     q.addEventListener("keydown", e => { if (!e.defaultPrevented && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
     q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(168, q.scrollHeight + 4) + "px";
       // Python (37 MB with its statistics) is fetched only when a question will need it: start while that question is still being typed
@@ -3062,6 +3197,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         return;
       }
       privacy.textContent = S.brain === "auto" ? "Cloud answers may use your data." : "Local answers · Your file and questions stay on this device."; };
+    const look = $("#first-look"); if (look) { look.checked = firstLook(); look.onchange = () => { try { localStorage.setItem("studio-first-look", look.checked ? "on" : "off"); } catch (e) { /* not kept */ } }; }
     const auto = $("#cloud-auto");
     if (auto) { auto.checked = cloudAuto(); auto.onchange = () => { try { localStorage.setItem("studio-cloud-auto", auto.checked ? "on" : "off"); } catch (e) { /* not kept */ } disclosure(); }; }
     const cloud = $("#cloud-help");
@@ -3096,5 +3232,5 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { const open = VIEWS.filter(k => { const b = $("#v-" + k); return b && !b.hidden; }), now = document.documentElement.dataset.tool || document.documentElement.dataset.view || "chat"; const next = open[(open.indexOf(now) + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : open.length - 1)) % open.length]; const tab = $("#v-" + next); tab.click(); tab.focus(); e.preventDefault(); } });
     view("chat");
   })();
-  return { firstFindings, view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
+  return { runPlan, chartsIn, firstFindings, view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
 })();

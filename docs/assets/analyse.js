@@ -222,7 +222,7 @@ function render(keepChat) {
 
 /* ---------- saving: the table in the format the visitor's next tool reads ---------- */
 const EXPORTS = [["csv", "CSV"], ["xlsx", "Excel"], ["ods", "OpenDocument"], ["tsv", "Tab-separated"], ["json", "JSON"], ["dta", "Stata"]];
-function saveBlob(blob, name) { const a = el("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function saveBlob(blob, name) { if (saveBlob.hold) { saveBlob.hold.push({ blob, name }); return; } const a = el("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const needSheets = () => (typeof XLSX !== "undefined" ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/xlsx.full.min.js"; s.onload = ok; s.onerror = () => no(new Error("The spreadsheet writer could not be loaded. Check the connection and try again.")); document.head.append(s); }));
 /* any header and rows -> a file. kind: csv, tsv, json, xlsx, ods */
 async function saveRows(head, rows, base, kind) {

@@ -4,6 +4,33 @@
 
 Upload a table and ask a question. Simple calculations, charts, missing-value checks, model fitting and exports run in the browser. Open Explore to inspect columns or run a statistical analysis. For prediction, review the outcome, available inputs and validation split before fitting a model.
 
+## How a request is worked (24 Dec 2026)
+
+1. **A file is opened and kept.** Nothing is analysed and nothing is sent. The chat shows the file's name and size and asks what
+   to do. (*Privacy & help → Look at a file as soon as it opens* brings back the automatic first look; it is off by default.
+   Asking for "the first look" or "the data dictionary" shows it once.)
+2. **The prompt is read by the planner** (`assets/planner.js`). One prompt can hold several jobs, in sentences, commas or a
+   numbered list. Each becomes one job, and nothing is dropped: a piece it does not recognise goes to the rest of the studio
+   as a question.
+3. **Each job gets its tool**: questions and changes to the table, code in Python, R or Stata, an interactive dashboard, a PDF
+   report, PowerPoint, Word, LaTeX, a notebook, charts as PNG or SVG, the table as Excel, CSV, JSON or Stata. Documents are made
+   last, from everything found before; with nothing found yet, the file is analysed first.
+4. **Each result is checked and reported.** A checklist follows the work. At the end it says how many jobs are done, which are
+   not and why, and gives the files as buttons (nothing downloads by itself).
+
+In the **Python, R, Stata, Excel and Code chat** tabs a request in plain words becomes code or a formula that **waits for Run**.
+Code asked for in the main chat runs at once.
+
+**Figures nobody computed.** Every figure in a cloud AI answer is matched against the calculations, the column summaries and the
+question, also when the AI ran no calculation at all. Unmatched figures are sent back to the AI once to be calculated or left
+out; any still there are underlined, with a line saying so. The check shows where a figure came from, not that it answers the
+question. An average of a column that does not exist is refused instead of being answered with row counts, and "total orders"
+counts orders instead of adding up their ID numbers.
+
+Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) and `browser/test_planner.py` (the work itself).
+Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
+without one gets a plain "not done".
+
 ## The Intelligence Workspace (22 Dec 2026)
 
 The studio's design since December 2026: `assets/os.css` and `assets/os.js`, loaded last, over the same modules as before.
@@ -40,13 +67,14 @@ Suggestions for a document (`assets/docsuggest.js`) are made from the document: 
 - **View rows** opens a searchable preview. Search and **Missing only** filter the preview together. Row numbers still refer to the original table. Questions and table exports use the whole table.
 - In a narrow Explore panel, **More** opens Dashboard, SQL, Stata/R/Python and Projects. The **Analysis** menu lists the methods that fit your columns. Open **Suggested analyses** to compute suggestions.
 
-## Optional cloud analysis
+## Cloud AI
 
-Enable **Cloud help** in **Privacy & help** for this session. Ask for a full analysis, an interpretation of a model or a comparison. **Deep** requests cloud interpretation even for a simple calculation when cloud help is on. Uncheck Cloud help or reload to turn it off.
-
-The service receives the question, column names, profiles, category labels, calculated results and limited previous cloud context. Even aggregate results may identify individuals in small groups. Avoid sensitive data. The spreadsheet, file name, memory notes and document contents are excluded from the table request. Chats and files may be kept locally unless saving is disabled.
-
-The shared Data AI endpoint accepts file-mode requests. The browser permits only column summaries, aggregates, statistical tests and charts. It does not run model-generated code for this integration. A question can use up to three model requests with no automatic retries. Limits or outages leave local analysis available. Numerical results should be checked before use.
+Cloud AI is on by default and used only when a question needs it; **Privacy & help** turns it off. Opening a file sends nothing.
+For a table, a question that needs the cloud sends the question, column names, statistics, common category labels and results
+worked out on the device, never the rows. For a document it sends the text (all of a short one, the opening and the matching
+passages of a long one); for a picture, the picture. A small group can reveal a single value, so avoid sensitive data. Requests
+go through one Netlify function to free AI services in turn (Groq first), and to Claude only when all of them fail. When none
+answers, the on-device tools still work.
 
 ## Local tools
 

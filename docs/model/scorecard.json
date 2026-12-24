@@ -9,7 +9,7 @@
   "min_real_accuracy": 0.85,
   "min_real_tests": 10
  },
- "updated": "2026-12-24T01:57Z",
+ "updated": "2026-12-24T03:32Z",
  "models": [
   {
    "key": "1.5b",
@@ -19,118 +19,147 @@
    "webllm_base": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
    "download": "about 1 GB",
    "memory": "about 2 GB of graphics memory",
-   "version": "v202612170212",
-   "model_id": "Sahil-Lab-Data-AI-1.5B-v202612170212-q4f16_1-MLC",
-   "model_url": "https://huggingface.co/sahiljangra12/sahil-lab-data-ai-1.5b/resolve/v202612170212/",
+   "version": "v202612201348",
+   "model_id": "Sahil-Lab-Data-AI-1.5B-v202612201348-q4f16_1-MLC",
+   "model_url": "https://huggingface.co/sahiljangra12/sahil-lab-data-ai-1.5b/resolve/v202612201348/",
    "published": true,
-   "trained": "2026-12-17",
+   "gguf_url": "https://huggingface.co/sahiljangra12/sahil-lab-data-ai-1.5b/resolve/v202612201348/sahil-lab-data-ai-1.5b-q4_k_m.gguf",
+   "gguf_download": "about 990 MB",
+   "gguf_quant": "q4_k_m",
+   "trained": "2026-12-20",
    "trained_on": 5488,
-   "training_minutes": 431.8,
+   "training_minutes": 463.0,
    "exam": {
-    "tests": 900,
-    "accuracy": 0.9956,
-    "right_tool": 0.9978,
-    "new_kinds_of_table": 0.9933,
-    "base_accuracy": 0.0133
+    "tests": 1300,
+    "accuracy": 0.9646,
+    "right_tool": 0.9723,
+    "new_kinds_of_table": 0.98,
+    "real_tables": 0.9325,
+    "real_tests": 400,
+    "base_accuracy": 0.02
    },
    "skills": {
     "chart": {
      "name": "Charts",
-     "tests": 107,
-     "accuracy": 1.0,
-     "base_accuracy": 0.03125,
-     "paired_tests": 32,
-     "paired_accuracy": 1.0,
-     "graduated": false
+     "tests": 138,
+     "accuracy": 0.9783,
+     "real_tests": 58,
+     "real_accuracy": 0.9483,
+     "base_accuracy": 0.007246376811594203,
+     "paired_tests": 138,
+     "paired_accuracy": 0.9782608695652174,
+     "graduated": true
     },
     "compare_groups": {
      "name": "Do groups differ (t-test, ANOVA)",
-     "tests": 98,
-     "accuracy": 0.9898,
+     "tests": 101,
+     "accuracy": 0.9802,
+     "real_tests": 20,
+     "real_accuracy": 0.9,
      "base_accuracy": 0.0,
-     "paired_tests": 35,
-     "paired_accuracy": 1.0,
-     "graduated": false
+     "paired_tests": 101,
+     "paired_accuracy": 0.9801980198019802,
+     "graduated": true
     },
     "count": {
      "name": "Counting rows",
-     "tests": 68,
+     "tests": 135,
      "accuracy": 1.0,
+     "real_tests": 47,
+     "real_accuracy": 1.0,
      "base_accuracy": 0.0,
-     "paired_tests": 27,
+     "paired_tests": 135,
      "paired_accuracy": 1.0,
-     "graduated": false
+     "graduated": true
     },
     "group_stat": {
      "name": "Figures by group",
-     "tests": 149,
-     "accuracy": 0.9933,
+     "tests": 142,
+     "accuracy": 0.9366,
+     "real_tests": 38,
+     "real_accuracy": 0.8684,
      "base_accuracy": 0.0,
-     "paired_tests": 47,
-     "paired_accuracy": 0.9787234042553191,
-     "graduated": false
+     "paired_tests": 142,
+     "paired_accuracy": 0.9366197183098591,
+     "graduated": true
     },
     "no_column": {
      "name": "Saying when a column is not there",
-     "tests": 49,
-     "accuracy": 1.0,
-     "base_accuracy": 0.0625,
-     "paired_tests": 16,
-     "paired_accuracy": 1.0,
-     "graduated": false
+     "tests": 153,
+     "accuracy": 0.9869,
+     "real_tests": 50,
+     "real_accuracy": 1.0,
+     "base_accuracy": 0.0784313725490196,
+     "paired_tests": 153,
+     "paired_accuracy": 0.9869281045751634,
+     "graduated": true
     },
     "relationship": {
      "name": "Is one column related to another",
-     "tests": 89,
+     "tests": 138,
      "accuracy": 1.0,
+     "real_tests": 31,
+     "real_accuracy": 1.0,
      "base_accuracy": 0.0,
-     "paired_tests": 29,
+     "paired_tests": 138,
      "paired_accuracy": 1.0,
-     "graduated": false
+     "graduated": true
     },
     "stat": {
      "name": "Single figures (total, average, median, lowest, highest)",
-     "tests": 120,
-     "accuracy": 1.0,
+     "tests": 134,
+     "accuracy": 0.8731,
+     "real_tests": 46,
+     "real_accuracy": 0.8696,
      "base_accuracy": 0.0,
-     "paired_tests": 37,
-     "paired_accuracy": 1.0,
+     "paired_tests": 134,
+     "paired_accuracy": 0.8731343283582089,
      "graduated": false
     },
     "top_rows": {
      "name": "Top and bottom rows",
-     "tests": 81,
-     "accuracy": 0.9877,
-     "base_accuracy": 0.06666666666666667,
-     "paired_tests": 30,
-     "paired_accuracy": 1.0,
+     "tests": 142,
+     "accuracy": 0.9366,
+     "real_tests": 52,
+     "real_accuracy": 0.8462,
+     "base_accuracy": 0.09154929577464789,
+     "paired_tests": 142,
+     "paired_accuracy": 0.9366197183098591,
      "graduated": false
     },
     "trend": {
      "name": "Trends over time",
-     "tests": 55,
-     "accuracy": 1.0,
+     "tests": 103,
+     "accuracy": 0.9903,
+     "real_tests": 28,
+     "real_accuracy": 0.9643,
      "base_accuracy": 0.0,
-     "paired_tests": 21,
-     "paired_accuracy": 1.0,
-     "graduated": false
+     "paired_tests": 103,
+     "paired_accuracy": 0.9902912621359223,
+     "graduated": true
     },
     "two_step": {
      "name": "Two-step questions",
-     "tests": 84,
-     "accuracy": 0.9881,
+     "tests": 114,
+     "accuracy": 0.9737,
+     "real_tests": 30,
+     "real_accuracy": 0.9333,
      "base_accuracy": 0.0,
-     "paired_tests": 26,
-     "paired_accuracy": 1.0,
-     "graduated": false
+     "paired_tests": 114,
+     "paired_accuracy": 0.9736842105263158,
+     "graduated": true
     }
    },
-   "graduated": [],
-   "last_attempt": {
-    "version": "v202612201348",
-    "accuracy": 0.9646,
-    "kept_previous": true
-   }
+   "graduated": [
+    "chart",
+    "compare_groups",
+    "count",
+    "group_stat",
+    "no_column",
+    "relationship",
+    "trend",
+    "two_step"
+   ]
   },
   {
    "key": "7b",

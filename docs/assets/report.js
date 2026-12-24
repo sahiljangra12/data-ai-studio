@@ -139,7 +139,7 @@ const Report = (() => {
 
   function defaults() {
     let who = ""; try { who = (JSON.parse(localStorage.getItem("studio-profile-v1") || "{}").name || "").trim(); } catch (e) { /* none */ }
-    const name = T ? T.name : "your data";
+    const name = typeof T !== "undefined" && T ? T.name : "your data";
     return { title: `Analysis of ${name}`, subtitle: "", authors: who, affiliation: "", date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
       abstract: "", keywords: "", paper: "us-letter", data: true, methods: true, skip: new Set() };
   }
@@ -297,6 +297,17 @@ const Report = (() => {
     done();
     if (my === seq) box.replaceChildren(...out);
   }
+  /* the report as a file, with no panel: for a report asked for in the chat */
+  async function make() {
+    const S = FileChat.S, doc = S.kind === "document" ? S.doc : null, o = defaults(), l = await turns();
+    if (doc) { o.title = `Notes on ${doc.name}`; o.data = false; o.abstract = `What was asked of ${doc.name} (${doc.pages.length} ${doc.label}${doc.pages.length === 1 ? "" : "s"}, ${doc.words.toLocaleString("en-US")} words), and the answers.`; o.methods = false; l.forEach(t => { if (t.a && t.how !== "none") t.skip = false; }); }
+    const e = await engine(), { src, files } = source(o, l, e.m, "map", e.template), enc = new TextEncoder();
+    e.c.addSource("/template.typ", e.template); e.c.addSource("/main.typ", src); if (e.logo) e.c.mapShadow("/logo.png", e.logo); Object.entries(files).forEach(([p, svg]) => e.c.mapShadow(p, enc.encode(svg)));
+    const r = await e.c.compile({ mainFilePath: "/main.typ", format: 1, diagnostics: "full" }), bad = (r.diagnostics || []).filter(x => x.severity === "error");
+    if (!r.result || bad.length) throw new Error("The report could not be typeset" + (bad[0] ? ": " + bad[0].message : "") + ".");
+    const pages = (new TextDecoder("latin1").decode(r.result).match(/\/Type\s*\/Page(?![a-z])/g) || []).length;
+    return { blob: new Blob([r.result], { type: "application/pdf" }), name: slug(o.title) + ".pdf", pages: pages || 1, findings: l.filter(t => !t.skip).length };
+  }
   async function open() {
     if (typeof T === "undefined" || !T) return;
     ui = ui || build(); opts = defaults(); custom = null; lastPdf = null;
@@ -306,5 +317,5 @@ const Report = (() => {
     if (!ui.open) ui.showModal();
     schedule(0);
   }
-  return { open, engine, markdown: (md, m) => markdown(md, m), source, turns, esc };
+  return { open, make, engine, markdown: (md, m) => markdown(md, m), source, turns, esc };
 })();

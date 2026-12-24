@@ -117,7 +117,7 @@ const Code = (() => {
     await runStata(r.stata, into);
   }
   /* ---------- plain English: code written for the open table, run, explained, with next steps ---------- */
-  let lastReq = null;
+  let lastReq = null, autoRun = false, pending = null;                   // pending: code written here that waits for Run
   async function assisted(said) {
     const into = entry(null); into.dataset.mode = mode;
     const q = el("p", "cd-ask"); q.textContent = said; into.append(q);
@@ -140,6 +140,16 @@ const Code = (() => {
     if (r && r.kind === "reg") lastReq = r;
     const lab = el("p", "cd-label", `${MODES[mode].label} code for this, using your columns:`); const pre = el("pre", "cd-cmd cd-gen"); pre.textContent = code; into.append(lab, pre); into._code = code;
     const exec = async c => { if (mode === "stata") await runStata(c, into); else if (mode === "spss") { const t = CodeAssist.spssToStata(T, c); if (t.stata) await runStata(t.stata, into); else text(into, "That SPSS code has no command the studio runs yet.", "err soft"); } else if (mode === "r") await runR(c, into); else await runPython(c, into); };
+    /* In the tabs the code waits: the person reads it, changes it if they like, and presses Run. The main chat, which was asked
+       for the result, runs it at once (autoRun). */
+    if (!autoRun) {
+      box.value = code; const hook = nextHook, host = into, wait = el("div", "cd-wait"), b = el("button", "primary cd-runthis", "Run this code"); b.type = "button";
+      wait.append(b, el("span", "", target ? "It has not run yet." : "It has not run yet. Change it in the box below if you like, then press Run.")); into.append(wait); note.textContent = "Ready to run";
+      const mine = pending = { code, go: async () => { if (pending === mine) pending = null; wait.remove(); const keep = nextHook; nextHook = hook; try { await rest(); } finally { nextHook = keep; } host.classList.add("cd-ran"); } };
+      b.onclick = () => runPending(mine, m0); const m0 = mode; return;
+    }
+    await rest();
+    async function rest() {
     await exec(code);
     /* the code failed on this table: the AI sees the error and writes it again, once */
     const bad = () => into.querySelector(".cd-out.err:not(.soft)");
@@ -162,6 +172,14 @@ const Code = (() => {
     const ex = CodeAssist.explain(r, [...into.querySelectorAll("pre.cd-out")].map(p => p.textContent).join("\n"), mode, T);
     if (ex.text) { const d = el("div", "cd-explain"); d.append(typeof Markdown !== "undefined" ? Markdown.render(ex.text) : document.createTextNode(ex.text)); into.append(d); }
     if (ex.next.length) { const row = el("div", "cd-next"); ex.next.forEach(tip => { const b = el("button", "cd-chip", tip), hook = nextHook; b.type = "button"; b.onclick = () => { if (hook) hook(tip); else { box.value = tip; run(tip); } }; row.append(b); }); into.append(row); }
+    }
+  }
+  async function runPending(p, m) {
+    if (busy) return; if (mode !== m) setMode(m, true); busy = true; runBtn.disabled = true; const t0 = performance.now(), keep = note, last = log.lastElementChild;
+    note = $("#cd-note"); note.classList.remove("bad");
+    try { await p.go(); note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; }
+    catch (e) { text(entry(null), e.message || String(e), "err"); note.textContent = ""; }
+    finally { note = keep; busy = false; runBtn.disabled = false; if (last && last.offsetHeight) log.scrollTop = log.scrollHeight; }
   }
   /* ---------- Python ---------- */
   async function runPython(code, into) {
@@ -282,11 +300,12 @@ rm(.f)
     if (!T) { note.textContent = "Open a table first."; return; }
     const all = box.value, s = selection !== undefined ? selection : box.selectionStart !== box.selectionEnd ? all.slice(box.selectionStart, box.selectionEnd) : all;
     if (!s.trim()) { note.textContent = "Type a command first."; return; }
+    if (pending && !target && s.trim() === pending.code.trim()) return runPending(pending, mode);      // Run, on the code just written
     busy = true; runBtn.disabled = true; note.classList.remove("bad");
     history.push(s); if (history.length > 50) history.shift();
     const t0 = performance.now(); let into = null;
     try {
-      if (typeof CodeAssist !== "undefined" && (CodeAssist.isEnglish(s, mode) || CodeAssist.wordy(T, s, mode) || /^\s*(same model|cluster the errors|add \S+ as a control|histogram of|graph of mean|compare \S+ across|regress \S+ on|scatter \S+ against|summarize \S+ in detail)\b/i.test(s))) { await assisted(s.trim()); note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; return; }
+      if (typeof CodeAssist !== "undefined" && (CodeAssist.isEnglish(s, mode) || CodeAssist.wordy(T, s, mode) || /^\s*(same model|cluster the errors|add \S+ as a control|histogram of|graph of mean|compare \S+ across|regress \S+ on|scatter \S+ against|summarize \S+ in detail)\b/i.test(s))) { await assisted(s.trim()); if (!pending || pending.code !== box.value) note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; return; }
       for (const part of cellsOf(s, mode)) {
         into = entry(mode === "stata" ? null : part.trim()); into.dataset.mode = mode; into._code = part.trim();
         if (mode === "stata") await runStata(part, into); else if (mode === "spss") await runSpss(part, into); else if (mode === "r") await runR(part, into); else await runPython(part, into);
@@ -297,6 +316,7 @@ rm(.f)
     finally { busy = false; runBtn.disabled = false; const last = log.lastElementChild; if (last && last.offsetHeight > log.clientHeight) log.scrollTop += last.getBoundingClientRect().top - log.getBoundingClientRect().top - 6; else log.scrollTop = log.scrollHeight; }   // a long answer starts at its question, not at its end
   }
   function setMode(m, quiet) {
+    if (m !== mode) pending = null;
     scripts[mode] = box.value; mode = m; box.value = scripts[m] || "";
     $$("#cd-modes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
     box.placeholder = (() => { const a = asks(); return a.length ? `Ask in plain words (“${a[a.length > 1 ? 1 : 0].toLowerCase()}”) or type ${MODES[m].label} code. Ctrl/⌘+Enter runs it.` : MODES[m].hint; })(); $("#cd-lead").textContent = lead(); drawChips(); if (!quiet) box.focus({ preventScroll: true });
@@ -382,11 +402,11 @@ rm(.f)
     runBtn.classList.add("cd-attention"); runBtn.focus({ preventScroll: true }); runBtn.addEventListener("click", () => runBtn.classList.remove("cd-attention"), { once: true });
   }
   /* Code chat: one message in words or code, answered inside `host` in language m */
-  async function chat(said, m, host, status, onNext) {
+  async function chat(said, m, host, status, onNext, now = false) {
     build(); if (mode !== m) setMode(m, true);
-    const keep = note; target = host; nextHook = onNext; note = status;
-    try { box.value = said; await run(said); } finally { target = null; nextHook = null; note = keep; }
+    const keep = note; target = host; nextHook = onNext; note = status; autoRun = now;
+    try { box.value = said; await run(said); } finally { target = null; nextHook = null; note = keep; autoRun = false; }
     return host.lastElementChild;
   }
-  return { chat, asks: m => { build(); if (mode !== m) setMode(m, true); return asks(); }, show, openFile, notebook, cells: cellsOf, run: (code, m) => { build(); if (m) setMode(m); box.value = code; return run(code); }, mode: () => mode, setMode: m => { build(); setMode(m); } };
+  return { chat, waiting: () => !!pending, session: () => { if (!built) return null; const e = [...log.querySelectorAll(".cd-entry")].filter(x => x._code && !x.querySelector(".cd-wait")).pop(); return e ? notebook(e.dataset.mode) : null; }, asks: m => { build(); if (mode !== m) setMode(m, true); return asks(); }, show, openFile, notebook, cells: cellsOf, run: (code, m) => { build(); if (m) setMode(m); box.value = code; return run(code); }, mode: () => mode, setMode: m => { build(); setMode(m); } };
 })();

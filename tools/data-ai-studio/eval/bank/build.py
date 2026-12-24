@@ -222,7 +222,7 @@ _n = {}
 
 
 def r6(x):
-    return float(f"{float(x):.6g}")
+    return float(f"{float(x):.10g}")
 
 
 def ask(fid, kind, text, **exp):

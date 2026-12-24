@@ -124,6 +124,8 @@ with sync_playwright() as pw:
     opn(p, pay)
     a = ask(p, "Is there a gender pay gap here?")
     check("'gender pay gap': wage by sex with a test, and why a raw gap is not proof", "gap" in a and "Welch" in a and "does not show" in a, a[:300])
+    a = ask(p, "What drives wage in this data?")
+    check("'what drives wage': the next step names the columns", "Regression of wage on" in p.locator("#fc-thread .msg.ai").last.inner_text() and "[object" not in p.locator("#fc-thread .msg.ai").last.inner_text(), a[:300])
     a = ask(p, "Does education pay off in this data?")
     check("'does education pay off': wage against educ, with an interval and the caveat", "educ" in a and "95% CI" in a and "not proof" in a, a[:300])
     a = ask(p, "Which person has the highest wage?")

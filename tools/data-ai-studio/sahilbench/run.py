@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from playwright.sync_api import sync_playwright
 import lib
 from cases import cases, panel, shop
+from wording import clinic, trade
 CLOUD, asked = "CLOUD-ANSWER", []
 def cloud(route):
     r = route.request
@@ -42,7 +43,7 @@ def grade(e, text, went, visual, p):
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--base", default="http://localhost:8766/"); a.add_argument("--split", default="all"); a.add_argument("--out"); a.add_argument("--quiet", action="store_true"); a.add_argument("--only")
     a.add_argument("--floor", type=float); o = a.parse_args(); tmp = tempfile.mkdtemp(); F = {}
-    for n, fn in (("panel", panel), ("shop", shop)): F[n] = os.path.join(tmp, n + ".csv"); fn().to_csv(F[n], index=False)
+    for n, fn in (("panel", panel), ("shop", shop), ("clinic", clinic), ("trade", trade)): F[n] = os.path.join(tmp, n + ".csv"); fn().to_csv(F[n], index=False)
     out = []
     with sync_playwright() as pw:
         b = pw.chromium.launch()

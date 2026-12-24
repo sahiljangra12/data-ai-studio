@@ -1016,7 +1016,10 @@ const FileChat = (() => {
       const f = all.findIndex((w, i) => all.indexOf(w, i + 1) > i), tots = f >= 0 ? all.slice(f) : all;   // the headings over the figures start at the first one that repeats (Revenue Capital Total Revenue Capital Total)
       const occ = tots.map((w, i) => (w === "total" ? i : -1)).filter(i => i >= 0);
       if (occ.length >= 2 && occ[occ.length - 1] < vals.length) { const sup = heads.find(h => /\bnon[- ]?plan\b/i.test(h) && /\bplan\b/i.test(h.replace(/non[- ]?plan/ig, ""))); idx = /\bnon[- ]?plan\b/i.test(q) || !sup ? occ[occ.length - 1] : /\bplan\b/i.test(q) ? occ[0] : occ[occ.length - 1]; col = /\bnon[- ]?plan\b/i.test(q) ? "Non-Plan total" : /\bplan\b/i.test(q) ? "Plan total" : "Total"; }
-      else { idx = vals.length - 1; col = "the last column (Total)"; }
+      else {
+        const w = /\btotal (?:of )?(?:the )?([A-Za-z][A-Za-z& ]{3,40}?)(?: (?:revenue|capital|figure|amount|outlay|spend(?:ing)?|expenditure))? (?:for|in|of)\b/i.exec(q);      // "total Family Welfare revenue": a part of the row, not its last column
+        if (w && heads.some(h => h.toLowerCase().includes(w[1].trim().toLowerCase()))) return { text: `**${best.label}** has these figures on page ${best.page} of ${doc.name}, from left to right: ${vals.join(", ")}. The printed table groups its columns under several headings, and I can't tell from the text which one of these is **${w[1].trim()}**, so check it against the page.` };
+        idx = vals.length - 1; col = "the last column (Total)"; }
     }
     if (idx < 0 && vals.length === 1) idx = 0;
     if (idx < 0 || idx >= vals.length) return null;
@@ -1046,7 +1049,7 @@ const FileChat = (() => {
   }
   /* One extra line, by mode, under a computed answer that holds a test, a correlation or a model. */
   function modeLine(mode, text) {
-    const t = String(text), test = /\bp\s*[<=]|p-value/i.test(t), corr = /\bcorrelation\b/i.test(t), reg = /\bregression\b|\bR²/i.test(t);
+    const t = String(text), test = /\bp\s*[<=]|p-value/i.test(t), corr = /\bcorrelation\b/i.test(t), reg = /\bcoefficients?\b|\bR²|\bregression (?:of|on)\b[^.]*\d/i.test(t);
     if (!mode || !(test || corr || reg)) return "";
     if (mode === "student") {
       const parts = [];
@@ -1117,10 +1120,10 @@ const FileChat = (() => {
       if (!out.length) return null;
       out.sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
       try { Charts.bars(figure(box, `How strongly each column goes with ${y.name}`, "Numbers: Spearman rank correlation (−1 to 1). Categories: correlation ratio η (0 to 1). Associations, not causes."), { xLabel: "Strength of association", label: "Column", rows: out.slice(0, 12).map(o => ({ label: o.x.name, value: +o.r.toFixed(3) })) }); } catch (e) { /* the text still stands */ }
-      const line = o => o.kind === "num" ? `**${o.x.name}**: ${strength(o.r)} ${o.r >= 0 ? "positive" : "negative"} association (ρ = ${o.r.toFixed(2)}, ${pText(o.p)}) — higher ${o.x.name} goes with ${o.r >= 0 ? "higher" : "lower"} ${y.name}` : `**${o.x.name}**: groups differ ${o.r < 0.1 ? "very little" : o.r < 0.3 ? "a little" : "clearly"} (η = ${o.r.toFixed(2)}, ${pText(o.p)}; highest ${o.groups[0].group} ${sig(o.groups[0].mean)})`;
+      const line = o => o.kind === "num" ? `**${o.x.name}**: ${strength(o.r)} ${o.r >= 0 ? "positive" : "negative"} association (ρ = ${o.r.toFixed(2)}, ${pText(o.p)})` : `**${o.x.name}**: groups differ ${o.r < 0.1 ? "very little" : o.r < 0.3 ? "a little" : "clearly"} (η = ${o.r.toFixed(2)}, ${pText(o.p)}; highest ${o.groups[0].group} ${sig(o.groups[0].mean)})`;
       const strong = out.filter(o => pNum(o.p) < 0.05 && Math.abs(o.r) >= 0.1);
-      const top = strong.slice(0, 3).map(o => o.x).filter(c => /^[A-Za-z_]\w*$/.test(c.name));
-      return { text: `${xs.length ? `How **${xs.map(c => c.name).join(" and ")}** relates to **${y.name}**` : `What goes with **${y.name}**`}, one column at a time, over all ${T.n.toLocaleString("en-US")} rows:\n${out.slice(0, 8).map(o => "- " + line(o)).join("\n")}\n\n${strong.length ? `The clearest: ${strong.slice(0, 3).map(o => o.x.name).join(", ")}.` : "None stands out at the 5% level."} These are associations, one column at a time; columns can overlap, and none of this shows cause. A regression with several of them together separates their effects.`,
+      const top = strong.slice(0, 3).map(o => o.x.name).filter(n => /^[A-Za-z_]\w*$/.test(n));
+      return { text: `${xs.length ? `How **${xs.map(c => c.name).join(" and ")}** relates to **${y.name}**` : `What goes with **${y.name}**`}, one column at a time, over all ${T.n.toLocaleString("en-US")} rows:\n${out.slice(0, 5).map(o => "- " + line(o)).join("\n")}\n\n${strong.length ? `The clearest: ${strong.slice(0, 3).map(o => o.x.name).join(", ")}.` : "None stands out at the 5% level."} Positive means both rise together. These are associations: columns can overlap, and none of this shows cause. A regression with several of them together separates their effects.`,
         next: top.length ? [`Regression of ${y.name} on ${top.join(", ")}`] : [], parts: { y: y.name } };
     }
     // the table as a whole: what it is about, what stands out, what is wrong, what to analyse
@@ -1211,7 +1214,7 @@ const FileChat = (() => {
     if (off) { const x = mentioned(off[1])[0], y = money();
       if (x && y && x !== y && x.kind === "num") { let r; try { r = runTest({ test: "relationship", y: y.name, x: x.name }); } catch (e) { r = null; }
         if (r) { try { showChart({ kind: "scatter", x: x.name, y: y.name }, box); } catch (e) { /* the numbers stand */ }
-          return { text: `In this data, each extra unit of **${x.name}** goes with **${sig(r.slope)}** more **${y.name}** on average (correlation ${sig(r.pearson_r)}, 95% CI ${sig(r.r_95_range[0])} to ${sig(r.r_95_range[1])}, ${pText(r.pearson_p)}, ${plural(r.rows_used, "row")}).\n\nThat is an association, not proof that ${x.name} causes higher ${y.name}: people with more ${x.name} may differ in other ways (ability, family, experience). A regression with controls, or a natural experiment, gets closer to the effect itself.`, next: [`Regression of ${y.name} on ${x.name} with controls`] }; } }
+          return { text: `In this data, each extra unit of **${x.name}** goes with **${sig(r.slope)}** more **${y.name}** on average (correlation ${sig(r.pearson_r)}, 95% CI ${sig(r.r_95_range[0])} to ${sig(r.r_95_range[1])}, ${pText(r.pearson_p)}, ${plural(r.rows_used, "row")}).\n\nThat is an association, not proof. It does not prove that ${x.name} causes higher ${y.name}: people with more ${x.name} may differ in other ways (ability, family, experience). A regression with controls, or a natural experiment, gets closer to the effect itself.`, next: [`Regression of ${y.name} on ${x.name} with controls`] }; } }
     }
     // "which place has the largest pop_max": the top row, named by its label column
     const whichTop = /\bwhich\s+([a-z]+)\s+(?:has|had|have|is|was|with)\s+the\s+(largest|highest|biggest|most|lowest|smallest|fewest)\s+([\w.]+)/.exec(l);
@@ -1291,7 +1294,7 @@ const FileChat = (() => {
       const bucket = tc.kind === "date" && /\b(per|by|each) year|yearly|annual/.test(l) ? "year" : tc.kind === "date" && /\b(per|by|each) month|monthly/.test(l) ? "month" : undefined;
       let c; try { c = showChart({ kind: "line", x: tc.name, ...(y ? { y: y.name } : {}), stat: st, ...(bucket ? { time_bucket: bucket } : {}), ...(split ? { split_by: split.name, values: ent && ent.col === split && split !== byCol ? ent.values : undefined } : {}) }, box); } catch (e) { return null; }
       const label = y ? `${st === "sum" ? "Total" : st === "mean" ? "Average" : "Count of"} ${y.name}` : "Number of rows";
-      return { text: `${label} over time${split ? `, one line per ${split.name}${ent && ent.col === split ? ` (${ent.values.join(", ")})` : ""}` : ""}: **${grouped(c.first.value)}** in ${when(c.first.group)}, **${grouped(c.last.value)}** in ${when(c.last.group)}${split ? " for all rows together" : ""}. The highest was ${grouped(c.highest.value)} in ${when(c.highest.group)}.`, parts: { y: y && y.name } };
+      return { text: `${label} over time (${tc.name})${split ? `, one line per ${split.name}${ent && ent.col === split ? ` (${ent.values.join(", ")})` : ""}` : ""}: **${grouped(c.first.value)}** in ${when(c.first.group)}, **${grouped(c.last.value)}** in ${when(c.last.group)}${split ? " for all rows together" : ""}. The highest was ${grouped(c.highest.value)} in ${when(c.highest.group)}.`, parts: { y: y && y.name } };
     }
     return null;
   }
@@ -1314,6 +1317,7 @@ const FileChat = (() => {
       return { text: "Which outcome should the regression explain? A regression needs one number column to model; the others become predictors and controls. Pick one below or write, for example, \"regression of " + ys[0].name + " on " + xs(ys[0]).slice(0, 2).join(" and ") + "\".", next: ys.map(y => `Regression of ${y.name} on ${xs(y).join(", ")}`) };
     }
     if (/\b(missing|empty|blank|null|nan)\b/.test(l)) { const holes = T.cols.filter(c => c.missing).sort((a, b) => b.missing - a.missing); return { text: holes.length ? `${plural(holes.length, "column")} ${holes.length===1?"has":"have"} empty cells. The most: ` + holes.slice(0, 8).map(c => `**${c.name}** ${c.missing.toLocaleString("en-US")} (${c.missing / c.n < .01 ? (c.missing / c.n * 100 < .1 ? "under 0.1" : (c.missing / c.n * 100).toFixed(1)) : Math.round(c.missing / c.n * 100)}%)`).join(", ") + "." : "No column has empty cells." }; }
+    if (/^what(?:'s|’s| is) in (?:this|the|my) (?:file|table|data(?:set)?)\??$/.test(l)) return { text: `**${plural(T.n, "row")}** and ${plural(T.cols.length, "column")}: ` + T.cols.slice(0, 40).map(c => `**${c.name}** (${({ num: "number", date: "date", cat: "category", text: "text" })[c.kind]})`).join(", ") + (T.cols.length > 40 ? ` and ${T.cols.length - 40} more` : "") + "." };
     if (/\b(how many|number of|count)\b.*\b(rows|records|entries|observations|lines)\b|^rows\??$/.test(l) && !grp.length && !(["max", "min"].includes(stat) && num.length)) return { text: `The table has **${T.n.toLocaleString("en-US")}** rows and **${T.cols.length}** columns.` };
     if (/\b(columns|variables|fields|what('?s| is) in (it|this|the (file|table|data))|what does (it|this|the data) (contain|have))\b/.test(l) && !M.length) return { text: `The ${T.cols.length} columns are: ` + T.cols.map(c => `**${c.name}** (${({ num: "number", date: "date", cat: "category", text: "text" })[c.kind]})`).join(", ") + "." };
     if (/\b(summar|overview|describe|tell me about|what is this|key (facts|figures))/.test(l) && !num.length) { const N = T.cols.filter(c => c.kind === "num" && c.p.n && !c.p.idLike && !c.p.yearLike).slice(0, 6); return { text: `**${T.n.toLocaleString("en-US")} rows, ${T.cols.length} columns.** ` + (N.length ? "Number columns at a glance:\n" + N.map(c => `- **${c.name}**: ${sig(c.p.min)} to ${sig(c.p.max)}, middle value ${sig(c.p.median)}, average ${sig(c.p.mean)}`).join("\n") : "") + (T.cols.some(c => c.kind === "cat") ? "\n- Categories: " + T.cols.filter(c => c.kind === "cat").slice(0, 4).map(c => `${c.name} (${c.p.unique} groups, most common ${c.p.top[0][0]})`).join("; ") : "") }; }
@@ -2376,7 +2380,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
 
   /* "Plot my credits" on a transcript: the table in the document's text becomes data on the device, the chart is drawn,
      and the table stays open for any follow-up. */
-  const DOC_DATA = /(?<!\p{L})(total|plot|chart|graph|visuali[sz]e|bar|pie|tabulate|as a table|into a table|make a table|table of|spreadsheet|excel|csv|sum|add up|average|mean|credits?|by year|by term|by semester|by quarter|by grade|by team|by item|compare|how many|count|which|most|least|highest|lowest|largest|biggest|smallest|cheapest|expensive|rank|top|per)(?!\p{L})/iu;      // letters with accents count as letters: there is no "sum" in "résumé"
+  const DOC_DATA = /(?<!\p{L})(total|plot|chart|graph|visuali[sz]e|bar|pie|tabulate|as a table|into a table|make a table|table of|spreadsheet|excel|csv|sum|add up|average|mean|credits?|by year|by term|by semester|by quarter|by grade|by team|by item|compare|how many|count|which(?=.*(?:most|least|highest|lowest|largest|biggest|smallest|more|fewer|top))|most|least|highest|lowest|largest|biggest|smallest|cheapest|expensive|rank|top|per)(?!\p{L})/iu;      // letters with accents count as letters: there is no "sum" in "résumé"
   const MONEY_COL = /amount|price|budget|sales|revenue|expenses?|income|cost|value/i;
   /* A question about the numbers in a document's table, answered from the table: the right column, the right figure. */
   function docIntent(tb, question, viz, src) {
@@ -2406,6 +2410,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       bars(`${counting ? "Count" : m} by ${by.toLowerCase()}`, rows, counting ? "Count" : m);
       return { text: `${counting ? "Count" : m} by ${by.toLowerCase()}: ` + rows.map(r => `${r.label} **${counting ? r.value : f(r.value)}**`).join(" · ") + `.${from}`, next: [] };
     }
+    // headings that could not be read ("Value 2"): never pick one of several columns and present it as the one asked about
+    if (!said && nums.length > 1 && C.some(c => /^Value(?: \d+)?$/.test(c)) && /\b(most|least|highest|lowest|largest|biggest|smallest|greatest|fewest|top|bottom|average|mean|max(?:imum)?|min(?:imum)?|total|sum)\b/.test(q)) return { text: `The table${src ? ` on ${src}` : ""} is open (${R.length} rows), but I could not read the headings of all its number columns, so I can't tell which one you mean without guessing. They are: ${nums.map(c => `**${c}** (${R.slice(0, 3).map(r => r[j(c)]).join(", ")}, …)`).join(", ")}.\n\nName one of them, for example "highest ${nums[0]}", or rename a column first.`, next: [`Highest ${nums[0]}`, `Highest ${nums[1]}`] };
     // the largest or smallest row
     const hi = /\b(most|highest|largest|biggest|max(?:imum)?|top|greatest|expensive)\b/.test(q), lo = /\b(least|lowest|smallest|min(?:imum)?|bottom|cheapest|fewest)\b/.test(q);
     if ((hi || lo) && m) {
@@ -2454,7 +2460,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function ask(question, auto) {
     if (!auto) holdTop = false;                                              // the person asked: follow their question down again
     const jobs = auto || S.planning || S.busy || DATA_AI_URL || S.research || typeof Planner === "undefined" || (S.kind !== "table" && S.kind !== "document") ? null
-      : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t) || !!intelAsk(t) || Intel.general(t, T.cols)); } catch (e) { return false; } } });
+      : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t) || !!intelAsk(t) || Intel.general(t, T.cols) || !!(typeof Exact !== "undefined" && (Exact.read(t, T) || { missing: true }).missing !== true)); } catch (e) { return false; } } });
     if (jobs) return runPlan(String(question).trim(), jobs);
     try { return await askHold(question); } finally { if (holdTop) { follow = false; latestBtn(); } }   // still at the top: the round button takes the reader down to the new answer
   }
@@ -2575,8 +2581,10 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const about = S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && Intel.general(question, T.cols);      // a concept, a fact or something to write: the open table has no part in it
     const design = about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
     const lastTurn = S.log[S.log.length - 1], modelEdit = !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null;      // "drop rainfall" straight after a regression changes the model, not the table
-    const settled = about || !!design || !!modelEdit;
-    const said = question; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
+    let strict = null; if (!about && !design && !modelEdit && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Exact !== "undefined") { try { strict = Exact.read(question, T); } catch (e) { console.warn("exact", e); } }      // the names in it settle what it asks (exact.js)
+    const saidFirst = question; if (strict && strict.rewrite) { question = strict.rewrite; strict = null; }
+    const settled = about || !!design || !!modelEdit || !!strict;
+    const said = saidFirst; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
     if (S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
     let salesRead = null, plain = null; const planTable = S.kind === "table" && T && !S.research && typeof Plain !== "undefined" ? T : null;
     const planned = () => { if (settled || plain || !planTable || /^\s*(?:sql\s*:|select\b|with\b)/i.test(question)) return; const r = Plain.edit(T, question) ? { q: question, used: null } : Plain.synonyms(T, question); try { plain = Plain.plan(T, r.q, S.spec, S.lastAnswer); } catch (e) { console.warn("plain", e); plain = null; } if (plain) { question = r.q; salesRead = r.used; } };
@@ -2625,6 +2633,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       // then the model answers (its figures checked against the file) and the reader is the fallback
       if (design && T) { try { res = await intelTurn(design, viz, say, used); how = res.how || "model"; } catch (e) { if (e.reason === "stopped") throw e; console.warn("intel", e); viz.replaceChildren(); res = { text: "That could not be computed on this device: " + (e.message || e) }; how = "none"; } }
       if (!res && about) { res = basicReply !== null ? { text: basicReply + columnToo(question) } : await freeChat(question, used, say, live, true); how = basicReply !== null ? "instant" : res.how; if (how === "none" && (res.busy || res.cloudAsk)) { res.text = AI_BUSY(); res.cloudAsk = false; } }
+      if (strict && !strict.open && T) { try { if (strict.spec) { res = await plainTurn({ kind: "figure", spec: strict.spec }, viz); if (res && strict.note) res.text += "\n\n" + strict.note; } else { res = { text: strict.text, next: strict.next || [] }; if (strict.line) Charts.line(figure(viz, strict.line.title, ""), { series: [{ name: strict.line.name, pts: strict.line.pts }], x: "year", label: strict.line.title }); } how = "builtin"; } catch (e) { console.warn("exact", e); viz.replaceChildren(); res = null; } }
       if (!res && deepQ && T) { say("Analysing every column of your table."); try { const r = Deep.run(T, viz, figure); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("deep analysis", e); } }
       /* a plain request about the table: a change, the rows that match, a share, a follow-up (plain.js) */
       if (!res && plain && plain.kind !== "simple") { try { const r = await plainTurn(plain, viz); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("plain request", e); } }

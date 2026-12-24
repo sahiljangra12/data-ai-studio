@@ -1739,7 +1739,9 @@ def read_any(path, name, choice=None):
             labels = {k: v for k, v in rd.variable_labels().items() if v}
         if labels:
             notes.append("Variable labels: " + "; ".join(f"{k}: {v}" for k, v in list(labels.items())[:40]) + ".")
-        return _multi(f"Stata (old format {head[0]})", {"": df}, choice, notes)
+        out = _multi(f"Stata (old format {head[0]})", {"": df}, choice, notes)
+        out["labels"] = {str(k): v for k, v in labels.items()}
+        return out
     if ext == "por": return r_por(path, choice, notes)
     if ext == "sas7bdat":
         import pandas as pd

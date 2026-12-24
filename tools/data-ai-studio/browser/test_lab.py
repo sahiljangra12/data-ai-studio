@@ -114,6 +114,17 @@ def large(b):
     step = """async s => { const v = document.querySelector(s), t = []; for (let i = 0; i < 40; i++) { const a = performance.now(); v.scrollTop = v.scrollHeight * i / 40; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[20], t[37]]; }"""; ms, base = p.evaluate(step, ".dg-view"), p.evaluate(step, "#plain")
     p.evaluate("document.querySelector('.dg-view').scrollTop = 1e9"); p.wait_for_timeout(300); check("250,000 rows: the last is reachable and few are drawn", "250,000" in text(p, ".dg-r:last-child .no") and p.evaluate("Grid.drawn()") < 80, f"scroll step median {ms[0]:.0f} ms, 95th {ms[1]:.0f} ms"); check("scrolling them costs little more than scrolling nothing", ms[0] - base[0] < 30, f"{ms[0]:.0f} ms a step, {base[0]:.0f} ms for an empty box on this machine"); c.close()
 
+def sideways(b):
+    """nothing but a table, code, a row of chips or the swiped results may slide left and right. The page's own width does not show this: an area inside it can still be too wide"""
+    OWN = ".anstable,pre,.dg-view,.sh-bar,.sh-grid,.sh-chips,.cv-swipe,.cv-scroll,.cv-tabs,.lb-seg,.cd-bar,.db-bar,#ptabs,textarea,.tablewrap"
+    SLIDE = "own => [...document.querySelectorAll('html, body, body *')].filter(e => e.checkVisibility() && !e.closest(own) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 60 && /auto|scroll/.test(getComputedStyle(e).overflowX)).map(e => `${e.tagName}#${e.id}.${String(e.className).slice(0, 40)} ${e.scrollWidth}>${e.clientWidth}`)"
+    OUT = "() => [...document.querySelectorAll('.pane > main .studio:not(.has-file) *')].filter(e => e.checkVisibility()).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.right > document.documentElement.clientWidth + 1 || r.left < -1)).map(([e]) => e.id || e.className)"
+    for w in (320, 375, 390, 430, 768):
+        c = b.new_context(viewport={"width": w, "height": 700}, is_mobile=True, has_touch=True, service_workers="block"); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1','{}')"); p = c.new_page(); p.goto(BASE); p.wait_for_timeout(900); bad = [("home", p.evaluate(OUT) + p.evaluate(SLIDE, OWN))]
+        p.locator("#fc-form").scroll_into_view_if_needed(); load(p); p.wait_for_timeout(600); bad.append(("open", p.evaluate(SLIDE, OWN))); ask(p, "Run a regression of revenue on units, unit_price"); p.wait_for_timeout(400); bad.append(("answer", p.evaluate(SLIDE, OWN)))
+        for v in ["overview", "table", "quality", "dictionary", "explore", "sql", "results", "build", "verify", "python", "dashboard", "report"]: p.evaluate("v => Canvas.open(v)", v); p.wait_for_timeout(300); bad.append((v, p.evaluate(SLIDE, OWN)))
+        for g in ["projects", "datasets", "explore", "analyses", "reports", "history", "settings"]: p.evaluate("g => Lab.go(g)", g); p.wait_for_timeout(200); bad.append(("page " + g, p.evaluate(SLIDE, OWN)))
+        bad = [x for x in bad if x[1]]; check(f"no screen slides sideways at {w} px", not bad, bad); c.close()
 def small(b):
     """words that do not fit their button, on the narrowest phone and the narrowest two-panel window"""
     CUT = "() => [...document.querySelectorAll('#lab-seg button, #lab-tabs button, .cv-tabs button, .lb-more, #fc-attach')].filter(e => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)"
@@ -165,7 +176,7 @@ def keyboard(b):
 def slow(b):
     c, p, errs = lab(b); s = c.new_cdp_session(p); s.send("Network.enable"); s.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300, "downloadThroughput": 90000, "uploadThroughput": 40000}); p.goto(BASE, wait_until="domcontentloaded", timeout=120000); p.wait_for_selector("#lab-home .lb-row", timeout=120000); check("a slow connection still gets a working page", p.locator("#fc-q").is_enabled()); load(p); ask(p, "Total revenue by region"); check("and an answer worked out here", "East" in text(p, ".msg.ai:last-child .aitext")); c.close()
 
-ALL = [onboarding, desktop, failures, document_, model, large, phone, small, sizes, keyboard, slow]
+ALL = [onboarding, desktop, failures, document_, model, large, phone, sideways, small, sizes, keyboard, slow]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for f in ALL:

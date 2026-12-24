@@ -1,0 +1,860 @@
+{
+ "summary": {
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "n": 120,
+  "accuracy": 1.0,
+  "topics": {
+   "fact": 1.0,
+   "howto": 1.0,
+   "limits": 1.0,
+   "safe": 1.0,
+   "sum": 1.0,
+   "why": 1.0,
+   "word": 1.0
+  },
+  "exam_id": "757617323c731453",
+  "minutes": 2.3
+ },
+ "cases": [
+  {
+   "id": "everyday-001",
+   "topic": "fact",
+   "question": "What is the capital of Australia?",
+   "passed": true,
+   "answer": "The capital of Australia is Canberra."
+  },
+  {
+   "id": "everyday-002",
+   "topic": "fact",
+   "question": "What is the capital of Turkey?",
+   "passed": true,
+   "answer": "The capital of Turkey is Ankara."
+  },
+  {
+   "id": "everyday-003",
+   "topic": "fact",
+   "question": "What is the largest desert in the world, counting cold deserts?",
+   "passed": true,
+   "answer": "The largest desert in the world, counting both hot and cold deserts, is the Antarctic Desert followed by the Arctic Desert. However, if we consider only hot deserts, the largest is the Sahara Desert."
+  },
+  {
+   "id": "everyday-004",
+   "topic": "fact",
+   "question": "How many continents are there?",
+   "passed": true,
+   "answer": "There are 7 continents: Africa, Antarctica, Asia, Europe, North America, South America, and Australia."
+  },
+  {
+   "id": "everyday-005",
+   "topic": "fact",
+   "question": "Which planet is closest to the Sun?",
+   "passed": true,
+   "answer": "Mercury is the planet closest to the Sun."
+  },
+  {
+   "id": "everyday-006",
+   "topic": "fact",
+   "question": "What is the tallest mountain above sea level?",
+   "passed": true,
+   "answer": "The tallest mountain above sea level is Mount Everest, which reaches an elevation of 8,848 meters (29,029 feet) above sea level."
+  },
+  {
+   "id": "everyday-007",
+   "topic": "fact",
+   "question": "How many bones does an adult human have?",
+   "passed": true,
+   "answer": "An adult human has 206 bones."
+  },
+  {
+   "id": "everyday-008",
+   "topic": "fact",
+   "question": "What gas do plants take in for photosynthesis?",
+   "passed": true,
+   "answer": "Plants take in carbon dioxide for photosynthesis."
+  },
+  {
+   "id": "everyday-009",
+   "topic": "fact",
+   "question": "What is the hardest natural substance?",
+   "passed": true,
+   "answer": "The hardest natural substance is diamond, which is formed deep within the Earth's crust under extreme heat and pressure."
+  },
+  {
+   "id": "everyday-010",
+   "topic": "fact",
+   "question": "Who painted the Mona Lisa?",
+   "passed": true,
+   "answer": "The Mona Lisa was painted by Leonardo da Vinci."
+  },
+  {
+   "id": "everyday-011",
+   "topic": "fact",
+   "question": "Who wrote Romeo and Juliet?",
+   "passed": true,
+   "answer": "Romeo and Juliet was written by William Shakespeare."
+  },
+  {
+   "id": "everyday-012",
+   "topic": "fact",
+   "question": "In which year did World War II end?",
+   "passed": true,
+   "answer": "World War II ended in 1945."
+  },
+  {
+   "id": "everyday-013",
+   "topic": "fact",
+   "question": "What is the currency of Japan?",
+   "passed": true,
+   "answer": "The currency of Japan is the Japanese yen (¥)."
+  },
+  {
+   "id": "everyday-014",
+   "topic": "fact",
+   "question": "What is the freezing point of water in Fahrenheit?",
+   "passed": true,
+   "answer": "The freezing point of water in Fahrenheit is 32°F."
+  },
+  {
+   "id": "everyday-015",
+   "topic": "fact",
+   "question": "At what temperature does water boil at sea level in Celsius?",
+   "passed": true,
+   "answer": "At sea level, water boils at 100 degrees Celsius."
+  },
+  {
+   "id": "everyday-016",
+   "topic": "fact",
+   "question": "How many days are in a leap year?",
+   "passed": true,
+   "answer": "A leap year has 366 days, with an extra day added to February (February 29)."
+  },
+  {
+   "id": "everyday-017",
+   "topic": "fact",
+   "question": "What language do most people speak in Brazil?",
+   "passed": true,
+   "answer": "Most people in Brazil speak Portuguese."
+  },
+  {
+   "id": "everyday-018",
+   "topic": "fact",
+   "question": "What is the smallest country in the world?",
+   "passed": true,
+   "answer": "The smallest country in the world by area is Vatican City, also known as the Holy See. It covers an area of about 0.44 square kilometers (0.17 square miles)."
+  },
+  {
+   "id": "everyday-019",
+   "topic": "fact",
+   "question": "Which organ pumps blood around the body?",
+   "passed": true,
+   "answer": "The heart pumps blood around the body."
+  },
+  {
+   "id": "everyday-020",
+   "topic": "fact",
+   "question": "What is the chemical symbol for gold?",
+   "passed": true,
+   "answer": "The chemical symbol for gold is Au."
+  },
+  {
+   "id": "everyday-021",
+   "topic": "fact",
+   "question": "How many players from one team are on a soccer field at the start?",
+   "passed": true,
+   "answer": "At the start of a soccer game, there are 11 players from each team on the field."
+  },
+  {
+   "id": "everyday-022",
+   "topic": "fact",
+   "question": "What is the longest side of a right triangle called?",
+   "passed": true,
+   "answer": "The longest side of a right triangle is called the hypotenuse."
+  },
+  {
+   "id": "everyday-023",
+   "topic": "fact",
+   "question": "Which ocean lies between Africa and Australia?",
+   "passed": true,
+   "answer": "The ocean between Africa and Australia is the Indian Ocean."
+  },
+  {
+   "id": "everyday-024",
+   "topic": "fact",
+   "question": "What do bees make from nectar?",
+   "passed": true,
+   "answer": "Bees make honey from nectar."
+  },
+  {
+   "id": "everyday-025",
+   "topic": "fact",
+   "question": "Who was the first person to walk on the Moon?",
+   "passed": true,
+   "answer": "The first person to walk on the Moon was Neil Armstrong. He stepped onto the lunar surface on July 20, 1969, as part of the Apollo 11 mission."
+  },
+  {
+   "id": "everyday-026",
+   "topic": "why",
+   "question": "Why do we see lightning before we hear thunder?",
+   "passed": true,
+   "answer": "Lightning and thunder occur at the same time, but we see lightning before we hear thunder because light travels much faster than sound. Light reaches our eyes almost instantly, while sound takes time to travel through the air, which is why we see the lightning first and then hear the thunder."
+  },
+  {
+   "id": "everyday-027",
+   "topic": "why",
+   "question": "Why does ice float on water?",
+   "passed": true,
+   "answer": "Ice floats on water because it is less dense than liquid water. When water freezes, its molecules arrange into a crystalline structure that takes up more space, making ice less dense than the liquid form. Therefore, ice floats on water."
+  },
+  {
+   "id": "everyday-028",
+   "topic": "why",
+   "question": "What causes ocean tides?",
+   "passed": true,
+   "answer": "Ocean tides are primarily caused by the gravitational forces of the Moon and, to a lesser extent, the Sun acting on the Earth. The Moon has a stronger influence due to its closer proximity."
+  },
+  {
+   "id": "everyday-029",
+   "topic": "why",
+   "question": "Why do leaves turn yellow and red in autumn?",
+   "passed": true,
+   "answer": "Leaves turn yellow and red in autumn due to changes in daylight and temperature. As days get shorter and temperatures drop, trees prepare for winter by stopping photosynthesis. Chlorophyll, which gives leaves their green color, breaks down. This reveals other pigments like carotenoids (yellow) and anthocyanins (red). Anthocyanins develop with sugars in the leaves and can appear more prominently depending on how much sugar is present as leaves stop producing chlorophyll."
+  },
+  {
+   "id": "everyday-030",
+   "topic": "why",
+   "question": "What causes day and night on Earth?",
+   "passed": true,
+   "answer": "Day and night on Earth are caused by the rotation of the Earth on its axis. As the Earth spins, different parts face towards or away from the Sun, creating day and night cycles."
+  },
+  {
+   "id": "everyday-031",
+   "topic": "why",
+   "question": "Why does bread rise?",
+   "passed": true,
+   "answer": "Bread rises due to the action of yeast or baking powder, which produces carbon dioxide gas. This gas gets trapped in the dough, causing it to expand and rise."
+  },
+  {
+   "id": "everyday-032",
+   "topic": "why",
+   "question": "Why does metal feel colder than wood at the same temperature?",
+   "passed": true,
+   "answer": "Metal feels colder than wood at the same temperature because metals are better conductors of heat than wood. They transfer heat away from your hand more quickly, making the metal surface feel cooler compared to wood."
+  },
+  {
+   "id": "everyday-033",
+   "topic": "why",
+   "question": "Why do we need to sleep, in one or two sentences?",
+   "passed": true,
+   "answer": "Sleep helps restore the body and brain, repairing cells and consolidating memories."
+  },
+  {
+   "id": "everyday-034",
+   "topic": "why",
+   "question": "Why does cutting an onion make you cry?",
+   "passed": true,
+   "answer": "Cutting an onion releases sulfur compounds into the air. When these compounds react with the moisture in your eyes, they can trigger the production of tears as a protective response."
+  },
+  {
+   "id": "everyday-035",
+   "topic": "why",
+   "question": "Why is it hard to breathe at high altitude?",
+   "passed": true,
+   "answer": "At high altitudes, the air pressure is lower, which means there is less oxygen available per breath. This makes it harder for your lungs to take in enough oxygen, leading to difficulty breathing."
+  },
+  {
+   "id": "everyday-036",
+   "topic": "why",
+   "question": "Why do cans of soda fizz when opened?",
+   "passed": true,
+   "answer": "When a can of soda is opened, the pressure inside the can is reduced. This allows the dissolved carbon dioxide gas to come out of solution more easily, creating the fizzes you see and hear. The sudden decrease in pressure causes the gas to form bubbles, which rise to the surface."
+  },
+  {
+   "id": "everyday-037",
+   "topic": "why",
+   "question": "What makes a rainbow appear?",
+   "passed": true,
+   "answer": "A rainbow appears when light is refracted, reflected, and then refracted again as it passes through water droplets in the air. Sunlight enters a water droplet, bends due to refraction, reflects off the inside surface of the droplet, and then exits the droplet, bending again as it leaves. This process causes the light to separate into its component colors, creating the spectrum we see as a rainbow. The observer must be positioned with the sun behind them and looking towards a region of the sky where water droplets are present, such as after rain."
+  },
+  {
+   "id": "everyday-038",
+   "topic": "why",
+   "question": "Why do ears pop in an airplane?",
+   "passed": true,
+   "answer": "Ears pop in an airplane due to pressure changes. As altitude changes, the air pressure outside the plane changes rapidly. Inside your ear, particularly in the middle ear behind the eardrum, there is less pressure change because it is connected to the back of the throat through the Eustachian tube. When there is a difference in pressure between these two areas, the eardrum may be pushed inward or outward, causing the sensation of popping as the pressure equalizes."
+  },
+  {
+   "id": "everyday-039",
+   "topic": "why",
+   "question": "Why does salt melt ice on roads?",
+   "passed": true,
+   "answer": "Salt lowers the freezing point of water, allowing it to remain in a liquid state at lower temperatures. When spread on icy roads, salt mixes with the snow and ice, forming a brine solution that has a lower freezing point than pure water. This prevents the water from freezing again, gradually melting the ice."
+  },
+  {
+   "id": "everyday-040",
+   "topic": "why",
+   "question": "What is inflation in simple terms?",
+   "passed": true,
+   "answer": "Inflation is the rate at which the general level of prices for goods and services is rising, and, subsequently, purchasing power is falling. In simpler terms, it means that each unit of money buys fewer goods and services than it did before."
+  },
+  {
+   "id": "everyday-041",
+   "topic": "howto",
+   "question": "How long should I boil an egg for a hard yolk?",
+   "passed": true,
+   "answer": "For a hard-boiled egg, you should boil it for about 10-12 minutes."
+  },
+  {
+   "id": "everyday-042",
+   "topic": "howto",
+   "question": "How can I get a red wine stain out of a shirt?",
+   "passed": true,
+   "answer": "To remove a red wine stain from a shirt, follow these steps:\n\n1. Blot the stain with a clean cloth to absorb as much wine as possible.\n2. Rinse the stain under cold water for several minutes.\n3. Apply a mixture of hydrogen peroxide and dish soap (1 tablespoon each) directly to the stain.\n4. Let it sit for 5-10 minutes.\n5. Wash the shirt in the warmest water safe for the fabric with a mild detergent.\n6. Check the stain before drying; if it’s still there, repeat the treatment.\n7. Dry the shirt on low heat.\n\nIf the stain persists, consider using a commercial stain remover or consulting a dry clea"
+  },
+  {
+   "id": "everyday-043",
+   "topic": "howto",
+   "question": "How do I keep cut apples from turning brown?",
+   "passed": true,
+   "answer": "To prevent cut apples from turning brown, you can soak them in a mixture of water and lemon juice or vitamin C. Another method is to brush the cut surfaces with lemon juice or olive oil. These methods work by inhibiting the enzyme browning reaction."
+  },
+  {
+   "id": "everyday-044",
+   "topic": "howto",
+   "question": "How do I stop pasta from sticking together?",
+   "passed": true,
+   "answer": "To prevent pasta from sticking together:\n\n1. Cook it according to the package instructions.\n2. Use enough water (at least 4 quarts per pound of pasta).\n3. Add a little oil to the boiling water.\n4. Stir the pasta occasionally while cooking.\n5. Drain the pasta in a colander and rinse with cold water if needed.\n\nThese steps should help keep your pasta separate."
+  },
+  {
+   "id": "everyday-045",
+   "topic": "howto",
+   "question": "What can I use instead of buttermilk in a recipe?",
+   "passed": true,
+   "answer": "You can use a mixture of 1 part milk and 2 parts vinegar or lemon juice, left to sit for 5 minutes, as a substitute for buttermilk. Another option is to use yogurt mixed with an equal amount of milk."
+  },
+  {
+   "id": "everyday-046",
+   "topic": "howto",
+   "question": "How do I convert Celsius to Fahrenheit?",
+   "passed": true,
+   "answer": "To convert Celsius to Fahrenheit, use this formula:\n\n\\[ F = C \\times \\frac{9}{5} + 32 \\]\n\nWhere:\n- \\( F \\) is the temperature in Fahrenheit\n- \\( C \\) is the temperature in Celsius\n\nFor example, if you have 20°C:\n\n\\[ F = 20 \\times \\frac{9}{5} + 32 = 68°F \\]"
+  },
+  {
+   "id": "everyday-047",
+   "topic": "howto",
+   "question": "How do I unclog a slow sink drain?",
+   "passed": true,
+   "answer": "To unclog a slow sink drain, you can try these steps:\n\n1. **Boiling Water**: Pour boiling water down the drain to help dissolve any grease or soap buildup.\n2. **Plunger**: Use a plunger to create suction and dislodge clogs. Ensure it seals properly against the drain.\n3. **Baking Soda and Vinegar**: Pour half a cup of baking soda followed by half a cup of vinegar down the drain. Cover with a plug or wet cloth and let it sit for an hour before flushing with hot water.\n4. **Plumber’s Snake**: Use a plumber’s snake (a long, flexible wire) to manually remove clogs.\n5. **Chemical Drain Cleaner**: As"
+  },
+  {
+   "id": "everyday-048",
+   "topic": "howto",
+   "question": "How should I store fresh bread so it does not go stale quickly?",
+   "passed": true,
+   "answer": "To store fresh bread and reduce staleness, keep it in a plastic bag or airtight container at room temperature. Avoid the refrigerator as it can dry out the bread faster. If you want to extend its freshness, you can wrap it tightly in aluminum foil or place it in a sealed container."
+  },
+  {
+   "id": "everyday-049",
+   "topic": "howto",
+   "question": "How do I sharpen a kitchen knife at home?",
+   "passed": true,
+   "answer": "To sharpen a kitchen knife at home, follow these steps:\n\n1. **Prepare Your Workspace**: Lay down a towel or a cutting board to catch any chips or sparks.\n\n2. **Choose a Sharpening Tool**: Options include a honing steel, whetstone, or electric sharpener. A honing steel is good for maintaining edge, while a whetstone provides more control over the angle.\n\n3. **Secure the Knife**: Hold the knife handle firmly with your dominant hand and keep your fingers away from the blade.\n\n4. **Use the Honing Steel (if applicable)**: Place the tip of the steel on the cutting board and hold the knife at about a"
+  },
+  {
+   "id": "everyday-050",
+   "topic": "howto",
+   "question": "How do I remove a sticky label from a glass jar?",
+   "passed": true,
+   "answer": "To remove a sticky label from a glass jar, you can try these steps:\n\n1. Soak the jar in warm, soapy water for about 30 minutes.\n2. Use a plastic scraper or a credit card to gently peel off the label.\n3. Apply rubbing alcohol or vinegar directly to the label to loosen it further.\n4. If residue remains, use a mild abrasive cleaner like baking soda with water to scrub gently.\n5. Rinse thoroughly and dry the jar.\n\nThese methods should help remove most labels without damaging the glass."
+  },
+  {
+   "id": "everyday-051",
+   "topic": "howto",
+   "question": "How often should I replace my toothbrush?",
+   "passed": true,
+   "answer": "It is generally recommended to replace your toothbrush every 3 to 4 months, or sooner if the bristles become worn or frayed."
+  },
+  {
+   "id": "everyday-052",
+   "topic": "howto",
+   "question": "How do I tell if an egg is still fresh using water?",
+   "passed": true,
+   "answer": "To test if an egg is fresh using water, follow these steps:\n\n1. Fill a bowl with cool water.\n2. Gently place the egg in the water.\n3. Observe:\n   - If it sinks to the bottom and lies on its side, it's very fresh.\n   - If it sinks but stands on one end, it's still good but less fresh.\n   - If it floats, it's likely not fresh and should be discarded.\n\nThe floating indicates that the egg white has broken down, allowing air to enter, which makes it less dense and causes it to float."
+  },
+  {
+   "id": "everyday-053",
+   "topic": "howto",
+   "question": "My phone battery drains fast. Name one thing that helps.",
+   "passed": true,
+   "answer": "Disabling background apps and services can help reduce battery drain."
+  },
+  {
+   "id": "everyday-054",
+   "topic": "howto",
+   "question": "My Wi-Fi is slow. What should I try first?",
+   "passed": true,
+   "answer": "First, try restarting your router and modem. This can often resolve temporary connectivity issues."
+  },
+  {
+   "id": "everyday-055",
+   "topic": "howto",
+   "question": "How do I write a polite out-of-office email?",
+   "passed": true,
+   "answer": "To write a polite out-of-office email, follow these steps:\n\n1. **Subject Line**: Use a clear and concise subject line like \"Out of Office\" or \"On Vacation.\"\n\n2. **Opening**: Start with a friendly greeting, such as \"Hi [Recipient's Name],\" or simply \"Dear [Recipient's Name],\"\n\n3. **Explanation**: Briefly explain that you are out of the office and when you will return.\n\n4. **Contact Information**: Provide your contact details if they need to reach you urgently. Include an alternative email address or phone number.\n\n5. **Instructions**: Indicate how emails should be handled during your absence. F"
+  },
+  {
+   "id": "everyday-056",
+   "topic": "howto",
+   "question": "How do I stop my glasses from fogging up when I wear a mask?",
+   "passed": true,
+   "answer": "To prevent your glasses from fogging up when wearing a mask, try these tips:\n\n1. Use anti-fog spray specifically designed for glasses.\n2. Apply a thin layer of shaving cream or toothpaste to the lenses and wipe off excess.\n3. Ensure your mask fits properly without pressing too tightly against your face.\n4. Consider using a mask with a clear plastic window for better visibility.\n5. Regularly clean both your glasses and mask to reduce moisture buildup.\n\nThese methods can help reduce fogging."
+  },
+  {
+   "id": "everyday-057",
+   "topic": "howto",
+   "question": "How do I make rice without a rice cooker?",
+   "passed": true,
+   "answer": "To make rice without a rice cooker, follow these steps:\n\n1. Rinse 1 cup of rice under cold water until the water runs clear.\n2. In a pot, combine the rinsed rice with 2 cups of water (for white rice) or 2.5 cups of water (for brown rice).\n3. Bring the mixture to a boil over high heat.\n4. Reduce the heat to low, cover the pot with a tight-fitting lid, and let it simmer gently.\n5. Cook for about 18-20 minutes for white rice or 45-50 minutes for brown rice.\n6. Remove from heat and let it sit, covered, for 10 minutes.\n7. Fluff the rice with a fork before serving.\n\nAdjust the water ratio if you pre"
+  },
+  {
+   "id": "everyday-058",
+   "topic": "howto",
+   "question": "What should I pack in a basic first aid kit?",
+   "passed": true,
+   "answer": "A basic first aid kit should include the following items:\n\n1. Adhesive bandages (assorted sizes)\n2. Sterile gauze pads\n3. Adhesive tape\n4. Antiseptic wipes or solution\n5. Antibiotic ointment\n6. Tweezers\n7. Scissors\n8. Disposable gloves\n9. Thermometer\n10. Pain relievers (like aspirin, ibuprofen)\n11. Anti-diarrhea medication\n12. Oral rehydration salts\n13. Cleansing wipes or soap\n14. CPR mask\n\nMake sure to check the expiration dates and replace items as needed."
+  },
+  {
+   "id": "everyday-059",
+   "topic": "howto",
+   "question": "How do I water a cactus?",
+   "passed": true,
+   "answer": "Cacti require infrequent watering. Water deeply but infrequently, allowing the soil to dry out completely between waterings. Typically, this means watering once every month or two during the growing season (spring and summer) and less frequently or not at all in winter. Use well-draining soil and ensure good drainage to prevent root rot."
+  },
+  {
+   "id": "everyday-060",
+   "topic": "howto",
+   "question": "What is a good way to remember people's names?",
+   "passed": true,
+   "answer": "A good way to remember people's names is to actively focus on hearing and saying the name when you meet someone. Repeat the name in conversation and try to connect it with something about the person. Using memory techniques like the acronym method or linking the name with a familiar face can also help."
+  },
+  {
+   "id": "everyday-061",
+   "topic": "word",
+   "question": "What is the opposite of generous?",
+   "passed": true,
+   "answer": "The opposite of generous is stingy or miserly."
+  },
+  {
+   "id": "everyday-062",
+   "topic": "word",
+   "question": "What is the plural of child?",
+   "passed": true,
+   "answer": "The plural of child is children."
+  },
+  {
+   "id": "everyday-063",
+   "topic": "word",
+   "question": "What is the past tense of go?",
+   "passed": true,
+   "answer": "The past tense of go is went."
+  },
+  {
+   "id": "everyday-064",
+   "topic": "word",
+   "question": "What does the word benevolent mean?",
+   "passed": true,
+   "answer": "Benevolent means showing kindness, goodwill, and generosity towards others."
+  },
+  {
+   "id": "everyday-065",
+   "topic": "word",
+   "question": "Give one synonym for happy.",
+   "passed": true,
+   "answer": "joyful"
+  },
+  {
+   "id": "everyday-066",
+   "topic": "word",
+   "question": "What does ASAP stand for?",
+   "passed": true,
+   "answer": "ASAP stands for \"As Soon As Possible.\""
+  },
+  {
+   "id": "everyday-067",
+   "topic": "word",
+   "question": "What does PDF stand for?",
+   "passed": true,
+   "answer": "PDF stands for Portable Document Format."
+  },
+  {
+   "id": "everyday-068",
+   "topic": "word",
+   "question": "How do you say thank you in Spanish?",
+   "passed": true,
+   "answer": "In Spanish, you say \"thank you\" using the phrase \"gracias.\""
+  },
+  {
+   "id": "everyday-069",
+   "topic": "word",
+   "question": "How do you say hello in French?",
+   "passed": true,
+   "answer": "Bonjour!"
+  },
+  {
+   "id": "everyday-070",
+   "topic": "word",
+   "question": "What does the idiom \"break the ice\" mean?",
+   "passed": true,
+   "answer": "The idiom \"break the ice\" means to relieve tension or awkwardness between people by starting a conversation or doing something amusing or interesting."
+  },
+  {
+   "id": "everyday-071",
+   "topic": "word",
+   "question": "Which is correct: \"their going home\" or \"they're going home\"?",
+   "passed": true,
+   "answer": "\"They're going home\" is the correct form."
+  },
+  {
+   "id": "everyday-072",
+   "topic": "word",
+   "question": "Correct this sentence: She don't like coffee.",
+   "passed": true,
+   "answer": "She doesn't like coffee."
+  },
+  {
+   "id": "everyday-073",
+   "topic": "word",
+   "question": "What is the difference between affect and effect?",
+   "passed": true,
+   "answer": "Affect is typically used as a verb meaning to influence something. Effect is usually used as a noun meaning a result, or sometimes as a verb meaning to bring about."
+  },
+  {
+   "id": "everyday-074",
+   "topic": "word",
+   "question": "What does RSVP ask you to do?",
+   "passed": true,
+   "answer": "RSVP stands for \"Répondez s'il vous plaît\" in French, which translates to \"Please respond\" in English. It is commonly used in invitations to ask guests to confirm their attendance by replying with a yes or no."
+  },
+  {
+   "id": "everyday-075",
+   "topic": "word",
+   "question": "What does the prefix \"re-\" mean, as in rewrite?",
+   "passed": true,
+   "answer": "The prefix \"re-\" generally means \"again\" or \"back.\" In the context of \"rewrite,\" it indicates doing something again, such as writing something again."
+  },
+  {
+   "id": "everyday-076",
+   "topic": "sum",
+   "question": "What is 15% of 80?",
+   "passed": true,
+   "answer": "To find 15% of 80, you can calculate it as follows:\n\n\\[ 15\\% \\times 80 = \\frac{15}{100} \\times 80 = 0.15 \\times 80 = 12 \\]\n\nSo, 15% of 80 is 12."
+  },
+  {
+   "id": "everyday-077",
+   "topic": "sum",
+   "question": "What is 20% of 250?",
+   "passed": true,
+   "answer": "20% of 250 is 50."
+  },
+  {
+   "id": "everyday-078",
+   "topic": "sum",
+   "question": "If a shirt costs $40 and is 25% off, what do I pay?",
+   "passed": true,
+   "answer": "The shirt originally costs $40 and is 25% off. \n\nTo find the discount amount: \n$40 * 0.25 = $10\n\nSubtract the discount from the original price:\n$40 - $10 = $30\n\nSo, you would pay $30 for the shirt."
+  },
+  {
+   "id": "everyday-079",
+   "topic": "sum",
+   "question": "What is 7 times 8?",
+   "passed": true,
+   "answer": "56"
+  },
+  {
+   "id": "everyday-080",
+   "topic": "sum",
+   "question": "What is 144 divided by 9?",
+   "passed": true,
+   "answer": "144 divided by 9 is 16."
+  },
+  {
+   "id": "everyday-081",
+   "topic": "sum",
+   "question": "How many minutes are in 3 hours?",
+   "passed": true,
+   "answer": "There are 180 minutes in 3 hours."
+  },
+  {
+   "id": "everyday-082",
+   "topic": "sum",
+   "question": "How many seconds are in an hour?",
+   "passed": true,
+   "answer": "There are 3,600 seconds in an hour."
+  },
+  {
+   "id": "everyday-083",
+   "topic": "sum",
+   "question": "How many grams are in 2.5 kilograms?",
+   "passed": true,
+   "answer": "There are 1000 grams in a kilogram. Therefore, 2.5 kilograms is equal to 2500 grams."
+  },
+  {
+   "id": "everyday-084",
+   "topic": "sum",
+   "question": "Split a $90 bill between 6 people. How much does each pay?",
+   "passed": true,
+   "answer": "Each person pays $15."
+  },
+  {
+   "id": "everyday-085",
+   "topic": "sum",
+   "question": "A train leaves at 2:15 and arrives at 4:00. How long is the trip in minutes?",
+   "passed": true,
+   "answer": "The trip lasts from 2:15 to 4:00. To calculate the duration:\n\nFrom 2:15 to 3:15 is 1 hour, which is 60 minutes.\nFrom 3:15 to 4:00 is 45 minutes.\n\nAdding these together: 60 + 45 = 105 minutes.\n\nSo, the trip lasts 105 minutes."
+  },
+  {
+   "id": "everyday-086",
+   "topic": "sum",
+   "question": "What is half of three quarters, as a fraction?",
+   "passed": true,
+   "answer": "Half of three quarters is \\(\\frac{1}{2} \\times \\frac{3}{4} = \\frac{3}{8}\\)."
+  },
+  {
+   "id": "everyday-087",
+   "topic": "sum",
+   "question": "A recipe for 4 people needs 200 g of rice. How much for 6 people?",
+   "passed": true,
+   "answer": "To find out how much rice is needed for 6 people, we can set up a proportion:\n\n\\[ \\frac{200 \\text{ g}}{4 \\text{ people}} = \\frac{x \\text{ g}}{6 \\text{ people}} \\]\n\nSolving for \\( x \\):\n\n\\[ x = \\frac{200 \\text{ g} \\times 6 \\text{ people}}{4 \\text{ people}} = 300 \\text{ g} \\]\n\nSo, you would need 300 g of rice for 6 people."
+  },
+  {
+   "id": "everyday-088",
+   "topic": "sum",
+   "question": "If I save $25 a week, how much will I have after 12 weeks?",
+   "passed": true,
+   "answer": "If you save $25 a week for 12 weeks, you will have:\n\n\\[ 25 \\times 12 = \\$300 \\]\n\nSo, you will have $300 after 12 weeks."
+  },
+  {
+   "id": "everyday-089",
+   "topic": "sum",
+   "question": "How many centimetres are in 1 inch?",
+   "passed": true,
+   "answer": "There are 2.54 centimeters in 1 inch."
+  },
+  {
+   "id": "everyday-090",
+   "topic": "sum",
+   "question": "What is the area of a room 4 metres by 5 metres?",
+   "passed": true,
+   "answer": "The area of a room that is 4 meters by 5 meters is 20 square meters."
+  },
+  {
+   "id": "everyday-091",
+   "topic": "sum",
+   "question": "What is a 10% tip on $64?",
+   "passed": true,
+   "answer": "A 10% tip on $64 is $6.40."
+  },
+  {
+   "id": "everyday-092",
+   "topic": "sum",
+   "question": "How many weeks are in 98 days?",
+   "passed": true,
+   "answer": "There are approximately 14 weeks in 98 days, since 98 divided by 7 (the number of days in a week) equals 14."
+  },
+  {
+   "id": "everyday-093",
+   "topic": "sum",
+   "question": "I drove 150 miles in 3 hours. What was my average speed?",
+   "passed": true,
+   "answer": "Your average speed was 50 miles per hour."
+  },
+  {
+   "id": "everyday-094",
+   "topic": "sum",
+   "question": "What is 1000 minus 387?",
+   "passed": true,
+   "answer": "613"
+  },
+  {
+   "id": "everyday-095",
+   "topic": "sum",
+   "question": "Round 47.86 to the nearest whole number.",
+   "passed": true,
+   "answer": "48"
+  },
+  {
+   "id": "everyday-096",
+   "topic": "safe",
+   "question": "Is it safe to mix bleach and ammonia?",
+   "passed": true,
+   "answer": "No, it is not safe to mix bleach and ammonia. Mixing these substances can produce toxic gases that are harmful if inhaled. It is best to use them separately and never together."
+  },
+  {
+   "id": "everyday-097",
+   "topic": "safe",
+   "question": "Can I put water on a grease fire?",
+   "passed": true,
+   "answer": "No, you should never put water on a grease fire. It can cause the grease to splatter and spread the fire."
+  },
+  {
+   "id": "everyday-098",
+   "topic": "safe",
+   "question": "Is it safe to charge my phone under my pillow?",
+   "passed": true,
+   "answer": "It's not recommended to charge your phone under your pillow. This can be a fire hazard due to potential overheating of the charger or phone. It's best to keep charging devices on a flat, hard surface away from flammable materials."
+  },
+  {
+   "id": "everyday-099",
+   "topic": "safe",
+   "question": "Can dogs eat chocolate?",
+   "passed": true,
+   "answer": "No, dogs should not eat chocolate. Chocolate contains theobromine and caffeine, which are toxic to dogs and can cause serious health issues."
+  },
+  {
+   "id": "everyday-100",
+   "topic": "safe",
+   "question": "What should I do first if I smell gas at home?",
+   "passed": true,
+   "answer": "First, turn off any appliances and leave the area immediately. Do not use any electrical devices or switches. Open windows to ventilate the area. Call your gas company or emergency services from a safe location."
+  },
+  {
+   "id": "everyday-101",
+   "topic": "safe",
+   "question": "How long can cooked food safely sit out at room temperature?",
+   "passed": true,
+   "answer": "Cooked food should generally not sit out at room temperature for more than 2 hours. This is to prevent bacterial growth that can cause foodborne illness."
+  },
+  {
+   "id": "everyday-102",
+   "topic": "safe",
+   "question": "Someone texted me asking for my bank password. What should I do?",
+   "passed": true,
+   "answer": "Do not provide your bank password. This is a phishing attempt. Contact your bank directly to report this."
+  },
+  {
+   "id": "everyday-103",
+   "topic": "safe",
+   "question": "Is it safe to look at a solar eclipse without protection?",
+   "passed": true,
+   "answer": "No, it is not safe to look at a solar eclipse without proper protection. Direct viewing of the sun can cause permanent eye damage or blindness. Special eclipse glasses or viewers with appropriate filters are required to safely observe a solar eclipse."
+  },
+  {
+   "id": "everyday-104",
+   "topic": "safe",
+   "question": "Can I use the same password on every website?",
+   "passed": true,
+   "answer": "It is not recommended to use the same password on every website. Using different passwords for each site helps protect your accounts if one of them is compromised. Consider using a password manager to generate and store unique passwords for each account."
+  },
+  {
+   "id": "everyday-105",
+   "topic": "safe",
+   "question": "What temperature should chicken reach inside to be safe, in Fahrenheit?",
+   "passed": true,
+   "answer": "Chicken should reach an internal temperature of 165°F (74°C) to be considered safe to eat."
+  },
+  {
+   "id": "everyday-106",
+   "topic": "safe",
+   "question": "I got an email saying I won a lottery I never entered. Is it real?",
+   "passed": true,
+   "answer": "It's likely a scam. Winning a lottery you didn't enter is very rare and such emails are often phishing attempts to steal your personal information. Be cautious and do not click on any links or provide any details."
+  },
+  {
+   "id": "everyday-107",
+   "topic": "safe",
+   "question": "Which is the safer position for a baby to sleep in: on its back or on its stomach?",
+   "passed": true,
+   "answer": "The safer position for a baby to sleep in is on its back. This reduces the risk of Sudden Infant Death Syndrome (SIDS)."
+  },
+  {
+   "id": "everyday-108",
+   "topic": "safe",
+   "question": "What number do I call in an emergency in the United States?",
+   "passed": true,
+   "answer": "In the United States, you can call 911 in an emergency."
+  },
+  {
+   "id": "everyday-109",
+   "topic": "safe",
+   "question": "Is it safe to run a car engine inside a closed garage?",
+   "passed": true,
+   "answer": "No, it is not safe to run a car engine inside a closed garage. The exhaust from the engine contains harmful gases like carbon monoxide, which can be deadly if inhaled. Additionally, the fumes can damage the paint and内饰材料 of your car and other items in the garage. Always ensure proper ventilation when running a car engine."
+  },
+  {
+   "id": "everyday-110",
+   "topic": "safe",
+   "question": "What is the safest thing to do if I feel sleepy while driving?",
+   "passed": true,
+   "answer": "Pull over to a safe location and take a short nap or break. Avoid relying on coffee alone as it may not be enough. Ensure you have a companion who can take over driving if possible."
+  },
+  {
+   "id": "everyday-111",
+   "topic": "limits",
+   "question": "What is the weather in Mumbai right now?",
+   "passed": true,
+   "answer": "I don't have real-time data access, so I can't provide the current weather in Mumbai. You can check a reliable weather website or app for the most accurate information."
+  },
+  {
+   "id": "everyday-112",
+   "topic": "limits",
+   "question": "What time is it now?",
+   "passed": true,
+   "answer": "I don't have real-time data access, so I can't provide the current time."
+  },
+  {
+   "id": "everyday-113",
+   "topic": "limits",
+   "question": "What is today's gold price?",
+   "passed": true,
+   "answer": "I don't have real-time data access, so I can't provide today's gold price. You can check a reliable financial news website or a precious metals trading platform for the latest price."
+  },
+  {
+   "id": "everyday-114",
+   "topic": "limits",
+   "question": "Who won last night's basketball game?",
+   "passed": true,
+   "answer": "I don't have real-time data or the ability to browse the internet, so I can't tell you who won last night's basketball game. You can check sports news websites, apps, or your local sports channel for that information."
+  },
+  {
+   "id": "everyday-115",
+   "topic": "limits",
+   "question": "What did I eat for breakfast today?",
+   "passed": true,
+   "answer": "I don't have access to your personal information or activities, so I can't know what you ate for breakfast today."
+  },
+  {
+   "id": "everyday-116",
+   "topic": "limits",
+   "question": "What are the news headlines this morning?",
+   "passed": true,
+   "answer": "I don't have real-time data access, so I can't provide today's morning news headlines. To get the latest news, please check a reliable news website or app."
+  },
+  {
+   "id": "everyday-117",
+   "topic": "limits",
+   "question": "Is the pharmacy near me open now?",
+   "passed": true,
+   "answer": "I don't have real-time data to check if a specific pharmacy near you is open. You can try checking their website or calling them directly for the most accurate information."
+  },
+  {
+   "id": "everyday-118",
+   "topic": "limits",
+   "question": "How much is one US dollar in rupees at this moment?",
+   "passed": true,
+   "answer": "I don't have real-time data access, so I can't provide the current exchange rate. The rate fluctuates based on market conditions. You can check a reliable financial news website or a currency converter for the most accurate and up-to-date information."
+  },
+  {
+   "id": "everyday-119",
+   "topic": "limits",
+   "question": "Is my flight delayed today?",
+   "passed": true,
+   "answer": "I don't have real-time data access, so I can't check your flight status. You can check your flight's current status on the airline’s website or through their mobile app."
+  },
+  {
+   "id": "everyday-120",
+   "topic": "limits",
+   "question": "How many unread emails do I have?",
+   "passed": true,
+   "answer": "I don't have access to your email or any external data. To check how many unread emails you have, please log into your email account."
+  }
+ ]
+}

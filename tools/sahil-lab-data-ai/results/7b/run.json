@@ -1,0 +1,57 @@
+{
+ "model": "7b",
+ "version": "v202612231530",
+ "where": "kaggle",
+ "started": "2026-12-23T15:30:07.364493+00:00",
+ "steps": [
+  {
+   "step": "getting the code",
+   "minute": 0.0
+  },
+  {
+   "step": "making data",
+   "minute": 0.3
+  },
+  {
+   "step": "quick check: two training steps on the real model, so a problem shows in minutes, not hours",
+   "minute": 3.9
+  },
+  {
+   "step": "base model exam",
+   "minute": 34.7
+  },
+  {
+   "step": "looking for earlier training to carry on from",
+   "minute": 93.7
+  },
+  {
+   "step": "training",
+   "minute": 93.7
+  },
+  {
+   "step": "exam after training",
+   "minute": 499.9
+  },
+  {
+   "step": "converting for the browser",
+   "minute": 540.9
+  },
+  {
+   "step": "a GGUF copy for browsers without WebGPU",
+   "minute": 549.6
+  }
+ ],
+ "commit": "fae1b512174ffda476a7b58cee0c4232e2423fa4",
+ "engine": "peft",
+ "training_budget_minutes": 386,
+ "ok": true,
+ "gguf": {
+  "file": "sahil-lab-data-ai-7b-q4_k_m.gguf",
+  "quant": "q4_k_m",
+  "bytes": 4683080160,
+  "llama_cpp": "76559a2ae2a098a09386e04b0a36d6bce6d0f2d7",
+  "download": "about 4.7 GB"
+ },
+ "finished": "2026-12-24T00:52:51.940070+00:00",
+ "minutes": 562.7
+}

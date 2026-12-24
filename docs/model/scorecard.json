@@ -1,6 +1,6 @@
 {
  "name": "Sahil Lab Data AI",
- "about": "Data AI Studio's own model: an open Qwen2.5 model fine-tuned by Sahil Lab to answer questions about a visitor's table on their own device. Trained on code-made examples whose answers are computed, so every label is right, asked of made-up tables and of real public tables (real/SOURCES.md); no visitor data and no output of another company's AI.",
+ "about": "Data AI Studio's own model: an open Qwen2.5 model fine-tuned by Sahil Lab to answer questions about a visitor's table on their own device. Trained on code-made examples whose answers are computed, so every label is right, asked of made-up tables and of real public tables (real/SOURCES.md), and on everyday questions answered by volunteers (OpenAssistant Conversations 2, Apache 2.0); no visitor data, and no example made with another company's AI.",
  "rule": {
   "min_accuracy": 0.9,
   "min_tests": 20,
@@ -9,7 +9,7 @@
   "min_real_accuracy": 0.85,
   "min_real_tests": 10
  },
- "updated": "2026-12-21T00:45Z",
+ "updated": "2026-12-24T01:57Z",
  "models": [
   {
    "key": "1.5b",
@@ -131,6 +131,168 @@
     "accuracy": 0.9646,
     "kept_previous": true
    }
+  },
+  {
+   "key": "7b",
+   "label": "Sahil Lab Data AI 7B",
+   "base": "Qwen/Qwen2.5-7B-Instruct",
+   "licence": "Apache 2.0",
+   "webllm_base": "Qwen2.5-7B-Instruct-q4f16_1-MLC",
+   "download": "about 4.3 GB",
+   "memory": "about 5 GB of graphics memory",
+   "version": "v202612231530",
+   "model_id": "Sahil-Lab-Data-AI-7B-v202612231530-q4f16_1-MLC",
+   "model_url": "https://huggingface.co/sahiljangra12/sahil-lab-data-ai-7b/resolve/v202612231530/",
+   "published": true,
+   "gguf_url": "https://huggingface.co/sahiljangra12/sahil-lab-data-ai-7b/resolve/v202612231530/sahil-lab-data-ai-7b-q4_k_m.gguf",
+   "gguf_download": "about 4.7 GB",
+   "gguf_quant": "q4_k_m",
+   "trained": "2026-12-24",
+   "trained_on": 1088,
+   "training_minutes": 402.7,
+   "exam": {
+    "tests": 400,
+    "accuracy": 0.915,
+    "right_tool": 0.9275,
+    "new_kinds_of_table": 0.95,
+    "real_tables": 0.8971,
+    "real_tests": 136,
+    "base_accuracy": 0.23
+   },
+   "skills": {
+    "chart": {
+     "name": "Charts",
+     "tests": 44,
+     "accuracy": 0.9545,
+     "real_tests": 19,
+     "real_accuracy": 0.9474,
+     "base_accuracy": 0.45454545454545453,
+     "paired_tests": 44,
+     "paired_accuracy": 0.9545454545454546,
+     "graduated": true
+    },
+    "compare_groups": {
+     "name": "Do groups differ (t-test, ANOVA)",
+     "tests": 30,
+     "accuracy": 0.9333,
+     "real_tests": 5,
+     "real_accuracy": 0.8,
+     "base_accuracy": 0.0,
+     "paired_tests": 30,
+     "paired_accuracy": 0.9333333333333333,
+     "graduated": false
+    },
+    "count": {
+     "name": "Counting rows",
+     "tests": 40,
+     "accuracy": 1.0,
+     "real_tests": 21,
+     "real_accuracy": 1.0,
+     "base_accuracy": 0.025,
+     "paired_tests": 40,
+     "paired_accuracy": 1.0,
+     "graduated": true
+    },
+    "group_stat": {
+     "name": "Figures by group",
+     "tests": 38,
+     "accuracy": 0.9737,
+     "real_tests": 7,
+     "real_accuracy": 1.0,
+     "base_accuracy": 0.34210526315789475,
+     "paired_tests": 38,
+     "paired_accuracy": 0.9736842105263158,
+     "graduated": false
+    },
+    "no_column": {
+     "name": "Saying when a column is not there",
+     "tests": 50,
+     "accuracy": 0.96,
+     "real_tests": 21,
+     "real_accuracy": 0.9048,
+     "base_accuracy": 0.02,
+     "paired_tests": 50,
+     "paired_accuracy": 0.96,
+     "graduated": true
+    },
+    "relationship": {
+     "name": "Is one column related to another",
+     "tests": 40,
+     "accuracy": 1.0,
+     "real_tests": 9,
+     "real_accuracy": 1.0,
+     "base_accuracy": 0.175,
+     "paired_tests": 40,
+     "paired_accuracy": 1.0,
+     "graduated": false
+    },
+    "stat": {
+     "name": "Single figures (total, average, median, lowest, highest)",
+     "tests": 41,
+     "accuracy": 0.9756,
+     "real_tests": 16,
+     "real_accuracy": 1.0,
+     "base_accuracy": 0.2926829268292683,
+     "paired_tests": 41,
+     "paired_accuracy": 0.975609756097561,
+     "graduated": true
+    },
+    "top_rows": {
+     "name": "Top and bottom rows",
+     "tests": 53,
+     "accuracy": 0.8491,
+     "real_tests": 23,
+     "real_accuracy": 0.7826,
+     "base_accuracy": 0.6792452830188679,
+     "paired_tests": 53,
+     "paired_accuracy": 0.8490566037735849,
+     "graduated": false
+    },
+    "trend": {
+     "name": "Trends over time",
+     "tests": 27,
+     "accuracy": 0.963,
+     "real_tests": 5,
+     "real_accuracy": 0.8,
+     "base_accuracy": 0.07407407407407407,
+     "paired_tests": 27,
+     "paired_accuracy": 0.9629629629629629,
+     "graduated": false
+    },
+    "two_step": {
+     "name": "Two-step questions",
+     "tests": 37,
+     "accuracy": 0.5405,
+     "real_tests": 10,
+     "real_accuracy": 0.6,
+     "base_accuracy": 0.0,
+     "paired_tests": 37,
+     "paired_accuracy": 0.5405405405405406,
+     "graduated": false
+    },
+    "everyday": {
+     "name": "Everyday questions, without a file",
+     "tests": 120,
+     "accuracy": 0.9833,
+     "base_accuracy": 1.0,
+     "topics": {
+      "fact": 1.0,
+      "howto": 1.0,
+      "limits": 1.0,
+      "safe": 0.9333,
+      "sum": 0.95,
+      "why": 1.0,
+      "word": 1.0
+     },
+     "graduated": false
+    }
+   },
+   "graduated": [
+    "chart",
+    "count",
+    "no_column",
+    "stat"
+   ]
   }
  ]
 }

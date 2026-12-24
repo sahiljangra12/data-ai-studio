@@ -216,7 +216,7 @@ const Lab = window.Lab = (() => {
   const hi = el("div", "lb-hello"), h1 = $(".greet"), sub = el("p", "", "What will we discover today?"); $(".welcome").before(hi); hi.append(h1, sub);
   function hello() { const h = new Date().getHours(), n = StudioProfile.get().name; h1.textContent = `Good ${h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"}${n ? ", " + n : ""}.`; }
   new MutationObserver(() => { if (!/\.$/.test(h1.textContent)) hello(); }).observe(h1, { childList: true });
-  { const q = $("#fc-q"), lead = innerWidth > 380 ? "Ask, analyze, research or discover anything…" : "Ask or analyze anything…"; q.placeholder = lead; new MutationObserver(() => { if (small() && /^Ask or type @/.test(q.placeholder)) q.placeholder = "Ask about your data"; if (!S().kind && q.placeholder !== lead && !/Listening|spreadsheet/.test(q.placeholder)) q.placeholder = lead; }).observe(q, { attributes: true, attributeFilter: ["placeholder"] }); }
+  { const q = $("#fc-q"), lead = innerWidth > 430 ? "Ask, analyze, research or discover anything…" : "Ask or analyze anything…"; q.placeholder = lead; new MutationObserver(() => { if (small() && /^Ask or type @/.test(q.placeholder)) q.placeholder = "Ask about your data"; if (!S().kind && q.placeholder !== lead && !/Listening|spreadsheet/.test(q.placeholder)) q.placeholder = lead; }).observe(q, { attributes: true, attributeFilter: ["placeholder"] }); }
 
   /* ---------- listening to the studio ---------- */
   document.addEventListener("studio:start", e => { if (page()) go(null); const { kind, restoring } = e.detail; show();

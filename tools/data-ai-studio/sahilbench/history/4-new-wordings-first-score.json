@@ -1,0 +1,292 @@
+{
+ "summary": {
+  "held": {
+   "passed": 18,
+   "total": 22,
+   "by": {
+    "wording": [
+     18,
+     22
+    ]
+   },
+   "median_s": 0.21,
+   "p90_s": 0.27,
+   "cloud_requests": 1
+  }
+ },
+ "turns": [
+  {
+   "id": "wording-068",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many records are complete, with no missing data?",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.23,
+   "answer": "249 of 260 rows have no missing values in any column (95.8%). The other 11 have at least one empty cell.\n\nWhich columns have missing values?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-069",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "mean, median and max of cost",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.18,
+   "answer": "cost: average 5,117, median 5,221, highest 8,989, over 260 non-empty rows.\n\nHistogram of cost\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-070",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many patients are smokers",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.23,
+   "answer": "72 of 260 rows have smoker = yes (27.7%).\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-071",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "tabulate ward",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.22,
+   "answer": "ward: 3 values in 260 rows.\n\nward\tRows\tPercent\nMaple\t133\t51.2%\nCedar\t72\t27.7%\nBirch\t55\t21.2%\nPie chart of ward\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-072",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "what share of cost is in the 65+ age band",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.18,
+   "answer": "29.6% of all cost is in age_band = 65+: 393,714 of 1,330,440.\n\ncost by age_band\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-073",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "is anything strange in pain?",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.25,
+   "answer": "pain\n\n260 numbers from -9 to 10.\n-9 (7 times) look like a code for a missing or refused answer, not a real value: check the documentation and leave it out of averages.\nNo empty cells.\nHistogram of pain\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-074",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "can fee be used as a number",
+   "ok": false,
+   "why": [
+    "handed to the AI model",
+    "missing any of text/symbol"
+   ],
+   "cloud": true,
+   "seconds": 0.47,
+   "answer": "CLOUD-ANSWER\n\nAverage stay_cost by ward\nHow has stay_cost changed over visit_year?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-075",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "are there inconsistent labels in city",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.2,
+   "answer": "city\n\nThe same label written in different ways: \"leeds\" (22) and \"Leeds\" (118).\nThe 3 labels are York (120), Leeds (118), leeds (22).\nNo empty cells.\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-076",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "Do women and men have different cost? run a test",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.3,
+   "answer": "Average cost by gender\nMale143 rows\n5,188\nFemale117 rows\n5,031\nSave\nPNG\nSVG\nPDF\n\ncost by gender, averages: Male 5,188 (n = 143), Female 5,031 (n = 117).\n\nThe difference is within what chance alone could produce at the 5% level. A difference between groups does not show that gender causes it.\n\nTest details: Welch's t-test: difference in means 157.24 (95% CI -414.64 to 729.11), p = 0.589; Cohen's d 0.0677. Mann\u2013Whitney U (no normality assumed): p = 0.647.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-077",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "average cost for smoker = yes and smoker = no",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.2,
+   "answer": "Average cost by smoker (smoker is yes or no)\nno188 rows\n5,229\nyes72 rows\n4,824\nSave\nPNG\nSVG\nPDF\n\nAverage cost by smoker (smoker is yes or no). Highest: no, 5,229.\n\nsmoker\tAverage cost\nno\t5,229\nyes\t4,824\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-078",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "are stay_days getting shorter over the years?",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "Average stay_days by year\n0\n2\n4\n6\n8\n10\n12\n2010\n2015\n2020\nSave\nPNG\nSVG\nPDF\n\nIt is falling. stay_days went from 11.87 in 2009 to 6.48 in 2022, down 45.4%.\n\nThis uses the average for each of 14 years. Mann-Kendall trend test: p < 0.001, so the movement is more than year-to-year noise. Neighbouring years are usually alike, which makes this test somewhat too confident.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-079",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "average cost_usd",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "There is no column called cost_usd in this table, so I can't give that figure without guessing. The closest: stay_cost, cost. It may not mean the same thing.\n\nThe columns are: visit_year, ward, gender, smoker, age_band, stay_days, stay_cost, cost, pain, fee, city.\n\naverage stay_cost\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-080",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "what is in ward in row 3?",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.17,
+   "answer": "Row 3 of ward holds Birch.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-081",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many patients came from each ward?",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.23,
+   "answer": "Rows by ward\nMaple133 rows\n133\nCedar72 rows\n72\nBirch55 rows\n55\nSave\nPNG\nSVG\nPDF\n\nRows by ward. Highest: Maple, 133.\n\nward\tRows\nMaple\t133\nCedar\t72\nBirch\t55\nAs percentages\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-082",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "what are the first two column names",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "The first 2 column names are: visit year, ward.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-083",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "highest average cost by ward",
+   "ok": false,
+   "why": [
+    "contains stay_cost"
+   ],
+   "cloud": false,
+   "seconds": 0.27,
+   "answer": "Average cost by ward\nMaple133 rows\n5,232\nCedar72 rows\n5,185\nBirch55 rows\n4,749\nSave\nPNG\nSVG\nPDF\n\nAverage cost by ward: Maple 5,232, Cedar 5,185, Birch 4,749. Maple is highest.\n\nAverage stay_cost by ward\nTop 5 rows by stay_cost\nHow has stay_cost changed over visit_year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-084",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "top 3 countries by exports in 2020 (countries only)",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.23,
+   "answer": "Total exports by country (in 2020, with a code)\nIndia1 row\n92.85\nItaly1 row\n62.85\nTurkey1 row\n54.75\nSave\nPNG\nSVG\nPDF\n\nTotal exports by country (in 2020, with a code). Highest: India, 92.85.\n\ncountry\tTotal exports\nIndia\t92.85\nItaly\t62.85\nTurkey\t54.75\n\n3 of 5 shown.\n\nAs percentages\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-085",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "plot exports over year for India, Italy and Norway",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "Average exports by country by year (country is Norway or India or Italy)\nNorwayIndiaItaly\n0\n20\n40\n60\n80\n100\n2005\n2010\n2015\n2020\nSave\nPNG\nSVG\nPDF\n\nAverage exports by country by year (country is Norway or India or Italy)\n\nyear\tNorway\tIndia\tItaly\n2001\t25.24\t59.83\t38.67\n2002\t24.63\t62.45\t40.92\n2003\t26.68\t62.51\t42.41\n2004\t26.75\t65.79\t43.2\n2005\t27.82\t69.53\t45.75\n2006\t29.03\t69.18\t45.09\n2007\t29.39\t69.48\t47.51\n2008\t30.38\t71.4\t48.03\n2009\t30.95\t74.09\t51.07\n2010\t32.03\t74.7\t51.1\n2011\t32.42\t77.8\t52.25\n2012\t33.36\t80.72\t54.3\n2013\t34.2\t80.56\t54.3\n2014\t35.06\t83.71\t55.74\n2015\t35.82\t86.07\t57.42\n2016\t36.04\t88.77\t57.85\n2017\t37.55\t88.2\t59.65\n2018\t37.5\t89.89\t60.95\n2019\t38.68\t91.95\t62.43\n2020\t39.49\t92.85\t62.85\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-086",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "Are exports in India growing since 2010?",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.21,
+   "answer": "Average exports in India by year\n0\n20\n40\n60\n80\n100\n2010\n2012\n2014\n2016\n2018\n2020\nSave\nPNG\nSVG\nPDF\n\nIt is rising. exports in India went from 74.7 in 2010 to 92.85 in 2020, up 24.3%.\n\nThis uses the average for each of 11 years. Mann-Kendall trend test: p < 0.001, so the movement is more than year-to-year noise. Neighbouring years are usually alike, which makes this test somewhat too confident.\n\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-087",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "total exports for Norway and Turkey",
+   "ok": false,
+   "why": [
+    "missing 643"
+   ],
+   "cloud": false,
+   "seconds": 0.14,
+   "answer": "Total exports: 1,539\n\nFrom 40 rows where country is Norway or Turkey.\n\nShow those rows\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-088",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many rows does each country have",
+   "ok": true,
+   "why": [],
+   "cloud": false,
+   "seconds": 0.23,
+   "answer": "Rows by country\nAndorra20 rows\n20\nIndia20 rows\n20\nNorway20 rows\n20\nItaly20 rows\n20\nTurkey20 rows\n20\nEurope20 rows\n20\nAsia20 rows\n20\nSave\nPNG\nSVG\nPDF\n\nRows by country: Andorra 20, India 20, Norway 20, Italy 20, Turkey 20, and 2 more. Andorra is highest.\n\nAverage exports by country\nTop 5 rows by exports\nHow has exports changed over year?\nCopy\nRegenerate"
+  },
+  {
+   "id": "wording-089",
+   "turn": 1,
+   "split": "held",
+   "cat": "wording",
+   "q": "how many Norway and how many Turkey rows",
+   "ok": false,
+   "why": [
+    "missing 20"
+   ],
+   "cloud": false,
+   "seconds": 0.19,
+   "answer": "40 of 140 rows (28.6%) where country is Norway or Turkey.\n\nShow those rows\nCopy\nRegenerate"
+  }
+ ]
+}

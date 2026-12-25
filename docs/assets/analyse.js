@@ -145,7 +145,7 @@ async function open(file, opt = {}) {
     try { raw = opt.table || await Readers.read(file, opt); if (raw && raw.memberFile) { status(""); return open(raw.memberFile, { keepChat: opt.keepChat }); } } catch (e) { if (chat && (tableFirst || /\.(txt|text)$/i.test(file.name || ""))) return chat.openDocument(file); throw e; }
     if (chat && !opt.table && /\.(txt|text|md)$/i.test(file.name || "") && (raw.columns.length < 2 || proseLike(raw))) return chat.openDocument(file);   // plain prose, not a table
     status(`Working out what each of the ${raw.columns.length} columns holds.`); await pause();
-    const colsOut = raw.columns.map((name, j) => { const col = new Array(raw.rows.length); for (let i = 0; i < raw.rows.length; i++) col[i] = raw.rows[i][j]; const c = typeColumn(name, col, raw.labels && raw.labels[name]); profile(c); return c; });
+    const colsOut = raw.columns.map((name, j) => { const col = new Array(raw.rows.length); for (let i = 0; i < raw.rows.length; i++) col[i] = raw.rows[i][j]; const c = typeColumn(name, col, raw.labels && raw.labels[name]); profile(c); if (raw.codes && raw.codes[name]) c.codes = new Map(raw.codes[name]); return c; });
     T = { name: raw.name || file.name || "pasted table", format: raw.format || "", bytes: file.size || 0, n: raw.rows.length, cols: colsOut, notes: raw.notes || [], sheets: raw.sheets, sheet: raw.sheet, file, ms: performance.now() - t0, edited: !!opt.edited };
     const seen = new Set(); let dup = 0; if (T.n <= 300000) { for (let i = 0; i < T.n; i++) { let k = ""; for (const c of T.cols) k += shown(c, i) + "\u0001"; if (seen.has(k)) dup++; else seen.add(k); } T.dup = dup; }
     status(""); render(!!opt.keepChat);

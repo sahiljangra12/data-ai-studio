@@ -83,8 +83,11 @@ The code is all here; three free accounts connect it. Nothing is paid.
    - `KAGGLE_KEY`: the key from `kaggle.json`
    - `HF_TOKEN`: the Hugging Face write token
 4. Start the first run: *Actions → Sahil Lab Data AI · train → Run workflow* (choose 1.5b). From then on it runs by itself every week.
-   *Sahil Lab Data AI · collect* checks every three hours; when a run has finished it publishes the model (if a skill graduated) and
-   commits the new scorecard, and the studio starts using it.
+   *Sahil Lab Data AI · collect* checks every three hours; when a run has finished and a skill graduated, it uploads
+   the model to its own Hugging Face branch and lists it in `results/candidates.json`. **The studio does not change yet.**
+5. Release it: *Actions → Sahil Lab Data AI · release → Run workflow*, choose approve, the model and the version. A candidate that loses a skill,
+   or scores lower on the same exam, is refused. The same workflow rejects a candidate, or rolls back to a version released before.
+   To let models go live by themselves again, set `release.needs_approval` to `false` in `config.json`.
 
 Never put these tokens anywhere else (not in code, not in a chat). If one leaks, delete it on the site that issued it and make a new one.
 
@@ -127,7 +130,8 @@ python check_protocol.py                          # from the repository root; ne
 | `export_gguf.py` | One GGUF copy of the merged model (Q4_K_M, or Q8_0), for browsers without WebGPU, with `gguf.json` describing it |
 | `export_webllm.py` | Conversion to WebLLM's 4-bit format: WebLLM's own package for the base model, with the trained weights compressed into it (checked byte for byte against the official weights on GitHub) |
 | `kaggle_job.py`, `requirements-train.txt` | One training run on Kaggle |
-| `collect.py` | Collects a finished run (Kaggle, or Colab via Hugging Face), publishes, updates the scorecard |
+| `collect.py` | Collects a finished run (Kaggle, or Colab via Hugging Face), uploads it, keeps it as a candidate |
+| `release.py` | Approves, rejects or rolls back a version; the only thing that changes the scorecard while approval is on |
 | `colab_train.ipynb`, `colab_finish.py` | The same training run on Google Colab, by hand |
 | `check_protocol.py` | The training protocol against the real studio, in a browser |
 | `results/` | The exams of the published versions (written by the collector) |

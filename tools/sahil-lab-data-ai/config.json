@@ -93,5 +93,9 @@
       "exam_4bit": true
     }
   ],
-  "hf_user": "sahiljangra12"
+  "hf_user": "sahiljangra12",
+  "release": {
+    "needs_approval": true,
+    "explain": "A version that passes its exam is kept as a candidate. The studio changes only when a person approves it."
+  }
 }

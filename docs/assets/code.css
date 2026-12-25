@@ -103,3 +103,9 @@
 .cc-top { position: sticky; top: 0; z-index: 3; padding: 8px 0; background: linear-gradient(to top, transparent, var(--bg) 14px); }
 #cc-chips[hidden] { display: none; }
 @media (max-width: 600px) { #cc-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #cc-chips .cd-chip { flex: none; } .cc-pick button { padding: 6px 12px; } }
+.cd-widget { width:100%; justify-items:stretch }
+.cd-widget iframe { width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; color-scheme:light }
+.cd-widget a { justify-self:start }
+.cd-vega { overflow-x:auto }
+.cd-stop { font:500 12.5px var(--body); padding:5px 12px; border:1px solid var(--s4,#d64545); border-radius:8px; background:none; color:var(--s4,#d64545); cursor:pointer }
+.cd-stop:disabled { opacity:.5 }

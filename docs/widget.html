@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Interactive figure</title>
+<!-- The room an interactive figure or map from Python or R is drawn in (assets/widgets.js puts it in a sandboxed frame, with
+     no access to the page around it). It may load the drawing libraries and map tiles below and can send nothing anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://code.jquery.com https://unpkg.com https://cdn.plot.ly https://cdn.bokeh.org https://netdna.bootstrapcdn.com https://maxcdn.bootstrapcdn.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://netdna.bootstrapcdn.com https://maxcdn.bootstrapcdn.com; img-src data: blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com; font-src data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://netdna.bootstrapcdn.com https://maxcdn.bootstrapcdn.com; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+</head>
+<body>
+<script>
+addEventListener("message", function once(e) {
+  if (e.source !== parent || !e.data || typeof e.data.html !== "string") return;
+  removeEventListener("message", once);
+  var tail = "<script>(" + function () {
+    var last = 0, tell = function () { var b = document.body, h = 60; if (b) { for (var k = b.firstElementChild; k; k = k.nextElementSibling) if (!/^(SCRIPT|STYLE)$/.test(k.tagName)) h = Math.max(h, k.getBoundingClientRect().bottom + scrollY + 10); if (h <= 70) h = Math.max(h, b.scrollHeight); } if (Math.abs(h - last) > 2) { last = h; parent.postMessage({ widget: "height", height: h }, "*"); } };
+    addEventListener("load", tell); setTimeout(tell, 400); setTimeout(tell, 2500); if (window.ResizeObserver && document.body) new ResizeObserver(tell).observe(document.body);
+  } + ")()<\/script>";
+  var h = e.data.html, i = h.lastIndexOf("</body>");
+  document.open(); document.write(i < 0 ? h + tail : h.slice(0, i) + tail + h.slice(i)); document.close();
+});
+parent.postMessage({ widget: "ready" }, "*");
+</script>
+</body>
+</html>

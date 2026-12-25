@@ -2,12 +2,13 @@
 
    Stata: commands and do-files (stata.py in the Python engine), output in Stata's layout, graphs drawn here.
    R: real R (webR, R compiled to WebAssembly, vendor/webr/), with the table as the data frame `data`; printed output and
-   plots come back here. Base R and its recommended packages are included; install.packages() fetches more from the
-   webR package repository (repo.r-wasm.org).
-   Python: pandas on the table as `df`, through the same engine the chat uses.
+   plots come back here. Packages a script names are fetched from the webR package repository (repo.r-wasm.org) before it
+   runs, or while it runs (rkit.js); interactive ones are drawn by widgets.js.
+   Python: the table is the pandas DataFrame `df`, in the engine the chat uses, but with the whole of Python and any library
+   that has a browser build or is plain Python (engine.py, pylibs.py). A Stop button is there while something runs.
    Stata and Python change the open table when a command changes the data (with Undo); in R, "Use data as the table"
    does it. The script can be opened from or saved as a .do, .R or .py file, and the log saved as text.
-   Needs core.js, analyse.js (T, open, saveRows), pyengine.js (Py) and charts.js. Sets Code. */
+   Needs core.js, analyse.js (T, open, saveRows), pyengine.js (Py), charts.js, widgets.js and rkit.js. Sets Code. */
 const Code = (() => {
   const MODES = {
     stata: { label: "Stata", ext: "do", hint: "A Stata command, a do-file, or plain English (\"regress income on female_head controlling for village\"). Ctrl/⌘+Enter runs it." },
@@ -139,7 +140,8 @@ const Code = (() => {
     }
     if (r && r.kind === "reg") lastReq = r;
     const lab = el("p", "cd-label", `${MODES[mode].label} code for this, using your columns:`); const pre = el("pre", "cd-cmd cd-gen"); pre.textContent = code; into.append(lab, pre); into._code = code;
-    const exec = async c => { if (mode === "stata") await runStata(c, into); else if (mode === "spss") { const t = CodeAssist.spssToStata(T, c); if (t.stata) await runStata(t.stata, into); else text(into, "That SPSS code has no command the studio runs yet.", "err soft"); } else if (mode === "r") await runR(c, into); else await runPython(c, into); };
+    const exec = async c => { if (mode === "stata") await runStata(c, into); else if (mode === "spss") { const t = CodeAssist.spssToStata(T, c); if (t.stata) await runStata(t.stata, into); else text(into, "That SPSS code has no command the studio runs yet.", "err soft"); } else if (mode === "r") await runR(c, into); else await runPython(c, into, unread); };
+    let unread = autoRun;                                                 // code the AI wrote that nobody has read runs in the checked Python (engine.py, check())
     /* In the tabs the code waits: the person reads it, changes it if they like, and presses Run. The main chat, which was asked
        for the result, runs it at once (autoRun). */
     if (!autoRun) {
@@ -161,7 +163,7 @@ const Code = (() => {
           [...into.children].forEach(k => { if (k !== q) k.classList.add("cd-first-try"); });
           const fold = el("details", "cd-how"); fold.append(el("summary", "", "First try (failed)"), ...into.querySelectorAll(".cd-first-try")); into.append(fold);
           const lab2 = el("p", "cd-label", `Corrected ${MODES[mode].label} code:`), pre2 = el("pre", "cd-cmd cd-gen"); pre2.textContent = fixed; into.append(lab2, pre2);
-          const before = new Set(into.querySelectorAll(".cd-out.err")); code = fixed; into._code = code; r = null; fromAI = true; await exec(code);
+          const before = new Set(into.querySelectorAll(".cd-out.err")); code = fixed; into._code = code; r = null; fromAI = true; unread = true; await exec(code);
           if ([...into.querySelectorAll(".cd-out.err:not(.soft)")].some(e => !before.has(e))) { box.value = code; return; }
           before.forEach(e => e.classList.add("soft"));
         }
@@ -175,20 +177,28 @@ const Code = (() => {
     }
   }
   async function runPending(p, m) {
-    if (busy) return; if (mode !== m) setMode(m, true); busy = true; runBtn.disabled = true; const t0 = performance.now(), keep = note, last = log.lastElementChild;
+    if (busy) return; if (mode !== m) setMode(m, true); const t0 = performance.now(), keep = note, last = log.lastElementChild;
     note = $("#cd-note"); note.classList.remove("bad");
-    try { await p.go(); note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; }
+    try { await stoppable(p.go); note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; }
     catch (e) { text(entry(null), e.message || String(e), "err"); note.textContent = ""; }
-    finally { note = keep; busy = false; runBtn.disabled = false; if (last && last.offsetHeight) log.scrollTop = log.scrollHeight; }
+    finally { note = keep; if (last && last.offsetHeight) log.scrollTop = log.scrollHeight; }
   }
   /* ---------- Python ---------- */
-  async function runPython(code, into) {
-    const r = await Py.run(code, s => { note.textContent = s + "…"; });
+  const drawAll = (into, list) => (list || []).forEach(d => d.type === "file" ? fileOut(into, d) : d.type === "image" ? image(into, d) : d.type === "html" ? Widgets.show(into, d.html, d.title) : d.type === "vega" ? vega(into, d) : (d.type === "chart" ? chart(into, { ...d, kind: d.kind === "bar" ? "bars" : d.kind }) : table(into, d, d.title)));
+  function vega(into, d) {                                              // an Altair chart: its own specification, drawn by the studio's Vega
+    const f = el("figure", "cd-chart"), host = el("div", "chart cd-vega"); f.append(host); into.append(f);
+    VL.load().then(v => v.embed(host, d.spec, { actions: { export: true, source: false, compiled: false, editor: false }, renderer: "svg" })).catch(e => { host.textContent = "The chart could not be drawn: " + (e.message || e); });
+  }
+  async function runPython(code, into, checked) {
+    const r = await Py.run(code, s => { note.textContent = s + "…"; }, null, !checked);
+    if (r.libraries && r.libraries.length) text(into, `(${r.libraries.join(", ")} loaded; only the library names were sent, never your data)`, "quiet");
+    (r.notes || []).forEach(n => text(into, `(${n})`, "quiet"));
     if (r.stdout) text(into, r.stdout);
-    if (r.error) { text(into, r.error, "err"); return; }
+    if (r.stderr) text(into, r.stderr, "quiet");
+    if (r.error) { drawAll(into, r.display); text(into, r.error, "err"); return; }
     if (r.result !== undefined && r.result !== null) { if (r.result && r.result.columns) table(into, r.result); else text(into, typeof r.result === "string" ? r.result : JSON.stringify(r.result, null, 1)); }
-    (r.display || []).forEach(d => d.type === "file" ? fileOut(into, d) : d.type === "image" ? image(into, d) : (d.type === "chart" ? chart(into, { ...d, kind: d.kind === "bar" ? "bars" : d.kind }) : table(into, d, d.title)));
-    if (!r.stdout && (r.result === undefined || r.result === null) && !(r.display || []).length && !r.table_changed) text(into, "(done)", "quiet");
+    drawAll(into, r.display);
+    if (!r.stdout && !r.stderr && (r.result === undefined || r.result === null) && !(r.display || []).length && !r.table_changed) text(into, "(done)", "quiet");
     await adopt(into, r);
   }
   /* ---------- R (webR) ---------- */
@@ -212,21 +222,17 @@ for (.f in c("read_dta", "read_sav", "read_sas")) assign(.f, .studio_reader("hav
 fread <- .studio_reader("data.table", "fread")
 rm(.f)
 `;
-  const BASE_R = new Set(["base", "stats", "utils", "graphics", "grDevices", "methods", "datasets", "tools", "parallel", "compiler", "grid", "splines", "stats4", "tcltk"]);
-  /* the packages a script asks for (library(x), require(x), x::f) that R does not have yet are fetched from the webR
-     package repository. Only the package names go out; the data stays here. */
+  /* the packages a script names that R does not have yet are fetched before it runs. Only the package names go out; the
+     data stays here. One name that is not there does not hold up the others. */
   async function rPackages(code, into) {
-    const want = new Set(); let m;
-    const a = /(?:library|require|requireNamespace|loadNamespace)\s*\(\s*["']?([A-Za-z][\w.]*)["']?/g, b = /\b([A-Za-z][\w.]*):{2,3}[A-Za-z.]/g;
-    while ((m = a.exec(code))) want.add(m[1]); while ((m = b.exec(code))) want.add(m[1]);
-    const names = [...want].filter(n => !BASE_R.has(n) && /^[A-Za-z][\w.]*$/.test(n)); if (!names.length) return;
-    const missing = (await R.evalRString(`paste(setdiff(c(${names.map(n => JSON.stringify(n)).join(",")}), rownames(installed.packages())), collapse = ",")`)).split(",").filter(Boolean);
-    if (!missing.length) return;
+    const names = RKit.wanted(code); if (!names.length) return;
+    const lacking = async list => (await R.evalRString(`paste(setdiff(c(${list.map(n => JSON.stringify(n)).join(",")}), rownames(installed.packages())), collapse = ",")`)).split(",").filter(Boolean);
+    const missing = await lacking(names); if (!missing.length) return;
     note.textContent = `Getting ${missing.join(", ")} from the R package repository…`;
     try { await R.installPackages(missing, { quiet: true }); } catch (e) { /* reported below */ }
-    const still = (await R.evalRString(`paste(setdiff(c(${missing.map(n => JSON.stringify(n)).join(",")}), rownames(installed.packages())), collapse = ",")`)).split(",").filter(Boolean);
-    if (still.length) text(into, `${still.join(", ")} could not be downloaded from the R package repository (repo.r-wasm.org). Check the connection, or the package may not be built for R in the browser.`, "err");
-    else text(into, `(${missing.join(", ")} downloaded from the R package repository; only the package names were sent)`, "quiet");
+    const still = await lacking(missing), got = missing.filter(n => !still.includes(n));
+    if (got.length) text(into, `(${got.join(", ")} downloaded from the R package repository; only the package names were sent)`, "quiet");
+    for (const n of still) text(into, RKit.why(n) ? `${n} cannot be used here. ${RKit.why(n)}` : `${n} is not in the R package repository for browsers (repo.r-wasm.org). Check the spelling and the connection; a few CRAN packages have no browser build.`, "err soft");
   }
   function webR() {
     return rReady || (rReady = (async () => {
@@ -236,6 +242,8 @@ rm(.f)
       await R.init();
       await R.evalRVoid('options(width = 100, digits = 7, warn = 1); Sys.setenv(LANG = "en")');
       await R.evalRVoid(R_READERS);
+      await R.evalRVoid(`webr::eval_js(${JSON.stringify(RKit.LOADER)})`);
+      await R.evalRVoid(RKit.SETUP);
       return R;
     })().catch(e => { rReady = null; throw e; }));
   }
@@ -270,16 +278,42 @@ rm(.f)
     try {
       const w = Math.min(900, Math.max(480, log.clientWidth - 40));
       const res = await sh.captureR(code, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: w, height: Math.round(w * 0.6), bg: "white" } });
-      let buf = "", err = false;
-      const flush = () => { if (buf) text(into, buf.replace(/\n$/, ""), err ? "err soft" : ""); buf = ""; };
-      for (const o of res.output) { const e2 = o.type === "stderr"; if (e2 !== err) { flush(); err = e2; } buf += o.data + "\n"; }
+      let buf = "", kind = "";                                           // "Attaching package…" is a message and is shown quietly; warnings and errors stand out
+      const flush = () => { if (buf) text(into, buf.replace(/\n$/, ""), kind); buf = ""; };
+      for (const o of res.output) { const k = o.type !== "stderr" ? "" : /^(?:Error|Warning)\b/.test(o.data) || (kind === "err soft" && /^\s/.test(o.data)) ? "err soft" : "quiet"; if (k !== kind) { flush(); kind = k; } buf += o.data + "\n"; }
       flush();
       for (const img of res.images || []) { const c = el("canvas", "cd-plot"); c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0); into.append(c); }
+      await rPages(into);
       const back = el("button", "linkish cd-use", "Use data as the table"); back.type = "button"; back.title = "Open R's data frame `data` as the studio's table";
       back.onclick = () => useR(back).catch(e => { back.textContent = e.message || "That did not work."; });
       into.append(back);
-    } catch (e) { text(into, String(e.message || e).replace(/^Error: /, "Error: "), "err"); }
-    finally { await sh.purge(); }
+    } catch (e) {
+      if (!R) throw new Error(STOPPED);
+      const msg = String(e.message || e), tip = RKit.hint(msg, code); await rPages(into).catch(() => {});
+      text(into, (/^Error/.test(msg) ? msg : "Error: " + msg) + (tip ? "\n" + tip : ""), "err");
+      if (RKit.FULL.test(msg)) { const b = el("button", "linkish", "Restart R"); b.type = "button"; b.onclick = () => { if (busy) return; end(); b.replaceWith(el("span", "cd-cap", "R starts afresh with your next run.")); }; into.append(b); }
+    } finally { if (R) await sh.purge(); }
+  }
+  /* interactive figures and tables the script printed (plotly, leaflet, DT, gt) */
+  async function rPages(into) {
+    const dirs = (await R.evalRString('local({ p <- paste(.studio$pages, collapse = "\\n"); .studio$pages <- character(); p })')).split("\n").filter(Boolean);
+    for (const d of dirs.slice(0, 12)) Widgets.show(into, await Widgets.gather(p => R.FS.readFile(p), d), "R figure");
+    if (dirs.length > 12) text(into, `${dirs.length - 12} more interactive figures were not drawn. Print fewer at a time.`, "quiet");
+  }
+  const STOPPED = "Stopped. The variables of this session are gone; the table is as it was.";
+  let halt = null;                                                      // set while something runs: ends it
+  function end() { const r = R; R = null; rReady = null; rTable = null; try { if (r) r.close(); } catch (e) { /* already gone */ } }
+  function stop() {
+    if (mode === "r") end();
+    else Py.stop(STOPPED);
+    if (halt) halt(new Error(STOPPED));
+  }
+  /* the work, or the Stop button, whichever comes first */
+  async function stoppable(work) {
+    const b = el("button", "cd-stop", "Stop"); b.type = "button"; b.title = "End this run"; b.onclick = () => { b.disabled = true; stop(); };
+    busy = true; runBtn.disabled = true; note.after(b);
+    try { await Promise.race([work(), new Promise((_, no) => { halt = no; })]); }
+    finally { halt = null; busy = false; runBtn.disabled = false; b.remove(); }
   }
   async function useR(btn) {
     btn.disabled = true; btn.textContent = "Reading data from R…";
@@ -301,10 +335,10 @@ rm(.f)
     const all = box.value, s = selection !== undefined ? selection : box.selectionStart !== box.selectionEnd ? all.slice(box.selectionStart, box.selectionEnd) : all;
     if (!s.trim()) { note.textContent = "Type a command first."; return; }
     if (pending && !target && s.trim() === pending.code.trim()) return runPending(pending, mode);      // Run, on the code just written
-    busy = true; runBtn.disabled = true; note.classList.remove("bad");
+    note.classList.remove("bad");
     history.push(s); if (history.length > 50) history.shift();
     const t0 = performance.now(); let into = null;
-    try {
+    try { await stoppable(async () => {
       if (typeof CodeAssist !== "undefined" && (CodeAssist.isEnglish(s, mode) || CodeAssist.wordy(T, s, mode) || /^\s*(same model|cluster the errors|add \S+ as a control|histogram of|graph of mean|compare \S+ across|regress \S+ on|scatter \S+ against|summarize \S+ in detail)\b/i.test(s))) { await assisted(s.trim()); if (!pending || pending.code !== box.value) note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`; return; }
       for (const part of cellsOf(s, mode)) {
         into = entry(mode === "stata" ? null : part.trim()); into.dataset.mode = mode; into._code = part.trim();
@@ -312,8 +346,8 @@ rm(.f)
         if (into.querySelector(".cd-out.err:not(.soft)")) break;                    // a cell that failed stops the run, as a notebook does
       }
       note.textContent = `Done in ${((performance.now() - t0) / 1000).toFixed(1)} s.`;
-    } catch (e) { text(into || entry(null), e.message || String(e), "err"); note.textContent = ""; }
-    finally { busy = false; runBtn.disabled = false; const last = log.lastElementChild; if (last && last.offsetHeight > log.clientHeight) log.scrollTop += last.getBoundingClientRect().top - log.getBoundingClientRect().top - 6; else log.scrollTop = log.scrollHeight; }   // a long answer starts at its question, not at its end
+    }); } catch (e) { text(into || entry(null), e.message || String(e), "err"); note.textContent = ""; }
+    finally { const last = log.lastElementChild; if (last && last.offsetHeight > log.clientHeight) log.scrollTop += last.getBoundingClientRect().top - log.getBoundingClientRect().top - 6; else log.scrollTop = log.scrollHeight; }   // a long answer starts at its question, not at its end
   }
   function setMode(m, quiet) {
     if (m !== mode) pending = null;
@@ -322,7 +356,7 @@ rm(.f)
     box.placeholder = (() => { const a = asks(); return a.length ? `Ask in plain words (“${a[a.length > 1 ? 1 : 0].toLowerCase()}”) or type ${MODES[m].label} code. Ctrl/⌘+Enter runs it.` : MODES[m].hint; })(); $("#cd-lead").textContent = lead(); drawChips(); if (!quiet) box.focus({ preventScroll: true });
     if (m === "r" && !rReady) note.textContent = "R starts the first time you run something (about 25 MB, then kept by the browser).";
   }
-  const lead = () => mode === "spss" ? "SPSS syntax and plain-English requests run on the open table in this browser: DESCRIPTIVES, FREQUENCIES, CROSSTABS, CORRELATIONS, REGRESSION, LOGISTIC REGRESSION, T-TEST, ONEWAY, MEANS, EXAMINE, COMPUTE, SELECT IF and GRAPH are translated to the studio's Stata-compatible engine (shown under Run as). Confirm key models in licensed SPSS for published work." : mode === "stata" ? "Stata commands run on the open table in this browser by the studio's own Stata-compatible interpreter, not StataCorp's Stata: summarize, tabulate, regress, logit, ttest, generate, egen, collapse, graphs and more (type help). For published work, confirm key models in licensed Stata; Save script gives you the .do file." : mode === "r" ? "Real R, running in this browser (webR). The open table is the data frame data. Plots appear below." : "Python with pandas, statsmodels and scikit-learn. The open table is df; change df to change the table.";
+  const lead = () => mode === "spss" ? "SPSS syntax and plain-English requests run on the open table in this browser: DESCRIPTIVES, FREQUENCIES, CROSSTABS, CORRELATIONS, REGRESSION, LOGISTIC REGRESSION, T-TEST, ONEWAY, MEANS, EXAMINE, COMPUTE, SELECT IF and GRAPH are translated to the studio's Stata-compatible engine (shown under Run as). Confirm key models in licensed SPSS for published work." : mode === "stata" ? "Stata commands run on the open table in this browser by the studio's own Stata-compatible interpreter, not StataCorp's Stata: summarize, tabulate, regress, logit, ttest, generate, egen, collapse, graphs and more (type help). For published work, confirm key models in licensed Stata; Save script gives you the .do file." : mode === "r" ? "Real R, running in this browser (webR). The open table is the data frame data. Packages you name with library() are fetched for you; plots and interactive figures appear below." : "Python on this device. The open table is df; change df to change the table. Import the library you need: pandas, scikit-learn, xgboost, plotly, polars and most others are fetched for you.";
   /* "# %%" (the cell marker VS Code, Spyder and Jupytext use) splits Python and R code into cells */
   const CELL = /^[ \t]*#[ \t]*%%.*$/m;
   const cellsOf = (code, m) => (m === "stata" || !CELL.test(code) ? [code] : code.split(new RegExp(CELL.source, "gm")).map(c => c.replace(/^\n+|\s+$/g, "")).filter(c => c.trim()));

@@ -11,13 +11,13 @@ const Py = (() => {
   }
   function worker() {
     if (w) return w;
-    w = new Worker(new URL("assets/py-worker.js", document.baseURI), { type: "module" });
+    w = new Worker(new URL("assets/py-worker.js?v=3", document.baseURI), { type: "module" });
     w.onmessage = e => { const m = e.data; if (m.status) { if (onStatus) onStatus(m.status); return; } const p = pending.get(m.id); if (!p) return; pending.delete(m.id); clearTimeout(p.timer); if (m.ok) p.ok(m); else p.no(new Error(m.error || "The Python engine failed.")); };
     w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); stop("The Python engine could not start in this browser."); };
     return w;
   }
   const call = (op, data, transfer, ms) => new Promise((ok, no) => {
-    const id = ++seq, timer = setTimeout(() => stop(op === "boot" ? "The Python engine took too long to start. Check the connection and try again." : (op === "method" ? "That took longer than three minutes, so it was stopped. Your table and earlier answers are safe. Try fewer columns, or keep only some of the rows." : "That took longer than a minute, so it was stopped. Try a smaller step.")), ms);
+    const id = ++seq, timer = setTimeout(() => stop(op === "boot" ? "The Python engine took too long to start. Check the connection and try again." : (op === "method" ? "That took longer than three minutes, so it was stopped. Your table and earlier answers are safe. Try fewer columns, or keep only some of the rows." : (data && data.free ? "That ran for 15 minutes, so it was stopped. Try fewer rows, or a smaller step." : "That took longer than a minute, so it was stopped. Try a smaller step."))), ms);
     pending.set(id, { ok, no, timer });
     try { worker().postMessage({ id, op, ...(data || {}) }, transfer || []); } catch (e) { pending.delete(id); clearTimeout(timer); no(e); }
   });
@@ -35,10 +35,10 @@ const Py = (() => {
     for (let i = 0; i < n; i++) { const r = new Array(table.length); for (let j = 0; j < table.length; j++) { const c = table[j], v = c.v[i]; r[j] = c.kind === "date" ? (isNaN(v) ? null : new Date(v)) : c.kind === "num" ? (isNaN(v) ? null : v) : v; } rows[i] = r; }
     return { columns: table.map(c => c.name), rows };
   }
-  async function run(code, status, signal) {
+  async function run(code, status, signal, free) {                        // free: code the person runs in the console, with any library (engine.py)
     if (!supported()) throw new Error("This browser cannot run the Python engine.");
     onStatus = status || null; const end = () => stop(); if (signal) signal.addEventListener("abort", end);
-    try { await sync(); const m = await call("run", { code }, null, 60000); return m.r; } finally { if (signal) signal.removeEventListener("abort", end); onStatus = null; }
+    try { await sync(); const m = await call("run", { code, free: !!free }, null, free ? 900000 : 60000); return m.r; } finally { if (signal) signal.removeEventListener("abort", end); onStatus = null; }
   }
   async function undo() { await sync(); const m = await call("undo", null, null, 60000); return m.r; }
   async function bytes(fmt) { await sync(); return (await call("bytes", { fmt }, null, 120000)).bytes; }

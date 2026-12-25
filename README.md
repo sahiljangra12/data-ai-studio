@@ -219,7 +219,7 @@ Tables can be exported as CSV, Excel and other formats. Text documents and optic
 | `img/sahil-lab-logo.webp` | The Sahil Lab logo, shown through a CSS mask so the drawing is never altered, only tinted for light or dark |
 | `data/` | The two sample tables (the shop sales are made up for the demo; the countries table comes from Open Data Company) |
 | `vendor/` | Third-party readers, WebLLM and Pyodide, see `vendor/README.md` |
-| `tools/data-ai-studio/` (repository root) | Checks: headless-browser tests against a stand-in service (`bash tools/data-ai-studio/browser/run.sh`) the Python engine under Node (`node tools/data-ai-studio/check_engine.mjs`), and the file readers against pandas (`python3 tools/data-ai-studio/check_readers.py`). The question bank (`tools/data-ai-studio/eval/bank/`): 62 real public files and 529 questions whose answers were worked out in Python, asked of the real studio and scored; the fast subset runs on every push and the whole bank every Monday against the live site (`.github/workflows/studio-bank.yml`) |
+| `tools/data-ai-studio/` (repository root) | Checks: headless-browser tests against a stand-in service (`bash tools/data-ai-studio/browser/run.sh`) the Python engine under Node (`node tools/data-ai-studio/check_engine.mjs`), libraries in the consoles (`browser/test_libraries.py`, `check_rkit.mjs`), and the file readers against pandas (`python3 tools/data-ai-studio/check_readers.py`). The question bank (`tools/data-ai-studio/eval/bank/`): 62 real public files and 529 questions whose answers were worked out in Python, asked of the real studio and scored; the fast subset runs on every push and the whole bank every Monday against the live site (`.github/workflows/studio-bank.yml`) |
 
 No build step: GitHub Pages serves this folder as it is. The main site's `tools/build_pages.py` does not touch it.
 
@@ -318,8 +318,20 @@ With no table open, a script is read for the chat (explain, find bugs). Checked 
   error. Local and global macros, `r()` after `summarize` and `count`, `foreach` (in, of varlist, of local, of numlist),
   `forvalues`, and `if { } else { }` work. Still missing: `merge`, `append`, `reshape`, `margins`, `while`, programs.
 - **R**: `read.csv`, `read.table`, `readRDS`, `read_csv`, `read_excel`, `read_dta`, `fread` return the open table (`data`)
-  when the named file is not there. Packages a script asks for (`library(x)`, `x::f`) are fetched from the webR package
-  repository (repo.r-wasm.org): only package names are sent. This is the one place the console reaches the network.
+  when the named file is not there. Packages a script asks for (`library(x)`, `x::f`, `p_load`,
+  `install.packages`, a vector of names) are fetched from the webR package repository (repo.r-wasm.org): only package
+  names are sent. `rkit.js` repairs webR's package loader: one package that could not load used to break every compiled
+  package after it, and `xgboost` and `lightgbm` were refused outright. `plotly`, `leaflet`, `DT`, `gt` and `kableExtra`
+  are drawn. R holds about 100 compiled packages at once; past that the console says so and offers **Restart R**.
+- **Python libraries**: code the person runs has the whole of Python and any library that has a browser build or is plain
+  Python. Before it runs, `needs()` in engine.py lists what it imports; the worker takes each from this site, from the same
+  Pyodide release on jsDelivr, or from PyPI (`pylibs.py`, which also unpacks libraries PyPI holds only as source, such as
+  linearmodels and arch). Only names are sent, and the network is shut while code runs. Libraries that cannot work in a
+  browser (PyTorch, TensorFlow, Prophet, Spark and others) say why and what to use. Code the AI runs by itself stays on
+  the checked list (`check()`).
+- **Interactive figures** (Plotly, Bokeh, Folium, R widgets) are drawn in `widget.html`, a sandboxed frame that cannot read
+  the page and can send nothing. Altair is drawn by the studio's own Vega.
+- **Stop** ends a run. A Python run may take 15 minutes in the console, one minute when the AI starts it.
 - **Cells**: `# %%` splits Python and R code into cells; a notebook opens as its code cells. Each cell runs and shows
   its output on its own; a cell that fails stops the run.
 - **Save script** gives the editor's code back as `.py`, `.R` or `.do`, under the name it came with. **Save notebook**

@@ -59,4 +59,6 @@ node tools/data-ai-studio/check_requests.mjs; z19=$?             # which method 
 python3 tools/data-ai-studio/browser/test_methods.py; z20=$?     # those methods in the page, plans, verification, versions, the overview
 python3 tools/data-ai-studio/browser/test_project.py; z21=$?     # the research package, several documents, orders hidden in a file, the content policy
 node tools/data-ai-studio/check_asks.mjs; z22=$?                 # the whole-question reader: what it reads, what it leaves, what an answer skipped
-exit $(( y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+python3 tools/data-ai-studio/browser/test_libraries.py; z23=$?   # any library in the Python and R consoles, figures, Stop, and what leaves the device (needs jsDelivr and PyPI)
+node tools/data-ai-studio/check_rkit.mjs; z24=$?                 # which packages an R script asks for, and the repair of webR's loader
+exit $(( z24 || z23 || y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

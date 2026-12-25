@@ -812,12 +812,17 @@ const FileChat = (() => {
   const labelCol = not => T.cols.filter(c => c !== not && (c.kind === "text" || c.kind === "cat") && c.p.n).sort((a, b) => (b.kind === "text") - (a.kind === "text") || b.p.unique - a.p.unique)[0];
   /* ================= regression asked in words: parsed into a model, fitted with statsmodels in the browser ================= */
   const okName = n => /^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(n), stataName = n => /^[A-Za-z_][A-Za-z0-9_.]{0,31}$/.test(n);   // the Stata console also takes R-style names such as Solar.R
+  /* a column called PM2.5 or "Wind (km/h)" holds marks that end a sentence or a list. While a request is read as a model, such names
+     stand as one plain word each, so nothing after them is lost */
+  const holdNames = q => T.cols.map((c, i) => [c.name, i]).filter(([n]) => /[^\w\s]/.test(n)).sort((a, z) => z[0].length - a[0].length).reduce((t, [n, i]) => t.replace(new RegExp("(?<![\\w.])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?!\\w|\\.\\w)", "gi"), `zqcol${i}zq`), q);
+  const namedCol = f => { const m = /zqcol(\d+)zq/i.exec(f || ""); return m ? T.cols[+m[1]] : mentioned(f)[0]; };
   function listCols(frag) {
-    return String(frag || "").split(/,|;|\band\b|&|\+/i).map(f => f.trim()).filter(Boolean).map(f => mentioned(f)[0]).filter(Boolean);
+    return String(frag || "").split(/,|;|\band\b|&|\+/i).map(f => f.trim()).filter(Boolean).map(namedCol).filter(Boolean);
   }
   const LOGTERM = /\b(?:log|ln|natural log)\s*(?:\(\s*([A-Za-z_][\w.]*)\s*\)|of\s+(?:the\s+)?([A-Za-z_][\w.]*))/gi;
   function logTerms(q) { const out = []; for (const m of q.matchAll(LOGTERM)) { const c = T.cols.find(x => x.name.toLowerCase() === (m[1] || m[2]).toLowerCase()) || mentioned(m[1] || m[2])[0]; if (c && c.kind === "num") out.push({ text: m[0], col: c }); } return out; }
-  function regSpec(asked) {
+  function regSpec(said) {
+    const asked = holdNames(said);
     // how the errors are clustered is read on its own, so its column never lands among the predictors
     const cluster = /,?\s*(?:and\s+)?(?:with\s+)?(?:standard errors\s+|errors\s+)?cluster(?:ed)?\s+(?:standard errors\s+)?(?:by|on|at)\s+(?:the\s+)?([\w.]+)(?:\s+level)?/i, cl = cluster.exec(asked), q = asked.replace(cluster, "");
     const l = asked.toLowerCase();
@@ -827,10 +832,10 @@ const FileChat = (() => {
     const ind = /(?:^|[\s,])([\w ,]+?)\s+(?:is|are|as)\s+(?:the\s+)?(?:independent variables?|predictors?|explanatory variables?|main variables?)\b/i.exec(q);
     const ctl = /(?:controls?|control variables?|controlling for|adjusting for|adjusted for)\s*(?:are|is|:|being)?\s+([\w ,&+]+?)(?:[.;]|$)|([\w ,&+]+?)\s+(?:are|is|as)\s+(?:the\s+)?controls?\b/i.exec(q);
     const on = /\b(?:regression|regress|model|logit|logistic(?: regression)?|probit|ols)\b(?:\s+(?:model|analysis))?\s+(?:of\s+)?([\w ]+?)\s+(?:on|against|using)\s+([^.;]+?)(?:,?\s+(?:with|controlling|adjusting)\b|[.;]|$)/i.exec(q);
-    if (dep) y = mentioned(dep[1])[0];
-    if (!y && on) y = mentioned(on[1])[0];
+    if (dep) y = namedCol(dep[1]);
+    if (!y && on) y = namedCol(on[1]);
     const st = !dep && !on && /^\s*(?:reg|regress|ols)\s+([^,]+)/i.exec(q);          // Stata's own order: "regress wage education experience gender"
-    if (st) { const toks = st[1].split(/[\s+]+|\band\b/i).map(w => w.trim()).filter(Boolean).map(w => T.cols.find(c => c.name.toLowerCase() === w.toLowerCase()) || mentioned(w)[0]).filter(Boolean); if (toks.length >= 2) { y = toks[0]; xs.push(...toks.slice(1)); } }
+    if (st) { const toks = st[1].split(/[\s+]+|\band\b/i).map(w => w.trim()).filter(Boolean).map(w => T.cols.find(c => c.name.toLowerCase() === w.toLowerCase()) || namedCol(w)).filter(Boolean); if (toks.length >= 2) { y = toks[0]; xs.push(...toks.slice(1)); } }
     if (ind) xs.push(...listCols(ind[1]));
     if (on) xs.push(...listCols(on[2]));
     if (ctl) xs.push(...listCols(ctl[1] || ctl[2]));
@@ -838,8 +843,8 @@ const FileChat = (() => {
     xs = [...new Set(xs)].filter(c => c !== y);
     if (!xs.length) return null;
     const logit = /\b(logit|logistic)\b/.test(l) || (y.kind === "num" && y.p.unique === 2 && !/\blinear\b/.test(l)), probit = /\bprobit\b/.test(l);
-    const clc = cl ? mentioned(cl[1])[0] : null;
-    const fx = /([\w.]+)\s+fixed[- ]effects?|fixed[- ]effects?\s+(?:for|by|on|of)\s+(?:the\s+)?([\w.]+)|absorb(?:ing)?\s+([\w.]+)/i.exec(q), fec = fx ? mentioned(fx[1] || fx[2] || fx[3])[0] : null;
+    const clc = cl ? namedCol(cl[1]) : null;
+    const fx = /([\w.]+)\s+fixed[- ]effects?|fixed[- ]effects?\s+(?:for|by|on|of)\s+(?:the\s+)?([\w.]+)|absorb(?:ing)?\s+([\w.]+)/i.exec(q), fec = fx ? namedCol(fx[1] || fx[2] || fx[3]) : null;
     const xs2 = fec ? xs.filter(c => c !== fec) : xs;
     if (!xs2.length) return null;
     return { y, xs: xs2, kind: probit ? "probit" : logit ? "logit" : "regress", robust: /\b(robust|heteroskedasticity|heteroscedasticity|huber|white)\b/.test(l), cluster: clc, fe: fec && fec !== y ? fec : null };
@@ -3281,5 +3286,5 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { const open = VIEWS.filter(k => { const b = $("#v-" + k); return b && !b.hidden; }), now = document.documentElement.dataset.tool || document.documentElement.dataset.view || "chat"; const next = open[(open.indexOf(now) + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : open.length - 1)) % open.length]; const tab = $("#v-" + next); tab.click(); tab.focus(); e.preventDefault(); } });
     view("chat");
   })();
-  return { persist, undo: undoPlain, exportMenu: saveMenu, reportWord, makeNotebook: notebookOf, runPlan, chartsIn, firstFindings, view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
+  return { words: mdLite, persist, undo: undoPlain, exportMenu: saveMenu, reportWord, makeNotebook: notebookOf, runPlan, chartsIn, firstFindings, view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
 })();

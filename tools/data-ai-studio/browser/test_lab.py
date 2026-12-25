@@ -114,6 +114,23 @@ def large(b):
     step = """async s => { const v = document.querySelector(s), t = []; for (let i = 0; i < 40; i++) { const a = performance.now(); v.scrollTop = v.scrollHeight * i / 40; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[20], t[37]]; }"""; ms, base = p.evaluate(step, ".dg-view"), p.evaluate(step, "#plain")
     p.evaluate("document.querySelector('.dg-view').scrollTop = 1e9"); p.wait_for_timeout(300); check("250,000 rows: the last is reachable and few are drawn", "250,000" in text(p, ".dg-r:last-child .no") and p.evaluate("Grid.drawn()") < 80, f"scroll step median {ms[0]:.0f} ms, 95th {ms[1]:.0f} ms"); check("scrolling them costs little more than scrolling nothing", ms[0] - base[0] < 30, f"{ms[0]:.0f} ms a step, {base[0]:.0f} ms for an empty box on this machine"); c.close()
 
+def paper(b):
+    """the report reads like a LaTeX article, and its LaTeX says what the page says"""
+    c, p, errs = lab(b); p.goto(BASE); p.wait_for_timeout(600)
+    p.set_input_files("#file", {"name": "air.csv", "mimeType": "text/csv", "buffer": ("Date,Station,PM2.5,NO2,Temp,AQI\n" + "\n".join(f"2023-{i % 12 + 1:02d}-{i % 28 + 1:02d},{'ABC'[i % 3]},{40 + i * 7 % 53},{20 + i * 5 % 31},{24 + i * 3 % 9},{80 + 2 * (i * 7 % 53) + (i * 5 % 31) + i % 4}" for i in range(120))).encode()}); p.wait_for_selector(".studio.has-file"); p.wait_for_timeout(900)
+    p.evaluate("Canvas.open('report')"); p.wait_for_timeout(600); check("an empty report says so and offers the analysis", p.locator(".rs-none button").is_visible())
+    ask(p, "Run a regression of AQI on PM2.5, NO2, Temp"); check("a column name with a dot in it does not end the list of predictors", p.evaluate("FileChat.S.log.at(-1).model.xs.join()") == "PM2.5,NO2,Temp", p.evaluate("FileChat.S.log.at(-1).model"))
+    ask(p, "Average AQI by Station"); p.evaluate("Canvas.open('report')"); p.wait_for_timeout(600)
+    if p.locator(".rs-bar button:has-text('Add ')").count(): p.locator(".rs-bar button:has-text('Add ')").click(); p.wait_for_timeout(500)
+    p.wait_for_timeout(1500); heads = p.evaluate("() => [...document.querySelectorAll('.rs-doc h3')].filter(h => h.querySelector('.no:not([hidden])')).map(h => h.querySelector('.no').textContent)"); check("sections are numbered in order", heads[:3] == ["1", "2", "3"] and "4.1" in heads and "4.2" in heads, heads)
+    check("in the LaTeX typeface", p.evaluate("document.fonts.check('16px NewCM') && getComputedStyle(document.querySelector('.rs-v')).fontFamily.includes('NewCM')"))
+    p.locator("textarea[aria-label=Interpretation]").click(); p.keyboard.type("Particles matter **most**."); p.locator("textarea[aria-label=Interpretation]").blur(); p.wait_for_timeout(700); check("words are typeset once written, and the section gets its number", p.locator(".rs-v strong", has_text="most").count() == 1 and "Interpretation" in p.evaluate("() => [...document.querySelectorAll('.rs-doc h3')].filter(h => h.querySelector('.no:not([hidden])')).map(h => h.textContent).join()"))
+    p.locator(".rs-bar button", has_text="LaTeX code").click(); p.wait_for_selector(".rs-code pre", timeout=60000); t = p.inner_text(".rs-code pre"); check("the LaTeX code can be read and copied", all(x in t for x in ["\\begin{abstract}", "\\section{Data}", "\\toprule", "labelfont=bf", "Particles matter \\textbf{most}"]), t[:300])
+    import shutil, subprocess, tempfile, zipfile
+    f = saved(p, lambda: p.locator(".rs-code button", has_text="Download").click()); d = tempfile.mkdtemp(); zipfile.ZipFile(f).extractall(d)
+    if shutil.which("pdflatex"): o = subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"], cwd=d, capture_output=True, text=True, errors="replace").stdout; check("and compiles without an error", "\n!" not in o and "Output written" in o, [l for l in o.splitlines() if l.startswith("!")])
+    p.set_viewport_size({"width": 390, "height": 800}); p.wait_for_timeout(600); p.evaluate("Canvas.open('report')"); p.wait_for_timeout(1200); check("the whole title shows on a phone", p.evaluate("() => { const t = document.querySelector('.rs-doc textarea.t'); return t.scrollHeight <= t.clientHeight + 1; }"))
+    check("no page errors in the report", not errs, errs); c.close()
 def touch(b):
     """a person's tap lasts a tenth of a second. If the page is being redrawn all the time, the tap is lost: with nothing happening, nothing may change"""
     STILL = "() => new Promise(r => { let n = 0; const o = new MutationObserver(m => { n += m.length; }); o.observe(document.documentElement, { childList: true, subtree: true, attributes: true }); setTimeout(() => { o.disconnect(); r(n); }, 1500); })"
@@ -188,7 +205,7 @@ def keyboard(b):
 def slow(b):
     c, p, errs = lab(b); s = c.new_cdp_session(p); s.send("Network.enable"); s.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300, "downloadThroughput": 90000, "uploadThroughput": 40000}); p.goto(BASE, wait_until="domcontentloaded", timeout=120000); p.wait_for_selector("#lab-home .lb-row", timeout=120000); check("a slow connection still gets a working page", p.locator("#fc-q").is_enabled()); load(p); ask(p, "Total revenue by region"); check("and an answer worked out here", "East" in text(p, ".msg.ai:last-child .aitext")); c.close()
 
-ALL = [onboarding, desktop, failures, document_, model, large, phone, touch, sideways, small, sizes, keyboard, slow]
+ALL = [onboarding, desktop, failures, document_, model, large, phone, paper, touch, sideways, small, sizes, keyboard, slow]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for f in ALL:

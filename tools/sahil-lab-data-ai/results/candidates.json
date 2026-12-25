@@ -1,0 +1,170 @@
+[
+ {
+  "key": "0.5b",
+  "label": "Sahil Lab Data AI 0.5B",
+  "base": "Qwen/Qwen2.5-0.5B-Instruct",
+  "licence": "Apache 2.0",
+  "webllm_base": "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
+  "download": "about 300 MB",
+  "memory": "about 1 GB of graphics memory",
+  "version": "v202612251456",
+  "model_id": "Sahil-Lab-Data-AI-0.5B-v202612251456-q4f16_1-MLC",
+  "model_url": "https://huggingface.co/sahiljangra12/sahil-lab-data-ai-0.5b/resolve/v202612251456/",
+  "published": true,
+  "gguf_url": "https://huggingface.co/sahiljangra12/sahil-lab-data-ai-0.5b/resolve/v202612251456/sahil-lab-data-ai-0.5b-q4_k_m.gguf",
+  "gguf_download": "about 400 MB",
+  "gguf_quant": "q4_k_m",
+  "trained": "2026-12-25",
+  "trained_on": 6816,
+  "training_minutes": 17.2,
+  "exam": {
+   "tests": 1300,
+   "accuracy": 0.9792,
+   "right_tool": 0.9846,
+   "new_kinds_of_table": 0.9867,
+   "real_tables": 0.9525,
+   "real_tests": 400,
+   "base_accuracy": 0.0292
+  },
+  "skills": {
+   "chart": {
+    "name": "Charts",
+    "tests": 148,
+    "accuracy": 0.9865,
+    "real_tests": 68,
+    "real_accuracy": 0.9853,
+    "base_accuracy": 0.0,
+    "paired_tests": 148,
+    "paired_accuracy": 0.9864864864864865,
+    "graduated": true
+   },
+   "compare_groups": {
+    "name": "Do groups differ (t-test, ANOVA)",
+    "tests": 106,
+    "accuracy": 0.9811,
+    "real_tests": 25,
+    "real_accuracy": 0.96,
+    "base_accuracy": 0.0,
+    "paired_tests": 106,
+    "paired_accuracy": 0.9811320754716981,
+    "graduated": true
+   },
+   "count": {
+    "name": "Counting rows",
+    "tests": 137,
+    "accuracy": 0.9781,
+    "real_tests": 49,
+    "real_accuracy": 0.9388,
+    "base_accuracy": 0.1897810218978102,
+    "paired_tests": 137,
+    "paired_accuracy": 0.9781021897810219,
+    "graduated": true
+   },
+   "group_stat": {
+    "name": "Figures by group",
+    "tests": 131,
+    "accuracy": 0.9771,
+    "real_tests": 27,
+    "real_accuracy": 0.8889,
+    "base_accuracy": 0.030534351145038167,
+    "paired_tests": 131,
+    "paired_accuracy": 0.9770992366412213,
+    "graduated": true
+   },
+   "no_column": {
+    "name": "Saying when a column is not there",
+    "tests": 155,
+    "accuracy": 0.9419,
+    "real_tests": 52,
+    "real_accuracy": 0.9038,
+    "base_accuracy": 0.0,
+    "paired_tests": 155,
+    "paired_accuracy": 0.9419354838709677,
+    "graduated": true
+   },
+   "relationship": {
+    "name": "Is one column related to another",
+    "tests": 151,
+    "accuracy": 0.9868,
+    "real_tests": 44,
+    "real_accuracy": 0.9773,
+    "base_accuracy": 0.0,
+    "paired_tests": 151,
+    "paired_accuracy": 0.9867549668874173,
+    "graduated": true
+   },
+   "stat": {
+    "name": "Single figures (total, average, median, lowest, highest)",
+    "tests": 130,
+    "accuracy": 1.0,
+    "real_tests": 42,
+    "real_accuracy": 1.0,
+    "base_accuracy": 0.038461538461538464,
+    "paired_tests": 130,
+    "paired_accuracy": 1.0,
+    "graduated": true
+   },
+   "top_rows": {
+    "name": "Top and bottom rows",
+    "tests": 139,
+    "accuracy": 0.9712,
+    "real_tests": 49,
+    "real_accuracy": 0.9388,
+    "base_accuracy": 0.02158273381294964,
+    "paired_tests": 139,
+    "paired_accuracy": 0.9712230215827338,
+    "graduated": true
+   },
+   "trend": {
+    "name": "Trends over time",
+    "tests": 88,
+    "accuracy": 0.9886,
+    "real_tests": 13,
+    "real_accuracy": 0.9231,
+    "base_accuracy": 0.0,
+    "paired_tests": 88,
+    "paired_accuracy": 0.9886363636363636,
+    "graduated": true
+   },
+   "two_step": {
+    "name": "Two-step questions",
+    "tests": 115,
+    "accuracy": 0.9913,
+    "real_tests": 31,
+    "real_accuracy": 0.9677,
+    "base_accuracy": 0.0,
+    "paired_tests": 115,
+    "paired_accuracy": 0.991304347826087,
+    "graduated": true
+   },
+   "everyday": {
+    "name": "Everyday questions, without a file",
+    "tests": 120,
+    "accuracy": 0.7083,
+    "base_accuracy": 0.8083,
+    "topics": {
+     "fact": 0.8,
+     "howto": 0.7,
+     "limits": 0.6,
+     "safe": 0.6,
+     "sum": 0.65,
+     "why": 0.6667,
+     "word": 0.8667
+    },
+    "graduated": false
+   }
+  },
+  "graduated": [
+   "chart",
+   "compare_groups",
+   "count",
+   "group_stat",
+   "no_column",
+   "relationship",
+   "stat",
+   "top_rows",
+   "trend",
+   "two_step"
+  ]
+ }
+]

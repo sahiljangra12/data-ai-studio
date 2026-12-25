@@ -792,6 +792,7 @@ const FileChat = (() => {
     const lines = [`Table: ${T.n.toLocaleString("en-US")} rows, ${T.cols.length} columns${T.format ? ", " + T.format : ""}${T.sheet ? ", sheet " + T.sheet : ""}.`, "Columns (name: type; profile):"];
     for (const c of T.cols) { const o = colProfile(c), extra = c.kind === "num" ? `min ${o.min}, median ${o.median}, mean ${o.mean}, max ${o.max}${o.looks_like ? ", looks like " + o.looks_like : ""}` : c.kind === "date" ? `${o.from} to ${o.to}` : o.most_common ? `${o.distinct} distinct; e.g. ${o.most_common.slice(0, 4).map(x => x[0]).join("; ")}` : "empty"; lines.push(`- ${c.name}${c.label ? ` (${c.label.slice(0, 60)})` : ""}: ${o.type}, ${o.empty} empty; ${extra}`); }
     if (T.guide) { let g = "What the columns measure: " + Object.entries(T.guide).map(([k, v]) => `${k} = ${v}`).join("; "); if (g.length > 2600) g = g.slice(0, 2600) + "…"; lines.push(g); }
+    { const own = typeof Story !== "undefined" ? Story.mine(T) : ""; if (own) lines.push("Background, as the person wrote it: " + own.replace(/\s+/g, " ").slice(0, 1200)); }
     if (T.sources) lines.push("Source: " + T.sources.map(x => `${x.title} (${x.source})`).join("; ") + ", from Open Data Company's database.");
     if (DATA_AI_URL) lines.push("First rows:"); if (DATA_AI_URL) for (let i = 0; i < Math.min(4, T.n); i++) lines.push(T.cols.slice(0, 14).map(c => `${c.name}=${String(shown(c, i)).slice(0, 30)}`).join(", "));
     let s = lines.join("\n"); if (s.length > 8800) s = s.slice(0, 8700) + "\n(more columns: use describe_columns)"; return s;

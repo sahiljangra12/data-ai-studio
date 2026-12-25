@@ -114,6 +114,24 @@ def large(b):
     step = """async s => { const v = document.querySelector(s), t = []; for (let i = 0; i < 40; i++) { const a = performance.now(); v.scrollTop = v.scrollHeight * i / 40; await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[20], t[37]]; }"""; ms, base = p.evaluate(step, ".dg-view"), p.evaluate(step, "#plain")
     p.evaluate("document.querySelector('.dg-view').scrollTop = 1e9"); p.wait_for_timeout(300); check("250,000 rows: the last is reachable and few are drawn", "250,000" in text(p, ".dg-r:last-child .no") and p.evaluate("Grid.drawn()") < 80, f"scroll step median {ms[0]:.0f} ms, 95th {ms[1]:.0f} ms"); check("scrolling them costs little more than scrolling nothing", ms[0] - base[0] < 30, f"{ms[0]:.0f} ms a step, {base[0]:.0f} ms for an empty box on this machine"); c.close()
 
+def about(b):
+    """Overview opens with what the data is and the story in it. Every figure is checked here against a second calculation"""
+    import statistics as st
+    c, p, errs = lab(b); p.goto(BASE); p.wait_for_timeout(600); rows, ms = ["Date,Station,PM2.5,AQI"], {}
+    import datetime
+    for i in range(730):
+        d = datetime.date(2022, 1, 1) + datetime.timedelta(i); v = 100 + (60 if d.month in (12, 1) else -40 if d.month == 7 else 0) + i % 7; ms.setdefault((d.year, d.month), []).append(v); rows.append(f"{d},{'AB'[i % 2]},{v / 2},{v}")
+    p.set_input_files("#file", {"name": "city_air.csv", "mimeType": "text/csv", "buffer": "\n".join(rows).encode()}); p.wait_for_selector(".studio.has-file"); p.wait_for_timeout(1500); t = text(p, ".cv-about")
+    check("Overview opens with the context", all(x in t for x in ["About this data", "air quality", "1 January 2022 to 31 December 2023", "Each row is one day."]), t[:400])
+    m = {k: sum(v) / len(v) for k, v in ms.items()}; hi, lo = max(m, key=m.get), min(m, key=m.get); N = "January February March April May June July August September October November December".split(); line = p.locator(".cv-story div", has_text="The high and the low").inner_text(); num = lambda v: p.evaluate("v => sig(v)", v)
+    check("the story's high and low are the real ones", f"{N[hi[1] - 1]} {hi[0]}" in line and num(m[hi]) in line and f"{N[lo[1] - 1]} {lo[0]}" in line and num(m[lo]) in line, (line, hi, lo)); check("it sees the season, and says how often it held", "in both full years" in p.locator(".cv-story div", has_text="Through the year").inner_text()); check("and draws it", p.locator(".cv-tale svg").count() >= 1 or p.locator(".cv-tale canvas").count() >= 1)
+    check("general knowledge is marked as that", "General knowledge" in t and "Fine particles" in t); check("what the file does not say is listed", "who collected it" in t and "AQI scale" in t)
+    p.locator(".cv-about button", has_text="Add what you know").click(); p.fill("textarea[aria-label='Background of this data']", "Collected by the city board at two stations."); p.locator(".cv-own button", has_text="Save").click(); p.wait_for_timeout(500); check("the person's own background is shown first", text(p, ".cv-about .own").startswith("Collected by the city board"))
+    p.evaluate("Canvas.open('report')"); p.wait_for_timeout(600); check("and goes into the report", p.locator("textarea[aria-label=Data]").input_value().startswith("Collected by the city board"))
+    p.evaluate("Canvas.open('overview')"); p.wait_for_timeout(300); n = p.evaluate("FileChat.S.log.length"); p.locator(".cv-about button", has_text="Explain the wider background").click(); p.wait_for_function(f"() => FileChat.S.log.length > {n} && !FileChat.S.busy", timeout=90000); check("the wider background is asked as a general question, not of the table", p.evaluate("Intel.general(FileChat.S.log.at(-1).q, T.cols) && FileChat.S.log.at(-1).how") != "builtin", p.evaluate("[FileChat.S.log.at(-1).how, FileChat.S.log.at(-1).a.slice(0, 200)]"))
+    for name, body in [("words.csv", "name,colour\nAnna,red\nBen,blue\nCara,red\n"), ("one.csv", "x\n1\n2\n3\n"), ("gaps.csv", "date,sales\n2024-01-05,\n2024-03-09,4\n,7\n")]:
+        p.goto(BASE); p.wait_for_timeout(500); p.set_input_files("#file", {"name": name, "mimeType": "text/csv", "buffer": body.encode()}); p.wait_for_function("n => typeof T !== 'undefined' && T && T.name === n", arg=name); p.wait_for_timeout(700); p.evaluate("Canvas.open('overview')"); p.wait_for_timeout(400); t = text(p, "#cv-body"); check(f"a small or odd table is fine too ({name})", "About this data" in t and not any(x in t for x in ["NaN", "undefined", "Infinity", "could not be drawn"]), t[:300])
+    check("no page errors in the overview", not errs, errs); c.close()
 def paper(b):
     """the report reads like a LaTeX article, and its LaTeX says what the page says"""
     c, p, errs = lab(b); p.goto(BASE); p.wait_for_timeout(600)
@@ -205,7 +223,7 @@ def keyboard(b):
 def slow(b):
     c, p, errs = lab(b); s = c.new_cdp_session(p); s.send("Network.enable"); s.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300, "downloadThroughput": 90000, "uploadThroughput": 40000}); p.goto(BASE, wait_until="domcontentloaded", timeout=120000); p.wait_for_selector("#lab-home .lb-row", timeout=120000); check("a slow connection still gets a working page", p.locator("#fc-q").is_enabled()); load(p); ask(p, "Total revenue by region"); check("and an answer worked out here", "East" in text(p, ".msg.ai:last-child .aitext")); c.close()
 
-ALL = [onboarding, desktop, failures, document_, model, large, phone, paper, touch, sideways, small, sizes, keyboard, slow]
+ALL = [onboarding, desktop, failures, document_, model, large, phone, about, paper, touch, sideways, small, sizes, keyboard, slow]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for f in ALL:

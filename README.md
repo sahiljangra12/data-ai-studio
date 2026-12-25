@@ -54,6 +54,7 @@ The studio's new layout. The layout from before is still in the same files, and 
 | `lab.js` | The shell: navigation, toolbar, menus, dialogs, search (Ctrl or Cmd + K), addresses such as `#/projects`, retry and offline messages |
 | `canvas.js` | The Research Canvas: versions of the table, fingerprints, running an analysis again to compare, model comparison, checks |
 | `grid.js` | The table: only the rows on screen are drawn; sort, filter, search, column details |
+| `story.js` | About this data, the first part of Overview: its context and its story, counted from the rows; what the file does not say; the background a person adds |
 | `papers.js` | Report Studio: edit a report's sections; PDF, Word, LaTeX, Markdown, print |
 | `pages.js` | Home and the pages |
 

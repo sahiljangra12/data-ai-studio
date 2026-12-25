@@ -1,0 +1,25 @@
+name: Sahil Lab Data AI · release
+# By hand only: puts a trained model that passed its exam into the studio, refuses it, or goes back to an earlier version.
+# The version names are in tools/sahil-lab-data-ai/results/candidates.json (waiting) and releases.json (released before).
+on:
+  workflow_dispatch:
+    inputs:
+      action: { description: "What to do", required: true, type: choice, options: [approve, reject, rollback] }
+      model: { description: "Which model", required: true, type: choice, options: ["0.5b", "1.5b", "7b"] }
+      version: { description: "Version, such as v202612251200", required: true }
+permissions:
+  contents: write
+concurrency: sahil-lab-model-collect
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { ACTION: "${{ inputs.action }}", MODEL: "${{ inputs.model }}", VERSION: "${{ inputs.version }}" }
+        run: |
+          python3 tools/sahil-lab-data-ai/release.py "$ACTION" "$MODEL" "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/model/scorecard.json tools/sahil-lab-data-ai/results
+          git commit -m "Sahil Lab Data AI: $ACTION $MODEL $VERSION"
+          git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }

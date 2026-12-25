@@ -36,15 +36,17 @@ const Plain = (() => {
   /* ---------- reading a request: each piece found is taken out; what is left must be ordinary filler ---------- */
   const FILL = new Set("a an the of for in on at to from by and with is are was were be do does did it its this that these those them me my our us we i you your please can could would show give tell list find get see want what whats which how much many just only now then also so ok okay all any each every per across over between vs versus row rows record records entry entries data dataset table file sheet where who whose have has had value values number numbers as chart graph plot draw make made create display visualize visualise using use come comes came goes went go broken down breakdown split group grouped groups result results same again instead about there into out up order orders transaction transactions customer customers people sale purchase purchases item items when during column columns if".split(" "));
   const left = r => r.split(" ").filter(w => w && !FILL.has(w));
-  const SMALL = /^(?:a|an|and|are|as|at|be|but|by|can|did|do|does|for|from|had|has|have|how|if|in|is|it|its|me|my|no|not|of|on|or|our|out|per|so|than|that|the|this|to|top|up|us|was|we|what|when|who|why|will|with|you)$/;   // a value that is also a small word (the country code AND) counts only as the file writes it
+  /* country codes such as AND, IN, IS, OR, TO are also ordinary words: they count as values only when typed exactly as in the table */
+  const WORDY = new Set("and or in is it to of on at by no not for the an as be do go he me my so up us we are can all any few how new now one out per see top two who yes with from over".split(" "));
   function reader(t, q) {
+    const raw = String(q);
     let r = " " + norm(q) + " ";
     const take = re => { const m = re.exec(r); if (!m) return null; r = r.slice(0, m.index) + " " + r.slice(m.index + m[0].length); return m; };
     const alias = c => { const n = norm(c.name), out = [n], one = n.split(" "); if (n.endsWith("y")) out.push(n.slice(0, -1) + "ies"); out.push(n + "s", n + "es", n.replace(/s$/, "")); if (c.label) out.push(norm(c.label)); if (one.length > 1) { const l = one[one.length - 1]; if (l.length > 3 && t.cols.filter(x => norm(x.name).split(" ").includes(l)).length === 1) out.push(l, l + "s"); } return out.filter(x => x.length > 1 || x === n); };
     const names = t.cols.flatMap(c => alias(c).map(a => [a, c])).sort((a, b) => b[0].length - a[0].length);
     /* a column at a place in the text; `pre` and `post` are patterns around it */
     const col = (pre, post, okc) => { for (const [a, c] of names) { if (okc && !okc(c)) continue; const m = take(new RegExp(`(?<= )${pre}${esc(a)}${post}(?= )`)); if (m) return { c, m }; } return null; };
-    const vals = cats(t).filter(c => c.p.unique <= 400).flatMap(c => [...new Set(c.v)].filter(ok).map(v => [norm(v), c, v])).filter(x => x[0].length > 1 && !/^\d+$/.test(x[0]) && (!SMALL.test(x[0]) || new RegExp(`(?<![\\w])${esc(String(x[2]).trim())}(?![\\w])`).test(q))).sort((a, b) => b[0].length - a[0].length);
+    const vals = cats(t).filter(c => c.p.unique <= 400).flatMap(c => [...new Set(c.v)].filter(ok).map(v => [norm(v), c, v])).filter(x => x[0].length > 1 && !/^\d+$/.test(x[0]) && !(WORDY.has(x[0]) && !new RegExp(`(?<![\\p{L}\\p{N}])${esc(String(x[2]))}(?![\\p{L}\\p{N}])`, "u").test(raw))).sort((a, b) => b[0].length - a[0].length);
     return { take, col, vals, names, get rest() { return r; }, set rest(v) { r = v; } };
   }
   const NUMBER = "[$€£₹]? ?(-?\\d+(?:\\.\\d+)?) ?(k|m|thousand|million|%)?";
@@ -75,12 +77,13 @@ const Plain = (() => {
     const x = f.c.v[i]; if (!ok(x)) return false;
     switch (f.op) {
       case "between": return x >= f.v && x <= f.v2; case ">": return x > f.v; case "<": return x < f.v; case ">=": return x >= f.v; case "<=": return x <= f.v; case "=": return x === f.v; case "!=": return x !== f.v;
+      case "has": return true;
       case "in": return f.v.includes(x); case "out": return !f.v.includes(x);
       case "year": return f.c.kind === "date" ? new Date(x).getUTCFullYear() === f.v : x === f.v; case "month": return new Date(x).getUTCMonth() + 1 === f.v; case "ym": return new Date(x).toISOString().slice(0, 7) === f.v;
     }
     return false;
   }
-  const say = f => f.op === "between" ? `${f.c.name} between ${num(f.v)} and ${num(f.v2)}` : f.op === "in" ? `${f.c.name} is ${f.v.join(" or ")}` : f.op === "out" ? `${f.c.name} is not ${f.v.join(" or ")}` : f.op === "year" ? `in ${f.v}` : f.op === "month" ? `in ${cap(MON[f.v - 1])}` : f.op === "ym" ? `in ${cap(MON[+f.v.slice(5) - 1])} ${f.v.slice(0, 4)}` : `${f.c.name} ${{ ">": "over", "<": "under", ">=": "at least", "<=": "at most", "=": "is", "!=": "is not" }[f.op]} ${num(f.v)}`;
+  const say = f => f.op === "between" ? `${f.c.name} between ${num(f.v)} and ${num(f.v2)}` : f.op === "in" ? `${f.c.name} is ${f.v.join(" or ")}` : f.op === "out" ? `${f.c.name} is not ${f.v.join(" or ")}` : f.op === "has" ? `with ${/^[aeiou]/i.test(f.c.name) ? "an" : "a"} ${f.c.name}` : f.op === "year" ? `in ${f.v}` : f.op === "month" ? `in ${cap(MON[f.v - 1])}` : f.op === "ym" ? `in ${cap(MON[+f.v.slice(5) - 1])} ${f.v.slice(0, 4)}` : `${f.c.name} ${{ ">": "over", "<": "under", ">=": "at least", "<=": "at most", "=": "is", "!=": "is not" }[f.op]} ${num(f.v)}`;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1), num = v => sig(v);
   const rows = (t, fs) => { const out = []; for (let i = 0; i < t.n; i++) if (fs.every(f => test(f, i))) out.push(i); return out; };
   const stat = (st, v) => { if (st === "count") return v.length; if (!v.length) return NaN; if (st === "sum") return v.reduce((a, b) => a + b, 0); if (st === "mean") return v.reduce((a, b) => a + b, 0) / v.length; const s = Float64Array.from(v).sort(); return st === "min" ? s[0] : st === "max" ? s[s.length - 1] : s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
@@ -98,7 +101,7 @@ const Plain = (() => {
     if (how) { R.take(/(?<= )(?:how many|number of|count of)(?= )/); s.count = true; }
     m = R.take(/(?<= )(?:by |per |each |every |over |across )?(?:the )?(day|week|month|quarter|year)(?:ly|s)?(?= )/) || R.take(/(?<= )(daily|weekly|monthly|quarterly|yearly|annual)(?= )/) || R.take(/(?<= )over time(?= )/);
     if (m && dateCol(t)) { const d = dateCol(t); if (!t.cols.some(c => norm(c.name) === m[1])) { s.g = d; s.bucket = d.kind === "date" ? ({ daily: "day", monthly: "month", quarterly: "quarter", yearly: "year", annual: "year" }[m[1]] || (m[1] === "week" || m[1] === "weekly" ? "day" : m[1]) || "month") : null; } else R.rest = R.rest + (m[1] ? "by " + m[1] + " " : ""); }
-    else if (m && m[1]) R.rest = R.rest + "by " + m[1] + " ";               // no date column: a column may be called Month
+    else if (m && m[1] && t.cols.some(c => norm(c.name) === m[1])) R.rest = R.rest + "by " + m[1] + " ";      // no dates here, but a column really called Month
     for (const [k, re] of STAT) if (R.take(new RegExp(`(?<= )(?:${re})(?= )`))) { s.stat = k; break; }
     if (!s.g) { const g = R.col("(?:by |per |for each |in each |across |each |every |between )(?:the )?(?:different )?", "", c => c.kind !== "num" || isYear(c) || c.p.unique <= 12); if (g) s.g = g.c; }
     const y = R.col("", "", c => isNum(c) && !c.p.idLike); if (y) s.m = y.c;

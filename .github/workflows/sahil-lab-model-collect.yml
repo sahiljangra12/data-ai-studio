@@ -1,6 +1,6 @@
 name: Sahil Lab Data AI · collect
-# Every few hours: if a Kaggle training run has finished, publish the model to Hugging Face (only when at least one
-# skill passed its exam), and update docs/model/scorecard.json, which tells the studio what to use.
+# Every few hours: if a Kaggle training run has finished and a skill passed its exam, upload the model to its own Hugging Face
+# branch and keep it as a candidate. The studio changes only after "Sahil Lab Data AI · release" is run by hand.
 # Needs KAGGLE_USERNAME, KAGGLE_KEY and HF_TOKEN (see tools/sahil-lab-data-ai/README.md).
 on:
   schedule:

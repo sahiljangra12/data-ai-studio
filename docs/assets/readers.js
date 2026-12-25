@@ -237,12 +237,12 @@ const Readers = (() => {
     /* very long strings are stored as several 255-byte pieces: join them and drop the extra columns */
     const drop = new Set();
     vars.forEach((v, j) => { const len = veryLong.get(v.short); if (!len) return; const pieces = Math.ceil(len / 252); for (let k = 1; k < pieces && j + k < vars.length; k++) { drop.add(j + k); for (const r of rows) r[j] = (r[j] || "") + (r[j + k] || ""); } for (const r of rows) if (r[j] === "") r[j] = null; });
-    let labelled = 0; vars.forEach((v, j) => { if (!drop.has(j) && applyLabels(rows, j, v.labels)) labelled++; });
+    let labelled = 0; vars.forEach((v, j) => { if (!drop.has(j) && applyLabels(rows, j, v.labels)) { v.coded = true; labelled++; } });
     if (labelled) notes.push(`${labelled} coded column${labelled > 1 ? "s were" : " was"} shown with ${labelled > 1 ? "their" : "its"} value labels (for example 1 becomes "Yes").`);
     if (ncases >= 0 && ncases !== rows.length) notes.push(`The file says it holds ${ncases} rows; ${rows.length} were read.`);
-    const keep = vars.map((_, j) => !drop.has(j)), names = unique(vars.filter((_, j) => keep[j]).map(v => longNames.get(v.short) || v.short)), labels = {};
-    vars.filter((_, j) => keep[j]).forEach((v, k) => { if (v.label) labels[names[k]] = v.label; });
-    return { columns: names, rows: drop.size ? rows.map(r => r.filter((_, j) => keep[j])) : rows, labels, format: compression === 2 ? "SPSS (compressed)" : "SPSS" };
+    const keep = vars.map((_, j) => !drop.has(j)), names = unique(vars.filter((_, j) => keep[j]).map(v => longNames.get(v.short) || v.short)), labels = {}, codes = {};
+    vars.filter((_, j) => keep[j]).forEach((v, k) => { if (v.label) labels[names[k]] = v.label; if (v.coded) codes[names[k]] = [...v.labels]; });
+    return { columns: names, rows: drop.size ? rows.map(r => r.filter((_, j) => keep[j])) : rows, labels, codes, format: compression === 2 ? "SPSS (compressed)" : "SPSS" };
   }
 
   /* ---------- Stata .dta (formats 113 to 115 and 117 to 119) ---------- */
@@ -317,10 +317,10 @@ const Readers = (() => {
       for (let k = 0; k < n; k++) map.set(i32(tb + 8 + 4 * n + 4 * k), zstr(txt + i32(tb + 8 + 4 * k), 32000));
       tables.set(name, map); p = tb + len; if (ver >= 117) p += 6;                                                // "</lbl>"
     }
-    let labelled = 0; lblnames.forEach((nm, j) => { if (nm && types[j] > 2045 && types[j] !== 32768 && !conv[j] && applyLabels(rows, j, tables.get(nm))) labelled++; });
+    const coded = []; let labelled = 0; lblnames.forEach((nm, j) => { if (nm && types[j] > 2045 && types[j] !== 32768 && !conv[j] && applyLabels(rows, j, tables.get(nm))) { coded.push(j); labelled++; } });
     if (labelled) notes.push(`${labelled} coded column${labelled > 1 ? "s were" : " was"} shown with ${labelled > 1 ? "their" : "its"} value labels (for example 1 becomes "Yes").`);
-    const cols = unique(names), labels = {}; vlabels.forEach((l, j) => { if (l) labels[cols[j]] = l; });
-    return { columns: cols, rows, labels, format: `Stata (format ${ver})` };
+    const cols = unique(names), labels = {}, codes = {}; coded.forEach(j => { codes[cols[j]] = [...tables.get(lblnames[j])]; }); vlabels.forEach((l, j) => { if (l) labels[cols[j]] = l; });
+    return { columns: cols, rows, labels, codes, format: `Stata (format ${ver})` };
   }
 
   /* ---------- a DuckDB database: opened by the SQL engine, one table at a time ---------- */

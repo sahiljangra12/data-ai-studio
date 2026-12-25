@@ -876,7 +876,7 @@ const FileChat = (() => {
   const regCmd = sp => sp.fe && sp.kind === "regress"
     ? `reghdfe ${sp.y.name} ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? "i." : "") + c.name).join(" ")}, absorb(${sp.fe.name})${sp.cluster ? ` vce(cluster ${sp.cluster.name})` : sp.robust ? " vce(robust)" : ""}`
     : `${sp.kind} ${sp.y.name} ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? "i." : "") + c.name).join(" ")}${sp.cluster ? `, vce(cluster ${sp.cluster.name})` : sp.robust ? ", robust" : ""}`;
-  const pyName = n => (okName(n) ? n : `Q("${n}")`);
+  const pyName = n => (okName(n) ? n : `Q('${String(n).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/'/g, "\\\\'")}')`);      // single quotes: the formula itself stands in double ones
   const regPy = sp => `import statsmodels.formula.api as smf\n\nm = smf.${sp.kind === "regress" ? "ols" : sp.kind}("${pyName(sp.y.name)} ~ ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? `C(${pyName(c.name)})` : pyName(c.name))).join(" + ")}${sp.fe ? ` + C(${pyName(sp.fe.name)})` : ""}", data=df).fit(${sp.cluster ? `cov_type="cluster", cov_kwds={"groups": df["${sp.cluster.name}"]}` : sp.robust ? `cov_type="HC1"` : sp.kind === "regress" ? "" : "disp=0"})\nprint(m.summary())`;
   const regCol = c => ({ name: c.name, kind: c.kind, v: c.v, unique: c.p.unique, idLike: !!c.p.idLike });
   /* a regression the cloud AI ran with run_test, in the shape the checker reads */

@@ -40,7 +40,7 @@ const VL = (() => {
     if (rows.length < 2) return null;
     const names = [...new Set(rows.map(r => r.s))], multi = names.length > 1, xType = o.x === "date" ? "temporal" : "quantitative";
     const ys = rows.map(r => r.y), zero = o.zero !== false && Math.min(...ys) >= 0, H = Math.round(Math.max(240, Math.min(400, w * 0.46)));
-    const xAxis = o.x === "date" ? { title: null, format: "%b %Y", labelOverlap: "greedy", tickCount: w < 520 ? 4 : 8 } : { title: null, format: o.x === "year" ? "d" : "~s", tickCount: w < 520 ? 4 : 8 };
+    const xAxis = o.x === "date" ? { title: null, format: "%b %Y", labelOverlap: "greedy", labelSeparation: 10, tickCount: w < 520 ? 4 : 8 } : { title: null, format: o.x === "year" ? "d" : "~s", tickCount: w < 520 ? 4 : 8 };
     const x = { field: "x", type: xType, axis: xAxis, scale: { nice: false, padding: 10 } }, y = { field: "y", type: "quantitative", title: o.yLabel || null, scale: { zero }, axis: { labelExpr: NUM, tickCount: 5 } };
     const color = multi ? { field: "s", type: "nominal", title: null, scale: { domain: names }, legend: names.length <= 10 ? {} : null } : { value: css("--s1") };
     const xTip = o.x === "date" ? { field: "x", type: "temporal", title: o.xLabel || "Date", format: "%b %d, %Y" } : { field: "x", type: "quantitative", title: o.xLabel || "x", format: o.x === "year" ? "d" : ",.6~r" };

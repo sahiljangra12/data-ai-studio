@@ -45,15 +45,18 @@
     const value = {ArrowLeft:n-step, ArrowRight:n+step, Home:0, End:100, Enter:initial}[e.key];
     if (typeof value === "number") { e.preventDefault(); resize(value, true); }
   };
+  /* removing a class that is not there still counts as a change to <html>. layout() runs on every such change, so a write that changes
+     nothing would call it again, sixty times a second, for as long as the page is open: taps are lost while that goes on */
+  const flag = (c, on) => { if (root.classList.contains(c) !== !!on) root.classList.toggle(c, !!on); }, put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, css = (k, v) => { if (root.style.getPropertyValue(k) !== v) v ? root.style.setProperty(k, v) : root.style.removeProperty(k); };
   function layout() {
     if (tabs.hidden) paired = false;
     const available = pane.clientWidth >= 750 && !tabs.hidden;
     /* the workbench: on a wide screen with a file open, the data and the results are always side by side */
-    const lab = root.classList.contains('lab'), wb = available && wide.matches && !lab; root.classList.toggle('wb', wb); if (wb || (lab && available && wide.matches)) paired = true;      // the Scientific Glass workspace (lab.css): conversation left, Research Canvas right
-    split.hidden = !available || wb || lab;
+    const lab = root.classList.contains('lab'), wb = available && wide.matches && !lab; flag('wb', wb); if (wb || (lab && available && wide.matches)) paired = true;      // the Scientific Glass workspace (lab.css): conversation left, Research Canvas right
+    put(split, 'hidden', !available || wb || lab);
     const active = available && paired;
-    split.setAttribute('aria-pressed', String(active));
-    root.classList.toggle('paired', active);
+    if (split.getAttribute('aria-pressed') !== String(active)) split.setAttribute('aria-pressed', String(active));
+    flag('paired', active);
     if (active && !main.classList.contains("resizing")) resize(width);
     const question = document.querySelector("#fc-q");
     if (active && question.placeholder.startsWith("Ask anything about ")) {
@@ -64,26 +67,27 @@
       delete question.dataset.fullPlaceholder;
     }
     const drawer = !wide.matches && root.classList.contains('ns-on');
-    pane.inert = drawer;
-    side.inert = root.classList.contains('ns-off') && !(lab && wide.matches);      // folded, it is still a rail of icons there
+    put(pane, 'inert', drawer);
+    put(side, 'inert', root.classList.contains('ns-off') && !(lab && wide.matches));      // folded, it is still a rail of icons there
     if (drawer && !side.contains(document.activeElement)) document.querySelector('#side-close').focus();
     if (viewport && Math.abs(viewport.scale - 1) < 0.02 && matchMedia('(pointer:coarse)').matches) {
-      root.style.setProperty('--screen', viewport.height + 'px');
-      root.style.setProperty('--offset', viewport.offsetTop + 'px');
+      css('--screen', viewport.height + 'px');
       // The keyboard is up when the visible height has dropped well below the tallest seen at this width (some phone
       // browsers shrink innerHeight along with it, so that alone cannot tell), or, on a phone, when a text box has focus.
       if (viewport.width !== tallestAt) { tallestAt = viewport.width; tallest = 0; }
       tallest = Math.max(tallest, viewport.height, innerHeight);
       const typingIn = document.activeElement && pane.contains(document.activeElement) && document.activeElement.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])');
       const keyboard = tallest - viewport.height > 120;
-      root.classList.toggle('typing-mobile', keyboard);
+      flag('typing-mobile', keyboard);
+      /* an iPhone can leave the page a little shifted once its keyboard has gone; what is drawn and what is touched are then not in the same place */
+      css('--offset', (keyboard || typingIn ? viewport.offsetTop : 0) + 'px');
+      if (!keyboard && !typingIn && scrollY) scrollTo(0, 0);
       // A phone that does not report its keyboard: after a moment, lift the box to the top of the screen instead.
-      if (keyboard || !typingIn || viewport.width > 740) { clearTimeout(lift); lift = 0; root.classList.remove('typing-lifted'); }
+      if (keyboard || !typingIn || viewport.width > 740) { clearTimeout(lift); lift = 0; flag('typing-lifted', false); }
       else if (!lift && !root.classList.contains('typing-lifted')) lift = setTimeout(() => { lift = 0; if (!root.classList.contains('typing-mobile') && document.activeElement && pane.contains(document.activeElement)) root.classList.add('typing-lifted'); }, 600);
     } else {
-      root.style.removeProperty('--screen');
-      root.style.removeProperty('--offset');
-      root.classList.remove('typing-mobile'); root.classList.remove('typing-lifted');
+      css('--screen', ''); css('--offset', '');
+      flag('typing-mobile', false); flag('typing-lifted', false);
     }
   }
   function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); }
@@ -93,7 +97,7 @@
   new MutationObserver(schedule).observe(root, {attributes:true, attributeFilter:['class']});
   new ResizeObserver(schedule).observe(pane);
   let tallest = 0, tallestAt = 0, lift = 0;
-  const soon = () => { schedule(); setTimeout(schedule, 120); setTimeout(schedule, 350); setTimeout(schedule, 700); };   // the keyboard slides in after the focus event
+  const soon = () => { schedule(); setTimeout(schedule, 120); setTimeout(schedule, 350); setTimeout(schedule, 700); setTimeout(schedule, 1400); };   // the keyboard slides in after the focus event
   document.addEventListener('focusin', soon); document.addEventListener('focusout', soon);
   viewport?.addEventListener('resize', schedule);
   viewport?.addEventListener('scroll', schedule);

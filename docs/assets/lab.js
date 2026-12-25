@@ -145,29 +145,31 @@ const Lab = window.Lab = (() => {
   function state() {
     const c = S().chat, keep = $("#keep-history").checked, listed = c && Chats.list().find(x => x.id === c.id); if (listed) savedAt = listed.updated;
     const [t, k] = !navigator.onLine ? ["Offline. Tools on this device still work", "bad"] : !c ? ["", ""] : /Could not|unavailable/i.test(($("#history-state") || {}).textContent || "") ? ["Not saved. Export what matters", "bad"] : !keep ? ["Saving is off", "off"] : S().busy || S().planning ? ["Working", "busy"] : listed ? [`Saved in this browser${savedAt ? " · " + timeAgo(savedAt) : ""}`, ""] : ["Not saved yet", "off"];
-    sync.hidden = !t; sync.className = "lb-sync " + k; sync.replaceChildren(el("span", "", t)); sync.title = t;
+    if (sync.hidden !== !t) sync.hidden = !t; if (sync.className !== "lb-sync " + k) sync.className = "lb-sync " + k; if (sync.textContent !== t) { sync.replaceChildren(el("span", "", t)); sync.title = t; }
   }
   /* a bar that is drawn again keeps the keyboard where it was: on the same button by name, or the one in its place */
   function keep(box, draw) {
     const at = document.activeElement, held = at !== box && box.contains(at), q = () => [...box.querySelectorAll("button,a,input,select")], name = e => e.dataset.v || e.dataset.s || e.getAttribute("aria-label") || e.textContent, i = held ? q().indexOf(at) : -1, n = held ? name(at) : "";
     draw(); if (!held || box.contains(document.activeElement)) return; const l = q(), to = l.find(e => name(e) === n) || l[Math.min(Math.max(i, 0), l.length - 1)]; if (to) to.focus({ preventScroll: true });
   }
+  /* show() runs on every small change. It writes only what is different: a button that is replaced or rewritten under a finger loses the tap */
+  const at = (e, k, v) => { if (e.getAttribute(k) !== v) v === null ? e.removeAttribute(k) : e.setAttribute(k, v); }, pr = (e, k, v) => { if (e[k] !== v) e[k] = v; }, seen = {}, fresh = (k, ...v) => { const n = JSON.stringify(v); return seen[k] !== n && (seen[k] = n, true); };
   function show() {
     const p = page(), k = S().kind, cur = p || (k ? "" : "home");
-    root.classList.toggle("lab-file", has());
-    $$("button[data-k]", side).forEach(b => { if (b.dataset.k === cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    const open = root.classList.contains("ns-on"); fold.setAttribute("aria-expanded", String(open)); fold.setAttribute("aria-label", open ? "Fold the navigation" : "Open the navigation"); fold.title = fold.getAttribute("aria-label");
-    keep(crumb, () => {
+    if (root.classList.contains("lab-file") !== !!has()) root.classList.toggle("lab-file", !!has());
+    $$("button[data-k]", side).forEach(b => { at(b, "aria-current", b.dataset.k === cur ? "page" : null); });
+    const open = root.classList.contains("ns-on"); at(fold, "aria-expanded", String(open)); at(fold, "aria-label", open ? "Fold the navigation" : "Open the navigation"); at(fold, "title", fold.getAttribute("aria-label"));
+    if (fresh("crumb", p, k, current(), small())) keep(crumb, () => {
     crumb.replaceChildren();
     if (p) { if (k) { const b = el("button", "name", current()); b.type = "button"; b.setAttribute("aria-label", `Back to ${current()}`); b.prepend("‹ "); b.onclick = () => go(null); crumb.append(b); } else if (small()) crumb.append(el("span", "name", "Data AI Studio")); }
     else if (k) { const r = el("button", "root", "Projects"); r.type = "button"; r.onclick = () => go("projects"); const n = el("button", "name", current()); n.type = "button"; n.title = "Rename this project"; n.setAttribute("aria-label", `${current()}. Rename this project`); n.onclick = () => rename({ ...S().chat, title: S().log[0] && S().log[0].q }); crumb.append(r, Object.assign(el("i", "", "/"), { ariaHidden: "true" }), n); }
     else crumb.append(el("span", "name", small() ? "Data AI Studio" : ""));
     });
-    const t = table(); ds.hidden = !!p || !has() || small(); if (!ds.hidden) { ds.innerHTML = ic(t ? "table" : "file"); ds.append(el("b", "", FileChat.fileName()), el("small", "", t ? `${t.n.toLocaleString("en-US")} × ${t.cols.length}${t.edited ? " · changed" : ""}` : plural(S().doc.pages.length, S().doc.label))); ds.title = "Active dataset. Open it in the canvas"; }
-    exp.hidden = !!p || !has(); shr.hidden = !!p || !t; cvb.hidden = !!p || !has(); cvb.setAttribute("aria-pressed", String(root.classList.contains("cv-open")));
-    if (p) sync.hidden = true; else state();
-    $$("#lab-tabs button").forEach(b => { const on = b.dataset.k === (p === "explore" ? "explore" : p === "settings" ? "profile" : p || k ? "workspace" : "home"); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    const v = root.dataset.view === "explore" ? (root.dataset.group || "data") : "chat"; $$("#lab-seg button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+    const t = table(); pr(ds, "hidden", !!p || !has() || small()); if (!ds.hidden && fresh("ds", FileChat.fileName(), t ? [t.n, t.cols.length, !!t.edited] : [S().doc.pages.length, S().doc.label])) { ds.innerHTML = ic(t ? "table" : "file"); ds.append(el("b", "", FileChat.fileName()), el("small", "", t ? `${t.n.toLocaleString("en-US")} × ${t.cols.length}${t.edited ? " · changed" : ""}` : plural(S().doc.pages.length, S().doc.label))); ds.title = "Active dataset. Open it in the canvas"; }
+    pr(exp, "hidden", !!p || !has()); pr(shr, "hidden", !!p || !t); pr(cvb, "hidden", !!p || !has()); at(cvb, "aria-pressed", String(root.classList.contains("cv-open")));
+    if (p) pr(sync, "hidden", true); else state();
+    $$("#lab-tabs button").forEach(b => { const on = b.dataset.k === (p === "explore" ? "explore" : p === "settings" ? "profile" : p || k ? "workspace" : "home"); at(b, "aria-current", on ? "page" : null); });
+    const v = root.dataset.view === "explore" ? (root.dataset.group || "data") : "chat"; $$("#lab-seg button").forEach(b => at(b, "aria-selected", String(b.dataset.v === v)));
     ctx();
   }
 
@@ -184,9 +186,9 @@ const Lab = window.Lab = (() => {
   function ctx() {
     const s = S(), out = [], chip = (icon, text, label, off) => { const c = el("span", "lb-ctx"); c.innerHTML = ic(icon); c.append(el("b", "", text)); const b = el("button"); b.type = "button"; b.innerHTML = ic("x"); b.setAttribute("aria-label", label); b.title = label; b.onclick = off; c.append(b); out.push(c); };
     if (has() || (s.kind === "image" && s.img)) chip(s.kind === "table" ? "table" : "file", FileChat.fileName(), "Close this file and ask without it. The project stays saved", () => { go("home"); toast("The project is kept under Projects."); });
-    if (table() && s.lastReg && s.lastReg.table === T && s.lastReg.y) chip("model", `Model of ${s.lastReg.y.name}`, "Stop following up on this model", () => { s.lastReg = null; s.spec = null; s.lastAnswer = ""; ctx(); });
+    if (table() && s.lastReg && s.lastReg.table === T && s.lastReg.y) chip("model", `Model of ${s.lastReg.y.name}`, "Stop following up on this model", () => { const s = S(); s.lastReg = null; s.spec = null; s.lastAnswer = ""; ctx(); });
     if (table() && typeof SQL !== "undefined") SQL.tables().filter(x => (x.name || x) !== "data").forEach(x => { const n = x.name || x; chip("table", n, `Remove the table ${n}`, async () => { await SQL.dropTable(n); ctx(); }); });
-    keep(ctxBox, () => ctxBox.replaceChildren(...out));
+    if (fresh("ctx", out.map(c => c.textContent))) keep(ctxBox, () => ctxBox.replaceChildren(...out));
   }
   const cam = el("input"); cam.type = "file"; cam.accept = "image/*"; cam.setAttribute("capture", "environment"); cam.hidden = true; cam.onchange = () => { const f = cam.files[0]; cam.value = ""; if (f) open(f); }; document.body.append(cam);
   const add = el("input"); add.type = "file"; add.accept = ".csv,.tsv,.parquet,.json"; add.hidden = true; add.onchange = async () => { const f = add.files[0]; add.value = ""; if (!f) return; toast(`Adding ${f.name}…`); try { const r = await SQL.addFile(f); toast(`${r.name || f.name} is in this project. Join it with your data in SQL, or ask with “sql:”.`); ctx(); } catch (e) { toast(e.message || "That table could not be added."); } }; document.body.append(add);
@@ -216,7 +218,7 @@ const Lab = window.Lab = (() => {
   const hi = el("div", "lb-hello"), h1 = $(".greet"), sub = el("p", "", "What will we discover today?"); $(".welcome").before(hi); hi.append(h1, sub);
   function hello() { const h = new Date().getHours(), n = StudioProfile.get().name; h1.textContent = `Good ${h < 12 ? "morning" : h < 18 ? "afternoon" : "evening"}${n ? ", " + n : ""}.`; }
   new MutationObserver(() => { if (!/\.$/.test(h1.textContent)) hello(); }).observe(h1, { childList: true });
-  { const q = $("#fc-q"), lead = innerWidth > 430 ? "Ask, analyze, research or discover anything…" : "Ask or analyze anything…"; q.placeholder = lead; new MutationObserver(() => { if (small() && /^Ask or type @/.test(q.placeholder)) q.placeholder = "Ask about your data"; if (!S().kind && q.placeholder !== lead && !/Listening|spreadsheet/.test(q.placeholder)) q.placeholder = lead; }).observe(q, { attributes: true, attributeFilter: ["placeholder"] }); }
+  { const q = $("#fc-q"), lead = innerWidth > 430 ? "Ask, analyze, research or discover anything…" : "Ask or analyze anything…"; q.placeholder = lead; new MutationObserver(() => { if (small() && /^Ask or type @/.test(q.placeholder)) q.placeholder = "Ask about your data"; if (small() && /^Ask a follow-up, or/.test(q.placeholder)) q.placeholder = "Ask a follow-up"; if (!S().kind && q.placeholder !== lead && !/Listening|spreadsheet/.test(q.placeholder)) q.placeholder = lead; }).observe(q, { attributes: true, attributeFilter: ["placeholder"] }); }
 
   /* ---------- listening to the studio ---------- */
   document.addEventListener("studio:start", e => { if (page()) go(null); const { kind, restoring } = e.detail; show();
@@ -225,8 +227,8 @@ const Lab = window.Lab = (() => {
   document.addEventListener("studio:meta", () => { Chats.redraw(); show(); if (page()) go(page(), true); }); document.addEventListener("studio:profile", who);
   document.addEventListener("studio:turn", () => buzz(8));
   /* on a phone the keyboard goes away with the question, so the answer has the screen; a next question already begun is left alone */
-  const rest = () => setTimeout(() => { const q = $("#fc-q"); if (small() && matchMedia("(pointer: coarse)").matches && document.activeElement === q && !q.value.trim()) q.blur(); }, 0);
-  $("#fc-form").addEventListener("submit", rest); document.addEventListener("studio:turn", rest); document.addEventListener("studio:start", () => setTimeout(rest, 80));
+  { const q = $("#fc-q"), rest = () => setTimeout(() => { if (small() && matchMedia("(pointer: coarse)").matches && document.activeElement === q && !q.value.trim()) q.blur(); }, 60);      // only as the question is sent, never later: by then the box may have been tapped again
+    $("#fc-form").addEventListener("submit", rest); q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) rest(); }); }
   /* an answer that says it could not be worked out (an engine stopped, every AI service busy) gets the same help as an error */
   document.addEventListener("studio:turn", e => { const { turn: t, el: m } = e.detail; if (t.how !== "none" || !/could not|couldn.t|did not work|can.t work|busy right now|unavailable|timed? out/i.test(t.a || "")) return; const box = el("div", "lb-err"); box.append(el("p", "", "Nothing was lost: your file and earlier answers are kept. You can try again, or reword the question.")); const b = btn("Try again", "undo", () => { b.disabled = true; FileChat.ask(t.q); }, "lb-retry"); box.append(b); const x = m.querySelector(".aitext"); if (x) x.after(box); });
   document.addEventListener("studio:failed", e => { const { q, el: m } = e.detail || {}; show(); if (!q || !m) return; const n = m.querySelector(".note.blocked"); if (!n) return; n.classList.add("lb-err"); n.append(el("p", "", "Your file and earlier answers are kept.")); const b = btn("Try again", "undo", () => { b.remove(); FileChat.ask(q); }, "lb-retry"); n.after(b); });

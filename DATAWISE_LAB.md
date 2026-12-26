@@ -37,9 +37,9 @@ No existing script, style, model, provider, route, key, environment variable, si
 
 | Check | Result |
 |---|---|
-| 29 analyses against Python (pandas, SciPy, statsmodels, scikit-learn), all settings at both ends, every pair of variables | CORE |
-| In the browser: 29 lessons from the link to the result and back, research steps, seven files, failures, addresses, six widths, light and dark, axe-core | PAGE |
-| The existing test suite | SUITE |
+| 29 analyses against Python (pandas, SciPy, statsmodels, scikit-learn), all settings at both ends, every pair of variables | 950 of 950 |
+| In the browser: 29 lessons from the link to the result and back, research steps, seven files, failures, addresses, six widths, light and dark, axe-core | 94 of 94 |
+| The existing test suite | every check that passed on `main` passes. The run on GitHub is red, as on `main` since 24 December, because scikit-learn is not installed there. The two scripts that need it pass on a computer that has it (63 of 63, 78 of 78) |
 
 ## Limits
 
@@ -51,3 +51,17 @@ No existing script, style, model, provider, route, key, environment variable, si
 ## Taking it out
 
 Revert the merge, or remove the two lines in `docs/index.html` and run `python3 tools/stamp_assets.py docs/index.html`.
+
+## Compatibility report
+
+| Topic | State |
+|---|---|
+| Datawise improvements | see `docs/IMPLEMENTATION_REPORT.md` in stats-you-can-see |
+| Integration | 29 of 29 lessons, both directions, shared file version 1.0.0 |
+| Protected functions | no existing file of the studio changed except two lines in `docs/index.html` |
+| Statistics | every lesson agrees with Python within rounding, the bootstrap within its random error |
+| Across the two sites | tested on one computer. To be repeated once on the public sites after both merges |
+| Privacy | one request for a public file, observed. No AI, no upload |
+| Costs | 0 dollars, no new service |
+| Remaining limits | see above |
+| Ready to release? | Yes as a release candidate. Merge Datawise first, then this branch |

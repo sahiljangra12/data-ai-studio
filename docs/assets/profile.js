@@ -87,7 +87,7 @@
   apply();
   if (document.documentElement.classList.contains("lab") && profile && DEPTH[profile.profession] && typeof StudioMode !== "undefined" && !StudioMode.id()) StudioMode.set(DEPTH[profile.profession]);
   window.StudioProfile = { get: () => ({ name: clean(profile?.name), profession: profile?.profession || "" }), portrait: () => portrait(Number.isInteger(profile?.avatar) ? profile.avatar : -1), edit: () => openProfile(true) };
-  if (!profile) openProfile(false);
+  if (!profile && !location.hash.startsWith("#/datawise/")) openProfile(false);   // a learner who comes from a Datawise lesson sees the lesson first; the next normal visit asks
   window.addEventListener("pageshow", greet);
   document.addEventListener("visibilitychange", greet);
   setInterval(greet, 60000);

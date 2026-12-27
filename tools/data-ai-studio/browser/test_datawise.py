@@ -47,13 +47,16 @@ with sync_playwright() as pw:
     # code tabs say honestly what was run
     go(p, "#/datawise/16/practice"); load(p); p.click("summary:has-text('other programs')"); T = {}
     for k in p.locator(".dw-s .lb-seg button").all_inner_texts(): p.click(f".dw-s .lb-seg button:has-text('{k}')"); T[k] = p.locator(".dw-s:has(.dw-code)").inner_text()
-    check("SPSS and Stata are marked as not run", "not run here" in T["SPSS"] and "not run here" in T["Stata"] and "was run" in T["Python"] and "was run" in T["R"])
+    check("SPSS and Stata: it says what was not run", "not run in SPSS itself" in T["SPSS"] and "not run here" in T["Stata"] and "was run" in T["Python"] and "was run" in T["R"])
     # into the full studio with the same data
     p.click("button:has-text('Continue in the full studio')"); p.wait_for_function("typeof T !== 'undefined' && T && T.cols && T.cols.length === 3", timeout=20000); check("the table opens in the normal studio", p.evaluate("document.documentElement.dataset.page || ''") == "" and p.evaluate("T.name").startswith("teeth"))
     # failures
     q = page(b, down=True); go(q, "#/datawise/16/practice"); q.click("button:has-text('Load the data')"); q.wait_for_function("document.querySelector('.dw-c [role=status]').textContent.includes('cannot be reached')"); check("offline: a clear message and another way", True); q.set_input_files(".dw-c input[type=file]", os.path.join(D, "data/episode-16/teeth.csv")); q.wait_for_selector(".dw-o"); check("the same file from the device works", True)
     q = page(b, bad=True); go(q, "#/datawise/16/practice"); q.click("button:has-text('Load the data')"); q.wait_for_function("document.querySelector('.dw-c [role=status]').textContent.includes('no longer fits')"); check("a changed file is not used", q.locator(".dw-o").count() == 0)
     q = page(b); q.goto(BASE); q.wait_for_timeout(800); check("direct visitors see the normal start", q.locator(".dw").count() == 0 and q.evaluate("document.documentElement.dataset.page || ''") == ""); LOG.clear(); q.click("#side [data-k=datawise]"); q.wait_for_selector(".dw-l"); check("the entry in the navigation", q.url.endswith("#/datawise") and not LOG); q.click("#side [data-k=projects]"); q.wait_for_timeout(200); check("other pages still open", q.locator(".dw").count() == 0); q.go_back(); q.wait_for_selector(".dw-l"); check("the back button works", True)
+    # a first visit: from a lesson nothing stands in the way, everybody else is asked for a name as always
+    c = b.new_context(viewport={"width": 390, "height": 844}, service_workers="block"); q = c.new_page(); q.goto(BASE + "#/datawise/5/practice"); q.wait_for_selector("button:has-text('Load the data')"); q.wait_for_timeout(400); check("first visit from a lesson: no question in the way", q.locator("#profile[open]").count() == 0)
+    q.goto("about:blank"); q.goto(BASE); q.wait_for_timeout(600); check("first normal visit still asks for a name", q.locator("#profile[open]").count() == 1); c.close()
     # sizes and colours
     AXE = os.environ.get("AXE")
     for vp in ((320, 700), (390, 844), (768, 1024), (1024, 768), (1280, 800), (1920, 1080)):

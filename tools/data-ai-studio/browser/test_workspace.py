@@ -88,7 +88,7 @@ with sync_playwright() as pw:
     page.click('[data-t="pane-cols"]')
     assert not page.is_visible("#filebar .exports")
     page.click("#filebar summary")
-    assert page.locator("#filebar .exports button:visible").count() == 6
+    assert page.locator("#filebar .exports button:visible").count() == 7      # CSV, Excel, OpenDocument, tabs, JSON, Stata, Parquet
     page.click("#filebar summary")
     (page.locator("#os-menu").is_visible() and page.click("#os-menu"), page.click("#os-tabs [data-k=chat]")) if page.locator("#os-tabs").is_visible() or page.locator("#os-menu").is_visible() else page.evaluate("FileChat.view('chat')")
     for width in (320, 390, 768, 820, 1024, 1440, 390):

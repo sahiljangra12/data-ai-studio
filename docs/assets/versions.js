@@ -32,6 +32,8 @@ const Versions = (() => {
     return out;
   }
   function compare(a, b) { const x = get(a), y = get(b); if (!x || !y) return { none: true }; if (!x.t || !y.t) return { gone: !x.t ? a : b }; return { a: light(x), b: light(y), ...diff(x.t, y.t) }; }
-  return { start, note, list: () => all.map(light), current: () => at, count: () => all.length, get: n => (get(n) ? light(get(n)) : null), table: n => (get(n) && get(n).t ? raw(get(n).t) : null), has: n => !!(get(n) && get(n).t), compare, diff };
+  /* another table of the project comes into use: its own history is put aside and taken up again */
+  const save = () => ({ all, at, base }), load = s => { all = s.all; at = s.at; base = s.base; };
+  return { start, note, save, load, list: () => all.map(light), current: () => at, count: () => all.length, get: n => (get(n) ? light(get(n)) : null), table: n => (get(n) && get(n).t ? raw(get(n).t) : null), has: n => !!(get(n) && get(n).t), compare, diff };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Versions;

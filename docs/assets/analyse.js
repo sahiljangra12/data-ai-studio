@@ -119,7 +119,15 @@ function proseLike(raw) {
   const labelled = raw.rows.slice(0, 50).filter(r => /^[A-Z][A-Za-z &/()-]{2,40}:\s/.test(String(r[0] || ""))).length;   // "Coverage: hospital stays, ..." lines
   return raw.rows.length < 4 || head.length > 120 || /[.!?]\s/.test(head) || unnamed * 2 >= raw.columns.length || labelled >= 3 || (cells.length && (long / cells.length > 0.3 || words / cells.length > 0.5));
 }
+/* what was read from a file, as the table the studio works on: each column typed and summed up */
+function tableFrom(raw, file, ms, edited) {
+  const cols = raw.columns.map((name, j) => { const col = new Array(raw.rows.length); for (let i = 0; i < raw.rows.length; i++) col[i] = raw.rows[i][j]; const c = typeColumn(name, col, raw.labels && raw.labels[name]); profile(c); if (raw.codes && raw.codes[name]) c.codes = new Map(raw.codes[name]); return c; });
+  return { name: raw.name || file.name || "pasted table", format: raw.format || "", bytes: file.size || 0, n: raw.rows.length, cols, notes: raw.notes || [], sheets: raw.sheets, sheet: raw.sheet, file, ms, edited: !!edited };
+}
+/* a file read for the project that is already open (files.js): nothing on the page changes */
+async function tableOf(file, opt = {}) { const t0 = performance.now(); let raw = await Readers.read(file, opt), f = file; if (raw && raw.memberFile) { f = raw.memberFile; raw = await Readers.read(f, opt); } if (!raw || !raw.columns || !raw.columns.length) throw new Error("No table was found in this file."); return tableFrom(raw, f, performance.now() - t0); }
 async function open(file, opt = {}) {
+  if (opt.use) { T = opt.use; if (T.dup === undefined) countDup(T); status(""); render(!!opt.keepChat); return; }      // a table of this project that was read before (files.js)
   const chat = typeof FileChat !== "undefined" ? FileChat : null;
   if (chat && !opt.table && !opt.sheet && chat.isImage(file) && !(await geoTiff(file))) return chat.openImage(file);              // a photo, screenshot or scan: the AI looks at it
   // Short CV lines with commas can look like a ragged CSV. Require section
@@ -145,9 +153,8 @@ async function open(file, opt = {}) {
     try { raw = opt.table || await Readers.read(file, opt); if (raw && raw.memberFile) { status(""); return open(raw.memberFile, { keepChat: opt.keepChat }); } } catch (e) { if (chat && (tableFirst || /\.(txt|text)$/i.test(file.name || ""))) return chat.openDocument(file); throw e; }
     if (chat && !opt.table && /\.(txt|text|md)$/i.test(file.name || "") && (raw.columns.length < 2 || proseLike(raw))) return chat.openDocument(file);   // plain prose, not a table
     status(`Working out what each of the ${raw.columns.length} columns holds.`); await pause();
-    const colsOut = raw.columns.map((name, j) => { const col = new Array(raw.rows.length); for (let i = 0; i < raw.rows.length; i++) col[i] = raw.rows[i][j]; const c = typeColumn(name, col, raw.labels && raw.labels[name]); profile(c); if (raw.codes && raw.codes[name]) c.codes = new Map(raw.codes[name]); return c; });
-    T = { name: raw.name || file.name || "pasted table", format: raw.format || "", bytes: file.size || 0, n: raw.rows.length, cols: colsOut, notes: raw.notes || [], sheets: raw.sheets, sheet: raw.sheet, file, ms: performance.now() - t0, edited: !!opt.edited };
-    const seen = new Set(); let dup = 0; if (T.n <= 300000) { for (let i = 0; i < T.n; i++) { let k = ""; for (const c of T.cols) k += shown(c, i) + "\u0001"; if (seen.has(k)) dup++; else seen.add(k); } T.dup = dup; }
+    T = tableFrom(raw, file, performance.now() - t0, opt.edited);
+    countDup(T);
     status(""); render(!!opt.keepChat);
     if (!opt.keepChat && !opt.table) setTimeout(() => workspaceFor(file), 0);
   } catch (e) {
@@ -157,6 +164,8 @@ async function open(file, opt = {}) {
     T = null; $("#work").hidden = true; if (typeof FileChat !== "undefined") FileChat.reset(); status(ours ? e.message : "That file could not be read. If it is a spreadsheet or statistics file, try saving it again from its program, or export it as CSV.", true);
   }
 }
+
+function countDup(t) { const seen = new Set(); let dup = 0; if (t.n <= 300000) { for (let i = 0; i < t.n; i++) { let k = ""; for (const c of t.cols) k += shown(c, i) + "\u0001"; if (seen.has(k)) dup++; else seen.add(k); } t.dup = dup; } }
 
 /* A Stata, SPSS or R data file (or a script opened before its data) opens its own console beside the chat: type a command
    in that language or ask in plain English. On a phone the console is one tap away (Explore), so the chat stays in front. */
@@ -512,17 +521,23 @@ function runTool() {
 /* ---------- start ---------- */
 (function () {
   const drop = $("#drop"), input = $("#file");
-  /* several files at once: the first opens; the others wait under it, one press away (each keeps its own chat) */
-  async function openAll(files) {
-    const list = [...files].filter(Boolean); if (!list.length) return; await open(list[0]); if (list.length < 2) return;
+  /* several files at once belong to one project: the first table opens and the others join it. Files added with the + button, or
+     dropped, while a table is open join that project too. When the first is a document, the others wait under it as before. */
+  async function openAll(files, add) {
+    let list = [...files].filter(Boolean); if (!list.length) return; const chat = typeof FileChat !== "undefined" ? FileChat : null, many = chat && typeof Files !== "undefined";
+    if (add && many && T && chat.S.kind === "table" && !list.some(f => chat.isImage(f) || /\.(py|ipynb|r|do|ado|sps)$/i.test(f.name || ""))) return chat.addFiles(list);
+    if (many && list.length > 1) { const k = list.findIndex(f => !chat.isDocument(f) && !chat.isImage(f)); if (k > 0) list = [list[k], ...list.filter((_, i) => i !== k)]; }
+    await open(list[0]); if (list.length < 2) return;
+    if (many && T && chat.S.kind === "table") { const rest = list.slice(1).filter(f => !chat.isImage(f)); if (rest.length) return chat.addFiles(rest); }
     const go = f => { const rest = list.filter(x => x !== f); return openAll([f, ...rest]); };
     setTimeout(() => { const th = $("#fc-thread"); if (!th) return; const row = el("div", "morefiles"); row.append(el("span", "", `${list.length - 1} more ${list.length === 2 ? "file is" : "files are"} ready:`)); list.slice(1).forEach(f => { const b = el("button", "", `Open ${f.name}`); b.type = "button"; b.onclick = () => go(f); row.append(b); }); th.prepend(row); }, 300);
   }
   input.multiple = true;
-  input.onchange = () => { const list = [...input.files]; input.value = ""; openAll(list); };
+  input.onchange = () => { const list = [...input.files]; input.value = ""; const add = typeof Files !== "undefined" && Files.want(); if (typeof Files !== "undefined") Files.want(false); openAll(list, add); };
+  input.addEventListener("cancel", () => { if (typeof Files !== "undefined") Files.want(false); });
   ["dragenter", "dragover"].forEach(k => addEventListener(k, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(k => addEventListener(k, e => { e.preventDefault(); if (k === "drop" || e.relatedTarget === null) drop.classList.remove("over"); }));
-  addEventListener("drop", e => { const f = e.dataTransfer && [...e.dataTransfer.files]; if (f && f.length) openAll(f); });
+  addEventListener("drop", e => { const f = e.dataTransfer && [...e.dataTransfer.files]; if (f && f.length) openAll(f, true); });
   const paste = $("#paste"), box = $("#pastebox"), toggle = $("#paste-btn");
   function showPaste(visible) {
     box.hidden = !visible;

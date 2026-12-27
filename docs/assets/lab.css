@@ -360,3 +360,6 @@ select.lb-field{padding-right:28px}
 @media (min-width:1024px){.lab.cv-open .file-ready .ov-short>*:not(.ov-brief){display:none}}
 .lab .chk>summary{padding:8px 14px}.lab .chk[open]{padding-bottom:10px}.lab .chk[open]>:not(summary){margin-inline:14px}
 .lab .studio .mact .thumb,.lab .mact .thumb{margin:0;border:0;background:none;display:inline-flex;align-items:center;max-height:none}
+
+.lb-ctx .lb-file{display:block;width:auto;height:auto;min-height:26px;padding:0 5px 0 0;background:none;border:0;color:var(--ink);font:500 1em/1.2 var(--body);max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+@media (max-width:740px){.lab .studio.has-file #lab-ctx.many{display:flex;grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 4px 6px}.lab .studio.has-file #lab-ctx.many .lb-ctx{flex:none}.lab .studio.has-file #lab-ctx.many .lb-ctx:not(:has(.lb-file)){display:none}.lb-ctx .lb-file{min-height:36px}}

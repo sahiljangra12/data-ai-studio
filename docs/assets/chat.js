@@ -1840,7 +1840,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (!S.chat || !S.log.length || typeof Chats === "undefined") return;
     if (!Chats.shouldSave(S.chat)) return;
     if (S.kind === "table" && T && typeof Versions !== "undefined" && Versions.count() > 1) { const at = Versions.current(); if (!S.nowKept || S.nowKept.chat !== S.chat.id || S.nowKept.at !== at) S.nowKept = { chat: S.chat.id, at, raw: at > 1 && T.n * T.cols.length <= 3e6 ? Versions.table(at) : null }; } else S.nowKept = null;
-    const more = S.kind === "table" ? { ...(S.nowKept ? { versions: Versions.list(), at: S.nowKept.at, now: S.nowKept.raw } : {}), ...((S.notes || []).length ? { notes: S.notes } : {}) } : {};
+    const more = S.kind === "table" && typeof Files !== "undefined" && Files.count() > 1 ? { ...Files.keep(), ...((S.notes || []).length ? { notes: S.notes } : {}) } : S.kind === "table" ? { ...(S.nowKept ? { versions: Versions.list(), at: S.nowKept.at, now: S.nowKept.raw } : {}), ...((S.notes || []).length ? { notes: S.notes } : {}) } : {};
     Chats.save({ ...more, id: S.chat.id, created: S.chat.created, updated: Date.now(), title: (S.log.find(t => !/^run a full analysis\.?$/i.test(t.q)) || S.log[0]).q.slice(0, 90), name: S.chat.name, kind: S.chat.kind, source: S.chat.source, ...(S.doc && S.doc.leave !== undefined ? { leave: S.doc.leave } : {}), turns: S.log });
   }
   /* "Teach me": when a question about a table cannot be answered, say which word means which column, once. The studio
@@ -1918,8 +1918,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (typeof Chats !== "undefined") Chats.setActive(chat.id); return;
       }
       const wait = typing(); wait.lastChild.textContent = "Opening this chat"; wait.querySelector(".work-head span:nth-child(2)").textContent = "Opening"; thread().append(wait);
-      const changed = chat.now && chat.at > 1, current = changed && S.kind === "table";                             // the table had been changed: its present version is put back before the last answers are drawn
-      if (current && S.kind === "table") { S.doing = (chat.versions[chat.at - 1] || {}).what; await reopen(chat.now); S.doing = null; }
+      const several = chat.files && S.kind === "table" && typeof Files !== "undefined"; if (several) { const gone = await Files.back(chat.files, chat.fileAt); S.brief = null; if (gone.length) { const w = bubble("ai"); w.b.append(mdLite(`${gone.map(n => `**${n}**`).join(", ")} ${gone.length === 1 ? "was" : "were"} too large to keep in this browser. Add ${gone.length === 1 ? "it" : "them"} again with the + button to use ${gone.length === 1 ? "it" : "them"}.`)); } }
+      const changed = several || chat.now && chat.at > 1, current = changed && S.kind === "table";                             // the table had been changed: its present version is put back before the last answers are drawn
+      if (current && !several && S.kind === "table") { S.doing = (chat.versions[chat.at - 1] || {}).what; await reopen(chat.now); S.doing = null; }
       for (const t of chat.turns) {
         const me = bubble("user"); me.b.append(el("p", "you", t.q));
         const ai = bubble("ai"), viz = el("div", "vizzes"), text = el("div", "aitext"), used = { reads: [], usd: 0, box: viz, say: s => { wait.lastChild.textContent = s; } }; ai.b.classList.add("roomy"); ai.b.append(viz, text); thread().append(wait);
@@ -1937,7 +1938,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           viz.append(reopen);
         }
         /* a plain request, such as "remove duplicate rows" or a chart of the last figure, is carried out again on the file, in order */
-        let redone = false; if (t.plain && S.kind === "table") { try { const p = Plain.plan(T, t.plain, S.spec, S.lastAnswer), r = p && await plainTurn(p, viz); redone = !!r; if (p && !["edit", "say", "undo", "simple"].includes(p.kind)) S.spec = (r && r.spec) || Plain.remember(T, t.plain) || null; else if (p && p.kind === "edit") S.spec = null; } catch (e) { console.warn("not redone", e); } }
+        let redone = false; if (t.plain && S.kind === "table" && !several) { try { const p = Plain.plan(T, t.plain, S.spec, S.lastAnswer), r = p && await plainTurn(p, viz); redone = !!r; if (p && !["edit", "say", "undo", "simple"].includes(p.kind)) S.spec = (r && r.spec) || Plain.remember(T, t.plain) || null; else if (p && p.kind === "edit") S.spec = null; } catch (e) { console.warn("not redone", e); } }
         S.lastAnswer = `Q: ${t.q}\nA: ${String(t.a).replace(/\n+/g, " ").slice(0, 1200)}`;
         if (t.result && S.kind === "table") { try { drawMethod(t.result, viz); } catch (e) { console.warn("result", e); } }
         else if (!redone && !t.sense && t.how === "builtin" && S.kind === "table") { try {
@@ -1991,7 +1992,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     $("#paste").value = "";
   }
   function fresh() {
-    clearPaste(); S.docs = []; S.original = null; if (typeof Versions !== "undefined") Versions.start(null);
+    clearPaste(); S.docs = []; S.original = null; if (typeof Files !== "undefined") Files.start(null); if (typeof Versions !== "undefined") Versions.start(null);
     view("chat"); const vt = $("#viewtabs"); if (vt) vt.hidden = true; if (S.busy && AI.stop) AI.stop.abort(); reset(); T = null; $("#work").hidden = true; $("#docwork").hidden = true; const st = $("#status"); if (st) { st.hidden = true; st.textContent = ""; } const py = $("#fc-py"); if (py) py.hidden = true; }
 
   const homePrompt = $("#fc-q").placeholder;
@@ -2111,7 +2112,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (wait) { const r = Methods.fill(wait, q, ctx); if (r) return { do: "method", r }; }
     const r = Methods.read(q, ctx); return r ? { do: "method", r } : null;
   }
-  const META = new Set(["recap", "back", "again", "export", "explain", "restyle", "code", "versions", "vdiff", "vgo", "redo", "note", "notes"]);
+  const META = new Set(["recap", "back", "again", "export", "explain", "restyle", "code", "versions", "vdiff", "vgo", "redo", "note", "notes", "files"]);
   const firstLine = a => { const t = String(a || "").replace(/```[\s\S]*?```/g, " ").replace(/^\s*\|.*$/gm, " ").replace(/^_Read as[^\n]*_$/gm, " ").replace(/^\*\*[^*\n]+\*\*$/gm, " ").replace(/\n+/g, " ").replace(/\s+/g, " ").trim(), one = (/^.{25,}?[.!?](?=\s|$)/.exec(t) || [t])[0]; return one.length > 190 ? one.slice(0, 187).replace(/\s+\S*$/, "") + "…" : one; };
   /* the earlier file of this visit, or (after a reload) of the last saved chat about another file */
   async function priorChat() {
@@ -2128,6 +2129,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   const said2 = l => l.map(x => `**${x}**`).join(" and ");
   async function senseTurn(sense, question, viz, say, used, live) {
+    if (sense.do === "files") { const r = await Files.turn(sense.f, viz, say); header(); return { how: r.none ? "none" : "builtin", res: r }; }
     if (sense.do === "fact") { const r = sense.fact; if (r.chart) Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); return { how: "builtin", res: { ...r, spec: (typeof Plain !== "undefined" && Plain.remember(T, question)) || null } }; }
     if (sense.do === "nocol") return { how: "none", res: { text: `There is no column called **${sense.name}** in ${T.name}, so the model was not changed.${sense.near ? ` Did you mean **${sense.near}**?` : ""}\n\nThe columns are: ${T.cols.slice(0, 25).map(c => c.name).join(", ")}${T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : ""}.`, next: sense.near ? [`Add ${sense.near} as a control`] : [] } };
     if (sense.do === "model") {
@@ -2694,6 +2696,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   async function ask(question, auto) {
     if (!auto) holdTop = false;                                              // the person asked: follow their question down again
+    const mine = !auto && !S.busy && typeof Files !== "undefined" ? Files.read(String(question || "").trim()) : null;
+    if (mine || !auto && !S.busy && !S.planning && typeof Files !== "undefined" && S.kind === "table") { const two = S.planning ? null : Files.split(String(question).trim()); if (two) { const n = S.log.length; await askHold(two[0]); const done = S.log.length > n && S.log[S.log.length - 1]; if (!done || done.how === "none") return; return ask(two[1]); } }
+    if (mine && !S.planning) return askHold(question);
     const sense = auto || S.planning || S.busy ? null : understood(String(question || "").trim());
     if (sense && ["back", "again", "export", "code"].includes(sense.do) && await converse(sense, String(question).trim())) return;
     const several = auto || S.planning || S.busy ? null : together(String(question || "")); if (several) { holdTop = false; return askTogether(String(question).trim(), several); }
@@ -2843,10 +2848,30 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   const AI_BUSY = () => (cloudAuto() || cloudOK()) ? "The free AI services are all busy right now, so I can't answer this one yet. Ask again in a minute. Your table is still open, and questions about it are answered on this device." : "This is a general question, which needs the cloud AI. It is switched off under **Privacy & help**. Questions about your table are still answered on this device.";
   /* "what is GDP?" with a gdp column open: the meaning, then what the column holds */
   function columnToo(q) { const c = T && T.cols.find(x => x.kind === "num" && x.p.n && new RegExp(`\\b${x.name.replace(/[^\w]/g, ".")}\\b`, "i").test(q)); return c ? `\n\nIn your table, **${c.name}** runs from ${sig(c.p.min)} to ${sig(c.p.max)}, with an average of ${sig(c.p.mean)}.` : ""; }
+  /* a request about the files of the project (files.js). "What is the average income in income.csv" puts that table in use and asks
+     the rest of it; "repeat this using the other dataset" asks the last question again on that table */
+  async function filesFirst(question) {
+    if (typeof Files === "undefined" || S.kind !== "table" || !T || S.research || DATA_AI_URL) return null; const f = Files.read(question); if (!f) return null; const name = i => Files.list()[i].name;
+    if (f.do === "on" || f.do === "use" && f.redo) {
+      const model = f.redo && S.lastReg && S.lastReg.table === T && S.lastReg.y ? `regress ${S.lastReg.y.name} on ${(S.lastReg.xs || []).map(c => c.name).join(", ")}` : null, last = f.redo ? S.log.filter(t => t.how !== "none" && !META.has(t.sense) && t.sense !== "files").pop() : null, text = f.do === "on" ? f.text : last && last.model && model ? model : last ? last.fileText || last.q : null; if (f.redo && !text) return { f: { do: "use", id: f.id } };
+      if (f.redo && text) { const miss = lost(text, f.id); if (miss.length) return { f: { ask: `**${name(f.id)}** has no column called ${miss.map(n => "**" + n + "**").join(" or ")}, so the last analysis cannot be repeated on it. Its columns are: ${Files.list()[f.id].cols.slice(0, 20).map(c => c.name).join(", ")}.`, options: [`Use ${name(f.id)}`] } }; }
+      const was = T.name; await Files.go(Files.list()[f.id].id); return { text, note: T.name !== was ? `_On **${T.name}**${f.redo ? `: ${text}` : ""}_` : "" };
+    }
+    return { f };
+  }
+  const lost = (text, i) => { const there = Files.list()[i].cols.map(c => c.name.toLowerCase()), low = " " + text.toLowerCase() + " "; return T.cols.filter(c => c.name.length > 2 && !there.includes(c.name.toLowerCase()) && new RegExp(`[^a-z0-9_]${c.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^a-z0-9_]`).test(low)).map(c => c.name); };
+  /* files added to the open project, said in the conversation */
+  async function addFiles(files) {
+    if (S.busy) return; S.busy = true; const ai = bubble("ai"), wait = typing(), text = el("div", "aitext"); ai.b.classList.add("roomy", "files-added"); ai.b.append(wait, text); scrollDown(true); let r = null;
+    try { r = await Files.add(files, s => { wait.lastChild.textContent = s; }); } finally { wait.stop(); wait.remove(); S.busy = false; }
+    const s = Files.said(r); text.append(mdLite(s.text)); chips(ai.b, s.next); header(); if (S.log.length) persist(); scrollDown();
+  }
   async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
-    const fact = S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
-    const meant = understood(question), sense = fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
+    const fileAsk = await filesFirst(question); let fileNote = ""; if (fileAsk && fileAsk.text) { fileNote = fileAsk.note; question = fileAsk.text; }
+    const forFiles = fileAsk && !fileAsk.text ? { do: "files", f: fileAsk.f } : null;
+    const fact = forFiles ? null : S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
+    const meant = forFiles ? null : understood(question), sense = forFiles ? forFiles : fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
     S.doing = question.slice(0, 140);                                        // what a change of the table is called in its history
     const about = !sense && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && Intel.general(question, T.cols);      // a concept, a fact or something to write: the open table has no part in it
     const design = sense || about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
@@ -3498,6 +3523,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     $("#docwork").hidden = true;
     S.doc = null;
     S.img = null;
+    if (typeof Files !== "undefined") { if (keep && S.kind === "table") Files.sync(T); else Files.start(T); }
     if (keep && S.kind) {
       // A table edit invalidates numerical evidence from earlier cloud turns.
       if(S.chat) cloudTurns.delete(S.chat);
@@ -3508,7 +3534,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       header();
       const opening = $("#fc-thread .dataset-start");
       if (!DATA_AI_URL && opening) tableActions(opening);
-      if (typeof Versions !== "undefined" && T) { if (before !== "table" || !Versions.count()) Versions.start(T, S.restoring && S.restoring.versions);      // the first table of a chat that began with a picture, a document or nothing
+      if (typeof Files !== "undefined" && Files.moving()) { S.original = T.file instanceof Blob ? T.file : null; }      // another table of the project: its versions come with it
+      else if (typeof Versions !== "undefined" && T) { if (before !== "table" || !Versions.count()) Versions.start(T, S.restoring && S.restoring.versions);      // the first table of a chat that began with a picture, a document or nothing
         else if (Versions.count() && T.file && T.sheet && S.sheetNow && T.sheet !== S.sheetNow) Versions.start(T); else Versions.note(T, S.doing || "Changed in the sheet or by code"); S.sheetNow = T.sheet; }
       emit("studio:table", { edited: true });
       return;
@@ -3568,7 +3595,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     else sel.closest("label").hidden=false;
     sel.value = S.brain; disclosure(); sel.onchange = () => { S.brain = sel.value; disclosure(); try { localStorage.setItem("filechat-brain", S.brain); } catch (e) { /* not kept */ } badge(); deviceBox(); const py = $("#fc-py"); if (py && S.brain !== "auto") py.hidden = true; else if (S.kind === "table") serviceCan().then(on => { if (on) warmPython(); }); };
     $("#fc-clear").onclick = () => { if (S.kind) start(S.kind); };
-    $("#fc-attach").onclick = () => $("#file").click();
+    $("#fc-attach").onclick = () => { if (typeof Files !== "undefined") Files.want(S.kind === "table" && !!T); $("#file").click(); };      // with a table open, the file joins this project
     [["#m-research", "research"], ["#m-deep", "deep"]].forEach(([id, k]) => {
       const b = $(id); if (!b) return; let on = false; try { on = localStorage.getItem("studio-" + k) === "on"; } catch (e) { /* default off */ }
       const set = v => { S[k] = v; b.setAttribute("aria-pressed", String(v)); try { localStorage.setItem("studio-" + k, v ? "on" : "off"); } catch (e) { /* not kept */ } };
@@ -3586,5 +3613,5 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const vt = $("#viewtabs"); if (vt) vt.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") { const open = VIEWS.filter(k => { const b = $("#v-" + k); return b && !b.hidden; }), now = document.documentElement.dataset.tool || document.documentElement.dataset.view || "chat"; const next = open[(open.indexOf(now) + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : open.length - 1)) % open.length]; const tab = $("#v-" + next); tab.click(); tab.focus(); e.preventDefault(); } });
     view("chat");
   })();
-  return { words: mdLite, persist, undo: undoPlain, exportMenu: saveMenu, reportWord, makeNotebook: notebookOf, runPlan, chartsIn, firstFindings, view, isDocument, isImage, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
+  return { words: mdLite, persist, undo: undoPlain, exportMenu: saveMenu, reportWord, makeNotebook: notebookOf, runPlan, chartsIn, firstFindings, view, isDocument, isImage, addFiles, openDocument, openImage, onTable, reset, fresh, restore, search, readDocument, builtinTable, TOOLS, brief, S, ask, reportMarkdown, chartFile, fileName };
 })();

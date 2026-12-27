@@ -33,9 +33,21 @@ const SQL = (() => {
   /* the open table, as DuckDB's `data` */
   async function syncTable() {
     if (!T) throw new Error("Open a table first.");
-    if (loadedFor === T) return;
-    if (loading && loading.t === T) return loading.p;
-    const t = T, p = (async () => {
+    if (loadedFor === T) return syncFiles();
+    if (loading && loading.t === T) return loading.p.then(syncFiles);
+    const t = T, p = loadTable(t, "data").then(() => { loadedFor = t; });
+    loading = { t, p }; p.finally(() => { if (loading && loading.p === p) loading = null; });
+    return p.then(syncFiles);
+  }
+  /* the other tables of this project (files.js), each under its own name, so a query can join them to `data` */
+  let line = Promise.resolve();
+  const syncFiles = () => (line = line.catch(() => {}).then(loadFiles));      // one at a time
+  async function loadFiles() {
+    if (typeof Files === "undefined") return; const now = Files.count() > 1 ? Files.tables().filter(x => x.t !== T) : [], { conn } = await init();
+    for (const [name, x] of [...extras]) if (x.t && !now.some(y => y.t === x.t && y.name === x.file)) { await conn.query(`DROP TABLE IF EXISTS ${q(name)}`); extras.delete(name); }
+    for (const x of now) if (![...extras.values()].some(e => e.t === x.t)) { const name = tableName(x.name); await loadTable(x.t, name); extras.set(name, { file: x.name, rows: x.t.n, t: x.t }); }
+  }
+  async function loadTable(t, as) {
       const { m, conn } = await init();
       const used = new Set(), vectors = {}, fix = [];
       for (const c of t.cols) {
@@ -47,13 +59,9 @@ const SQL = (() => {
           else if (c.p && c.p.ints && c.p.n && Math.max(Math.abs(c.p.min), Math.abs(c.p.max)) < 9e15) fix.push(`CAST(${q(name)} AS BIGINT) AS ${q(name)}`);
         } else vectors[name] = m.vectorFromArray(Array.from(c.v, v => (v === null || v === undefined ? null : String(v))), new m.Utf8());
       }
-      await conn.query("DROP TABLE IF EXISTS _studio_raw; DROP TABLE IF EXISTS data");
+      await conn.query(`DROP TABLE IF EXISTS _studio_raw; DROP TABLE IF EXISTS ${q(as)}`);
       await conn.insertArrowTable(new m.Table(vectors), { name: "_studio_raw", create: true });
-      await conn.query(`CREATE TABLE data AS SELECT * ${fix.length ? `REPLACE (${fix.join(", ")})` : ""} FROM _studio_raw; DROP TABLE _studio_raw`);
-      loadedFor = t;
-    })();
-    loading = { t, p }; p.finally(() => { if (loading && loading.p === p) loading = null; });
-    return p;
+      await conn.query(`CREATE TABLE ${q(as)} AS SELECT * ${fix.length ? `REPLACE (${fix.join(", ")})` : ""} FROM _studio_raw; DROP TABLE _studio_raw`);
   }
 
   /* another file beside `data`, read by DuckDB itself */
@@ -94,10 +102,10 @@ const SQL = (() => {
   async function dropTable(name) {
     const x = extras.get(name); if (!x) return;
     const { db, conn } = await init();
-    await conn.query(x.view ? `DROP VIEW IF EXISTS ${q(name)}` : `DROP TABLE IF EXISTS ${q(name)}`); try { await db.dropFile(x.virt); } catch (e) { /* already gone */ }
+    await conn.query(x.view ? `DROP VIEW IF EXISTS ${q(name)}` : `DROP TABLE IF EXISTS ${q(name)}`); try { if (x.virt) await db.dropFile(x.virt); } catch (e) { /* already gone */ }
     extras.delete(name);
   }
-  const tables = () => [...(T ? [{ name: "data", rows: T.n, file: T.name, main: true }] : []), ...[...extras].map(([name, x]) => ({ name, rows: x.rows, file: x.file }))];
+  const tables = () => [...(T ? [{ name: "data", rows: T.n, file: T.name, main: true }] : []), ...[...extras].map(([name, x]) => ({ name, rows: x.rows, file: x.file, ...(x.t ? { project: true } : {}) }))];
 
   /* only reading statements */
   const READS = /^(select|with|from|summarize|describe|show|pivot|unpivot|values|explain|table)\b/i;

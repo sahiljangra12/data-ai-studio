@@ -48,7 +48,7 @@ const Overview = (() => {
 
   /* exact duplicate rows over every column */
   function duplicates(t) {
-    const n = Math.min(t.n, ROW_CAP), seen = new Set(); let d = 0;
+    const n = Math.min(t.n, ROW_CAP), seen = new Set(); let d = 0; if (typeof dupRows === "function") return { count: dupRows(t, n), checked: n };
     for (let i = 0; i < n; i++) { let k = ""; for (const c of t.cols) { const v = c.v[i]; k += (v === null || v === undefined || (typeof v === "number" && isNaN(v)) ? "\u0000" : v) + "\u0001"; } if (seen.has(k)) d++; else seen.add(k); }
     return { count: d, checked: n };
   }

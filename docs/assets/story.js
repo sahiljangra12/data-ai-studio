@@ -37,7 +37,7 @@ const Story = (() => {
     const k = (o.links || [])[0]; return (k && nums.find(c => c.name === k.a)) || nums[0] || null;
   }
   const good = c => i => (c.kind === "num" || c.kind === "date" ? !isNaN(c.v[i]) : c.v[i] !== null && c.v[i] !== "");
-  const distinct = (t, cs) => { const s = new Set(); for (let i = 0; i < t.n; i++) s.add(cs.map(c => c.v[i]).join("\u0001")); return s.size; };
+  const distinct = (t, cs) => { const s = new Set(); for (let i = 0; i < t.n; i++) { const k = cs.map(c => c.v[i]).join("\u0001"); if (s.has(k)) return i; s.add(k); } return s.size; };      // only asked whether every row differs: the first repeat settles it
 
   /* ---- what one row is: only said when the rows prove it ---- */
   function rowIs(t, d, step) {

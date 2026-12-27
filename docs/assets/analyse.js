@@ -5,6 +5,7 @@ const pv = p => (p < 0.001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
 const chance = p => (p < 0.001 ? "This is very unlikely to be chance alone" : p < 0.05 ? "This is unlikely to be chance alone" : p < 0.1 ? "The evidence is weak: chance could plausibly produce this" : "The data do not show a clear pattern: chance alone could easily produce this");
 const strength = r => { const a = Math.abs(r); return a < 0.1 ? "negligible" : a < 0.3 ? "weak" : a < 0.5 ? "moderate" : a < 0.7 ? "strong" : "very strong"; };
 const dateText = ms => { const d = new Date(ms), s = d.toISOString(); return s.slice(11, 19) === "00:00:00" ? s.slice(0, 10) : s.slice(0, 16).replace("T", " "); };
+const breathe = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });      // lets the page draw and answer, without the wait of a timer
 const pause = () => new Promise(r => setTimeout(r, 16));
 
 /* ---------- turning raw cells into typed columns ---------- */
@@ -27,36 +28,45 @@ function toDate(s, dayFirst) {
   return WORDY.test(s) ? Date.parse(s + " UTC") : NaN;
 }
 function typeColumn(name, raw, label) { const c = typeColumn0(name, raw, label); if (c.kind === "num") for (let i = 0, k = 0; i < raw.length && k < 40; i++) { if (typeof raw[i] !== "string" || !raw[i].trim()) continue; k++; const m = /^\s*-?\s*([$€£₹¥])/.exec(raw[i]); if (m) { c.money = m[1]; break; } } return c; }   // the file's own currency sign, remembered
+/* a plain number written with digits, at most one point and a sign: read without the slower patterns below (NaN: not one) */
+function plainNum(s) {
+  const n = s.length; if (!n || n > 24) return NaN; let i = 0, c = s.charCodeAt(0), d = 0, p = 0; if (c === 45 || c === 43) i = 1;
+  for (; i < n; i++) { c = s.charCodeAt(i); if (c >= 48 && c <= 57) d++; else if (c === 46 && !p) p = 1; else return NaN; } return d ? +s : NaN;
+}
+const KNOWN_MAX = 20000;                                                    // how many different cells of a column are remembered, so a repeated one is not worked out again
 function typeColumn0(name, raw, label) {
-  const n = raw.length; let nNum = 0, nDate = 0, nStr = 0, nMiss = 0, nEuro = 0, lead0 = 0, bigFirst = false, bigSecond = false;
+  const n = raw.length, read = new Float64Array(n).fill(NaN), was = new Map(); let nNum = 0, nDate = 0, nStr = 0, nMiss = 0, nEuro = 0, lead0 = 0, bigFirst = false, bigSecond = false;
   for (let i = 0; i < n; i++) {
     const v = raw[i];
     if (v === null || v === undefined) { nMiss++; continue; }
-    if (typeof v === "number") { if (isNaN(v)) nMiss++; else nNum++; continue; }
+    if (typeof v === "number") { if (isNaN(v)) nMiss++; else { nNum++; read[i] = v; } continue; }
     if (v instanceof Date) { if (isNaN(v)) nMiss++; else nDate++; continue; }
     if (typeof v === "boolean") { nStr++; continue; }
-    const s = String(v).trim();
-    if (MISSING.has(s.toLowerCase())) { nMiss++; continue; }
-    if (!isNaN(toNum(s))) { nNum++; if (/^[-+]?0\d/.test(s)) lead0++; }
-    else if (EURO.test(s)) nEuro++;
-    else if (ISO.test(s) || WORDY.test(s) || DMONY.test(s)) nDate++;
-    else { const m = SLASH.exec(s); if (m) { nDate++; if (m[1].length < 4) { if (+m[1] > 12) bigFirst = true; if (+m[2] > 12) bigSecond = true; } } else nStr++; }
+    const s = String(v).trim(), q = plainNum(s);
+    if (q === q) { nNum++; read[i] = q; if (s.charCodeAt(0) < 49 && /^[-+]?0\d/.test(s)) lead0++; continue; }
+    const k = was.get(s); if (k !== undefined) { if (k === 0) nMiss++; else if (k === 1) nEuro++; else if (k === 2) nDate++; else if (k === 3) nStr++; else { nNum++; read[i] = k[0]; } continue; }
+    const know = x => { if (was.size < KNOWN_MAX) was.set(s, x); }; let x;
+    if (MISSING.has(s.toLowerCase())) { nMiss++; know(0); continue; }
+    if (!isNaN(x = toNum(s))) { nNum++; read[i] = x; if (/^[-+]?0\d/.test(s)) lead0++; else know([x]); }
+    else if (EURO.test(s)) { nEuro++; know(1); }
+    else if (ISO.test(s) || WORDY.test(s) || DMONY.test(s)) { nDate++; know(2); }
+    else { const m = SLASH.exec(s); know(m ? 2 : 3); if (m) { nDate++; if (m[1].length < 4) { if (+m[1] > 12) bigFirst = true; if (+m[2] > 12) bigSecond = true; } } else nStr++; }
   }
   const present = n - nMiss, col = { name, label: label || "", n, missing: nMiss, notes: [] };
   const euro = nEuro > 0 && nStr === 0 && nDate === 0 && nEuro + nNum >= present;
   if (present && !lead0 && (euro || (nNum >= present * 0.98 && nNum > 0))) {
-    col.kind = "num"; col.v = new Float64Array(n); let bad = 0;
-    for (let i = 0; i < n; i++) { const v = raw[i]; let x = NaN; if (typeof v === "number") x = v; else if (v !== null && v !== undefined && !(v instanceof Date) && typeof v !== "boolean") { const s = String(v).trim(); if (!MISSING.has(s.toLowerCase())) { x = euro && EURO.test(s) ? Number(s.replace(/\./g, "").replace(",", ".")) : toNum(s); if (isNaN(x)) bad++; } } col.v[i] = x; }
+    col.kind = "num"; col.v = euro ? new Float64Array(n) : read; let bad = 0; if (!euro && nMiss + nNum < n) bad = n - nMiss - nNum;
+    if (euro) for (let i = 0; i < n; i++) { const v = raw[i]; let x = NaN; if (typeof v === "number") x = v; else if (v !== null && v !== undefined && !(v instanceof Date) && typeof v !== "boolean") { const s = String(v).trim(); if (!MISSING.has(s.toLowerCase())) { x = euro && EURO.test(s) ? Number(s.replace(/\./g, "").replace(",", ".")) : toNum(s); if (isNaN(x)) bad++; } } col.v[i] = x; }
     if (bad) { col.missing += bad; col.notes.push(`${plural(bad, "value")} could not be read as a number and ${bad > 1 ? "are" : "is"} treated as missing.`); }
     if (euro) col.notes.push("Read with a comma as the decimal mark.");
   } else if (present && nDate >= present * 0.95) {
-    const dayFirst = bigFirst && !bigSecond; col.kind = "date"; col.v = new Float64Array(n); let bad = 0;
-    for (let i = 0; i < n; i++) { const v = raw[i]; let x = NaN; if (v instanceof Date) x = v.getTime(); else if (v !== null && v !== undefined && typeof v !== "number") { const s = String(v).trim(); if (!MISSING.has(s.toLowerCase())) { x = toDate(s, dayFirst); if (isNaN(x)) bad++; } } col.v[i] = x; }
+    const dayFirst = bigFirst && !bigSecond, days = new Map(); col.kind = "date"; col.v = new Float64Array(n); let bad = 0;
+    for (let i = 0; i < n; i++) { const v = raw[i]; let x = NaN; if (v instanceof Date) x = v.getTime(); else if (v !== null && v !== undefined && typeof v !== "number") { const s = String(v).trim(), known = days.get(s); if (known !== undefined) x = known; else if (!MISSING.has(s.toLowerCase())) { x = toDate(s, dayFirst); if (isNaN(x)) bad++; else if (days.size < KNOWN_MAX) days.set(s, x); } } col.v[i] = x; }
     if (bad) col.missing += bad;
     if (!bigFirst && !bigSecond && raw.some(v => typeof v === "string" && SLASH.test(v.trim()) && SLASH.exec(v.trim())[1].length < 4)) col.notes.push("Dates like 03/04/2021 were read as month/day/year. If yours are day/month/year, the months and days are swapped.");
   } else {
-    col.v = new Array(n);
-    for (let i = 0; i < n; i++) { const v = raw[i]; if (v === null || v === undefined) col.v[i] = null; else if (v instanceof Date) col.v[i] = isNaN(v) ? null : dateText(v.getTime()); else { const s = String(v).trim(); col.v[i] = MISSING.has(s.toLowerCase()) ? null : s; } }
+    col.v = new Array(n); const kept = new Map();
+    for (let i = 0; i < n; i++) { const v = raw[i]; if (typeof v === "string") { const k = kept.get(v); if (k !== undefined) { col.v[i] = k; continue; } const s = v.trim(), out = MISSING.has(s.toLowerCase()) ? null : s; if (kept.size < KNOWN_MAX) kept.set(v, out); col.v[i] = out; } else if (v === null || v === undefined) col.v[i] = null; else if (v instanceof Date) col.v[i] = isNaN(v) ? null : dateText(v.getTime()); else { const s = String(v).trim(); col.v[i] = MISSING.has(s.toLowerCase()) ? null : s; } }
     const u = new Set(); for (const s of col.v) { if (s !== null) u.add(s); if (u.size > 5000) break; }
     col.kind = u.size <= 30 || (u.size <= present * 0.2 && u.size <= 500) ? "cat" : "text";
     if (lead0 && nNum >= present * 0.98) col.notes.push("Kept as text because some values start with a zero, as codes do.");
@@ -120,12 +130,16 @@ function proseLike(raw) {
   return raw.rows.length < 4 || head.length > 120 || /[.!?]\s/.test(head) || unnamed * 2 >= raw.columns.length || labelled >= 3 || (cells.length && (long / cells.length > 0.3 || words / cells.length > 0.5));
 }
 /* what was read from a file, as the table the studio works on: each column typed and summed up */
-function tableFrom(raw, file, ms, edited) {
-  const cols = raw.columns.map((name, j) => { const col = new Array(raw.rows.length); for (let i = 0; i < raw.rows.length; i++) col[i] = raw.rows[i][j]; const c = typeColumn(name, col, raw.labels && raw.labels[name]); profile(c); if (raw.codes && raw.codes[name]) c.codes = new Map(raw.codes[name]); return c; });
+async function tableFrom(raw, file, ms, edited) {
+  const cols = []; let since = performance.now();
+  for (let j = 0; j < raw.columns.length; j++) {
+    const name = raw.columns[j], col = new Array(raw.rows.length); for (let i = 0; i < raw.rows.length; i++) col[i] = raw.rows[i][j]; const c = typeColumn(name, col, raw.labels && raw.labels[name]); profile(c); if (raw.codes && raw.codes[name]) c.codes = new Map(raw.codes[name]); cols.push(c);
+    if (performance.now() - since > 60) { await breathe(); since = performance.now(); }      // a large file: the page answers taps between columns
+  }
   return { name: raw.name || file.name || "pasted table", format: raw.format || "", bytes: file.size || 0, n: raw.rows.length, cols, notes: raw.notes || [], sheets: raw.sheets, sheet: raw.sheet, file, ms, edited: !!edited };
 }
 /* a file read for the project that is already open (files.js): nothing on the page changes */
-async function tableOf(file, opt = {}) { const t0 = performance.now(); let raw = await Readers.read(file, opt), f = file; if (raw && raw.memberFile) { f = raw.memberFile; raw = await Readers.read(f, opt); } if (!raw || !raw.columns || !raw.columns.length) throw new Error("No table was found in this file."); return tableFrom(raw, f, performance.now() - t0); }
+async function tableOf(file, opt = {}) { const t0 = performance.now(); let raw = await Readers.read(file, opt), f = file; if (raw && raw.memberFile) { f = raw.memberFile; raw = await Readers.read(f, opt); } if (!raw || !raw.columns || !raw.columns.length) throw new Error("No table was found in this file."); return await tableFrom(raw, f, performance.now() - t0); }
 async function open(file, opt = {}) {
   if (opt.use) { T = opt.use; if (T.dup === undefined) countDup(T); status(""); render(!!opt.keepChat); return; }      // a table of this project that was read before (files.js)
   const chat = typeof FileChat !== "undefined" ? FileChat : null;
@@ -153,7 +167,7 @@ async function open(file, opt = {}) {
     try { raw = opt.table || await Readers.read(file, opt); if (raw && raw.memberFile) { status(""); return open(raw.memberFile, { keepChat: opt.keepChat }); } } catch (e) { if (chat && (tableFirst || /\.(txt|text)$/i.test(file.name || ""))) return chat.openDocument(file); throw e; }
     if (chat && !opt.table && /\.(txt|text|md)$/i.test(file.name || "") && (raw.columns.length < 2 || proseLike(raw))) return chat.openDocument(file);   // plain prose, not a table
     status(`Working out what each of the ${raw.columns.length} columns holds.`); await pause();
-    T = tableFrom(raw, file, performance.now() - t0, opt.edited);
+    const table = await tableFrom(raw, file, 0, opt.edited); table.ms = performance.now() - t0; T = table;
     countDup(T);
     status(""); render(!!opt.keepChat);
     if (!opt.keepChat && !opt.table) setTimeout(() => workspaceFor(file), 0);
@@ -165,7 +179,18 @@ async function open(file, opt = {}) {
   }
 }
 
-function countDup(t) { const seen = new Set(); let dup = 0; if (t.n <= 300000) { for (let i = 0; i < t.n; i++) { let k = ""; for (const c of t.cols) k += shown(c, i) + "\u0001"; if (seen.has(k)) dup++; else seen.add(k); } t.dup = dup; } }
+/* rows that repeat an earlier row in every column, counted once for a table and kept (overview.js uses it too). A column whose values
+   all differ settles it at once; otherwise rows are grouped by a hash and compared cell by cell when two hashes meet. */
+const dupOf = new WeakMap();
+function dupRows(t, cap = Infinity) {
+  const n = Math.min(t.n, cap), key = t.cols, got = dupOf.get(key); if (got && got.n === n) return got.d; const keep = d => { dupOf.set(key, { n, d }); return d; };
+  if (!t.cols.length || t.cols.some(c => c.p && c.p.n === t.n && c.p.unique === t.n)) return keep(0);
+  const a = new Int32Array(n), b = new Int32Array(n).fill(17), buf = new DataView(new ArrayBuffer(8)), same = (x, y) => x === y || x !== x && y !== y || (x === null || x === undefined) && (y === null || y === undefined);
+  for (const c of t.cols) { const num = c.v instanceof Float64Array, codes = num ? null : new Map(); for (let i = 0; i < n; i++) { const v = c.v[i]; let h; if (num) { if (v !== v) h = 7; else { buf.setFloat64(0, v === 0 ? 0 : v); h = Math.imul(buf.getInt32(0), 31) ^ buf.getInt32(4); } } else { h = codes.get(v); if (h === undefined) codes.set(v, h = codes.size + 1); } a[i] = Math.imul(a[i] ^ h, 16777619); b[i] = Math.imul(b[i], 31) + h | 0; } }
+  const seen = new Map(); let d = 0; for (let i = 0; i < n; i++) { const k = a[i] * 2097152 + (b[i] & 2097151), at = seen.get(k); if (at === undefined) { seen.set(k, i); continue; } const L = typeof at === "number" ? [at] : at; if (L.some(j => t.cols.every(c => same(c.v[i], c.v[j])))) d++; else seen.set(k, [...L, i]); }
+  return keep(d);
+}
+function countDup(t) { if (t.n <= 2e6) t.dup = dupRows(t); }
 
 /* A Stata, SPSS or R data file (or a script opened before its data) opens its own console beside the chat: type a command
    in that language or ask in plain English. On a phone the console is one tap away (Explore), so the chat stays in front. */

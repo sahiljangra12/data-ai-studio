@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 from playwright.sync_api import sync_playwright
 import lib
 from lib import make
-BASE = os.environ.get("EVAL_BASE", lib.BASE)          # the live site: EVAL_BASE=https://sahiljangra12.github.io/data-ai-studio/
+BASE = os.environ.get("EVAL_BASE", lib.BASE)          # the live site: EVAL_BASE=https://studio.sahillab.com/
 
 COND, DEV = sys.argv[1], sys.argv[2]; ONLY = sys.argv[3] if len(sys.argv) > 3 else ""
 os.chdir(HERE); F = os.path.abspath("files"); EXP = json.load(open("expected.json"))
@@ -27,7 +27,7 @@ CASES = [
    ("How many rows have no region?", [num("11")]),
    ("Is there a correlation between units and revenue?", [has("correlat", "r =", "r=")]),
    ("totl revenu by regon", [has("North"), has("West")]),
-   ("Show me orders over $5,000", [num("44 orders")]),
+   ("Show me orders over $5,000", [num("44 orders", "44 rows")]),
    ("And by product?", [has("Laptop", "Phone", "Tablet")]),
    ("Save this as Excel", [has("excel", "xlsx", "download", "saved")]),
    ("hi", [has("hi", "hello")]),

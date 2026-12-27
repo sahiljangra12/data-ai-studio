@@ -160,7 +160,7 @@ with sync_playwright() as pw:
     try:
         page.get_by_text("View rows",exact=True).click()
     except Exception:                                    # slow machines have failed here: say what the page showed
-        print("STATE", page.evaluate("""[typeof T !== 'undefined' && T ? [T.name, T.n] : null, document.querySelector('#fc-thread').innerText.slice(-500), document.querySelector('#paste').value, document.querySelector('#status').textContent, FileChat.S.kind, !!FileChat.S.busy]"""))
+        print("STATE", page.evaluate("""[typeof T !== 'undefined' && T ? [T.name, T.n] : null, document.querySelector('#fc-thread').innerText.slice(-500), document.querySelector('#paste').value, document.querySelector('#status').textContent, FileChat.S.kind, !!FileChat.S.busy, document.activeElement.id || document.activeElement.tagName, document.querySelector('#pastebox').hidden]"""))
         raise
     page.click("#row-gaps")
     page.wait_for_function("document.querySelectorAll('#rowtable tbody tr').length === 1")

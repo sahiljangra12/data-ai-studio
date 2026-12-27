@@ -45,7 +45,7 @@ correction), both are accepted, and `build.py` shows the code for each.
 
 `--mode device` cuts the cloud AI off: what a visitor gets with Cloud help off. `--mode cloud` uses the stand-in
 service on localhost:8767 (scripted replies, for checking that questions reach the AI with the right brief), or the
-real service with `--base https://sahiljangra12.github.io/data-ai-studio/`.
+real service with `--base https://studio.sahillab.com/`.
 
 On GitHub (`.github/workflows/studio-bank.yml`) the fast subset runs on every push and the whole bank runs every
 Monday against the live site; each fails when the score falls below `floor.json`.

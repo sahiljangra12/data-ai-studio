@@ -20,6 +20,8 @@ import re
 import shutil
 import sqlite3
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -125,8 +127,17 @@ def fetch():
         repo, sha, _ = REPOS[key]
         url = RAW.format(repo=repo, sha=sha, path=p)
         print("fetch", url, flush=True)
-        with urllib.request.urlopen(url, timeout=300) as r:
-            out.write_bytes(r.read())
+        for wait in (5, 20, 60, None):          # the file server is sometimes busy (503): that says nothing about the studio
+            try:
+                with urllib.request.urlopen(url, timeout=300) as r:
+                    body = r.read()
+                break
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                if wait is None or getattr(e, "code", 500) in (403, 404, 410):
+                    raise
+                print(f"  {e}; trying again in {wait} s", flush=True)
+                time.sleep(wait)
+        out.write_bytes(body)
 
 
 def derive():

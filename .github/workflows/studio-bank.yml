@@ -20,7 +20,7 @@ jobs:
         device: [desktop, phone]
     env:
       SCOPE: ${{ github.event_name == 'schedule' && 'full' || github.event.inputs.scope || 'fast' }}
-      BASE: ${{ github.event_name == 'schedule' && 'https://sahiljangra12.github.io/data-ai-studio/' || 'http://localhost:8766/' }}
+      BASE: ${{ github.event_name == 'schedule' && 'https://studio.sahillab.com/' || 'http://localhost:8766/' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

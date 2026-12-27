@@ -61,4 +61,7 @@ python3 tools/data-ai-studio/browser/test_project.py; z21=$?     # the research 
 node tools/data-ai-studio/check_asks.mjs; z22=$?                 # the whole-question reader: what it reads, what it leaves, what an answer skipped
 python3 tools/data-ai-studio/browser/test_libraries.py; z23=$?   # any library in the Python and R consoles, figures, Stop, and what leaves the device (needs jsDelivr and PyPI)
 node tools/data-ai-studio/check_rkit.mjs; z24=$?                 # which packages an R script asks for, and the repair of webR's loader
-exit $(( z24 || z23 || y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+export DATAWISE=${DATAWISE:-$(node tools/data-ai-studio/fetch_datawise.mjs)}   # the public files of the 29 Datawise lessons
+node tools/data-ai-studio/check_datawise.mjs "$DATAWISE"; dw1=$?   # Datawise Lab: every lesson against Python
+python3 tools/data-ai-studio/browser/test_datawise.py; dw2=$?      # Datawise Lab in the page, from the link to the result and back
+exit $(( dw1 || dw2 || z24 || z23 || y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

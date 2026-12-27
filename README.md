@@ -10,6 +10,26 @@ An optional page for the 29 lessons of [Datawise](https://learn.sahillab.com/): 
 Research with the real data of each lesson. All numbers are calculated on the device, no AI is asked. The rest of the studio
 is unchanged. What was added, how it was checked and how to take it out: `DATAWISE_LAB.md`.
 
+## Several files, more methods, repositories (27 Dec 2026)
+
+**Several files in one project.** `files.js` keeps the list of tables and documents; `combine.js` (pure functions, no page) merges, appends, groups, compares and reshapes.
+Before a merge the key is checked: matches, repeats, empty keys, numbers against text, leading zeros, and the rows that would come out. A many-to-many
+merge stops and runs only after "merge anyway". A result is always a new table; the files opened are never changed. The list is saved with the project (up to 3 million cells).
+SQL sees every table by name. Checked against pandas by `check_combine.py`, and by `check_files.mjs` and `test_files.py`.
+
+**Thirty more methods.** `methods2.py` holds the calculations (loaded into the same module as `methods.py`), `methods-more.js` the wording. Each result is worked out a second way before it is marked as checked.
+Methods the studio does not have (synthetic control, Granger, cointegration, VAR, SEM, latent classes, Tobit, Heckman, zero-inflated, GARCH, Bayesian, causal forest, GEE,
+competing risks, CFA, SVM and neural models, dynamic panels) are said to be missing and nothing else is run in their place. Checked by `check_methods2.py`, `check_more_methods.mjs`, `test_more_methods.py`.
+
+**GitHub and data links.** `repo.js` reads a public repository or a link to a data file: it lists the data, scripts and documents, opens data as project tables and loads scripts into the console.
+No script runs until the person presses Run. Checked by `check_repo.mjs` and `test_repo.py` (against a stand-in for GitHub).
+
+**Speed.** `tableFrom` in `analyse.js` reads each column once, remembers repeated cells and gives the page a turn between columns, so a million rows no longer freeze the page.
+
+**Longer conversations.** Remarks between analyses ("explain it simply", "the same in Stata", "only the significant variables") keep the last model, whichever table is in use (`test_context.py`).
+
+**Exports.** Parquet was added (pyarrow, in the browser). Text cells that a spreadsheet would run as a formula are made harmless in CSV and tab-separated files; CSV files inside the analysis package are not guarded yet.
+
 ## The Intelligence Engine (24 Dec 2026)
 
 `assets/intel.js`. With a table open, a general question is answered as one and nothing about the table is sent. Causal designs

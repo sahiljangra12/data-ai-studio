@@ -610,7 +610,8 @@ def pca(d, s):
 def cv(d, s):
     from sklearn.compose import ColumnTransformer
     from sklearn.dummy import DummyClassifier, DummyRegressor
-    from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+    from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor, RandomForestClassifier, RandomForestRegressor
+    from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
     from sklearn.impute import SimpleImputer
     from sklearn.inspection import permutation_importance
     from sklearn.linear_model import ElasticNetCV, LassoCV, LinearRegression, LogisticRegression, RidgeCV
@@ -659,7 +660,7 @@ def cv(d, s):
     X = k[xs].copy()
     for c in cat:
         X[c] = X[c].astype(object).where(X[c].notna(), "(empty)").astype(str)
-    prep = lambda: ColumnTransformer([("n", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num), ("c", OneHotEncoder(handle_unknown="ignore", min_frequency=5), cat)])
+    prep = lambda: ColumnTransformer([("n", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num), ("c", OneHotEncoder(handle_unknown="ignore", min_frequency=5, sparse_output=False), cat)])
     if clf:
         pos = s.get("positive")
         if len(vals) == 2:
@@ -681,6 +682,10 @@ def cv(d, s):
         models = {"Always the most common class": DummyClassifier(strategy="prior"), "Logistic regression": LogisticRegression(max_iter=2000)}
         if kind == "forest":
             models["Random forest"] = RandomForestClassifier(150, min_samples_leaf=3, random_state=SEED, n_jobs=1)
+        elif kind == "boost":
+            models["Gradient boosting"] = HistGradientBoostingClassifier(max_iter=150, learning_rate=.08, min_samples_leaf=15, random_state=SEED)
+        elif kind == "tree":
+            models["Decision tree"] = DecisionTreeClassifier(max_depth=4, min_samples_leaf=max(5, len(k) // 100), random_state=SEED)
         elif kind == "lasso":
             models["Lasso logistic regression"] = LogisticRegression(l1_ratio=1.0, solver="liblinear", C=.5, max_iter=2000) if _sk_new() else LogisticRegression(penalty="l1", solver="liblinear", C=.5, max_iter=2000)
             if len(vals) > 2:
@@ -697,6 +702,10 @@ def cv(d, s):
             models["Elastic net"] = ElasticNetCV(l1_ratio=[.2, .5, .8], cv=5, random_state=SEED, max_iter=20000)
         elif kind == "forest":
             models["Random forest"] = RandomForestRegressor(150, min_samples_leaf=3, random_state=SEED, n_jobs=1)
+        elif kind == "boost":
+            models["Gradient boosting"] = HistGradientBoostingRegressor(max_iter=150, learning_rate=.08, min_samples_leaf=15, random_state=SEED)
+        elif kind == "tree":
+            models["Decision tree"] = DecisionTreeRegressor(max_depth=4, min_samples_leaf=max(5, len(k) // 100), random_state=SEED)
     groups = k[group].astype(str).to_numpy() if group else None
     if group:
         if len(np.unique(groups)) < 5:
@@ -807,12 +816,12 @@ from sklearn.model_selection import {'StratifiedKFold' if clf else 'KFold'}, cro
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.metrics import {'roc_auc_score' if two else 'accuracy_score' if clf else 'r2_score'}
-from sklearn.{'ensemble' if kind == 'forest' else 'linear_model'} import {type(models[chief]).__name__}
+from sklearn.{'ensemble' if kind in ('forest', 'boost') else 'tree' if kind == 'tree' else 'linear_model'} import {type(models[chief]).__name__}
 
 d = df[df[{json.dumps(y)}].notna()].reset_index(drop=True); num, cat = {json.dumps(num)}, {json.dumps(cat)}
 X = d[num + cat].copy(); X[cat] = X[cat].astype(object).where(X[cat].notna(), "(empty)").astype(str)
 y = {f'(d[{json.dumps(y)}] == {json.dumps(_n(one))}).astype(int)' if two else f'd[{json.dumps(y)}]'}
-prep = ColumnTransformer([("n", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num), ("c", OneHotEncoder(handle_unknown="ignore", min_frequency=5), cat)])
+prep = ColumnTransformer([("n", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num), ("c", OneHotEncoder(handle_unknown="ignore", min_frequency=5, sparse_output=False), cat)])
 model = make_pipeline(prep, {_repr(models[chief])})
 folds = {'StratifiedKFold' if clf else 'KFold'}(5, shuffle=True, random_state={SEED})
 p = cross_val_predict(model, X, y, cv=folds{', method="predict_proba")[:, 1]' if two else ')'}

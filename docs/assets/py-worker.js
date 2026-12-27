@@ -49,6 +49,7 @@ function boot() {
     note("Loading pandas");
     await py.loadPackage(["numpy", "pandas"], { messageCallback() {}, errorCallback() {} });
     const methodSource = await (await fetch(new URL("methods.py", import.meta.url), { cache: "no-cache" })).text();   // instrumental variables, matching, cross-validation and the rest
+    const moreSource = await (await fetch(new URL("methods2.py", import.meta.url), { cache: "no-cache" })).text();   // counts, survival, scales, time series and more, in the same module
     const libSource = await (await fetch(new URL("pylibs.py", import.meta.url), { cache: "no-cache" })).text();
     lockDown();
     py.runPython(source);
@@ -56,7 +57,7 @@ function boot() {
     py.globals.set("_lock_json", JSON.stringify(lock)); py.runPython("LOCK.update(json.loads(_lock_json))\ndel _lock_json");
     py.globals.set("_lib_src", libSource);
     py.runPython("import types as _t\n_libs = _t.ModuleType('pylibs')\nexec(compile(_lib_src, 'pylibs.py', 'exec'), _libs.__dict__)\ndel _lib_src, _t");
-    py.globals.set("_methods_src", methodSource);
+    py.globals.set("_methods_src", methodSource + "\n\n" + moreSource);
     py.runPython("import types as _t\n_methods = _t.ModuleType('methods')\nexec(compile(_methods_src, 'methods.py', 'exec'), _methods.__dict__)\nmethod_run = lambda s: _methods.run_json(NS['df'], s)\ndel _methods_src, _t");
     py.globals.set("_stata_src", stataSource);                          // in a module of its own, so its helpers never replace the engine's
     py.runPython("import types as _t\n_stata = _t.ModuleType('stata')\n_stata.__dict__.update(NS=NS, STATE=STATE, _finger=_finger, _tidy=_tidy)\nexec(compile(_stata_src, 'stata.py', 'exec'), _stata.__dict__)\nstata_run = _stata.stata_run\ndel _stata_src, _t");
@@ -125,7 +126,7 @@ const HANDLERS = {
     return { r };
   },
   method: async m => {                                                    // methods.py: only the methods written there, never code from outside
-    note("Loading the statistics library"); await py.loadPackage(["scipy", "statsmodels", ...(["cv", "kmeans"].includes(m.spec.method) ? ["scikit-learn"] : [])], { messageCallback() {}, errorCallback() {} });
+    note("Loading the statistics library"); await py.loadPackage(["scipy", "statsmodels", ...(["cv", "kmeans", "tree", "odd"].includes(m.spec.method) ? ["scikit-learn"] : [])], { messageCallback() {}, errorCallback() {} });
     note("Running the analysis"); return { r: JSON.parse(fn("method_run")(JSON.stringify(m.spec))) };
   },
   stats: async () => { await py.loadPackage(["scipy", "statsmodels"], { messageCallback() {}, errorCallback() {} }); return {}; },   // fetched while the visitor reads, so the first model or test is quick

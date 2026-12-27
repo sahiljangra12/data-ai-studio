@@ -64,4 +64,8 @@ node tools/data-ai-studio/check_rkit.mjs; z24=$?                 # which package
 export DATAWISE=${DATAWISE:-$(node tools/data-ai-studio/fetch_datawise.mjs)}   # the public files of the 29 Datawise lessons
 node tools/data-ai-studio/check_datawise.mjs "$DATAWISE"; dw1=$?   # Datawise Lab: every lesson against Python
 python3 tools/data-ai-studio/browser/test_datawise.py; dw2=$?      # Datawise Lab in the page, from the link to the result and back
-exit $(( dw1 || dw2 || z24 || z23 || y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+python3 tools/data-ai-studio/check_combine.py && node tools/data-ai-studio/check_files.mjs; mf1=$?   # joins, appends and reshapes against pandas; what a request about several files means
+python3 tools/data-ai-studio/browser/test_files.py; mf2=$?         # several files in one project, in the page
+python3 tools/data-ai-studio/check_methods2.py && node tools/data-ai-studio/check_more_methods.mjs; mm1=$?   # counts, survival, scales, time series and more against other packages; their wording
+python3 tools/data-ai-studio/browser/test_more_methods.py; mm2=$?   # those methods in the page
+exit $(( mf1 || mf2 || mm1 || mm2 || dw1 || dw2 || z24 || z23 || y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

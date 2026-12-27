@@ -20,4 +20,17 @@ leave(trips, "how many unicorns are there?", "average salary", "how many trips i
 for (const [v, W, p] of [[[2.1, 3.4, 1.9, 5.6, 4.4, 3.8, 2.7, 9.9], .83171, .06184], [[1, 1, 2, 2, 3, 3, 4, 5, 8, 13, 21, 34], .72675, .00154]]) { const r = A.shapiro(v); Math.abs(r.W - W) < 2e-5 && Math.abs(r.p - p) < 2e-5 ? ok++ : (bad++, console.log("SHAPIRO", r, W, p)); }
 /* an answer that skipped part of the question */
 const eq = (g, w) => (JSON.stringify(g) === JSON.stringify(w) ? ok++ : (bad++, console.log("UNREAD", g, "wanted", w))); eq(A.unread(people, "what is the average age of women?", "The average of age is 39.17, over 6 rows."), ["women"]); eq(A.unread(world, "Compare life expectancy in Japan and Peru in 2010", "lifeExp, Japan against Peru: averages 81.5 and 72"), ["2010"]); eq(A.unread(trips, "average fare by payment", "Average fare by payment: card 35, cash 8.3"), []); eq(A.unread(cars, "Which cars have the best mpg?", "mazda glc 46.6 mpg"), []);
+/* everyday wording: a verb that only says the row is there, a verb beside a year, and a unit the column does not use */
+const birds = T("penguins.csv", { "Body Mass (g)": [2900, 3500, 2800, 5200], Island: ["Dream", "Biscoe", "Dream", "Biscoe"], review_year: [2014, 2015, 2015, 2016] });
+read(birds, "how many penguins live on Dream island?", "2 of 4"); read(birds, "how many weigh less than 3 kg?", "2 of 4"); read(birds, "how many penguins were reviewed in 2015?", "2 of 4");
+leave(birds, "how many penguins died on Dream?", "how many penguins died on Dream island?", "how many penguins were tagged in 2015?", "how many penguins died in 2015?");
+const staff = T("staff.csv", { birth_year: [1980, 1990, 1995], pay: [10, 20, 30] }), heroes = T("heroes.csv", { hero: ["A", "B", "C"], Year: [1963, 2011, 2013] });
+leave(staff, "how many employees joined after 1985?", "how many were hired after 1985?"); read(staff, "how many employees were born after 1985?", "2 of 3"); read(heroes, "how many joined after 2010?", "2 of 3"); leave(heroes, "how many heroes were born after 2010?");
+/* an answer that is not the shape of the question, and ones that are */
+const fit = (q, a, w) => (A.misfit(q, a) === w ? ok++ : (bad++, console.log("MISFIT", q, "wanted", w)));
+fit("which company has the most reviews?", "**Lot 1** has the highest **review_date**: **2,021**.", true); fit("which film is the most recent?", "**Up** has the highest **release_year**: **2,009**.", false);
+fit("average births per day", "The average of **births** went from **11,338** in 2000 to **10,988** in 2014. Across all rows the trend is falling.", true); fit("average births per day", "The average **births** per day is 11,000.", false);
+fit("which city had the biggest increase in murders?", "**Chicago** has the highest **2015_murders**: 478.", true); fit("which city had the biggest increase in murders?", "**Baltimore** rose the most: an increase of 133.", false);
+fit("which five animals sleep the least?", "**Giraffe** has the lowest **sleep_total**: 1.9. Next: Bat 2, Horse 2.9.", true); fit("which states have missing data for non citizens?", "3 columns have empty cells.", true);
+fit("correlation between body weight and sleep", "Correlation of sleep_total against sleep_rem: r = 0.75", true); fit("correlation between height and mass", "Correlation of height against mass: r = 0.75", false);
 console.log(`${ok} right, ${bad} wrong`); process.exit(bad ? 1 : 0);

@@ -120,6 +120,8 @@ const Asks = (() => {
 
   function read(t, raw) {
     if (!t || !t.cols || !t.n || String(raw).length > 220 || /\n|;/.test(String(raw).trim())) return null; const q0 = String(raw).toLowerCase();
+    /* "less than 3 kg", in a column kept in grams: the number is put into the column's own unit */
+    { const has = u => t.cols.filter(c => c.kind === "num" && new RegExp(`(?:\\(|_|\\s|\\[)${u}(?:\\)|\\]|$)`, "i").test(c.name)).length; for (const [big, small, k] of [["kg", "g", 1000], ["km", "m", 1000], ["m", "cm", 100], ["cm", "mm", 10]]) if (has(small) === 1 && !has(big)) raw = String(raw).replace(new RegExp(`(\\d+(?:\\.\\d+)?)\\s*${big}\\b`, "gi"), (a, n) => String(+(n * k).toPrecision(12))); }
     const { P, s: s0, byTok } = parse(t, raw); let s = s0; const gaps = / (?:missing|no|empty|blank) (?:data|values?|figures?|information|entries) (?:for|in|on|about) (?:the )?(C\d+) $/.exec(s); if (gaps && /^ (?:which|what|show|list) /.test(s)) { const x = P[+gaps[1].slice(1)].c; s = s.replace(gaps[0], ` with no ${gaps[1]} recorded `); void x; }
     if (BLOCK.test(s.replace(/_/g, " ")) || /[?].*\w.*[?]/.test(q0)) return null;
     const F = [], at = k => P[+String(k).slice(1)], cut = (rx, f) => { let hit = false; s = s.replace(rx, (...a) => { const r = f(...a); if (r === false) return a[0]; hit = true; return r === true || r === undefined ? " " : ` ${r} `; }).replace(/\s+/g, " "); return hit; };
@@ -128,6 +130,15 @@ const Asks = (() => {
     const f = (c, op, v) => { F.push({ c, op, v }); return true; }, year = (op, n) => f(timeCol, op, n), numWord = w => (/^N/.test(w) ? at(w).n : NUMW[w]);
     s = s.replace(/ (one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred)(?= )/g, (a, w) => { P.push({ type: "N", n: NUMW[w] }); return ` N${P.length - 1}`; });
 
+    /* a verb that only says a row is there: "joined after 2010", "men dined on Saturday"; "what share are men" is a share of the rows */
+    /* only when the one year column can mean that verb: "joined after 2010" is not a question about birth_year */
+    if (timeCol) { const nm = low(timeCol.name).split(" ").filter(w => w && !/^(?:year|yr|date|time|of|the)$/.test(w)).map(stem), VERB = { born: ["birth", "born"], joined: ["join", "hir", "start", "enrol", "regist"], hired: ["hir", "join", "start"], enrolled: ["enrol", "regist", "join"], registered: ["regist", "enrol", "join"], released: ["releas", "publish", "launch"], published: ["publish", "releas"], launched: ["launch", "releas"], founded: ["found", "establish", "start"], built: ["buil", "construct"], opened: ["open"], started: ["start", "beg"], began: ["start", "beg"] };
+      s = s.replace(/ (?:first )?(joined|born|released|published|founded|built|opened|introduced|launched|appeared|recorded|started|began|registered|enrolled|hired|came out) (?=(?:in|after|before|since|during|between|from|until|by) N\d)/g, (a, v) => ((nm.length ? (VERB[v] || [v.slice(0, 5)]).some(r => nm.some(x => x.startsWith(r))) : v !== "born") ? " " : a)); }
+    /* only verbs that say no more than "is there" are dropped: "how many patients died in Queens" must never be answered with every patient in Queens */
+    s = s.replace(/ (how many|number of|percentage of|share of) (\p{L}+) (?:live|lives|lived|living|reside|resided|stay|stayed|located|situated|found|based|ended|end|happened|occurred) (?=(?:in|on|at|with) (?:a |an |the )*V\d+ (?:C?\p{L}*\d* )?$)/u, " $1 $2 ");
+    if (timeCol) { const when = new Set(low(timeCol.name).split(" ").filter(w => w.length > 3 && !/^(?:year|date|time|first|last)$/.test(w)).map(stem)); s = s.replace(/ (?:(?:was|were) )?(\p{L}{4,}ed) (?=(?:in|after|before|since|during) N\d+ $)/u, (a, v) => (/^(?:happened|occurred|recorded)$/.test(v) || when.has(stem(v.slice(0, -2))) || when.has(stem(v.slice(0, -1))) ? " " : a)); }      // "reviewed in 2015", beside review_date
+    s = s.replace(/ (?:dined|ate|visited|attended|came) (?=(?:in|on|at|during) (?:the )?V\d)/g, " ").replace(/^ (?:what|which) (share|percentage|percent|proportion|fraction) (?=(?:is|are|was|were) )/, " what $1 of rows ")
+      .replace(/ after (?:the )?(V\d+)(?= )/g, (a, v) => (at(v).opts.every(o => /^\d/.test(String(o.v))) ? ` at ${v}` : a)).replace(/ compared (?:to|with) (?:the )?(?=V\d)/g, " versus ");
     s = s.replace(/ (N\d+) (thousand|million|billion)(?= )/g, (a, n, w) => { at(n).n *= { thousand: 1e3, million: 1e6, billion: 1e9 }[w]; return ` ${n}`; }).replace(/ (average|mean|median|total) number of (?:the )?(?=C\d)/g, " $1 ")
       .replace(/ (how many|number of) (C\d+)(?= )/g, (a, h, c) => { const p = at(c), w = stem(p.w); return p.sure < 9 && isNum(p.c) && (w === "day" || (NOUN.has(w) && !/^(?:death|sale|birth|crash|accident)$/.test(w))) ? ` ${h} rows` : a; });      // "how many days" beside a column called day_of_week
     /* a yes/no column used to say what the rows are: "smokers", "non-smokers", "chocolate candies", "contain caramel" */
@@ -147,7 +158,7 @@ const Asks = (() => {
     const PASS = "(?:(?:is|are|was|were|of|has|have|had|that|a|an|value|values|which|costs?) )*";
     cut(new RegExp(` (?:with |where |whose |having |have |has |had )?(C\\d+) ${PASS}${CMP} (N\\d+)(?: (C\\d+))?(?= )`, "g"), (a, c, w, n, c2) => (at(c).c.kind === "num" && (!c2 || at(c2).c === at(c).c) ? f(at(c).c, OP(w), at(n).n) : false));
     cut(new RegExp(` ${PASS}${CMP} (N\\d+) (C\\d+)(?= )`, "g"), (a, w, n, c) => (at(c).c.kind === "num" ? f(at(c).c, OP(w), at(n).n) : false));
-    cut(new RegExp(` ${PASS}${CMP} (N\\d+)(?= )`, "g"), (a, w, n) => { const c = own(w); return c ? f(c, OP(w), at(n).n) : false; });
+    cut(new RegExp(` ${PASS}${CMP} (N\\d+)(?= )`, "g"), (a, w, n) => { const c = own(w) || (/^(?:over|under|above|below|at least|at most)$/.test(w) && / (?:people|persons?|adults?|women|men|patients?|customers?|employees?|students?|passengers?|respondents?|individuals?|participants?|clients?|who) /.test(s) && at(n).n >= 1 && at(n).n <= 110 && !at(n).money && !at(n).pc ? named(["age"]) : null); return c ? f(c, OP(w), at(n).n) : false; });      // "how many people are over 60": their age
     cut(/ (?:in|during|for|of|year|the year) (?:the year )?(N\d+)(?= )/g, (a, n) => (isYear(at(n).n) ? year("=", at(n).n) : false)); cut(/ (since|after|before|until|by|from) (N\d+)(?: onwards?)?(?= )/g, (a, w, n) => (isYear(at(n).n) ? year({ since: ">=", from: ">=", after: ">", before: "<", until: "<=", by: "<=" }[w], at(n).n) : false));
     cut(new RegExp(` (?:in|during) (${MONTH.join("|")})(?: of)?(?: (N\\d+))?(?= )`, "g"), (a, m, n) => { const d = t.cols.filter(c => c.kind === "date"); if (!d.length) { const mc = t.cols.filter(c => c.kind === "num" && low(c.name) === "month"); if (mc.length !== 1 || (n && !isYear(at(n).n))) return false; f(mc[0], "=", MONTH.indexOf(m) + 1); if (n) year("=", at(n).n); return true; } if (n && !isYear(at(n).n)) return false; F.push({ c: d[0], op: "month", v: MONTH.indexOf(m) }); if (n) F.push({ c: d[0], op: "=", v: at(n).n }); return true; });
     cut(/ (?:with |having |have |has )?(?:exactly )?(N\d+) (C\d+)(?= )/g, (a, n, c) => { const x = at(c).c; return isNum(x) && !yearly(x) && uniq(x).has(at(n).n) && uniq(x).size <= 60 && !/ top $| (?:highest|lowest|largest|smallest) $/.test(s.slice(0, s.indexOf(a)) + " ") ? f(x, "=", at(n).n) : false; });
@@ -282,6 +293,20 @@ const Asks = (() => {
     for (const w of s.trim().split(" ")) if (/^\p{L}{4,}$/u.test(w) && !STOP.has(w) && !NOUN.has(stem(w)) && !KNOWN.has(w) && !KNOWN.has(stem(w)) && !Object.hasOwn(ENDS, w) && !Object.hasOwn(THAN, w) && !said.split(" ").some(x => x.length > 2 && (w.startsWith(x) || x.startsWith(stem(w)) || (w.length > 6 && x.startsWith(w.slice(0, 5)))))) out.push(w);
     return [...new Set(out)];
   }
-  return { read, parse, shapiro, unread };
+  /* the answer is not the shape of the question: "five animals" answered with three, "the biggest increase" with the highest value,
+     "per day" with a yearly line, "across all" with one figure for each group, or a code column ranked as if it were an amount */
+  function misfit(raw, answer) {
+    const q = " " + low(raw) + " ", a = " " + low(answer) + " ", n = / (?:top |first |the )?(three|four|five|six|seven|eight|nine|ten|\d{1,2}) (?!or |and |to |years?|months?|days?|hours?|percent)\p{L}{3,}s .*(?:most|least|highest|lowest|largest|smallest|biggest|best|worst) /u.exec(q);
+    if (n) { const k = NUMW[n[1]] || +n[1], items = (String(answer).match(/^(?:\d+\.|- |\|)/gm) || []).length, next = /Next: ([^\n]*)/.exec(String(answer)); if (k > 2 && k <= 20 && items < k && (next ? next[1].split(/, | and /).length + 1 : 1) < k && !/ only | rows have it /.test(a)) return true; }
+    if (/ (?:biggest|largest|greatest|most|highest|smallest|steepest|sharpest|lowest) (?:\p{L}+ )?(?:increase|decrease|rise|fall|drop|change|growth|gain|decline|jump|improvement) /u.test(q) && !/ (?:increase\w*|decrease\w*|rise|rose|fall|fell|drop\w*|chang\w*|growth|grew|gain\w*|declin\w*|jump\w*|difference|improv\w*) /.test(a)) return true;
+    if (/ (?:per|a) (?:day|week|month|hour) $/.test(q) && !/ (?:per|a|each|every) (?:day|week|month|hour) | dai?ly | weekly | monthly | hourly /.test(a.replace(/ across all rows /g, " "))) return true;
+    if (/ (?:across|over) all | altogether | overall /.test(q) && !/ (?:by|per|each) /.test(q) && /^\s*(?:\*\*)?(?:average|total|median|highest|lowest)\b[^.\n]{0,60} by /i.test(String(answer))) return true;
+    if (/ (?:most|fewest|least|biggest|largest|highest|lowest) /.test(q) && !/ (?:year|years|date|dates|when|recent|recently|latest|newest|oldest|earliest|month|day) /.test(q) && /(?:highest|lowest|largest|smallest) \*{0,2}[\w ]*(?:year|date)\b/i.test(String(answer))) return true;      // "the most reviews" is a count, not the latest review_date
+    if (/ which (?!column|variable|field)\p{L}+ .*(?:missing|empty|blank) /u.test(q) && /^\s*\*{0,2}\d+\*{0,2} columns? ha/i.test(String(answer))) return true;      // "which states have no figure" names rows, not columns
+    { const m = / (?:correlation|relationship|link|association) between (?:the )?(.+?) and (?:the )?(.+?) $/.exec(q); if (m && /against|correlat|\br = /i.test(String(answer))) { const has = x => x.split(" ").some(w => w.length > 2 && a.split(" ").some(y => y.length > 2 && (y.startsWith(stem(w)) || w.startsWith(y)))); if (!has(m[1]) || !has(m[2])) return true; } }      // the two things asked about are both in the answer
+    const code = /(?:highest|lowest|average|total) \*{0,2}([\w ]*(?:code|_id| id|zip))\b/i.exec(String(answer)); if (code && !q.includes(" " + low(code[1]).split(" ").pop() + " ")) return true;
+    return false;
+  }
+  return { read, parse, shapiro, unread, misfit };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Asks;

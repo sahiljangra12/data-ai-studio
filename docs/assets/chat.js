@@ -633,7 +633,14 @@ const FileChat = (() => {
     if (typeof v === "object") Object.values(v).forEach(x => numbersIn(x, out));
     return out;
   }
+  /* the years a table really holds (never years of birth): given to the AI, and used to catch a year it made up. The average of
+     a year column is a number too, so "2009" could otherwise pass as calculated in a table that has no 2009. */
+  function yearsIn(t) {
+    const cols = t && t.cols ? t.cols.filter(c => c.kind === "num" && /(?:^|[^a-z])(?:year|yr)(?:$|[^a-z])/i.test(c.name) && !/birth|born|dob/i.test(c.name)) : []; if (cols.length !== 1) return null;
+    const vals = [...new Set(cols[0].v.filter(v => Number.isFinite(v)))]; return vals.length > 1 && vals.length <= 40 && vals.every(v => Number.isInteger(v) && v >= 1500 && v <= 2200) ? { name: cols[0].name, vals: vals.sort((a, b) => a - b) } : null;
+  }
   function checkFigures(textEl, used, question) {
+    const yrs = S.kind === "table" ? yearsIn(T) : null, worked = yrs ? new Set(numbersIn([used.reads.filter(x => x.name !== "describe_columns").map(x => x.r), used.shown || [], String(question || ""), T.n], [])) : null;
     const got = [used.reads.map(x => x.r), used.shown || []];
     /* known: what the AI was given (column summaries, results worked out here, the document's text). An answer that ran no
        calculation is checked against these too, so a figure made up from nothing is marked like any other. */
@@ -654,8 +661,9 @@ const FileChat = (() => {
         const mult = unit === "million" ? 1e6 : unit === "billion" ? 1e9 : unit === "thousand" || unit === "k" ? 1e3 : 1;
         const tol = 0.5005 * Math.pow(10,-dec);
         const near = v => Math.abs(v - n) <= tol;
-        const ok = pool.some(v => near(v / mult) || (unit === "%" || unit === "percent" ? near(v * 100) : false)) ||
-          (!m[1] && !dec && !unit && n >= 0 && n <= 12) || (dec > 0 && [0.05, 0.01, 0.001].includes(n)) || (unit === "%" && [95, 99, 5, 1, 100].includes(n));   // "3 steps", "the 5% level", "a 95% interval" are not findings
+        const lost = yrs && !m[1] && !unit && !dec && /^\d{4}$/.test(raw) && n >= yrs.vals[0] && n <= yrs.vals[yrs.vals.length - 1] && !yrs.vals.includes(n) && !worked.has(n);      // a year inside the table's span that the table does not hold
+        const ok = !lost && (pool.some(v => near(v / mult) || (unit === "%" || unit === "percent" ? near(v * 100) : false)) ||
+          (!m[1] && !dec && !unit && n >= 0 && n <= 12) || (dec > 0 && [0.05, 0.01, 0.001].includes(n)) || (unit === "%" && [95, 99, 5, 1, 100].includes(n)));   // "3 steps", "the 5% level", "a 95% interval" are not findings
         (ok ? found : missing).push(m[0].trim()); if (!ok) marks.push([m.index, m[0].length]);
       }
       if (marks.length) {                                                // mark each figure that no tool computed
@@ -2356,7 +2364,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (ctrl.signal.aborted || chat !== S.chat || (table !== T && !(T && table && T.name === table.name && T.cols.length === table.cols.length)) || !(force ? (!S.research && S.kind === "table") : tableCloudOn())) throw stopped();
     };
     check();
-    if (!navigator.onLine || Date.now() < cloudUntil) return null;
+    if (!navigator.onLine || cloudUntil - Date.now() > 16000) return null;
+    while (Date.now() < cloudUntil) { check(); say(`The free AI is busy. Trying in ${Math.ceil((cloudUntil - Date.now()) / 1000)}s`); await new Promise(ok => setTimeout(ok, 500)); }      // a short pause is waited out; the person is not told to ask again
     const opts = {credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",redirect:"error"};
     async function request(body, tries = 0) {
       const timeout = AbortSignal.timeout(body ? 75000 : 15000);          // a free service can take 20 s or more for one step
@@ -2406,7 +2415,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if(!allowed)return "The earlier filter contains a value outside the shared column summary. Please include the filter explicitly in your question.";
         summary+="Last local calculation (preserve its filters for follow-ups): "+JSON.stringify(activePlan).slice(0,600)+"\n";
       }
-      if (computed) summary += "Verified browser analysis:\n"+computed.slice(0,3000)+"\n";
+      if (computed) summary += (/^A first reading/.test(computed) ? "" : "Verified browser analysis:\n")+computed.slice(0,3000)+"\n";
       if (previous && previous.table===table) summary += "Previous cloud exchange for context:\n"+previous.context.join("\n").slice(-1350)+"\n";
       summary += T.n+" rows, "+T.cols.length+" columns. Profiles computed over all rows.\n";
       for (const c of columns) {
@@ -2414,6 +2423,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (summary.length+line.length>7400) {summary+="More columns available through describe_columns.";break;}
         profiles.push(profile); summary+=line+"\n";
       }
+      const yrs=yearsIn(T); if(yrs && summary.length<7600) summary+=yrs.name+" holds only these years: "+yrs.vals.join(", ")+". Never name another year.\n";
       const file={kind:"table",name:"Dataset",brief:summary};
       const seen=new Map();
       const ROUNDS=4;
@@ -2449,7 +2459,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           const loose=[...probe.querySelectorAll("mark.unchecked")].map(x=>x.textContent);
           if (loose.length && !used.asked && i<ROUNDS-1) {
             used.asked=true; say("Checking the figures against your table.");
-            messages.push({role:"assistant",content:data.content},{role:"user",content:"These figures were not produced by any calculation: "+loose.slice(0,8).join(", ")+". Calculate them with the tools, or write the answer again without them. Never guess a figure."});
+            messages.push({role:"assistant",content:data.content},{role:"user",content:"These figures were not produced by any calculation: "+loose.slice(0,8).join(", ")+"."+(yrs ? " The only years in the table are "+yrs.vals.join(", ")+"." : "")+" Calculate them with the tools, or write the answer again without them. Never guess a figure."});
             continue;
           }
           // A figure the check cannot match is marked in the answer (the chat runs the same check when it shows it); the answer itself is kept.
@@ -2489,7 +2499,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     } catch(e) {
       check();
       healthUntil=0;
-      cloudUntil=Date.now()+15000;                                          // a short pause, not a minute: the next question tries the cloud again
+      if (!/Step limit|Empty answer/.test(String(e.message))) cloudUntil=Date.now()+15000;      // the service itself failed, not this one answer
+                                                                            // a short pause, not a minute: the next question tries the cloud again
     }
     return null;
   }
@@ -3083,6 +3094,19 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         }
         else res = { cloudAsk: S.kind === "table" && !DATA_AI_URL, text: S.kind === "table" && !DATA_AI_URL ? `This question needs an AI model. The built-in reader answers counts, totals, averages, figures by group, top rows, trends, correlations and SQL straight from your file; for anything more open-ended, choose below.` : `I couldn’t calculate that locally. Try ${suggestions().slice(1, 3).map(s => `"${s}"`).join(" or ")}.`, next: S.kind === "table" && !DATA_AI_URL ? [] : suggestions().slice(1, 4) };
       }
+      }
+      /* the reader on this device stopped to ask, or left out part of the question: the cloud AI, when it is on, gets the question
+         before the person is sent back to reword it. If it cannot help, what the reader said stands. */
+      if (res && res.text && how === "builtin" && S.kind === "table" && T && (planTable === T || sense?.do === "fact") && !DATA_AI_URL && !S.research && !triedCloud && !concept && !study && !reg && !sqlQ && (!sense || sense.do === "fact") && !taught.length && !madeNote && !res.cloudAsk && (!plain || !["edit", "say", "undo", "simple"].includes(plain.kind)) && (cloudAuto() || cloudOK()) && navigator.onLine && cloudUntil - Date.now() < 16000) {
+        const gone = /^There is no column called \*{0,2}([^*\n]{1,60}?)\*{0,2} in /.exec(res.text), asked = !!res.clarify || /^(?:Which (?:numeric )?(?:column|measure) should I|Please specify |I could not verify )/.test(res.text) || (!!gone && !/[_\d.]/.test(gone[1]));      // "goals", in a table that calls them score; a typed column name such as salary_usd is refused as before
+        let missed = []; if (!asked && !sense && typeof Asks !== "undefined") { try { missed = Asks.unread(T, said, res.text + " " + viz.textContent); } catch (e) { missed = []; } }
+        let odd = false; if (!asked && typeof Asks !== "undefined") { try { odd = Asks.misfit(said, res.text); } catch (e) { odd = false; } }
+        if (asked || odd || (missed.length && missed.length < 4)) {
+          const was = S.forceCloud, kept = [...viz.childNodes], before = used.reads.slice(); viz.replaceChildren(); S.forceCloud = true;
+          try { say("Taking a second look with the cloud AI."); const reply = await tableTurn(question, used, say, gone ? `A first reading on the device found no column called ${gone[1]}. If one column clearly holds it under another name, use that column and say so in the answer. If none does, say plainly that this table does not hold ${gone[1]}; never use an unrelated column in its place.` : asked || odd ? null : "A first reading on the device, which may have missed part of the question:\n" + res.text); if (reply) { res = { text: reply, next: used.next && used.next.length ? used.next : [] }; how = "hosted"; note = "To answer this, your question and the column summaries were sent to the cloud AI. Your rows were not."; } }
+          catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
+          if (how !== "hosted") { viz.replaceChildren(...kept); used.reads = before; }
+        }
       }
       if (res && res.text && how !== "none" && S.kind === "table") S.lastAnswer = `Q: ${said}\nA: ${res.text.replace(/\n+/g, " ").slice(0, 1200)}`;
 

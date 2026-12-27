@@ -133,6 +133,13 @@ figures from pandas and statsmodels).
   comparison, a statistic, or a word that adds nothing. One word left over and it says nothing, so the older rules or the cloud
   AI take the question. The answer always names the rows and the column it used. When an older rule answers and skips a word,
   the answer says which. Checked by `check_asks.mjs`.
+- **A second look before "please reword"** (`chat.js`, `Asks.misfit`): when the reader on the device can only ask back, skips part
+  of the question, or gives an answer of the wrong shape (three animals when five were asked for, the highest value when the
+  biggest increase was asked for, a yearly line for "per day"), and cloud AI is on, the question goes to the cloud AI with the
+  column summaries, never the rows. If the cloud cannot help, the reader's answer stands. With cloud AI off, nothing is sent.
+  A short pause after a busy spell is waited out instead of refusing the next question.
+  The cloud AI is also told which years the table holds, and a year it names that the table does not have is sent back once to be
+  corrected, then marked if it is still there.
 - **Methods** (`assets/methods.js` reads the request, `assets/methods.py` does the work in Pyodide): instrumental variables,
   difference-in-differences, matching, bootstrap, k-means, PCA, cross-validated prediction (linear, lasso, ridge, elastic net,
   forest; ROC, precision-recall, confusion matrix, what it leans on), missing-data patterns, robustness, assumption checks and

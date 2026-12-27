@@ -51,6 +51,11 @@ with sync_playwright() as pw:
     a = ask(p, "average age by gender"); check("and goes on", "f" in a and p.locator("#fc-thread .msg.ai").count() > 5, a[:200])
     p.goto(BASE); p.set_input_files("#file", [jan, feb]); p.wait_for_selector(".files-added", timeout=60000); idle(p); a = ask(p, "combine all the files"); t = p.evaluate(T); check("files with the same columns go under each other", t[1] == 4 and "source_file" in t[2], str(t) + a[:300])
     a = ask(p, "total sales by source_file"); check("and the source of each row is kept", "70" in a and "30" in a, a[:300])
+    p.set_input_files("#file", f("codes.csv", 'code,when,v,t\n007,2020-01-02,1.5,"=HYPERLINK(""x"")"\n010,2021-03-04,,+1 555 1234\n011,2022-03-04,-3,@name\n')); p.wait_for_function("() => T && T.name === 'codes.csv'"); import pandas as pd
+    with p.expect_download(timeout=90000) as d: p.evaluate("() => { exportAs('parquet'); }")
+    d.value.save_as("/tmp/codes.parquet"); q = pd.read_parquet("/tmp/codes.parquet"); check("Parquet keeps codes, dates and gaps", list(q.code) == ["007", "010", "011"] and str(q.when.dtype).startswith("datetime") and q.v.isna().tolist() == [False, True, False], str(q))
+    with p.expect_download() as d: p.evaluate("() => { exportAs('csv'); }")
+    d.value.save_as("/tmp/codes.csv"); q = open("/tmp/codes.csv", encoding="utf-8-sig").read(); check("a CSV can't start a formula in a spreadsheet; numbers and phone numbers stay as they are", "'=HYPERLINK" in q and ",-3,@name" in q and ",+1 555 1234" in q, q)
     p.set_input_files("#file", f("solo.csv", "a,b\n1,2\n3,4\n5,6\n")); p.wait_for_function("() => T && T.name === 'solo.csv'"); check("a file opened on its own is a new project", p.evaluate("Files.count()") == 1)
     check("nothing was sent anywhere", not any("participant" in x for x in sent)); check("no page errors", not errs, errs[:3]); c.close(); b.close()
 print(f"{sum(res)} of {len(res)} passed"); raise SystemExit(0 if all(res) else 1)

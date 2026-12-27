@@ -255,11 +255,14 @@ function render(keepChat) {
 }
 
 /* ---------- saving: the table in the format the visitor's next tool reads ---------- */
-const EXPORTS = [["csv", "CSV"], ["xlsx", "Excel"], ["ods", "OpenDocument"], ["tsv", "Tab-separated"], ["json", "JSON"], ["dta", "Stata"]];
+const EXPORTS = [["csv", "CSV"], ["xlsx", "Excel"], ["ods", "OpenDocument"], ["tsv", "Tab-separated"], ["json", "JSON"], ["dta", "Stata"], ["parquet", "Parquet"]];
 function saveBlob(blob, name) { if (saveBlob.hold) { saveBlob.hold.push({ blob, name }); return; } const a = el("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const needSheets = () => (typeof XLSX !== "undefined" ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/xlsx.full.min.js"; s.onload = ok; s.onerror = () => no(new Error("The spreadsheet writer could not be loaded. Check the connection and try again.")); document.head.append(s); }));
 /* any header and rows -> a file. kind: csv, tsv, json, xlsx, ods */
+/* text in a cell that a spreadsheet would run as a formula ("=HYPERLINK(...)") gets a ' in front in CSV and TSV files; numbers, phone numbers and names are left as they are */
+const inert = v => (typeof v === "string" && /^\s*(?:=|[@+-]\s*[A-Za-z_][^\n]*[(!|])/.test(v) ? "'" + v : v);
 async function saveRows(head, rows, base, kind) {
+  if (kind === "csv" || kind === "tsv") { head = head.map(inert); rows = rows.map(r => r.map(inert)); }
   if (kind === "csv" || kind === "tsv") { const sep = kind === "csv" ? "," : "\t", q = v => (v === null || v === undefined ? "" : kind === "tsv" ? String(v).replace(/[\t\r\n]+/g, " ") : /[",\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v); const out = [head.map(q).join(sep)]; for (const r of rows) out.push(r.map(q).join(sep)); return saveBlob(new Blob(["\ufeff" + out.join("\n") + "\n"], { type: kind === "csv" ? "text/csv" : "text/tab-separated-values" }), `${base}.${kind}`); }
   if (kind === "json") return saveBlob(new Blob([JSON.stringify(rows.map(r => Object.fromEntries(head.map((h, j) => [h, r[j] === undefined ? null : r[j]]))))], { type: "application/json" }), `${base}.json`);
   await needSheets(); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head, ...rows]), "data");
@@ -269,6 +272,7 @@ async function exportAs(kind) {
   const base = (T.name.replace(/\.[a-z0-9.]+$/i, "") || "table") + (T.edited ? "-edited" : "");
   try {
     if (kind === "dta") { status("Writing the Stata file with the Python engine."); const bytes = await Py.bytes("dta"); status(""); return saveBlob(new Blob([bytes], { type: "application/x-stata-dta" }), `${base}.dta`); }
+    if (kind === "parquet") { status("Writing the Parquet file with the Python engine."); const bytes = await Py.bytes("parquet"); status(""); return saveBlob(new Blob([bytes], { type: "application/vnd.apache.parquet" }), `${base}.parquet`); }
     const rows = new Array(T.n); for (let i = 0; i < T.n; i++) rows[i] = T.cols.map(c => { const v = shown(c, i); return v === "" ? null : v; });
     await saveRows(T.cols.map(c => c.name), rows, base, kind);
   } catch (e) { status(e && e.message && /\.$/.test(e.message) ? e.message : "That file could not be written. Try CSV.", true); }

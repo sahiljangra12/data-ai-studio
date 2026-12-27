@@ -106,7 +106,7 @@ const Planner = (() => {
         const fmt = has(t, "svg") ? "svg" : "png", pic = { kind: "image", fmt };
         return real ? [{ kind: "ask", text: has(draw, "charts?|graphs?|plots?|histogram|scatter|trend") ? draw : "chart of " + draw, chart: true }, pic] : [pic];
       }
-      if (/\b(?:save|export|download|give|get|convert|send|as|make)\b/i.test(t) && has(t, "excel|xlsx|csv|json|stata file|dta|ods|spreadsheet") && !has(t, "column|columns|formula|report")) return [{ kind: "data", fmt: has(t, "csv") ? "csv" : has(t, "json") ? "json" : has(t, "dta|stata file") ? "dta" : has(t, "ods") ? "ods" : "xlsx" }];
+      if (/\b(?:save|export|download|give|get|convert|send|as|make)\b/i.test(t) && has(t, "excel|xlsx|csv|json|stata file|dta|ods|parquet|spreadsheet") && !has(t, "column|columns|formula|report")) return [{ kind: "data", fmt: has(t, "parquet") ? "parquet" : has(t, "csv") ? "csv" : has(t, "json") ? "json" : has(t, "dta|stata file") ? "dta" : has(t, "ods") ? "ods" : "xlsx" }];
       if (!reading(t) && (has(t, "reports?|pdfs?") && MAKE.test(t) || new RegExp(`^${ADJ}(?:reports?|pdfs?(?: report)?)\\b`, "i").test(t))) return [...first, { kind: "report" }];
       if (table && /\b(?:first look|data dictionary|data quality (?:report|overview)|overview of (?:the |my |this )?(?:data(?:set)?|table|file))\b/i.test(t) && words(t) <= 9) return [{ kind: "look" }];
     }
@@ -148,7 +148,7 @@ const Planner = (() => {
 
   /* ---------- the name of a job in the checklist ---------- */
   const TITLE = { package: "Research package (.zip)", dashboard: "Interactive dashboard", report: "Report (PDF)", slides: "Slides (PowerPoint)", word: "Word document", latex: "LaTeX article", markdown: "Markdown file", notebook: "Notebook (.ipynb)", look: "First look at the data" };
-  const FMT = { xlsx: "Excel", csv: "CSV", json: "JSON", dta: "Stata", ods: "OpenDocument" }, NAME = { python: "Python", r: "R", stata: "Stata" };
+  const FMT = { xlsx: "Excel", csv: "CSV", json: "JSON", dta: "Stata", ods: "OpenDocument", parquet: "Parquet" }, NAME = { python: "Python", r: "R", stata: "Stata" };
   const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
   const title = j => j.kind === "ask" ? cap(j.text.length > 90 ? j.text.slice(0, 89) + "…" : j.text) : j.kind === "code" ? `${NAME[j.lang]} code: ${j.text.slice(0, 80)}` : j.kind === "data" ? `The table as ${FMT[j.fmt]}` : j.kind === "image" ? `Charts as ${j.fmt.toUpperCase()} images` : TITLE[j.kind];
 

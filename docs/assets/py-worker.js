@@ -131,7 +131,7 @@ const HANDLERS = {
   },
   stats: async () => { await py.loadPackage(["scipy", "statsmodels"], { messageCallback() {}, errorCallback() {} }); return {}; },   // fetched while the visitor reads, so the first model or test is quick
   undo: async () => { if (!fn("undo")()) return { r: null }; const t = table(); return { r: { table: t.out }, transfer: t.transfer }; },
-  bytes: async m => { const b = fn("export_bytes")(m.fmt).toJs(); const u8 = Uint8Array.from(b); return { bytes: u8, transfer: [u8.buffer] }; },
+  bytes: async m => { if (m.fmt === "parquet") { note("Loading the Parquet writer"); await py.loadPackage(["pyarrow"], { messageCallback() {}, errorCallback() {} }); } const b = fn("export_bytes")(m.fmt).toJs(); const u8 = Uint8Array.from(b); return { bytes: u8, transfer: [u8.buffer] }; },
 };
 onmessage = async e => {
   const m = e.data;

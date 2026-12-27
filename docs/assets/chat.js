@@ -379,7 +379,7 @@ const FileChat = (() => {
   };
 
   /* ================= files Data AI makes for the person: shown as a download card with its answer ================= */
-  const TABLE_FORMATS = ["csv", "xlsx", "ods", "tsv", "json", "dta"], RESULT_FORMATS = ["csv", "xlsx", "ods", "tsv", "json"];
+  const TABLE_FORMATS = ["csv", "xlsx", "ods", "tsv", "json", "dta", "parquet"], RESULT_FORMATS = ["csv", "xlsx", "ods", "tsv", "json"];
   function saveFile(a, used) {
     const what = String(a.what || "").toLowerCase(), f0 = String(a.format || "").toLowerCase().replace(/^\./, ""), fmt = { excel: "xlsx", xls: "xlsx", word: "docx", doc: "docx", markdown: "md", stata: "dta", text: "md" }[f0] || f0;
     let name, go;
@@ -2943,9 +2943,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       /* a plain request about the table: a change, the rows that match, a share, a follow-up (plain.js) */
       if (!res && plain && plain.kind !== "simple") { try { const r = await plainTurn(plain, viz); if (r) { res = r; how = "builtin"; } } catch (e) { console.warn("plain request", e); } }
       /* save or export in plain words */
-      const saveQ = /\b(save|export|download|give me)\b.*\b(excel|xlsx|csv|spreadsheet|stata|dta|json|ods)\b|^(?:as |to )?(excel|csv)\??$/i.exec(question);
-      if (!res && saveQ && !DATA_AI_URL && S.kind === "table" && T) { const k = /csv/i.test(question) ? "csv" : /stata|dta/i.test(question) ? "dta" : /json/i.test(question) ? "json" : /ods/i.test(question) ? "ods" : "xlsx";
-        await exportAs(k); res = { text: `Saved **${T.name}** as ${{ xlsx: "an Excel workbook", csv: "a CSV file", dta: "a Stata file", json: "JSON", ods: "an OpenDocument sheet" }[k]} (${T.n.toLocaleString("en-US")} rows). It is in your downloads.`, next: [] }; how = "builtin"; }
+      const saveQ = /\b(save|export|download|give me)\b.*\b(excel|xlsx|csv|spreadsheet|stata|dta|json|ods|parquet)\b|^(?:as |to )?(excel|csv)\??$/i.exec(question);
+      if (!res && saveQ && !DATA_AI_URL && S.kind === "table" && T) { const k = /parquet/i.test(question) ? "parquet" : /csv/i.test(question) ? "csv" : /stata|dta/i.test(question) ? "dta" : /json/i.test(question) ? "json" : /ods/i.test(question) ? "ods" : "xlsx";
+        await exportAs(k); res = { text: `Saved **${T.name}** as ${{ xlsx: "an Excel workbook", csv: "a CSV file", dta: "a Stata file", json: "JSON", ods: "an OpenDocument sheet", parquet: "a Parquet file" }[k]} (${T.n.toLocaleString("en-US")} rows). It is in your downloads.`, next: [] }; how = "builtin"; }
       { const D = S.kind === "document" ? S.doc : S.kind === "table" && S.fromDoc && T && T.fromDoc === S.fromDoc.name ? S.fromDoc : null;   // a figure from a table printed in the document, by row and column
         if (!res && D && D.pages && !S.research) { try { const t = docLookup(D, question); if (t) { res = t; how = "builtin"; } } catch (e) { console.warn("document lookup", e); } } }
       /* a question about the numbers of a table that came from a document: answered from that table */
@@ -3502,7 +3502,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (!show || !S.kind) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
     const item = (t, sub, go) => { const b = el("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.append(el("b", "", t), el("small", "", sub)); b.onclick = async () => { saveMenu(false); try { await go(); } catch (e) { console.warn(e); } }; return b; };
     menu.replaceChildren();
-    if (S.kind === "table") { menu.append(el("p", "", T.edited ? "Your table, as changed in this chat" : "Your table")); const SUB = { csv: "Opens anywhere", xlsx: "Excel workbook", ods: "For LibreOffice", tsv: "Plain text, tabs", json: "For code and web apps", dta: "Stata data file" }; EXPORTS.forEach(([k, t]) => menu.append(item(t, SUB[k] || "", () => exportAs(k)))); }
+    if (S.kind === "table") { menu.append(el("p", "", T.edited ? "Your table, as changed in this chat" : "Your table")); const SUB = { csv: "Opens anywhere", xlsx: "Excel workbook", ods: "For LibreOffice", tsv: "Plain text, tabs", json: "For code and web apps", dta: "Stata data file", parquet: "Compact, typed columns" }; EXPORTS.forEach(([k, t]) => menu.append(item(t, SUB[k] || "", () => exportAs(k)))); }
     menu.append(el("p", "", "This conversation"));
     const none = !S.log.length;
     [["Report", "Typeset PDF, like a LaTeX paper", () => Report.open()], ...(S.kind === "table" && typeof Deck !== "undefined" ? [["Slides", "PowerPoint, with editable charts", () => Deck.slides()], ["LaTeX", "A .tex article and its figures (.zip)", () => Deck.latex()]] : []), ["PDF", "Print or save as PDF", reportPrint], ["Word", "Editable report with charts", reportWord], ["Markdown", "Text, with the Python code", () => saveBlob(new Blob([reportMarkdown()], { type: "text/markdown" }), `${base()}-report.md`)]].forEach(([t, sub, go]) => { const open = ["Report", "Slides", "LaTeX"].includes(t) && S.kind === "table", b = item(t, none && !open ? "Ask a question first" : sub, go); b.disabled = none && !open; menu.append(b); });

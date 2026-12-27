@@ -762,8 +762,27 @@ def undo():
 
 
 def export_bytes(fmt):
-    """The table in a format pandas writes: Stata (.dta)."""
+    """The table in a format pandas writes: Stata (.dta) or Parquet."""
     d = NS["df"].copy()
+    if fmt == "parquet":
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        out = {}
+        for c in d.columns:
+            v = d[c]
+            if pd.api.types.is_datetime64_any_dtype(v):
+                out[str(c)] = pa.array([None if pd.isna(x) else pd.Timestamp(x).tz_localize(None).to_pydatetime() for x in v], pa.timestamp("ms"))
+            elif pd.api.types.is_bool_dtype(v):
+                out[str(c)] = pa.array([None if pd.isna(x) else bool(x) for x in v], pa.bool_())
+            elif pd.api.types.is_numeric_dtype(v):
+                w = v.dropna()
+                whole = len(w) > 0 and bool((w == w.round()).all()) and w.abs().max() < 9e15
+                out[str(c)] = pa.array([None if pd.isna(x) else (int(x) if whole else float(x)) for x in v], pa.int64() if whole else pa.float64())
+            else:
+                out[str(c)] = pa.array([None if x is None or x is pd.NA or (isinstance(x, float) and math.isnan(x)) else str(x) for x in v], pa.string())
+        buf = io.BytesIO()
+        pq.write_table(pa.table(out), buf, compression="snappy")
+        return buf.getvalue()
     if fmt != "dta":
         raise ValueError("Unknown format.")
     for c in d.columns:

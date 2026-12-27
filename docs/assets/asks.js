@@ -293,6 +293,17 @@ const Asks = (() => {
     for (const w of s.trim().split(" ")) if (/^\p{L}{4,}$/u.test(w) && !STOP.has(w) && !NOUN.has(stem(w)) && !KNOWN.has(w) && !KNOWN.has(stem(w)) && !Object.hasOwn(ENDS, w) && !Object.hasOwn(THAN, w) && !said.split(" ").some(x => x.length > 2 && (w.startsWith(x) || x.startsWith(stem(w)) || (w.length > 6 && x.startsWith(w.slice(0, 5)))))) out.push(w);
     return [...new Set(out)];
   }
+  /* is what the answer left out enough to doubt it? A value of the table ("final", "USA"), a "never" or "except", the thing that was to be
+     added up, or two words that carry meaning are. One odd word is not: "instead", "getting", "busy" and slips of the keyboard
+     ("avrage") are common in questions that were answered rightly, and a right answer from the device is never sent on for them. */
+  const LIGHT = new Set("instead away comes come getting get gets growing grow grown shrinking since complete completed inconsistent consistent colour color characters freezing busy join joined listed again really actually currently overall altogether exactly roughly about people things stuff kind type sort going goes gone went made make looks look like seem seems tell know please thanks shorter longer bigger smaller better worse best worst whats which anyone anybody someone everybody ever each just only even much many more less than".split(" "));
+  function close(a, b) { if (Math.abs(a.length - b.length) > 2) return false; let p = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length] <= (Math.max(a.length, b.length) > 6 ? 2 : 1); }
+  const STATS = ["average", "median", "total", "highest", "lowest", "number", "percentage", "correlation", "distribution", "maximum", "minimum", "summary", "compare", "between"];
+  function dropped(t, raw, answer) {
+    const L = unread(t, raw, answer); if (!L.length || L.length > 5) return false; const { P } = parse(t, raw), q = " " + low(raw) + " ", values = new Set(P.filter(p => p.type === "V").map(p => p.w)), words = L.filter(w => !/^\d/.test(w)), own = t.cols.flatMap(c => low(c.name).split(" "));
+    if (words.some(w => values.has(w))) return true; if (/ (?:never|except|excluding|neither|without|other than|not) /.test(q) && !/ (?:never|except|excluding|neither|without|other than|not|no|missing|empty|isn t|aren t) /.test(" " + low(answer) + " ")) return true;
+    const real = words.filter(w => !LIGHT.has(w) && !LIGHT.has(stem(w)) && !STATS.some(s => close(w, s)) && !own.some(o => o.length > 3 && close(w, o))); return real.length > 1 || real.some(w => new RegExp(` (?:total|average|mean|median|sum of|most|fewest|highest|lowest|by|linked|related|is|are|does|do) (?:the )?${w} `).test(q));
+  }
   /* the answer is not the shape of the question: "five animals" answered with three, "the biggest increase" with the highest value,
      "per day" with a yearly line, "across all" with one figure for each group, or a code column ranked as if it were an amount */
   function misfit(raw, answer) {
@@ -302,11 +313,12 @@ const Asks = (() => {
     if (/ (?:per|a) (?:day|week|month|hour) $/.test(q) && !/ (?:per|a|each|every) (?:day|week|month|hour) | dai?ly | weekly | monthly | hourly /.test(a.replace(/ across all rows /g, " "))) return true;
     if (/ (?:across|over) all | altogether | overall /.test(q) && !/ (?:by|per|each) /.test(q) && /^\s*(?:\*\*)?(?:average|total|median|highest|lowest)\b[^.\n]{0,60} by /i.test(String(answer))) return true;
     if (/ (?:most|fewest|least|biggest|largest|highest|lowest) /.test(q) && !/ (?:year|years|date|dates|when|recent|recently|latest|newest|oldest|earliest|month|day) /.test(q) && /(?:highest|lowest|largest|smallest) \*{0,2}[\w ]*(?:year|date)\b/i.test(String(answer))) return true;      // "the most reviews" is a count, not the latest review_date
+    if (/^ (?:which|what) [\w ]+ (?:was|were|is|came|got) .*\b(?:first|last) $/.test(q) && /^\s*\*{0,2}rows by /i.test(String(answer))) return true;      // "which peak was climbed first?" is one name, not a count
     if (/ which (?!column|variable|field)\p{L}+ .*(?:missing|empty|blank) /u.test(q) && /^\s*\*{0,2}\d+\*{0,2} columns? ha/i.test(String(answer))) return true;      // "which states have no figure" names rows, not columns
     { const m = / (?:correlation|relationship|link|association) between (?:the )?(.+?) and (?:the )?(.+?) $/.exec(q); if (m && /against|correlat|\br = /i.test(String(answer))) { const has = x => x.split(" ").some(w => w.length > 2 && a.split(" ").some(y => y.length > 2 && (y.startsWith(stem(w)) || w.startsWith(y)))); if (!has(m[1]) || !has(m[2])) return true; } }      // the two things asked about are both in the answer
     const code = /(?:highest|lowest|average|total) \*{0,2}([\w ]*(?:code|_id| id|zip))\b/i.exec(String(answer)); if (code && !q.includes(" " + low(code[1]).split(" ").pop() + " ")) return true;
     return false;
   }
-  return { read, parse, shapiro, unread, misfit };
+  return { read, parse, shapiro, unread, misfit, dropped };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Asks;

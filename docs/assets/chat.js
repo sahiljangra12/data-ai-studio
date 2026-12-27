@@ -1992,7 +1992,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     $("#paste").value = "";
   }
   function fresh() {
-    clearPaste(); S.docs = []; S.original = null; if (typeof Files !== "undefined") Files.start(null); if (typeof Versions !== "undefined") Versions.start(null);
+    clearPaste(); S.docs = []; S.original = null; if (typeof Files !== "undefined") Files.start(null); if (typeof Repo !== "undefined") Repo.clear(); if (typeof Versions !== "undefined") Versions.start(null);
     view("chat"); const vt = $("#viewtabs"); if (vt) vt.hidden = true; if (S.busy && AI.stop) AI.stop.abort(); reset(); T = null; $("#work").hidden = true; $("#docwork").hidden = true; const st = $("#status"); if (st) { st.hidden = true; st.textContent = ""; } const py = $("#fc-py"); if (py) py.hidden = true; }
 
   const homePrompt = $("#fc-q").placeholder;
@@ -2101,7 +2101,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
 
   /* ================= what a message means in this conversation (understand.js), and doing it ================= */
+  const SIGNIF = /^(?:please |now |can you |just |ok(?:ay)?,? )*(?:show|list|give|keep|tell|which|what|only)\b.{0,30}\b(?:statistically )?(?:in)?significant\b.{0,30}$/i;
   function understood(q) {
+    if (S.kind === "table" && T && !S.research && !DATA_AI_URL && SIGNIF.test(q) && !/\bdifferen|\bcorrelat|\bbetween\b|\btest\b/i.test(q)) { const m = (modelTurns().pop() || {}).model; if (m && m.coef && m.coef.length && !T.cols.some(c => /signif/i.test(c.name) && new RegExp(c.name.replace(/\W/g, "."), "i").test(q))) return { do: "signif", not: /\binsignificant|\bnot (?:statistically )?significant/i.test(q) }; }
     if (typeof Understand === "undefined" || DATA_AI_URL || S.research || !S.kind || S.kind === "none" || S.kind === "image") return null; const table = S.kind === "table" && !!T, log = answered(), last = log[log.length - 1];
     try { return Understand.read(q, { cols: table ? T.cols.map(c => ({ name: c.name, values: c.kind === "cat" && c.p && c.p.top ? c.p.top.map(x => x[0]) : [] })) : [], models: table ? modelTurns().map(t => t.model) : [], afterModel: !!last && (!!last.model || last.about === "model"), turns: log.length, chart: table && !!(S.spec && S.spec.g), prior: !!S.prior, table: table && !S.fromDoc }) || (table && !S.fromDoc ? asked(q) : null); } catch (e) { console.warn("understand", e); return null; }
   }
@@ -2112,7 +2114,9 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (wait) { const r = Methods.fill(wait, q, ctx); if (r) return { do: "method", r }; }
     const r = Methods.read(q, ctx); return r ? { do: "method", r } : null;
   }
-  const META = new Set(["recap", "back", "again", "export", "explain", "restyle", "code", "versions", "vdiff", "vgo", "redo", "note", "notes", "files"]);
+  const META = new Set(["recap", "back", "again", "export", "explain", "restyle", "code", "versions", "vdiff", "vgo", "redo", "note", "notes", "files", "repo", "signif"]);
+  /* a question about an earlier answer ("can I read this causally?", "compare both models"), not an analysis that could be repeated or written as code */
+  const remark = t => (META.has(t.sense) && !t.model) || (t.about === "model" && !t.model) || (typeof Plain !== "undefined" && Plain.aboutLast(t.q)) || t.how === "instant" || t.how === "general" || (!t.model && /\bcausal(?:ly|ity)?\b|\bcompare (?:both|the|these|those|my|all)?\s*(?:\w+ )?models?\b|\bwhy (?:did|does|is|has) (?:the |this |that |it)|^what (?:does|do) (?:this|that|it|these|the (?:result|model|coefficient)s?)\b/i.test(t.q));
   const firstLine = a => { const t = String(a || "").replace(/```[\s\S]*?```/g, " ").replace(/^\s*\|.*$/gm, " ").replace(/^_Read as[^\n]*_$/gm, " ").replace(/^\*\*[^*\n]+\*\*$/gm, " ").replace(/\n+/g, " ").replace(/\s+/g, " ").trim(), one = (/^.{25,}?[.!?](?=\s|$)/.exec(t) || [t])[0]; return one.length > 190 ? one.slice(0, 187).replace(/\s+\S*$/, "") + "…" : one; };
   /* the earlier file of this visit, or (after a reload) of the last saved chat about another file */
   async function priorChat() {
@@ -2123,12 +2127,14 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function converse(sense, question) {
     if (sense.do === "back") { const p = await priorChat(); let chat = null; if (p) try { chat = await Chats.get(p.id); } catch (e) { chat = null; } if (!chat) return false; const from = S.seen; await restore(chat); if (from) S.prior = from; const a = bubble("ai"), x = el("div", "aitext"); x.append(mdLite(`Back to **${chat.name}**, with its ${plural(S.log.length, "answer")}. What would you like to do next?`)); a.b.classList.add("roomy"); a.b.append(x); scrollDown(true); return true; }
     if (sense.do === "again" && !(sense.other && S.log.length)) { const p = await priorChat(); if (!p || !p.qs.length) return false; const qs = p.qs.slice(-8); await runPlan(question, qs.map(q => ({ kind: "ask", text: q }))); return true; }
-    if (sense.do === "code") { const t = answered().filter(x => !META.has(x.sense) || x.model).pop(); if (!t || t.model || t.result || S.kind !== "table") return false; await runPlan(question, [{ kind: "code", lang: sense.lang, text: `${t.q} in ${{ python: "Python", r: "R", stata: "Stata" }[sense.lang]}`, said: t.q }]); return true; }
+    if (sense.do === "code") { const t = answered().filter(x => !remark(x)).pop(); if (!t || t.model || t.result || S.kind !== "table") return false; await runPlan(question, [{ kind: "code", lang: sense.lang, text: `${t.q} in ${{ python: "Python", r: "R", stata: "Stata" }[sense.lang]}`, said: t.q }]); return true; }
     if (sense.do === "export") { const jobs = [{ kind: "report" }, ...(S.kind === "table" ? [{ kind: "data", fmt: "csv" }] : []), ...(notebookOf() ? [{ kind: "notebook" }] : []), ...(thread().querySelector("figure.viz .fig svg") ? [{ kind: "image", fmt: "png", all: true }] : []), { kind: "package" }]; await runPlan(question, jobs); return true; }
     return false;
   }
   const said2 = l => l.map(x => `**${x}**`).join(" and ");
   async function senseTurn(sense, question, viz, say, used, live) {
+    if (sense.do === "signif") { const m = modelTurns().pop().model, P = m.coef.filter(c => !/^(?:const|constant|_cons|intercept)$/i.test(c.name) && Number.isFinite(c.p)), L = P.filter(c => (c.p < .05) !== sense.not); return { how: "builtin", res: { text: L.length ? `In the last model, of **${m.y}**, ${L.length} of ${P.length} predictors ${L.length === 1 ? "is" : "are"} ${sense.not ? "not " : ""}significant at the 5% level.\n\n| Predictor | Estimate | 95% CI | p-value |\n|---|---|---|---|\n${L.map(c => `| ${c.name} | ${sig(c.b)} | ${Number.isFinite(c.lo) ? `${sig(c.lo)} to ${sig(c.hi)}` : ""} | ${c.p < .001 ? "< 0.001" : c.p.toFixed(3)} |`).join("\n")}\n\nThe model was not refitted: these are its own figures. Dropping the others because of their p-values would change them and make the rest look surer than they are.` : `In the last model, of **${m.y}**, ${sense.not ? "every predictor is" : "no predictor is"} significant at the 5% level.`, next: [], about: "model" } }; }
+    if (sense.do === "repo") { const r = await Repo.turn(sense.f, viz, say, { header }); return r ? { how: r.none ? "none" : "sources", res: r } : null; }
     if (sense.do === "files") { const r = await Files.turn(sense.f, viz, say); header(); return { how: r.none ? "none" : "builtin", res: r }; }
     if (sense.do === "fact") { const r = sense.fact; if (r.chart) Charts.bars(figure(viz, r.chart.title, ""), { xLabel: r.chart.x, label: "", rows: r.chart.rows }); return { how: "builtin", res: { ...r, spec: (typeof Plain !== "undefined" && Plain.remember(T, question)) || null } }; }
     if (sense.do === "nocol") return { how: "none", res: { text: `There is no column called **${sense.name}** in ${T.name}, so the model was not changed.${sense.near ? ` Did you mean **${sense.near}**?` : ""}\n\nThe columns are: ${T.cols.slice(0, 25).map(c => c.name).join(", ")}${T.cols.length > 25 ? ` and ${T.cols.length - 25} more` : ""}.`, next: sense.near ? [`Add ${sense.near} as a control`] : [] } };
@@ -2698,6 +2704,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (!auto) holdTop = false;                                              // the person asked: follow their question down again
     const mine = !auto && !S.busy && typeof Files !== "undefined" ? Files.read(String(question || "").trim()) : null;
     if (mine || !auto && !S.busy && !S.planning && typeof Files !== "undefined" && S.kind === "table") { const two = S.planning ? null : Files.split(String(question).trim()); if (two) { const n = S.log.length; await askHold(two[0]); const done = S.log.length > n && S.log[S.log.length - 1]; if (!done || done.how === "none") return; return ask(two[1]); } }
+    if (!auto && !S.busy && !S.planning && typeof Repo !== "undefined" && S.kind !== "document" && S.kind !== "image" && !S.research && !DATA_AI_URL && Repo.read(String(question || ""))) return askHold(question);
     if (mine && !S.planning) return askHold(question);
     const sense = auto || S.planning || S.busy ? null : understood(String(question || "").trim());
     if (sense && ["back", "again", "export", "code"].includes(sense.do) && await converse(sense, String(question).trim())) return;
@@ -2853,7 +2860,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function filesFirst(question) {
     if (typeof Files === "undefined" || S.kind !== "table" || !T || S.research || DATA_AI_URL) return null; const f = Files.read(question); if (!f) return null; const name = i => Files.list()[i].name;
     if (f.do === "on" || f.do === "use" && f.redo) {
-      const model = f.redo && S.lastReg && S.lastReg.table === T && S.lastReg.y ? `regress ${S.lastReg.y.name} on ${(S.lastReg.xs || []).map(c => c.name).join(", ")}` : null, last = f.redo ? S.log.filter(t => t.how !== "none" && !META.has(t.sense) && t.sense !== "files").pop() : null, text = f.do === "on" ? f.text : last && last.model && model ? model : last ? last.fileText || last.q : null; if (f.redo && !text) return { f: { do: "use", id: f.id } };
+      const model = f.redo && S.lastReg && S.lastReg.table === T && S.lastReg.y ? `regress ${S.lastReg.y.name} on ${(S.lastReg.xs || []).map(c => c.name).join(", ")}` : null, last = f.redo ? S.log.filter(t => t.how !== "none" && !remark(t)).pop() : null, text = f.do === "on" ? f.text : last && last.model && model ? model : last ? last.fileText || last.q : null; if (f.redo && !text) return { f: { do: "use", id: f.id } };
       if (f.redo && text) { const miss = lost(text, f.id); if (miss.length) return { f: { ask: `**${name(f.id)}** has no column called ${miss.map(n => "**" + n + "**").join(" or ")}, so the last analysis cannot be repeated on it. Its columns are: ${Files.list()[f.id].cols.slice(0, 20).map(c => c.name).join(", ")}.`, options: [`Use ${name(f.id)}`] } }; }
       const was = T.name; await Files.go(Files.list()[f.id].id); return { text, note: T.name !== was ? `_On **${T.name}**${f.redo ? `: ${text}` : ""}_` : "" };
     }
@@ -2869,7 +2876,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
     const fileAsk = await filesFirst(question); let fileNote = ""; if (fileAsk && fileAsk.text) { fileNote = fileAsk.note; question = fileAsk.text; }
-    const forFiles = fileAsk && !fileAsk.text ? { do: "files", f: fileAsk.f } : null;
+    const web = !fileAsk && typeof Repo !== "undefined" && !DATA_AI_URL && !S.research && S.kind !== "document" && S.kind !== "image" ? Repo.read(question) : null, forFiles = web ? { do: "repo", f: web } : fileAsk && !fileAsk.text ? { do: "files", f: fileAsk.f } : null;
     const fact = forFiles ? null : S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
     const meant = forFiles ? null : understood(question), sense = forFiles ? forFiles : fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
     S.doing = question.slice(0, 140);                                        // what a change of the table is called in its history
@@ -3530,6 +3537,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       S.tableContext=null;
       const before = S.kind;
       S.kind = "table";
+      if (before === "none" && S.chat && T) { S.chat.kind = "table"; S.chat.name = T.name; S.chat.source = source("table"); }      // a table that joined a chat begun without a file: kept with it, so the chat opens again as it was
       S.brief = null;
       header();
       const opening = $("#fc-thread .dataset-start");

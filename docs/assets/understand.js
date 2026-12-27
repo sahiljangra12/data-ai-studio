@@ -130,7 +130,7 @@ const Understand = (() => {
   function code(t, ctx) {
     if (!ctx.turns) return null; const L = "(python|pandas|r|stata)", IT = "(?:that|this|it|the above|(?:the |this |that )(?:last |previous |above |same )?(?:results?|answers?|models?|regressions?|analysis|charts?|graphs?|one|output|calculation|table))", lang = m => { const k = (m.slice(1).find(Boolean) || "python").toLowerCase(); return { do: "code", lang: k === "pandas" ? "python" : k }; };
     const m = new RegExp(`^(?:give me|show(?: me)?|write|get|share|see|i (?:need|want)|what(?:'s| is)|(?:can|could) i (?:have|see|get)|export)\\s+(?:me\\s+)?(?:the\\s+|some\\s+)?(?:${L}\\s+)?(?:code|script|syntax|commands?)(?:\\s+in\\s+${L})?(?:\\s+(?:for|behind|of|to (?:do|make|get|reproduce)|used (?:for|in))\\s+${IT})?(?:\\s+in\\s+${L})?$`, "i").exec(t)
-      || new RegExp(`^(?:(?:do|run|show(?: me)?|give me|repeat|write)\\s+)?(?:that|this|it|the same(?: thing| model| regression| analysis)?)\\s+(?:in|with|using)\\s+${L}(?:\\s+code)?$`, "i").exec(t);
+      || new RegExp(`^(?:(?:do|run|show(?: me)?|give me|repeat|write)\\s+)?(?:that|this|it|the same(?: thing| model| regression| analysis| results?| table| output| numbers| answer)?)\\s+(?:in|with|using)\\s+${L}(?:\\s+code)?$`, "i").exec(t);
     return m ? lang(m) : null;
   }
 

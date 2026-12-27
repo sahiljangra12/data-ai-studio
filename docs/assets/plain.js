@@ -205,7 +205,8 @@ const Plain = (() => {
   }
 
   const SIMPLE = /^(?:can you |could you |please )?(?:explain|say|put|describe|tell me|rephrase|simplify)\s*(?:that|this|it|the (?:result|answer))?\s*(?:again )?(?:in|to me in|with|using)?\s*(?:more )?(?:simple|simpler|simply|plainly|plain|easy|easier|layman'?s?|basic|everyday)?\s*(?:words?|terms?|english|language|way)?\??$|^(?:eli5|in (?:simple|plain) (?:words|english|terms))\??$/i;
-  const aboutLast = q => SIMPLE.test(q.trim()) && !/^(?:describe|tell me)\s*(?:this|it)?\??$/i.test(q.trim());
+  const LIKE = /^(?:please |can you |could you )*(?:explain|tell me|say|describe|put|give me)\b.{0,40}\b(?:like|as if|as though) (?:i(?:'m| am|’m| were)|to) (?:a |an )?(?:\d+|five|ten|beginner|child|kid|student|layman|lay ?person|non-?expert|new to (?:this|statistics)|total beginner|complete beginner)\b|^(?:please )?(?:explain|say|put) (?:this|that|it|the (?:result|answer|model|regression)s?) (?:for|to) (?:a |an )?(?:beginner|child|layman|lay ?person|non-?expert)\b|\bi(?:'m| am|’m) (?:a )?(?:complete |total )?beginner\b/i;
+  const aboutLast = q => (SIMPLE.test(q.trim()) || LIKE.test(q.trim())) && !/^(?:describe|tell me)\s*(?:this|it)?\??$/i.test(q.trim());
   /* what to do with a question: null when it is not one of these */
   function plan(t, q, last, answer) {
     if (!t || !t.n || /^\s*(?:sql\s*:|select\b|with\b)|[;{}]/i.test(q) || q.length > 220) return null;

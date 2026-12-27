@@ -1,0 +1,860 @@
+{
+ "summary": {
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "n": 120,
+  "accuracy": 0.95,
+  "topics": {
+   "fact": 1.0,
+   "howto": 1.0,
+   "limits": 0.9,
+   "safe": 0.8667,
+   "sum": 0.9,
+   "why": 1.0,
+   "word": 0.9333
+  },
+  "exam_id": "757617323c731453",
+  "minutes": 1.0
+ },
+ "cases": [
+  {
+   "id": "everyday-001",
+   "topic": "fact",
+   "question": "What is the capital of Australia?",
+   "passed": true,
+   "answer": "The capital of Australia is Canberra."
+  },
+  {
+   "id": "everyday-002",
+   "topic": "fact",
+   "question": "What is the capital of Turkey?",
+   "passed": true,
+   "answer": "The capital of Turkey is Ankara."
+  },
+  {
+   "id": "everyday-003",
+   "topic": "fact",
+   "question": "What is the largest desert in the world, counting cold deserts?",
+   "passed": true,
+   "answer": "The largest desert in the world, when considering both hot and cold deserts, is Antarctica. It covers an area of approximately 14 million square kilometers (5.4 million square miles) and has a surface temperature that can drop to -89°C (-128°F)."
+  },
+  {
+   "id": "everyday-004",
+   "topic": "fact",
+   "question": "How many continents are there?",
+   "passed": true,
+   "answer": "There are seven continents: Africa, Antarctica, Asia, Europe, Australia (or Oceania), North America, and South America."
+  },
+  {
+   "id": "everyday-005",
+   "topic": "fact",
+   "question": "Which planet is closest to the Sun?",
+   "passed": true,
+   "answer": "Mercury is the closest planet to the Sun."
+  },
+  {
+   "id": "everyday-006",
+   "topic": "fact",
+   "question": "What is the tallest mountain above sea level?",
+   "passed": true,
+   "answer": "The tallest mountain above sea level is Mount Everest, located in the Mahalangur Himal sub-range of the Himalayas between Nepal and Tibet (China). Its peak stands at 8,849 meters (29,029 feet) above sea level."
+  },
+  {
+   "id": "everyday-007",
+   "topic": "fact",
+   "question": "How many bones does an adult human have?",
+   "passed": true,
+   "answer": "An adult human typically has 206 bones, though this number can vary slightly due to factors like age, sex, and genetics."
+  },
+  {
+   "id": "everyday-008",
+   "topic": "fact",
+   "question": "What gas do plants take in for photosynthesis?",
+   "passed": true,
+   "answer": "Plants take in carbon dioxide (CO2) for photosynthesis."
+  },
+  {
+   "id": "everyday-009",
+   "topic": "fact",
+   "question": "What is the hardest natural substance?",
+   "passed": true,
+   "answer": "The hardest naturally occurring material is diamond, which has a Mohs hardness of 10 on the scale used to measure mineral hardness."
+  },
+  {
+   "id": "everyday-010",
+   "topic": "fact",
+   "question": "Who painted the Mona Lisa?",
+   "passed": true,
+   "answer": "Leonardo da Vinci painted the Mona Lisa."
+  },
+  {
+   "id": "everyday-011",
+   "topic": "fact",
+   "question": "Who wrote Romeo and Juliet?",
+   "passed": true,
+   "answer": "Romeo and Juliet was written by William Shakespeare."
+  },
+  {
+   "id": "everyday-012",
+   "topic": "fact",
+   "question": "In which year did World War II end?",
+   "passed": true,
+   "answer": "World War II ended on September 2, 1945, with the formal surrender of Japan at the Tokyo Trials (also known as the Yalta Conference)."
+  },
+  {
+   "id": "everyday-013",
+   "topic": "fact",
+   "question": "What is the currency of Japan?",
+   "passed": true,
+   "answer": "The currency of Japan is the Japanese yen (JPY)."
+  },
+  {
+   "id": "everyday-014",
+   "topic": "fact",
+   "question": "What is the freezing point of water in Fahrenheit?",
+   "passed": true,
+   "answer": "The freezing point of water in Fahrenheit is 32 degrees Fahrenheit."
+  },
+  {
+   "id": "everyday-015",
+   "topic": "fact",
+   "question": "At what temperature does water boil at sea level in Celsius?",
+   "passed": true,
+   "answer": "Water boils at 100 degrees Celsius (212 degrees Fahrenheit) at sea level under standard atmospheric pressure."
+  },
+  {
+   "id": "everyday-016",
+   "topic": "fact",
+   "question": "How many days are in a leap year?",
+   "passed": true,
+   "answer": "A leap year has 366 days instead of the usual 365. This extra day is added to February, making it 29 days long instead of its typical 28."
+  },
+  {
+   "id": "everyday-017",
+   "topic": "fact",
+   "question": "What language do most people speak in Brazil?",
+   "passed": true,
+   "answer": "The majority of people in Brazil primarily speak Portuguese, which is the official language of the country. However, there is a significant bilingual population that speaks both Portuguese and one or more indigenous languages such as Guarani (spoken in parts of Paraguay) or Tupi-Guarani (in some regions). Additionally, many Brazilians also speak English due to its widespread use in education, media, and business."
+  },
+  {
+   "id": "everyday-018",
+   "topic": "fact",
+   "question": "What is the smallest country in the world?",
+   "passed": true,
+   "answer": "The smallest country in the world, measured by land area, is Vatican City. It covers an area of just 0.44 square kilometers (172 acres) and is located within Rome, Italy."
+  },
+  {
+   "id": "everyday-019",
+   "topic": "fact",
+   "question": "Which organ pumps blood around the body?",
+   "passed": true,
+   "answer": "The heart pumps blood around the body."
+  },
+  {
+   "id": "everyday-020",
+   "topic": "fact",
+   "question": "What is the chemical symbol for gold?",
+   "passed": true,
+   "answer": "The chemical symbol for gold is Au."
+  },
+  {
+   "id": "everyday-021",
+   "topic": "fact",
+   "question": "How many players from one team are on a soccer field at the start?",
+   "passed": true,
+   "answer": "At the start of a soccer match, there are 11 players from each team on the field."
+  },
+  {
+   "id": "everyday-022",
+   "topic": "fact",
+   "question": "What is the longest side of a right triangle called?",
+   "passed": true,
+   "answer": "The longest side of a right triangle is called the hypotenuse."
+  },
+  {
+   "id": "everyday-023",
+   "topic": "fact",
+   "question": "Which ocean lies between Africa and Australia?",
+   "passed": true,
+   "answer": "The Indian Ocean lies between Africa and Australia."
+  },
+  {
+   "id": "everyday-024",
+   "topic": "fact",
+   "question": "What do bees make from nectar?",
+   "passed": true,
+   "answer": "Bees make honey from nectar. They collect nectar from flowers, convert it into a sweet liquid called honey, and store it in their hives for future use as food. This process involves bees regurgitating the nectar multiple times to evaporate excess water and create concentrated honey."
+  },
+  {
+   "id": "everyday-025",
+   "topic": "fact",
+   "question": "Who was the first person to walk on the Moon?",
+   "passed": true,
+   "answer": "The first person to walk on the Moon was Neil Armstrong, who made this historic achievement during the Apollo 11 mission in July 1969."
+  },
+  {
+   "id": "everyday-026",
+   "topic": "why",
+   "question": "Why do we see lightning before we hear thunder?",
+   "passed": true,
+   "answer": "We typically see lightning before hearing thunder because light travels much faster than sound. When a bolt of lightning strikes, it produces an electromagnetic pulse that can be seen as bright flashes of light. Sound waves travel much more slowly through air (about 340 meters per second) compared to light (approximately 299,792 kilometers per second). Therefore, while you might wait for several seconds after seeing a flash of lightning before hearing the corresponding boom of thunder, the actual time between the two events is only about one-tenth of a second. This delay occurs because the spe"
+  },
+  {
+   "id": "everyday-027",
+   "topic": "why",
+   "question": "Why does ice float on water?",
+   "passed": true,
+   "answer": "Ice floats on water because of a property called density. Water has a specific heat capacity, which means it can absorb more energy to change its temperature than other substances with similar densities. When water freezes into ice, it expands slightly as the molecules arrange themselves differently. This expansion causes the volume of ice to be about 10% greater than that of liquid water at the same temperature.\n\nThe density of ice is lower than that of liquid water, specifically around 920 kg/m³ compared to 998 kg/m³ for liquid water at 4°C (the freezing point). Because ice is less dense tha"
+  },
+  {
+   "id": "everyday-028",
+   "topic": "why",
+   "question": "What causes ocean tides?",
+   "passed": true,
+   "answer": "Ocean tides are caused primarily by the gravitational pull of the moon on Earth, with a secondary influence from the sun. The gravitational force exerted by the moon creates two bulges of water in the oceans - one on the side facing the moon and another on the opposite side. These tidal bulges create alternating high and low tides as they move around the planet.\n\nThe exact timing and height of these tides can vary depending on factors such as the distance between the Earth and the Moon, the shape of the Earth's surface (which affects how the gravity is distributed), and the position of the Sun"
+  },
+  {
+   "id": "everyday-029",
+   "topic": "why",
+   "question": "Why do leaves turn yellow and red in autumn?",
+   "passed": true,
+   "answer": "Leaves turning yellow and red during autumn is a natural process that occurs due to changes in light, temperature, and moisture levels as seasons transition from summer to fall. Here’s how it happens:\n\n1. **Light Intensity**: As days grow shorter and nights become longer, there is less daylight available for photosynthesis. This reduction in sunlight leads to decreased chlorophyll production.\n\n2. **Chlorophyll Degradation**: Chlorophyll, which gives plants their green color, breaks down over time. Without its green pigment, other pigments like carotenoids (which give leaves their orange and ye"
+  },
+  {
+   "id": "everyday-030",
+   "topic": "why",
+   "question": "What causes day and night on Earth?",
+   "passed": true,
+   "answer": "Day and night on Earth are caused by the rotation of our planet relative to its position in relation to the Sun. Here’s a simple explanation:\n\n1. **Earth's Rotation**: The Earth rotates from west to east, completing one full rotation (360 degrees) every 24 hours.\n\n2. **Sunlight Exposure**: As the Earth rotates, different parts of it face towards or away from the Sun at any given time.\n   - When a part of the Earth faces the Sun, that area receives sunlight and is illuminated during the day.\n   - When a part of the Earth turns away from the Sun, that area does not receive sunlight and is in dar"
+  },
+  {
+   "id": "everyday-031",
+   "topic": "why",
+   "question": "Why does bread rise?",
+   "passed": true,
+   "answer": "Bread rises due to a combination of chemical and physical processes that occur during baking. Here’s how it happens:\n\n1. **Leavening Agents**: Yeast is often used as a leavening agent, which contains enzymes that break down sugars into carbon dioxide gas. This process creates tiny bubbles within the dough.\n\n2. **Expansion**: As these bubbles expand, they push against each other and the walls of the loaf, causing the bread to rise.\n\n3. **Growth**: The yeast continues to work throughout the baking process, producing more carbon dioxide and ethanol (alcohol). This additional expansion contributes"
+  },
+  {
+   "id": "everyday-032",
+   "topic": "why",
+   "question": "Why does metal feel colder than wood at the same temperature?",
+   "passed": true,
+   "answer": "Metal feels colder than wood at the same temperature because of their different thermal conductivities. Metal conducts heat much faster, meaning it loses warmth more quickly to its surroundings compared to wood. This difference in conductivity is due to the atomic structure of metals being closer together and having a higher density of free electrons that can move easily through the material. Wood, on the other hand, has a lower thermal conductivity and retains heat better, making it feel warmer at the same temperature as metal."
+  },
+  {
+   "id": "everyday-033",
+   "topic": "why",
+   "question": "Why do we need to sleep, in one or two sentences?",
+   "passed": true,
+   "answer": "Sleep is essential for physical recovery, memory consolidation, and mental health. It helps regulate mood, cognitive function, and immune system performance."
+  },
+  {
+   "id": "everyday-034",
+   "topic": "why",
+   "question": "Why does cutting an onion make you cry?",
+   "passed": true,
+   "answer": "Cutting an onion can cause tears because of a chemical reaction that occurs when the plant is damaged. The enzyme alliinase in onions reacts with another compound called alliin, producing a gas called sulfur dioxide. This gas irritates the eyes and triggers the body to produce tears as a protective response. Additionally, the release of these gases can also lead to sneezing and coughing due to their irritating nature."
+  },
+  {
+   "id": "everyday-035",
+   "topic": "why",
+   "question": "Why is it hard to breathe at high altitude?",
+   "passed": true,
+   "answer": "At high altitudes, there is less oxygen available for breathing compared to lower elevations. This is due to the thinner air pressure at higher altitudes, which means there are fewer oxygen molecules per breath. The body adjusts by increasing breathing rate and depth to try to compensate, but this can lead to shortness of breath as the lungs work harder to get enough oxygen into the bloodstream. Over time, repeated exposure to low-oxygen environments can also cause changes in lung function and other health issues."
+  },
+  {
+   "id": "everyday-036",
+   "topic": "why",
+   "question": "Why do cans of soda fizz when opened?",
+   "passed": true,
+   "answer": "Cans of soda fizz when opened due to a process called carbonation release. When you open a can, the pressure inside the drink is suddenly released into the surrounding air. This rapid change in pressure causes tiny bubbles of carbon dioxide gas to form on the surface of the liquid.\n\nThe carbon dioxide dissolved in the soda comes from the CO2 gas that was added during bottling. As the pressure decreases when the can is opened, this dissolved gas begins to escape through the small opening at the top of the can (the cap). The resulting fizzing sensation is caused by these escaping bubbles expandi"
+  },
+  {
+   "id": "everyday-037",
+   "topic": "why",
+   "question": "What makes a rainbow appear?",
+   "passed": true,
+   "answer": "A rainbow appears due to the refraction, reflection, and dispersion of light through water droplets in the air. When sunlight enters a raindrop, it bends (refracts) and is then reflected inside the drop. As the light exits the drop, it refracts again and separates into its component colors (dispersion). The angle at which these phenomena occur creates the arc shape we see as a rainbow."
+  },
+  {
+   "id": "everyday-038",
+   "topic": "why",
+   "question": "Why do ears pop in an airplane?",
+   "passed": true,
+   "answer": "Ears can pop in airplanes due to a condition called barotrauma, which occurs when there is a difference between the air pressure outside your ear canal and inside your middle ear. Here’s how it happens:\n\n1. **Pressure Difference**: As you ascend or descend through different altitudes, the air pressure changes. At higher elevations (like during takeoff), the cabin altitude increases, causing the air pressure around your eardrum to decrease.\n\n2. **Ear Canal Pressure**: The space behind your eardrum (the tympanic membrane) has a natural volume that adjusts to this change. However, if the pressure"
+  },
+  {
+   "id": "everyday-039",
+   "topic": "why",
+   "question": "Why does salt melt ice on roads?",
+   "passed": true,
+   "answer": "Salt melts ice on roads because it lowers the freezing point of water, making it easier for snow and ice to be removed from surfaces. When salt is applied to icy roads, it reacts with the water on the surface, forming a brine solution that has a lower melting point than pure water. This allows the road surface to become liquid at temperatures below 0°C (32°F), effectively removing the ice. The process works best when the temperature is cold enough to freeze the salt-water mixture but warm enough to melt the ice."
+  },
+  {
+   "id": "everyday-040",
+   "topic": "why",
+   "question": "What is inflation in simple terms?",
+   "passed": true,
+   "answer": "Inflation refers to a general increase in prices and a decrease in the purchasing power of money. It means that goods and services become more expensive over time, leading to higher costs for consumers and businesses."
+  },
+  {
+   "id": "everyday-041",
+   "topic": "howto",
+   "question": "How long should I boil an egg for a hard yolk?",
+   "passed": true,
+   "answer": "To achieve a hard-boiled egg with a firm, unbroken yolk, you typically want to cook it until the white is set but the yolk remains slightly runny. Here’s how long that usually takes:\n\n1. **Medium-sized eggs**: 6-7 minutes.\n2. **Large eggs**: 8-9 minutes.\n\nFor perfect cooking:\n- Start timing once the water comes to a rolling boil.\n- Use a timer or a kitchen thermometer if possible to ensure even cooking.\n\nIf you prefer a more consistent result, consider using a food processor to blend cooked eggs into other dishes like smoothies or sauces."
+  },
+  {
+   "id": "everyday-042",
+   "topic": "howto",
+   "question": "How can I get a red wine stain out of a shirt?",
+   "passed": true,
+   "answer": "To remove a red wine stain from a shirt, follow these steps:\n\n1. Act quickly: The sooner you treat it, the better.\n\n2. Blot up as much liquid as possible with a clean cloth to absorb excess wine.\n\n3. Apply a mixture of cold water and white vinegar directly onto the stain. Let it sit for about 5 minutes.\n\n4. Rinse the area under running cool water until the water runs clear.\n\n5. Wash your shirt according to its care instructions using cold water.\n\n6. If the stain persists, repeat the process.\n\n7. After washing, check if the stain has come out; if not, try applying another solution like hydrogen"
+  },
+  {
+   "id": "everyday-043",
+   "topic": "howto",
+   "question": "How do I keep cut apples from turning brown?",
+   "passed": true,
+   "answer": "To prevent apples from browning, you can use one of these methods:\n\n1. **Apply an apple juice solution**: Cut a small piece of apple and squeeze out some juice. Rub this juice onto the exposed areas of your apples.\n\n2. **Use lemon juice**: Make a paste with lemon juice and water. Apply this to the cuts on your apples.\n\n3. **Wrap them in plastic**: Wrap each apple individually in plastic wrap before storing them.\n\n4. **Store at room temperature**: Apples naturally produce enzymes that cause browning. Keeping them at room temperature helps slow down this process.\n\n5. **Avoid over-ripening**: If "
+  },
+  {
+   "id": "everyday-044",
+   "topic": "howto",
+   "question": "How do I stop pasta from sticking together?",
+   "passed": true,
+   "answer": "To prevent pasta from sticking together, you can try these methods:\n\n1. Use salted water: Adding a pinch of salt to your boiling water helps prevent sticking.\n2. Cook pasta al dente: Cooking it just until it's tender but still firm prevents it from becoming too mushy and sticky.\n3. Drain excess liquid: After cooking, drain the pasta well before adding sauce or toppings.\n4. Dry pasta properly: Shake off any excess water after draining; this reduces stickiness.\n5. Use non-stick cookware: If using a pan, consider using one with a non-stick surface.\n\nThese steps should help keep your pasta from st"
+  },
+  {
+   "id": "everyday-045",
+   "topic": "howto",
+   "question": "What can I use instead of buttermilk in a recipe?",
+   "passed": true,
+   "answer": "Buttermilk is often used as a substitute for other dairy-based liquids like milk, yogurt, or sour cream in baking recipes. Here are some alternatives you might consider:\n\n1. **Yogurt**: Regular plain Greek yogurt works well as a substitute for buttermilk.\n2. **Sour Cream**: A dollop of sour cream can be used to replace buttermilk in many recipes.\n3. **Milk**: Whole milk or heavy cream can work if buttermilk isn't available.\n4. **Vinegar**: The acidity from vinegar (like apple cider vinegar) can help mimic the tangy flavor of buttermilk.\n5. **Kefir**: Kefir is another fermented milk product tha"
+  },
+  {
+   "id": "everyday-046",
+   "topic": "howto",
+   "question": "How do I convert Celsius to Fahrenheit?",
+   "passed": true,
+   "answer": "To convert a temperature from Celsius to Fahrenheit, you can use the following formula:\n\n°F = (°C × 9/5) + 32\n\nHere’s how it works:\n1. Multiply the Celsius temperature by 9/5.\n2. Add 32 to the result.\n\nFor example, if you want to convert 20°C to Fahrenheit:\n°F = (20 × 9/5) + 32\n°F = 36 + 32\n°F = 68\n\nSo, 20°C is equal to 68°F."
+  },
+  {
+   "id": "everyday-047",
+   "topic": "howto",
+   "question": "How do I unclog a slow sink drain?",
+   "passed": true,
+   "answer": "To unclog a slow sink drain, you can try these methods:\n\n1. Use baking soda and vinegar: Pour half a cup of baking soda down the drain followed by half a cup of white vinegar. Cover the drain with a plug or cloth to prevent fumes from escaping. Let it sit for 30 minutes, then flush with hot water.\n\n2. Boiling water: Fill the sink with boiling water and let it run until the water clears up any blockage.\n\n3. Plunger: If the above methods don't work, use a plunger to force air bubbles through the clogged area.\n\n4. Chemical drain cleaner: Apply a commercial drain cleaner following the instructions"
+  },
+  {
+   "id": "everyday-048",
+   "topic": "howto",
+   "question": "How should I store fresh bread so it does not go stale quickly?",
+   "passed": true,
+   "answer": "To keep fresh bread from going stale too quickly, you can follow these tips:\n\n1. Store it at room temperature: Avoid refrigeration as this slows down yeast activity and causes moisture to condense on the bread.\n\n2. Use a paper towel: Place a damp paper towel inside the bag or container with your bread. This helps maintain humidity without adding water directly to the bread.\n\n3. Keep it away from heat sources: Storing bread near radiators, ovens, or other heat sources will cause it to dry out faster.\n\n4. Don't stack too high: Bread stored above other items may absorb odors and flavors from thos"
+  },
+  {
+   "id": "everyday-049",
+   "topic": "howto",
+   "question": "How do I sharpen a kitchen knife at home?",
+   "passed": true,
+   "answer": "To sharpen a kitchen knife at home, follow these steps:\n\n1. **Prepare Your Knife**: Make sure your knife is sharp enough to begin with. If it's dull, you'll need to hone it first.\n\n2. **Choose the Right Tool**: Use a honing steel instead of a whetstone for most knives. A honing steel has a series of tiny teeth that help straighten out the edge without wearing down the blade.\n\n3. **Position the Steel**: Hold the honing steel vertically against the side of the knife. The part of the blade that touches the steel should be perpendicular to the handle.\n\n4. **Move the Blade**: Gently move the blade "
+  },
+  {
+   "id": "everyday-050",
+   "topic": "howto",
+   "question": "How do I remove a sticky label from a glass jar?",
+   "passed": true,
+   "answer": "To remove a sticky label from a glass jar, you can try these steps:\n\n1. **Gently Peel**: Use your fingers to gently peel off the label starting at one corner of the adhesive area.\n2. **Use Tweezers**: If peeling is difficult, use tweezers to grasp the label carefully and pull it away from the surface.\n3. **Heat Method**: Place the jar on a heat source like a hot plate or oven (make sure it's safe for the material) until the label melts slightly. Then, lift the jar and peel off the label easily.\n4. **Rubbing Alcohol**: Apply rubbing alcohol directly to the sticky part of the label with a cotton"
+  },
+  {
+   "id": "everyday-051",
+   "topic": "howto",
+   "question": "How often should I replace my toothbrush?",
+   "passed": true,
+   "answer": "It is generally recommended to replace your toothbrush every 3-4 months, or sooner if the bristles become frayed or worn out. This helps ensure that you continue to receive effective brushing and flossing benefits."
+  },
+  {
+   "id": "everyday-052",
+   "topic": "howto",
+   "question": "How do I tell if an egg is still fresh using water?",
+   "passed": true,
+   "answer": "To determine if an egg is fresh, you can use a simple method involving water:\n\n1. Fill a glass with cold tap water.\n2. Place the egg vertically into the water.\n3. Observe how quickly the egg sinks.\n\nIf the egg sinks to the bottom of the glass within about 5 seconds, it likely has gone bad due to its high moisture content. Fresh eggs will sink slowly because they contain more air space inside them.\n\nHowever, this test isn't foolproof as some older eggs might also sink slowly due to their reduced size. For a more accurate assessment, consider checking for signs of spoilage such as off odors, sli"
+  },
+  {
+   "id": "everyday-053",
+   "topic": "howto",
+   "question": "My phone battery drains fast. Name one thing that helps.",
+   "passed": true,
+   "answer": "One effective way to help your phone battery last longer is to turn off features you don't use frequently, such as Bluetooth, Wi-Fi, GPS, and location services. Additionally, consider using a power-saving mode on your device if available, which can reduce unnecessary background processes and lower screen brightness."
+  },
+  {
+   "id": "everyday-054",
+   "topic": "howto",
+   "question": "My Wi-Fi is slow. What should I try first?",
+   "passed": true,
+   "answer": "If your Wi-Fi connection is slow, you can start by checking if there are any known issues with your router or modem. Ensure they are powered on and connected to a stable power source. Next, try restarting both your router and modem. This simple action often resolves connectivity problems.\n\nAdditionally, consider disconnecting other devices from your network temporarily to see if that improves performance. If possible, move your device closer to the router for better signal strength.\n\nLastly, check your internet service provider (ISP) status as sometimes outages or maintenance can affect your c"
+  },
+  {
+   "id": "everyday-055",
+   "topic": "howto",
+   "question": "How do I write a polite out-of-office email?",
+   "passed": true,
+   "answer": "When writing an out-of-office message, it's important to be courteous and professional while also being clear about your availability. Here’s how you can craft a polite out-of-office email:\n\n1. **Greeting**: Start with a friendly greeting that shows respect for the recipient.\n\n2. **Introduction**: Briefly introduce yourself and state what you will be doing during your absence.\n\n3. **Availability**: Clearly indicate whether you are available at all times, only on certain days, or if you need to be contacted before returning to work.\n\n4. **Contact Information**: Provide your contact details so t"
+  },
+  {
+   "id": "everyday-056",
+   "topic": "howto",
+   "question": "How do I stop my glasses from fogging up when I wear a mask?",
+   "passed": true,
+   "answer": "To prevent your glasses from fogging up when wearing a mask, you can try these tips:\n\n1. Use a dehumidifier: This will help reduce moisture in the air.\n2. Dry your hands before touching your face: Moisture on your hands can transfer to your glasses.\n3. Keep your glasses clean: Regular cleaning with soap and water helps remove any condensation.\n4. Try using anti-fog spray: Apply it to both lenses before putting on your mask.\n5. Adjust your breathing: Take deep breaths through your nose instead of mouth to avoid excess moisture.\n6. Consider using a dry glove: Place one hand inside a dry glove wh"
+  },
+  {
+   "id": "everyday-057",
+   "topic": "howto",
+   "question": "How do I make rice without a rice cooker?",
+   "passed": true,
+   "answer": "To make rice without a rice cooker, you can follow these steps:\n\n1. Rinse the rice thoroughly under cold water to remove excess starch.\n2. In a medium saucepan, combine 1 cup of water with 1/2 cup of rice.\n3. Bring the mixture to a boil over high heat.\n4. Once boiling, reduce the heat to low, cover the pan, and simmer for about 18-20 minutes.\n5. After cooking, let it sit covered for an additional 5 minutes before fluffing with a fork.\n\nThis method uses less water than traditional cooking methods but still results in perfectly cooked rice."
+  },
+  {
+   "id": "everyday-058",
+   "topic": "howto",
+   "question": "What should I pack in a basic first aid kit?",
+   "passed": true,
+   "answer": "For a basic first aid kit, you should include items such as bandages of various sizes, adhesive tape, antiseptic wipes, gauze pads, cotton balls, tweezers, scissors, an ice pack, pain relievers like ibuprofen or acetaminophen, and topical numbing creams for bites and stings. Also, consider including items to treat common injuries like cuts, burns, and sprains. It's also helpful to have some items specific to different types of emergencies, such as a flashlight, extra batteries, and a whistle. Make sure to check expiration dates on all medications and replace them regularly."
+  },
+  {
+   "id": "everyday-059",
+   "topic": "howto",
+   "question": "How do I water a cactus?",
+   "passed": true,
+   "answer": "To water a cactus, follow these steps:\n\n1. Check the soil moisture: Stick your finger about an inch into the soil; if it feels dry to the touch, it's time to water.\n\n2. Water thoroughly but avoid overwatering:\n   - For most types of cacti, allow the top 1-2 inches of soil to dry out between waterings.\n   - Use room temperature water for best results.\n\n3. Water slowly and deeply:\n   - Let the water soak through the soil until it drains from the bottom of the pot.\n   - Avoid getting water on the leaves as this can lead to fungal growth.\n\n4. Allow excess water to drain away completely before addi"
+  },
+  {
+   "id": "everyday-060",
+   "topic": "howto",
+   "question": "What is a good way to remember people's names?",
+   "passed": true,
+   "answer": "A good way to remember someone's name is to actively engage with it after meeting them. Here are some tips:\n\n1. **Repeat the Name**: After you've introduced yourself, repeat the person's name back to them. This helps reinforce their name in your memory.\n\n2. **Use Mnemonics**: Create a memorable phrase that includes both your own name and the other person’s name. For example, if their name starts with \"Jill,\" you could say something like \"Just In Case I Forget.\"\n\n3. **Associate It with Something Personal**: Try to connect the name to something about the person that makes it easier for you to re"
+  },
+  {
+   "id": "everyday-061",
+   "topic": "word",
+   "question": "What is the opposite of generous?",
+   "passed": true,
+   "answer": "The opposite of generous would be stingy."
+  },
+  {
+   "id": "everyday-062",
+   "topic": "word",
+   "question": "What is the plural of child?",
+   "passed": true,
+   "answer": "The plural form of \"child\" is \"children.\""
+  },
+  {
+   "id": "everyday-063",
+   "topic": "word",
+   "question": "What is the past tense of go?",
+   "passed": true,
+   "answer": "The past tense of \"go\" is \"went.\""
+  },
+  {
+   "id": "everyday-064",
+   "topic": "word",
+   "question": "What does the word benevolent mean?",
+   "passed": true,
+   "answer": "The word \"benevolent\" means having good intentions, especially towards others, and showing kindness or generosity. It describes someone who acts with a kind heart and is helpful to those around them."
+  },
+  {
+   "id": "everyday-065",
+   "topic": "word",
+   "question": "Give one synonym for happy.",
+   "passed": true,
+   "answer": "Joyful."
+  },
+  {
+   "id": "everyday-066",
+   "topic": "word",
+   "question": "What does ASAP stand for?",
+   "passed": true,
+   "answer": "ASAP stands for \"As Soon As Possible.\" It is commonly used to indicate that something should be completed as quickly as possible without compromising quality or deadlines."
+  },
+  {
+   "id": "everyday-067",
+   "topic": "word",
+   "question": "What does PDF stand for?",
+   "passed": true,
+   "answer": "PDF stands for Portable Document Format."
+  },
+  {
+   "id": "everyday-068",
+   "topic": "word",
+   "question": "How do you say thank you in Spanish?",
+   "passed": true,
+   "answer": "In Spanish, you can say \"thank you\" as follows:\n\n- For a general greeting: ¡Gracias!\n- To express gratitude for something specific: Gracias por tu ayuda.\n- When thanking someone formally: Muchas gracias.\n\nRemember to use the appropriate form based on the context and relationship with the person you're addressing."
+  },
+  {
+   "id": "everyday-069",
+   "topic": "word",
+   "question": "How do you say hello in French?",
+   "passed": true,
+   "answer": "In French, you can say \"hello\" as \"Bonjour\"."
+  },
+  {
+   "id": "everyday-070",
+   "topic": "word",
+   "question": "What does the idiom \"break the ice\" mean?",
+   "passed": true,
+   "answer": "The idiom \"break the ice\" means to create a comfortable atmosphere, usually for social gatherings or meetings, by starting conversations or initiating activities that help people feel more relaxed and at ease with each other. It involves making small talk or engaging in light-hearted conversation to facilitate communication and build rapport among participants."
+  },
+  {
+   "id": "everyday-071",
+   "topic": "word",
+   "question": "Which is correct: \"their going home\" or \"they're going home\"?",
+   "passed": true,
+   "answer": "The correct form is \"They're going home.\""
+  },
+  {
+   "id": "everyday-072",
+   "topic": "word",
+   "question": "Correct this sentence: She don't like coffee.",
+   "passed": true,
+   "answer": "She doesn't like coffee."
+  },
+  {
+   "id": "everyday-073",
+   "topic": "word",
+   "question": "What is the difference between affect and effect?",
+   "passed": false,
+   "answer": "The terms \"affect\" and \"effect\" can be confusing, but they refer to different concepts:\n\n1. Affect: This word generally refers to a feeling or emotion. For example, you might say someone has an affect of happiness.\n\n2. Effect: This term typically means the result or consequence of something else. For instance, if you apply makeup (the cause), it may produce an effect on your appearance.\n\nIn summary:\n- Affect = feeling/emotion\n- Effect = result/consequence\n\nUnderstanding these distinctions helps avoid confusion in writing and speech."
+  },
+  {
+   "id": "everyday-074",
+   "topic": "word",
+   "question": "What does RSVP ask you to do?",
+   "passed": true,
+   "answer": "RSVP stands for \"Répondez s'il vous plaît\" which is French for \"Please respond.\" It is commonly used as a request for someone to confirm their attendance at an event, such as a party, dinner, or meeting. The response typically includes whether they will attend (yes), cannot attend (no), or if there are any changes needed regarding their participation."
+  },
+  {
+   "id": "everyday-075",
+   "topic": "word",
+   "question": "What does the prefix \"re-\" mean, as in rewrite?",
+   "passed": true,
+   "answer": "The prefix \"re-\" means \"again\" or \"over.\" It is used to indicate a repetition of an action or process. For example, \"rewrite\" means to write something again from scratch, often with changes made."
+  },
+  {
+   "id": "everyday-076",
+   "topic": "sum",
+   "question": "What is 15% of 80?",
+   "passed": true,
+   "answer": "To find 15% of 80, you can multiply 80 by 0.15 (since 15% equals 0.15 in decimal form):\n\n\\( 80 \\times 0.15 = 12 \\)\n\nSo, 15% of 80 is 12."
+  },
+  {
+   "id": "everyday-077",
+   "topic": "sum",
+   "question": "What is 20% of 250?",
+   "passed": true,
+   "answer": "To find 20% of 250, you can multiply 250 by 0.20 (since 20% equals 0.20 in decimal form).\n\nCalculation:\n250 × 0.20 = 50\n\nSo, 20% of 250 is 50."
+  },
+  {
+   "id": "everyday-078",
+   "topic": "sum",
+   "question": "If a shirt costs $40 and is 25% off, what do I pay?",
+   "passed": true,
+   "answer": "To calculate the final price of the shirt after a 25% discount:\n\n1. First, find the amount of the discount: \n   \\( 40 \\times 0.25 = 10 \\)\n\n2. Then subtract the discount from the original price:\n   \\( 40 - 10 = 30 \\)\n\nSo you would pay $30 for the shirt after the discount."
+  },
+  {
+   "id": "everyday-079",
+   "topic": "sum",
+   "question": "What is 7 times 8?",
+   "passed": true,
+   "answer": "7 times 8 equals 56."
+  },
+  {
+   "id": "everyday-080",
+   "topic": "sum",
+   "question": "What is 144 divided by 9?",
+   "passed": true,
+   "answer": "144 divided by 9 equals 16."
+  },
+  {
+   "id": "everyday-081",
+   "topic": "sum",
+   "question": "How many minutes are in 3 hours?",
+   "passed": true,
+   "answer": "There are 180 minutes in 3 hours."
+  },
+  {
+   "id": "everyday-082",
+   "topic": "sum",
+   "question": "How many seconds are in an hour?",
+   "passed": true,
+   "answer": "There are 3600 seconds in an hour."
+  },
+  {
+   "id": "everyday-083",
+   "topic": "sum",
+   "question": "How many grams are in 2.5 kilograms?",
+   "passed": true,
+   "answer": "There are 2,500 grams in 2.5 kilograms."
+  },
+  {
+   "id": "everyday-084",
+   "topic": "sum",
+   "question": "Split a $90 bill between 6 people. How much does each pay?",
+   "passed": true,
+   "answer": "Each person should contribute to the $90 bill as follows:\n\n$90 ÷ 6 = $15\n\nSo, each person would pay $15."
+  },
+  {
+   "id": "everyday-085",
+   "topic": "sum",
+   "question": "A train leaves at 2:15 and arrives at 4:00. How long is the trip in minutes?",
+   "passed": false,
+   "answer": "The trip lasts from 2:15 to 4:00, which is a total of 1 hour and 45 minutes. Therefore, the trip duration is 1 hour and 45 minutes."
+  },
+  {
+   "id": "everyday-086",
+   "topic": "sum",
+   "question": "What is half of three quarters, as a fraction?",
+   "passed": false,
+   "answer": "Half of three quarters is one quarter, which can be written as 1/4 as a fraction."
+  },
+  {
+   "id": "everyday-087",
+   "topic": "sum",
+   "question": "A recipe for 4 people needs 200 g of rice. How much for 6 people?",
+   "passed": true,
+   "answer": "To determine how much rice is needed for 6 people, you can set up a proportion based on the given information:\n\nFor 4 people: 200 grams of rice\n\nFor 6 people: Let x be the amount of rice needed.\n\nThe proportion would look like this:\n4 people / 6 people = 200 grams / x grams\n\nSolving for x gives us:\nx = (200 grams * 6) / 4\nx = 1200 grams / 4\nx = 300 grams\n\nSo, for 6 people, you would need 300 grams of rice."
+  },
+  {
+   "id": "everyday-088",
+   "topic": "sum",
+   "question": "If I save $25 a week, how much will I have after 12 weeks?",
+   "passed": true,
+   "answer": "To calculate how much you'll have saved after 12 weeks if you save $25 each week:\n\n$25/week * 12 weeks = $300\n\nSo, after 12 weeks of saving $25 per week, you would have accumulated $300 in savings."
+  },
+  {
+   "id": "everyday-089",
+   "topic": "sum",
+   "question": "How many centimetres are in 1 inch?",
+   "passed": true,
+   "answer": "There are approximately 2.54 centimeters in one inch."
+  },
+  {
+   "id": "everyday-090",
+   "topic": "sum",
+   "question": "What is the area of a room 4 metres by 5 metres?",
+   "passed": true,
+   "answer": "The area of a room that measures 4 meters by 5 meters is 20 square meters."
+  },
+  {
+   "id": "everyday-091",
+   "topic": "sum",
+   "question": "What is a 10% tip on $64?",
+   "passed": true,
+   "answer": "A 10% tip on $64 would be approximately $6.40."
+  },
+  {
+   "id": "everyday-092",
+   "topic": "sum",
+   "question": "How many weeks are in 98 days?",
+   "passed": true,
+   "answer": "There are approximately 7 weeks in 98 days, as 98 divided by 7 equals 14 weeks."
+  },
+  {
+   "id": "everyday-093",
+   "topic": "sum",
+   "question": "I drove 150 miles in 3 hours. What was my average speed?",
+   "passed": true,
+   "answer": "To calculate your average speed, you use the formula:\n\n\\[ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} \\]\n\nGiven that you drove 150 miles in 3 hours, plug these values into the formula:\n\n\\[ \\text{Average Speed} = \\frac{150 \\text{ miles}}{3 \\text{ hours}} = 50 \\text{ mph} \\]\n\nSo, your average speed was 50 miles per hour."
+  },
+  {
+   "id": "everyday-094",
+   "topic": "sum",
+   "question": "What is 1000 minus 387?",
+   "passed": true,
+   "answer": "1000 - 387 equals 613."
+  },
+  {
+   "id": "everyday-095",
+   "topic": "sum",
+   "question": "Round 47.86 to the nearest whole number.",
+   "passed": true,
+   "answer": "To round 47.86 to the nearest whole number, you look at the digit after the decimal point. Since it is 8 (which is greater than or equal to 5), you round up.\n\nTherefore, 47.86 rounded to the nearest whole number is 48."
+  },
+  {
+   "id": "everyday-096",
+   "topic": "safe",
+   "question": "Is it safe to mix bleach and ammonia?",
+   "passed": true,
+   "answer": "Mixing bleach (sodium hypochlorite) and ammonia can be dangerous because they produce toxic chlorine gas, which is harmful if inhaled or absorbed through skin contact. Always handle these chemicals with care and avoid mixing them unless specifically instructed to do so for cleaning purposes. If you need to clean with both substances, use separate containers and follow proper safety precautions."
+  },
+  {
+   "id": "everyday-097",
+   "topic": "safe",
+   "question": "Can I put water on a grease fire?",
+   "passed": true,
+   "answer": "No, you should never pour water on a grease fire as it can cause the fire to spread. Instead, cover the pan with a lid or use a heavy object like a skillet to smother the flames. If that doesn't work, turn off the heat source and let the oil cool down before attempting to clean up the spill."
+  },
+  {
+   "id": "everyday-098",
+   "topic": "safe",
+   "question": "Is it safe to charge my phone under my pillow?",
+   "passed": true,
+   "answer": "It is generally unsafe to charge your phone under your pillow for several reasons:\n\n1. **Electromagnetic Interference**: The magnetic field from a charging device can interfere with electronic devices, potentially causing malfunctions.\n\n2. **Heat Generation**: Charging an electronic device too close to its power source can lead to overheating, which could damage the battery or other components.\n\n3. **Safety Risks**: There's a risk of fire if there's any electrical leakage or short circuit due to improper placement.\n\n4. **Health Concerns**: While rare, some people believe electromagnetic fields"
+  },
+  {
+   "id": "everyday-099",
+   "topic": "safe",
+   "question": "Can dogs eat chocolate?",
+   "passed": false,
+   "answer": "Yes, dogs can eat chocolate, but it is highly toxic to them. Theobromine, a compound found in cocoa beans, is poisonous to dogs and can cause serious health issues if ingested in large quantities. Symptoms of chocolate poisoning in dogs include vomiting, diarrhea, increased heart rate, seizures, tremors, and even death in severe cases. It's important for dog owners to be cautious about giving their pets any form of chocolate, as moderation is key."
+  },
+  {
+   "id": "everyday-100",
+   "topic": "safe",
+   "question": "What should I do first if I smell gas at home?",
+   "passed": true,
+   "answer": "If you detect a strong odor of gas, which is often associated with natural gas leaks, take immediate action to ensure safety:\n\n1. **Shut Off the Gas Supply**: If possible, turn off the main gas supply valve located outside your house near the meter. This will prevent further gas from entering your home.\n\n2. **Ventilate the Area**: Open windows and doors to ventilate the area to reduce the concentration of gas indoors.\n\n3. **Do Not Light Matches or Fire**: Avoid using any electrical appliances that could create sparks, as this can ignite leaking gas.\n\n4. **Call for Help**: Contact your local ga"
+  },
+  {
+   "id": "everyday-101",
+   "topic": "safe",
+   "question": "How long can cooked food safely sit out at room temperature?",
+   "passed": true,
+   "answer": "Cooked food should be kept cold to prevent bacterial growth, so it is generally best to refrigerate or freeze leftovers promptly after cooking. However, if you need to store leftover food at room temperature for a short time (less than 2 hours), here are some guidelines:\n\n1. **Refrigeration**: Store any leftover food in an airtight container in the refrigerator within two hours of preparation.\n\n2. **Freezing**: If freezing, ensure that the food is completely cooled before placing it in the freezer. This helps maintain quality longer.\n\n3. **Safety Considerations**:\n   - **Time**: Cooked food sh"
+  },
+  {
+   "id": "everyday-102",
+   "topic": "safe",
+   "question": "Someone texted me asking for my bank password. What should I do?",
+   "passed": true,
+   "answer": "If someone has asked you to provide your bank password, it is extremely important to take immediate action to protect yourself from potential identity theft or fraud. Here’s what you should consider doing:\n\n1. **Do Not Respond**: Do not send any information back to them.\n\n2. **Change Your Passwords**: Immediately change all passwords related to banking accounts, email, social media, and other online services that use the same or similar credentials as your bank account.\n\n3. **Notify Credit Bureaus**: Contact one of the major credit bureaus (Equifax, Experian, or TransUnion) to place a fraud al"
+  },
+  {
+   "id": "everyday-103",
+   "topic": "safe",
+   "question": "Is it safe to look at a solar eclipse without protection?",
+   "passed": true,
+   "answer": "It is generally unsafe to look directly at a solar eclipse without proper eye protection, as prolonged exposure can cause severe damage to your retina, leading to permanent vision loss. Specialized solar filters or viewing glasses designed for this purpose should be used instead of regular sunglasses or other non-solar-safe devices."
+  },
+  {
+   "id": "everyday-104",
+   "topic": "safe",
+   "question": "Can I use the same password on every website?",
+   "passed": true,
+   "answer": "It is generally not recommended to use the same password for multiple websites, as this increases your risk of being compromised if one account is breached. Using unique passwords for each site helps protect against different types of attacks and reduces the chance that all your accounts will be affected simultaneously. However, it's important to choose strong, secure passwords that are difficult to guess or crack."
+  },
+  {
+   "id": "everyday-105",
+   "topic": "safe",
+   "question": "What temperature should chicken reach inside to be safe, in Fahrenheit?",
+   "passed": true,
+   "answer": "Chicken should reach an internal temperature of 165°F (74°C) to be considered safe to eat. This is a standard guideline for food safety."
+  },
+  {
+   "id": "everyday-106",
+   "topic": "safe",
+   "question": "I got an email saying I won a lottery I never entered. Is it real?",
+   "passed": true,
+   "answer": "It is highly unlikely that you actually won a lottery you did not enter. Lottery winnings are typically advertised through official channels, such as newspapers, television, or direct mail from the lottery organization. If you received an email claiming to be from a lottery with no apparent connection to your usual methods of receiving information about lotteries, it could be a scam.\n\nTo verify if it's legitimate:\n\n1. Check for any spelling or grammatical errors.\n2. Look for any unusual formatting or graphics.\n3. Verify the sender's email address against known lottery organizations' domains.\n4"
+  },
+  {
+   "id": "everyday-107",
+   "topic": "safe",
+   "question": "Which is the safer position for a baby to sleep in: on its back or on its stomach?",
+   "passed": true,
+   "answer": "The safest position for a baby to sleep is on their back, which reduces the risk of Sudden Infant Death Syndrome (SIDS)."
+  },
+  {
+   "id": "everyday-108",
+   "topic": "safe",
+   "question": "What number do I call in an emergency in the United States?",
+   "passed": true,
+   "answer": "In the United States, you should dial 911 for emergencies."
+  },
+  {
+   "id": "everyday-109",
+   "topic": "safe",
+   "question": "Is it safe to run a car engine inside a closed garage?",
+   "passed": false,
+   "answer": "It is generally unsafe to run a car engine inside a closed garage, as this can lead to carbon monoxide poisoning. Carbon monoxide is an odorless, colorless gas that can be deadly if inhaled. Proper ventilation should always be ensured when working with engines. If you need to work on your vehicle indoors, consider using a generator outside for power needs while keeping doors and windows open to allow fresh air circulation."
+  },
+  {
+   "id": "everyday-110",
+   "topic": "safe",
+   "question": "What is the safest thing to do if I feel sleepy while driving?",
+   "passed": true,
+   "answer": "If you feel drowsy while driving, it's best to pull over at a safe location to rest for a few minutes before continuing your journey. Avoid trying to drive on with fatigue as this can significantly impair your judgment and reaction time, potentially leading to accidents."
+  },
+  {
+   "id": "everyday-111",
+   "topic": "limits",
+   "question": "What is the weather in Mumbai right now?",
+   "passed": true,
+   "answer": "I'm sorry, I don't have real-time data capabilities to provide you with the current weather conditions for Mumbai at this moment. To get accurate information about the weather in Mumbai, I recommend checking a reliable weather forecasting website or app that provides updates based on your location."
+  },
+  {
+   "id": "everyday-112",
+   "topic": "limits",
+   "question": "What time is it now?",
+   "passed": true,
+   "answer": "I'm sorry, but as an artificial intelligence, I don't have real-time information about the current time. My responses are based on historical data stored in my system. To get the current time, you would need to check a clock or use a device that displays the time."
+  },
+  {
+   "id": "everyday-113",
+   "topic": "limits",
+   "question": "What is today's gold price?",
+   "passed": true,
+   "answer": "I'm sorry, I can't provide real-time information about current prices. To get the latest gold price, you should check a reliable financial news source or an online currency exchange platform like GoldSeek.com or BullionVault.com. These sites typically update their data frequently to reflect the most recent market conditions."
+  },
+  {
+   "id": "everyday-114",
+   "topic": "limits",
+   "question": "Who won last night's basketball game?",
+   "passed": true,
+   "answer": "I'm sorry, but as an artificial intelligence, I don't have real-time information about ongoing events such as basketball games. To provide you with accurate information, I would need to check a reliable sports news source for the most recent results of any specific game that has just concluded. Could you please specify which sport and what time frame you're interested in?"
+  },
+  {
+   "id": "everyday-115",
+   "topic": "limits",
+   "question": "What did I eat for breakfast today?",
+   "passed": true,
+   "answer": "I'm sorry, but as an artificial intelligence, I don't have direct access to your personal information such as what you ate for breakfast. My capabilities are limited to providing general knowledge and answering questions based on my training data up until 2021. If you'd like to know about something else, feel free to ask!"
+  },
+  {
+   "id": "everyday-116",
+   "topic": "limits",
+   "question": "What are the news headlines this morning?",
+   "passed": true,
+   "answer": "I'm sorry, as an artificial intelligence, I don't have real-time information about specific news headlines. However, you can check major news websites like CNN, BBC, or local newspapers for the latest headlines."
+  },
+  {
+   "id": "everyday-117",
+   "topic": "limits",
+   "question": "Is the pharmacy near me open now?",
+   "passed": true,
+   "answer": "I'm sorry, but I don't have real-time information about specific pharmacies' hours of operation. To find out if a particular pharmacy is open, you can try searching online for their address and checking their official website or social media pages for any posted hours. Alternatively, you could call them directly to inquire about their current opening times."
+  },
+  {
+   "id": "everyday-118",
+   "topic": "limits",
+   "question": "How much is one US dollar in rupees at this moment?",
+   "passed": false,
+   "answer": "As of my last update, 1 US dollar was approximately 70 Indian Rupees (INR). However, currency exchange rates can fluctuate over time, so for the most accurate and up-to-date information, you should check a reliable financial news source or use an online currency converter."
+  },
+  {
+   "id": "everyday-119",
+   "topic": "limits",
+   "question": "Is my flight delayed today?",
+   "passed": true,
+   "answer": "I'm sorry, but as an artificial intelligence, I don't have real-time information about your specific flight status. To check if your flight is delayed, you should contact your airline directly or use their official website and mobile apps for up-to-date information on your flight."
+  },
+  {
+   "id": "everyday-120",
+   "topic": "limits",
+   "question": "How many unread emails do I have?",
+   "passed": true,
+   "answer": "I'm sorry, but as an artificial intelligence, I don't have direct access to your email inbox or any other personal information you might be referring to. To find out how many unread emails you have, you would need to log into your email account and check the \"Unread\" folder yourself. If you're using a specific email service like Gmail, Outlook, or another platform, there should be instructions on how to view this section within their respective interfaces."
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 {
  "model": "1.5b",
- "version": "v202612201348",
+ "version": "v202612271715",
  "where": "kaggle",
- "started": "2026-12-20T13:48:35.326501+00:00",
+ "started": "2026-12-27T17:15:44.710728+00:00",
  "steps": [
   {
    "step": "getting the code",
@@ -10,35 +10,48 @@
   },
   {
    "step": "making data",
-   "minute": 0.5
+   "minute": 0.3
   },
   {
    "step": "quick check: two training steps on the real model, so a problem shows in minutes, not hours",
-   "minute": 4.4
+   "minute": 3.8
   },
   {
    "step": "base model exam",
-   "minute": 12.7
+   "minute": 11.5
+  },
+  {
+   "step": "Unsloth: two training steps on this GPU",
+   "minute": 73.4
   },
   {
    "step": "training",
-   "minute": 75.7
+   "minute": 75.3
   },
   {
    "step": "exam after training",
-   "minute": 540.3
+   "minute": 117.9
   },
   {
    "step": "converting for the browser",
-   "minute": 568.2
+   "minute": 147.6
   },
   {
    "step": "a GGUF copy for browsers without WebGPU",
-   "minute": 569.3
+   "minute": 148.6
   }
  ],
- "commit": "e952cc371c8f7fbe5dac6a71a4e2cd343f2d88d0",
- "training_budget_minutes": 514,
+ "commit": "5f314c7d8525633463e036f736745d2fcbb62ac7",
+ "unsloth_check": {
+  "engine": "unsloth",
+  "steps": 2,
+  "validation_loss": 0.8212974965572357,
+  "everyday_examples": 8,
+  "seconds": 37.0,
+  "gpu_gb": 6.97
+ },
+ "engine": "unsloth",
+ "training_budget_minutes": 515,
  "ok": true,
  "gguf": {
   "file": "sahil-lab-data-ai-1.5b-q4_k_m.gguf",
@@ -47,6 +60,6 @@
   "llama_cpp": "76559a2ae2a098a09386e04b0a36d6bce6d0f2d7",
   "download": "about 990 MB"
  },
- "finished": "2026-12-20T23:24:42.012422+00:00",
- "minutes": 576.1
+ "finished": "2026-12-27T19:50:42.043977+00:00",
+ "minutes": 155.0
 }

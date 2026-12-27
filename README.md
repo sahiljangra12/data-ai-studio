@@ -6,7 +6,7 @@ Upload a table and ask a question. Simple calculations, charts, missing-value ch
 
 ## Datawise Lab (26 Dec 2026)
 
-An optional page for the 29 lessons of [Datawise](https://sahiljangra12.github.io/stats-you-can-see/): Learn, Practice and
+An optional page for the 29 lessons of [Datawise](https://learn.sahillab.com/): Learn, Practice and
 Research with the real data of each lesson. All numbers are calculated on the device, no AI is asked. The rest of the studio
 is unchanged. What was added, how it was checked and how to take it out: `DATAWISE_LAB.md`.
 

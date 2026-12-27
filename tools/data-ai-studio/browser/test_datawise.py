@@ -3,16 +3,16 @@ The public files of Datawise are read from DATAWISE (a checkout of stats-you-can
 import json, mimetypes, os, sys, zipfile
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
-D = os.environ.get("DATAWISE", ""); PORT = "http://localhost:8123/stats-you-can-see/"; M = json.load(open("docs/data/datawise-v1.json")); LOG = []
+D = os.environ.get("DATAWISE", ""); PORT = "http://localhost:8123/"; M = json.load(open("docs/data/datawise-v1.json")); LOG = []
 if not os.path.isdir(D): print("skipped: set DATAWISE to a checkout of stats-you-can-see"); sys.exit(0)
 def page(b, vp=(1280, 900), dark=False, down=False, bad=False):
     c, p, errs = make(b, vp, dark=dark, light=not dark, lab=True)
     def r(rt):
-        f = os.path.join(D, rt.request.url.split("/stats-you-can-see/", 1)[1].split("?")[0]); LOG.append(rt.request.url)
+        f = os.path.join(D, rt.request.url.split(PORT, 1)[1].split("?")[0]); LOG.append(rt.request.url)
         if down: return rt.abort()
         if bad: return rt.fulfill(status=200, body="a,b\n1,2\n", headers={"access-control-allow-origin": "*"}, content_type="text/csv")
         rt.fulfill(status=200, body=open(f, "rb").read(), headers={"access-control-allow-origin": "*"}, content_type=mimetypes.guess_type(f)[0] or "text/plain") if os.path.isfile(f) else rt.fulfill(status=404)
-    c.route("**/stats-you-can-see/data/**", r)
+    c.route(PORT + "data/**", r)
     class E(list):   # about:blank has no storage; that message is not ours
         def __iter__(s): return (x for x in errs if "Access is denied" not in x)
         def __bool__(s): return any(True for _ in s)

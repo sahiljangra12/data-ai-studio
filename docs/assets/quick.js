@@ -34,6 +34,8 @@ const TableQuick = (() => {
     const out = words.map(w => {
       const k = w.toLowerCase().replace(/[^a-z]/g, ""); if (k.length < 4 || names.has(k) || /[_A-Z].*[_A-Z]|_/.test(w) || vocab.has(k) || COMMON.has(k) || vocab.has(k.replace(/e?s$/, "")) || [...vocab].some(v => v === k + "s" || v + "s" === k || v + "es" === k) || /^(orders?|rows?|items?|records?|values?|numbers?|people|years?|months?|days?|weeks?)$/.test(k) || /^(what|which|show|with|from|that|this|have|were|does|over|under|more|less|than|each|much|many|give|tell|about|after|before|into|only|per|rows|plot|graph|draw)$/.test(k)) return w;
       let best = null, bd = 9; for (const v of vocab) { const d = lev(k, v); if (d < bd || (d === bd && best && v.length > best.length)) { bd = d; best = v; } }
+      /* a real word is only ever changed into another form of itself that the table holds ("smoke" and smoker, "survive" and survived) */
+      if (best && typeof PlainWords !== "undefined" && PlainWords.has(k) && !(k === "colour" && best === "color")) { const r = k.replace(/(?:ed|es|al|e|d|s)$/, ""); if (!(own.has(best) && r.length > 3 && r.length < k.length && best !== "product" && best.startsWith(r))) return w; }
       if (best && ((bd === 1 && (k.length > 4 || k[0] === best[0])) || (bd === 2 && k.length >= 6 && best.length >= 6 && own.has(best)))) { changed = true; return w.replace(/[A-Za-z]+/, best); }   // two letters off only towards this table's own words ("rising" is not "missing")
       return w;
     }).join("");

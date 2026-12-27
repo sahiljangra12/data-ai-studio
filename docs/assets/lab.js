@@ -132,9 +132,9 @@ const Lab = window.Lab = (() => {
   function exportItems() { FileChat.exportMenu(true); const m = $("#fc-savemenu"), kids = [...m.childNodes]; FileChat.exportMenu(false); kids.forEach(k => { if (k.nodeName === "BUTTON") k.classList.add("sv"); }); return kids; }
   const openExport = a => menu(a, [...exportItems(), "-", ["Report Studio", "reports", () => document.dispatchEvent(new CustomEvent("studio:canvas", { detail: { view: "report" } })), { note: "Edit, then export" }]], "Export");
   exp.onclick = () => openExport(exp);
-  const themeNow = () => { try { return localStorage.getItem("studio-theme") || "auto"; } catch (e) { return "auto"; } };
-  function theme(v) { try { v === "auto" ? localStorage.removeItem("studio-theme") : localStorage.setItem("studio-theme", v); } catch (e) { /* this visit only */ } root.dataset.theme = v === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : v; document.dispatchEvent(new Event("themechange")); tint(); }
-  const tint = () => { const c = $("#themecolor"); if (c) c.content = root.dataset.theme === "light" ? "#F7F7F4" : "#101318"; };
+  const themeNow = () => { try { return localStorage.getItem("studio-theme") || "dark"; } catch (e) { return "dark"; } };
+  function theme(v) { try { localStorage.setItem("studio-theme", v); } catch (e) { /* this visit only */ } root.dataset.theme = v === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : v; document.dispatchEvent(new Event("themechange")); tint(); }
+  const tint = () => { const c = $("#themecolor"); if (c) c.content = root.dataset.theme === "light" ? "#ffffff" : "#000000"; };
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (themeNow() === "auto") theme("auto"); }); tint();
   const themeItems = () => [["auto", "Match this device"], ["light", "Light"], ["dark", "Dark"]].map(([k, t]) => [t, "", () => theme(k), { on: themeNow() === k }]);
   thb.onclick = () => menu(thb, themeItems(), "Appearance");
@@ -156,7 +156,7 @@ const Lab = window.Lab = (() => {
   const at = (e, k, v) => { if (e.getAttribute(k) !== v) v === null ? e.removeAttribute(k) : e.setAttribute(k, v); }, pr = (e, k, v) => { if (e[k] !== v) e[k] = v; }, seen = {}, fresh = (k, ...v) => { const n = JSON.stringify(v); return seen[k] !== n && (seen[k] = n, true); };
   function show() {
     const p = page(), k = S().kind, cur = p || (k ? "" : "home");
-    if (root.classList.contains("lab-file") !== !!has()) root.classList.toggle("lab-file", !!has());
+    if (root.classList.contains("lab-file") !== !!has()) root.classList.toggle("lab-file", !!has()); if (root.classList.contains("at-home") !== (!p && !k)) root.classList.toggle("at-home", !p && !k);
     $$("button[data-k]", side).forEach(b => { at(b, "aria-current", b.dataset.k === cur ? "page" : null); });
     const open = root.classList.contains("ns-on"); at(fold, "aria-expanded", String(open)); at(fold, "aria-label", open ? "Fold the navigation" : "Open the navigation"); at(fold, "title", fold.getAttribute("aria-label"));
     if (fresh("crumb", p, k, current(), small())) keep(crumb, () => {

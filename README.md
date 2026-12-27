@@ -44,6 +44,14 @@ Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) 
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".
 
+## The look: Launch (27 Dec 2026)
+
+`docs/assets/launch.css` sits on top of `lab.css` and gives the studio its present look: real black (or real white), hairlines instead of shadow and blur, square corners, Barlow, and one pale blue for what is chosen. `lab.css` still holds the layout, so every page, tab and button works as before.
+
+- **Pictures** (`docs/img/scenes/`): home shows a Galton board, 600 balls that each took 14 turns left or right, piled under the normal curve. Each page has its own: charts, a two-way histogram, a point cloud, a regression plane with its residuals, a printed page, series over time, dice. They are 3D drawings of random draws made with Blender by `tools/scenes/scenes.py`, not of anyone's data.
+- **Dark is the default.** *Settings, Appearance* still offers Light and Match device, and the choice is kept.
+- **Going back:** remove the `launch.css` link from `docs/index.html` and run `tools/stamp_assets.py`; the Scientific Glass look returns.
+
 ## The Scientific Glass workspace (24 Dec 2026, branch `studio-next`)
 
 The studio's new layout. The layout from before is still in the same files, and switching back takes one press (see *Going back*).

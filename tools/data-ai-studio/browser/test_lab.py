@@ -16,12 +16,22 @@ text = lambda p, s: p.locator(s).first.inner_text()
 WIDE = "() => document.documentElement.scrollWidth - innerWidth"
 
 def lab(b, vp=(1440, 900), **k): return make(b, vp=vp, side=False, wait=True, public=True, lab=True, **k)
+def look(b):
+    """The Launch look: a black start whatever the device prefers, a choice that stays, a picture on the home screen and one for each page, none behind the work."""
+    c = b.new_context(viewport={"width": 1280, "height": 850}, service_workers="block", color_scheme="light"); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1', '{}')"); p = c.new_page(); p.goto(BASE); p.wait_for_timeout(900)
+    theme = lambda: p.evaluate("document.documentElement.dataset.theme"); pic = lambda: p.evaluate("getComputedStyle(document.body, '::before').backgroundImage"); check("the studio opens dark, also on a device set to light", theme() == "dark" and "home-dark" in pic(), pic()[-60:])
+    def pick(t): p.locator("[aria-label=Appearance]").click(); p.locator(f".lb-pop button:has-text('{t}')").click(); p.wait_for_timeout(300)
+    pick("Match this device"); check("matching the device is a choice", theme() == "light" and "home-light" in pic()); p.reload(); p.wait_for_timeout(700); check("and it is kept", theme() == "light"); p.emulate_media(color_scheme="dark"); p.wait_for_timeout(300); check("and follows the device", theme() == "dark"); pick("Light"); p.reload(); p.wait_for_timeout(700); check("so is Light", theme() == "light"); pick("Dark")
+    load(p); check("no picture behind the work", "scenes" not in pic()); p.locator(".lb-new").click(); p.wait_for_timeout(500); check("the home screen has it again", "home-dark" in pic())
+    got = []; p.on("response", lambda r: got.append((r.url.split("/")[-1].split("?")[0], r.status)) if "/scenes/" in r.url else None)
+    for k in ["projects", "datasets", "explore", "analyses", "reports", "history", "datawise"]: p.evaluate("k => Lab.go(k)", k); p.wait_for_timeout(500); check(f"{k} shows its own picture", (f"{k}-dark.webp", 200) in got and "scenes" not in pic() and f"{k}-dark" in p.evaluate("getComputedStyle(document.querySelector('#lab-page'), '::before').backgroundImage"), got[-1:])
+    p.evaluate("Lab.go('settings')"); p.wait_for_timeout(300); check("settings has none", p.evaluate("getComputedStyle(document.querySelector('#lab-page'), '::before').content") == "none"); c.close()
 def onboarding(b):
     c = b.new_context(viewport={"width": 1280, "height": 850}, service_workers="block"); c.route("https://**", lambda r: r.abort()); p = c.new_page(); p.goto(BASE); p.wait_for_timeout(700)
     check("first visit asks for a name, an avatar and a profession, and nothing else", p.locator("#profile[open]").count() == 1 and p.locator("#profile label:visible").count() >= 3 and p.locator("#profession option").count() == 11)
-    p.click("#profile-skip"); check("it can be skipped", p.locator("#profile[open]").count() == 0 and re.match(r"Good (morning|afternoon|evening)\.", text(p, ".greet")))
+    p.click("#profile-skip"); check("it can be skipped", p.locator("#profile[open]").count() == 0 and re.match(r"Good (morning|afternoon|evening)\.", text(p, ".greet"), re.I))
     p.click(".lb-user"); p.fill("#profile-name", "Asha"); p.select_option("#profession", "Researcher"); p.click("#profile-save"); p.wait_for_timeout(300)
-    check("a name and a profession change the greeting and the depth of answers", ", Asha." in text(p, ".greet") and p.evaluate("StudioMode.id()") == "researcher", text(p, ".greet")); c.close()
+    check("a name and a profession change the greeting and the depth of answers", ", asha." in text(p, ".greet").lower() and p.evaluate("StudioMode.id()") == "researcher", text(p, ".greet")); c.close()
 
 def desktop(b):
     c, p, errs = lab(b, light=True); p.goto(BASE); p.wait_for_timeout(900)
@@ -83,14 +93,14 @@ def desktop(b):
     check("a reopened project always opens on its results", stuck == 0, stuck)
     p.evaluate("Canvas.open('report')"); p.wait_for_timeout(400); check("and the edited report", p.locator("textarea[aria-label=Interpretation]").input_value() == "Region matters little here.")
     # themes and search by keyboard
-    bg = lambda: p.evaluate("getComputedStyle(document.body).backgroundColor"); a = bg(); p.locator("[aria-label=Appearance]").click(); p.locator(".lb-pop button:has-text('Dark')").click(); p.wait_for_timeout(300); check("light to dark, exact colours", a == "rgb(247, 247, 244)" and bg() == "rgb(16, 19, 24)", (a, bg()))
+    bg = lambda: p.evaluate("getComputedStyle(document.documentElement).backgroundColor"); a = bg(); p.locator("[aria-label=Appearance]").click(); p.locator(".lb-pop button:has-text('Dark')").click(); p.wait_for_timeout(300); check("light to dark, exact colours", a == "rgb(255, 255, 255)" and bg() == "rgb(0, 0, 0)", (a, bg()))
     p.keyboard.press("Control+k"); p.wait_for_timeout(200); p.keyboard.type("unit_pr"); p.wait_for_timeout(200); p.keyboard.press("Enter"); p.wait_for_timeout(600); check("search finds a column and opens it", text(p, ".dg-side h3") == "unit_price")
     check("no page errors", not errs, errs[:3]); check("nothing wider than the window", p.evaluate(WIDE) <= 0); c.close()
 
 def failures(b):
     c, p, errs = lab(b, dark=True); p.goto(BASE); p.wait_for_timeout(600); load(p)
     p.evaluate("() => { window.__py = Py.stata; Py.stata = async () => { throw new Error('The engine stopped.'); }; }"); n = 0
-    p.fill("#fc-q", "Run a regression of revenue on units"); p.press("#fc-q", "Enter"); p.wait_for_selector(".lb-retry", timeout=60000); t = text(p, ".msg.ai:last-child"); check("a failure says what happened, what is kept, and offers another try", "The engine stopped." in t and "are kept" in t and "Try again" in t, t)
+    p.fill("#fc-q", "Run a regression of revenue on units"); p.press("#fc-q", "Enter"); p.wait_for_selector(".lb-retry", timeout=60000); t = text(p, ".msg.ai:last-child"); check("a failure says what happened, what is kept, and offers another try", "The engine stopped." in t and "are kept" in t and "try again" in t.lower(), t)
     p.evaluate("() => { Py.stata = window.__py; }"); p.locator(".lb-retry").click(); settled(p, 0); check("and the retry works", p.evaluate("!!FileChat.S.log.at(-1).model"))
     c.set_offline(True); p.evaluate("() => { Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true }); dispatchEvent(new Event('offline')); }"); check("offline is said, and local work goes on", "Offline" in text(p, ".lb-sync")); ask(p, "Average units by channel"); check("a local answer without a connection", p.evaluate("FileChat.S.log.at(-1).how") == "builtin"); c.close()
 
@@ -181,7 +191,7 @@ def small(b):
     c, p, errs = lab(b, vp=(1024, 768), light=True); p.goto(BASE); p.wait_for_timeout(600); load(p); p.wait_for_timeout(500); check("every canvas tab shows whole at 1024 px", p.evaluate("() => { const t = document.querySelector('.cv-tabs'); return t.scrollWidth <= t.clientWidth; }"), p.evaluate("() => { const t = document.querySelector('.cv-tabs'); return [t.scrollWidth, t.clientWidth]; }")); c.close()
 def phone(b):
     c = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, service_workers="block"); c.route("https://**", lambda r: r.abort()); c.add_init_script("localStorage.setItem('studio-profile-v1','{}')"); p = c.new_page(); errs = []; p.on("pageerror", lambda e: errs.append(str(e))); p.goto(BASE); p.wait_for_timeout(700)
-    check("phone: four places at the foot", p.locator("#lab-tabs button:visible").count() == 4 and [x.strip() for x in p.locator("#lab-tabs button").all_inner_texts()] == ["Home", "Workspace", "Explore", "Profile"]); f, n = p.locator("#fc-form").bounding_box(), p.locator("#lab-tabs").bounding_box(); check("the composer clears them", f["y"] + f["height"] <= n["y"] + 1, (f, n))
+    check("phone: four places at the foot", p.locator("#lab-tabs button:visible").count() == 4 and [x.strip().capitalize() for x in p.locator("#lab-tabs button").all_inner_texts()] == ["Home", "Workspace", "Explore", "Profile"]); f, n = p.locator("#fc-form").bounding_box(), p.locator("#lab-tabs").bounding_box(); check("the composer clears them", f["y"] + f["height"] <= n["y"] + 1, (f, n))
     SMALL = "() => [...document.querySelectorAll('.sbar button, #fc-form button, #lab-tabs button, #lab-seg button, .cv-tabs button, .lb-btn')].filter(e => e.checkVisibility()).map(e => [e.id || e.textContent || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 43.5 || r.width < 43.5)).map(([n, r]) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`)"
     check("touch targets are 44 px", p.evaluate(SMALL) == [], p.evaluate(SMALL))
     p.locator("#fc-attach").tap(); p.wait_for_timeout(300); t = text(p, "dialog.lb-sheet"); check("Add opens a sheet with files, camera and paste", all(x in t for x in ["Upload a file", "Take a photo", "Paste a table"])); p.keyboard.press("Escape"); load(p); p.wait_for_timeout(700); t = text(p, ".lb-start"); check("an opened table says what it is and what to ask first", "3,092" in t and "Full analysis" in t and p.locator(".lb-start .go button").count() == 4, t)
@@ -189,7 +199,7 @@ def phone(b):
     for k in ["data", "results", "reports", "chat"]: p.locator(f"#lab-seg button[data-v={k}]").tap(); p.wait_for_timeout(500); check(f"phone view: {k}, and its touch targets", p.evaluate(SMALL) == [] and p.locator("#filechat" if k == "chat" else "#explore").is_visible() and p.evaluate(WIDE) <= 0, p.evaluate(SMALL))
     p.locator("#lab-seg button[data-v=results]").tap(); p.wait_for_timeout(300); fit = "() => { const h = document.querySelector('.cv-head').getBoundingClientRect(); return [...document.querySelectorAll('.cv-tabs button, .lb-more')].filter(e => e.checkVisibility()).every(e => e.getBoundingClientRect().right <= h.right) && document.querySelector('.cv-tabs').scrollWidth <= document.querySelector('.cv-tabs').clientWidth; }"
     check("no view is hidden off the edge", p.evaluate(fit)); p.locator(".lb-more").tap(); p.wait_for_timeout(300); names = text(p, "dialog.lb-sheet"); check("the other views are named under More", all(n in names for n in ["Dashboard", "Python", "R", "Stata", "Executed code", "Compare models"]), names[:200])
-    p.locator("dialog.lb-sheet button", has_text="Compare models").tap(); p.wait_for_timeout(500); check("and open from there, with More saying which one is on", p.evaluate("Canvas.cur()") == "compare" and "Compare" in text(p, ".lb-more"))
+    p.locator("dialog.lb-sheet button", has_text="Compare models").tap(); p.wait_for_timeout(500); check("and open from there, with More saying which one is on", p.evaluate("Canvas.cur()") == "compare" and "compare" in text(p, ".lb-more").lower())
     p.locator("#lab-ask").tap(); p.wait_for_timeout(400); check("a question can be asked from any view", p.evaluate("document.activeElement.id") == "fc-q" and p.locator("#filechat").is_visible()); p.evaluate("document.activeElement.blur()"); p.wait_for_timeout(300)
     p.locator("#lab-seg button[data-v=data]").tap(); p.locator(".cv-tabs button[data-v=table]").tap(); p.wait_for_timeout(400); p.locator(".dg-h button").nth(1).tap(); p.wait_for_timeout(400); check("a column's details come up as a sheet", "Distinct values" in text(p, "dialog.lb-sheet")); p.keyboard.press("Escape"); p.locator("#lab-seg button[data-v=chat]").tap()
     p.locator("#fc-q").tap(); p.set_viewport_size({"width": 390, "height": 500}); p.wait_for_timeout(900); q = p.locator("#fc-form").bounding_box(); check("with the keyboard up the navigation steps aside and the composer stays in view", not p.locator("#lab-tabs").is_visible() and q["y"] >= 0 and q["y"] + q["height"] <= 501, q); p.set_viewport_size({"width": 390, "height": 844}); p.locator("#fc-q").blur(); p.wait_for_timeout(900)
@@ -207,7 +217,7 @@ def keyboard(b):
     p.evaluate("document.activeElement.blur()")
     for _ in range(45):
         p.keyboard.press("Tab"); r = p.evaluate("() => { const e = document.activeElement, s = getComputedStyle(e); return [e.getAttribute('aria-label') || e.innerText || e.placeholder || e.id || e.tagName, s.outlineStyle !== 'none' || s.boxShadow !== 'none' || !!e.closest('.composer,.lb-find,.ns-search'), !e.checkVisibility()]; }"); names.append(r)
-    check("Tab reaches the navigation, toolbar, composer and canvas, and shows where it is", all(any(k in str(n[0]) for n in names) for k in ["Projects", "Export", "Overview"]) and all(n[1] for n in names) and not any(n[2] for n in names), [n for n in names if not n[1] or n[2]][:3])
+    check("Tab reaches the navigation, toolbar, composer and canvas, and shows where it is", all(any(k.lower() in str(n[0]).lower() for n in names) for k in ["Projects", "Export", "Overview"]) and all(n[1] for n in names) and not any(n[2] for n in names), [n for n in names if not n[1] or n[2]][:3])
     kept = []
     for q, again in [(".lb-crumb .name", "Lab.show()"), ("#lab-ctx button", "Lab.show()"), ("#explore [role=tab][aria-selected=true]", "Canvas.redraw()"), ("#explore .lb-seg button[aria-pressed=true]", "Canvas.redraw()")]:
         if "lb-seg" in q: p.evaluate("Canvas.open('table')"); p.wait_for_timeout(300)
@@ -223,7 +233,7 @@ def keyboard(b):
 def slow(b):
     c, p, errs = lab(b); s = c.new_cdp_session(p); s.send("Network.enable"); s.send("Network.emulateNetworkConditions", {"offline": False, "latency": 300, "downloadThroughput": 90000, "uploadThroughput": 40000}); p.goto(BASE, wait_until="domcontentloaded", timeout=120000); p.wait_for_selector("#lab-home .lb-row", timeout=120000); check("a slow connection still gets a working page", p.locator("#fc-q").is_enabled()); load(p); ask(p, "Total revenue by region"); check("and an answer worked out here", "East" in text(p, ".msg.ai:last-child .aitext")); c.close()
 
-ALL = [onboarding, desktop, failures, document_, model, large, phone, about, paper, touch, sideways, small, sizes, keyboard, slow]
+ALL = [look, onboarding, desktop, failures, document_, model, large, phone, about, paper, touch, sideways, small, sizes, keyboard, slow]
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     for f in ALL:

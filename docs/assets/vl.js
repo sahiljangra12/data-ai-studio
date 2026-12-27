@@ -56,7 +56,7 @@ const VL = (() => {
     ];
     if (!multi) {
       const last = rows.reduce((a, b) => (b.x > a.x ? b : a));
-      layers.push({ data: { values: [last] }, mark: { type: "text", align: "right", dx: -2, dy: -14, fontWeight: 600, fontSize: 14 }, encoding: { x, y, text: { field: "y", type: "quantitative", format: Math.abs(last.y) >= 100 ? ",.0f" : ",.4~r" } } });
+      layers.push({ data: { values: [last] }, mark: { type: "text", aria: false, align: "right", dx: -2, dy: -14, fontWeight: 600, fontSize: 14 }, encoding: { x, y, text: { field: "y", type: "quantitative", format: Math.abs(last.y) >= 100 ? ",.0f" : ",.4~r" } } });
     }
     if (o.fit && o.fit.length === 2) layers.push({ data: { values: [{ x: X(o.fit[0][0]), y: o.fit[0][1], x2: X(o.fit[1][0]), y2: o.fit[1][1] }] }, mark: { type: "rule", strokeDash: [6, 4], color: css("--ink2"), strokeWidth: 1.5 }, encoding: { x, y, x2: { field: "x2" }, y2: { field: "y2" } } });
     return { data: { values: rows }, height: H, padding: { top: 18, right: multi ? 10 : 22, bottom: 4, left: 2 }, layer: layers };

@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     for h, w in (("#/datawise/99/practice", "does not exist"), ("#/datawise/16/hack", ""), ("#/datawise/<img src=x>", "")): p.goto("about:blank"); p.goto(BASE + h); p.wait_for_timeout(700); check(f"address {h}", (w in p.inner_text("body")) and not p.errs, list(p.errs)[:1])
     # code tabs say honestly what was run
     go(p, "#/datawise/16/practice"); load(p); p.click("summary:has-text('other programs')"); T = {}
-    for k in p.locator(".dw-s .lb-seg button").all_inner_texts(): p.click(f".dw-s .lb-seg button:has-text('{k}')"); T[k] = p.locator(".dw-s:has(.dw-code)").inner_text()
+    for k in p.locator(".dw-s .lb-seg button").all_text_contents(): p.click(f".dw-s .lb-seg button:has-text('{k}')"); T[k] = p.locator(".dw-s:has(.dw-code)").inner_text()
     check("SPSS and Stata: it says what was not run", "not run in SPSS itself" in T["SPSS"] and "not run here" in T["Stata"] and "was run" in T["Python"] and "was run" in T["R"])
     # into the full studio with the same data
     p.click("button:has-text('Continue in the full studio')"); p.wait_for_function("typeof T !== 'undefined' && T && T.cols && T.cols.length === 3", timeout=20000); check("the table opens in the normal studio", p.evaluate("document.documentElement.dataset.page || ''") == "" and p.evaluate("T.name").startswith("teeth"))

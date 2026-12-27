@@ -300,7 +300,9 @@ const Asks = (() => {
   function close(a, b) { if (Math.abs(a.length - b.length) > 2) return false; let p = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length] <= (Math.max(a.length, b.length) > 6 ? 2 : 1); }
   const STATS = ["average", "median", "total", "highest", "lowest", "number", "percentage", "correlation", "distribution", "maximum", "minimum", "summary", "compare", "between"];
   function dropped(t, raw, answer) {
+    { const m = /had the (?:most|fewest) rows \(([^)]+)\)/.exec(String(answer).replace(/\*/g, "")); if (m) { const w = low(m[1]), f = x => stem(low(x)); if (t.cols.some(c => f(c.name) === stem(w) || (c.kind !== "num" && uniq(c).size <= 200 && [...uniq(c).keys()].some(v => f(v) === stem(w))))) return true; } }      // "which island has the most species", "the most females": different values or one value, not every row
     const L = unread(t, raw, answer); if (!L.length || L.length > 5) return false; const { P } = parse(t, raw), q = " " + low(raw) + " ", values = new Set(P.filter(p => p.type === "V").map(p => p.w)), words = L.filter(w => !/^\d/.test(w)), own = t.cols.flatMap(c => low(c.name).split(" "));
+    { const m = /^ (?:which|what) (\p{L}{3,}) /u.exec(q); if (m && words.includes(m[1]) && !low(t.name || "").includes(stem(m[1]))) return true; }      // "which waiter ...": the very thing asked for is not in the answer
     if (words.some(w => values.has(w))) return true; if (/ (?:never|except|excluding|neither|without|other than|not) /.test(q) && !/ (?:never|except|excluding|neither|without|other than|not|no|missing|empty|isn t|aren t) /.test(" " + low(answer) + " ")) return true;
     const real = words.filter(w => !LIGHT.has(w) && !LIGHT.has(stem(w)) && !STATS.some(s => close(w, s)) && !own.some(o => o.length > 3 && close(w, o))); return real.length > 1 || real.some(w => new RegExp(` (?:total|average|mean|median|sum of|most|fewest|highest|lowest|by|linked|related|is|are|does|do) (?:the )?${w} `).test(q));
   }
@@ -316,9 +318,30 @@ const Asks = (() => {
     if (/^ (?:which|what) [\w ]+ (?:was|were|is|came|got) .*\b(?:first|last) $/.test(q) && /^\s*\*{0,2}rows by /i.test(String(answer))) return true;      // "which peak was climbed first?" is one name, not a count
     if (/ which (?!column|variable|field)\p{L}+ .*(?:missing|empty|blank) /u.test(q) && /^\s*\*{0,2}\d+\*{0,2} columns? ha/i.test(String(answer))) return true;      // "which states have no figure" names rows, not columns
     { const m = / (?:correlation|relationship|link|association) between (?:the )?(.+?) and (?:the )?(.+?) $/.exec(q); if (m && /against|correlat|\br = /i.test(String(answer))) { const has = x => x.split(" ").some(w => w.length > 2 && a.split(" ").some(y => y.length > 2 && (y.startsWith(stem(w)) || w.startsWith(y)))); if (!has(m[1]) || !has(m[2])) return true; } }      // the two things asked about are both in the answer
+    const A = String(answer);
+    if (/ (?:rate|rates|chance|chances|odds|share|percent|percentage|proportion|likely|likelier|probability) /.test(q) && !/ (?:total|number|count|how many) /.test(q) && /^\s*(?:\*\*)?(?:Highest: |Total |Rows by )/m.test(A) && !/%|average|percent|share|rate|p [<=]/i.test(A)) return true;      // a rate was asked for, a total was given
+    if (/ (?:percent|percentage|share|fraction|proportion) /.test(q) && !/%|percent|share|fraction|proportion/i.test(A)) return true;
+    if (/ (?:percent|percentage|share|fraction|proportion) of (?!all |the rows |rows )/.test(q) && /%[^\n]* of [\d,]+ rows have [^\n]* and /.test(A.replace(/\*/g, ""))) return true;      // "what share of dinner guests smoke" is a share of the dinner guests, not of every row
+    if (/ (?:biggest|largest|smallest|tallest|shortest|longest|heaviest|lightest|oldest|youngest|strongest|weakest) /.test(q) && !/ (?:group|groups|number|count|category|sample|most|class) /.test(q) && /(?:^|\n)\*{0,2}Rows by /.test(A)) return true;      // size, not how many rows
+    if (/The table shows the other measures too/.test(A) && !new RegExp(` ${stem(low((/^\s*(?:\*\*)?([\w .-]+?)(?:\*\*)? by /m.exec(A) || [0, "\u0000"])[1])).slice(0, 5)}`).test(q)) return true;      // every column was averaged because none was named, and the first of them leads the answer
+    if (/^ (?:who|whose|whom) /.test(q) && / by \*{0,2}who\b/i.test(A)) return true;      // "who paid most" asks for a person, not for a column that happens to be called who
+    if (/ (?:over|under|above|below|more than|less than|at least|at most|older than|younger than) \d/.test(q) && /(?:^|\n)\*{0,2}(?:0|[\d,]+)\*{0,2} rows have [^\n]*\((?:0|100)% of/.test(A)) return true;      // none or all of the rows: the figure was set against the wrong column or unit
+    if (/^ (?:which|what) (?:year|month|day|season|decade|quarter)s? (?:had|has|have|saw|got) the (?:most|fewest|least) /.test(q) && /^\s*The (?:highest|lowest) /.test(A)) return true;      // the year with most rows, not the largest year
+    if (/ and (?:where|when|who|why|how|did|does|do|was|were|is|are|what|which) /.test(q) && /^\s*The (?:highest|lowest) [^\n]*\.?\s*$/.test(A.trim())) return true;      // two questions, one answer
     const code = /(?:highest|lowest|average|total) \*{0,2}([\w ]*(?:code|_id| id|zip))\b/i.exec(String(answer)); if (code && !q.includes(" " + low(code[1]).split(" ").pop() + " ")) return true;
     return false;
   }
-  return { read, parse, shapiro, unread, misfit, dropped };
+  /* everyday words for what a column holds: with a column "survived" and none about death, "died" is "did not survive"; "since 1980" in a
+     table that writes its years as 70 to 82 is 80. Nothing is changed when the table has a column of its own for the word. */
+  function reword(t, raw) {
+    let q = String(raw || ""); if (!t || !t.cols) return q; const names = t.cols.map(c => " " + low(c.name) + " "), has = re => names.some(n => re.test(n));
+    const lived = t.cols.find(c => /^(?:survived|survival|survive)$/.test(low(c.name))); if (lived && uniq(lived).size === 2 && !has(/ (?:died|dead|death|deaths|deceased) /)) {
+      q = q.replace(/\b(who|that|people|passengers|patients) (?:died|perished)\b/gi, "$1 did not survive").replace(/\b(?:die|perish)\b/gi, "not survive").replace(/\b(?:died|perished|were killed|lost their lives)\b/gi, "did not survive");
+      q = q.replace(/\b(?:make|made) it out(?: alive)?\b|\b(?:get|got|come|came) out alive\b/gi, m => /^(?:make|get|come)/i.test(m) ? "survive" : "survived"); }
+    const short = t.cols.filter(c => isNum(c) && / (?:year|yr) /.test(" " + low(c.name) + " ")).find(c => { const u = [...uniq(c).keys()].map(Number).filter(Number.isFinite); return u.length > 1 && u.every(v => Number.isInteger(v) && v >= 0 && v <= 99); });
+    if (short) q = q.replace(/\b(?:19|20)(\d\d)\b/g, (m, y) => String(+y));
+    return q;
+  }
+  return { read, parse, shapiro, unread, misfit, dropped, reword };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = Asks;

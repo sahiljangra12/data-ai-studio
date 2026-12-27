@@ -1570,6 +1570,13 @@ const FileChat = (() => {
     }
     return null;
   }
+  const DOUBT = "\n\n**Check this reading.** The answer may not cover everything you asked. Naming the columns you mean gives a surer result.";
+  /* A web address the AI wrote that no search of this conversation returned may be made up: the address goes, and the answer says so. */
+  function realLinks(text, seen) {
+    const norm = u => String(u).toLowerCase().replace(/[\u2010-\u2015]/g, "-").replace(/^https?:\/\/(?:www\.)?/, "").replace(/[).,;:\]"'>]+$/, "").replace(/\/$/, ""), known = norm(" " + seen).replace(/\\\//g, "/"); let gone = 0; const ok = u => known.includes(norm(u));
+    const parts = String(text).split(/(```[\s\S]*?```)/); for (let i = 0; i < parts.length; i += 2) parts[i] = parts[i].replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => ok(u) ? m : (gone++, /^https?:/.test(a) ? "(address removed)" : a)).replace(/<?\bhttps?:\/\/[^\s<>)\]]+>?/g, u => ok(u.replace(/^<|>$/g, "")) ? u : (gone++, "(address removed)"));
+    return gone ? parts.join("") + `\n\n**Sources not confirmed.** The AI gave ${gone === 1 ? "a web address" : gone + " web addresses"} that no search here returned, so ${gone === 1 ? "it was" : "they were"} removed. Treat what it says about ${gone === 1 ? "that source" : "those sources"} as unverified.` : text;
+  }
   const BESIDE = new Set(["look_up", "search_papers", "get_weather", "get_exchange_rate"]);                              // what a general question may use while a table is open
   async function hostedTurn(question, used, say, live, general = false) {      // general: a question the open table has no part in; nothing about the table is sent
     const kindNow = () => (general || used.general ? "none" : S.kind);
@@ -1614,6 +1621,8 @@ const FileChat = (() => {
           const hits=search(S.doc,question,2);
           void hits;                                                                  // kept quiet: no "closest passages" block under the answer
         }
+        text = realLinks(text, JSON.stringify(messages.slice(0, -1)) + String(file.brief || ""));
+        if (S.kind === "table" && kindNow() === "none" && !used.reads.length && /^\s*(?:who|when|where|which|how (?:many|much|old|far|big)|what(?:'s| is| was| were| are) the)\b/i.test(question)) text += "\n\n_General knowledge, not read from your table._";      // a fact, not an explanation or something written
         S.memory = [...S.memory, { role: "user", content: question.slice(0, 1150) }, { role: "assistant", content: text }].slice(-6);
         if (kindNow() === "document" && S.doc) used.known = [S.doc.pages.join("\n"), S.doc.pages.length];
         else if (kindNow() === "table") used.known = [String(file.brief || "")];
@@ -2432,6 +2441,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         profiles.push(profile); summary+=line+"\n";
       }
       const yrs=yearsIn(T); if(yrs && summary.length<7600) summary+=yrs.name+" holds only these years: "+yrs.vals.join(", ")+". Never name another year.\n";
+      if(/\b(?:thirst|gas guzzl|fuel[- ]?hungry|worst mileage|(?:use|burn|consume)s? (?:the )?(?:more|most|less|least) (?:fuel|gas|petrol))/i.test(question) && T.cols.some(c=>/^(?:mpg|.*mpg.*|km_?per_?l.*|kml|miles_per_gallon)$/i.test(c.name))) summary+="A HIGHER figure for miles per gallon means the car uses LESS fuel, so the thirstiest cars have the LOWEST figure.\n";
       const file={kind:"table",name:"Dataset",brief:summary};
       const seen=new Map();
       const ROUNDS=4;
@@ -2457,7 +2467,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
           if (!answer) throw Error("Empty answer");
           used.provider=PROVIDERS.includes(data.provider)?data.provider:"Cloud AI";
           const nm=NEXT.exec(answer); if(nm) used.next=nm[1].split("|").map(x=>x.trim().replace(/^["“*]+|["”*]+$/g,"")).filter(x=>x.length>4&&x.length<100).slice(0,3);
-          const text=tidyCloud(answer.replace(NEXT,"").trim(),question)+(data.stop_reason==="max_tokens"?"\n\nResponse shortened at the service limit.":"");
+          const text=realLinks(tidyCloud(answer.replace(NEXT,"").trim(),question),question+summary+JSON.stringify(used.reads))+(data.stop_reason==="max_tokens"?"\n\nResponse shortened at the service limit.":"");
           // Reject ungrounded numeric claims before saving them or using them as history.
           const probe=el("div"); probe.append(mdLite(text));
           used.known=[profiles,summary,computed||""];
@@ -2713,7 +2723,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (sense && sense.do === "method" && sense.r.spec && !S.wants && typeof Planner !== "undefined") { const J = Planner.read(question, { kind: S.kind, whole: () => false }); if (J && J.length > 1 && J.some(j => j.kind !== "ask" || !Methods.read(j.text, methodCtx())) && J.some(j => j.kind === "ask" && (r => r && JSON.stringify(r.spec) === JSON.stringify(sense.r.spec))(Methods.read(j.text, methodCtx())))) first = null; }
     const jobs = first || auto || S.planning || S.busy || DATA_AI_URL || S.research || typeof Planner === "undefined" || (S.kind !== "table" && S.kind !== "document") ? null
       : Planner.read(question, { kind: S.kind, whole: t => { try { return S.kind === "table" && (!!Plain.plan(T, t, S.spec, S.lastAnswer) || !!ownModel(t) || !!intelAsk(t) || !!(typeof Exact !== "undefined" && (Exact.read(t, T) || { missing: true }).missing !== true)); } catch (e) { return false; } } });
-    if (jobs) return runPlan(String(question).trim(), jobs);
+    if (jobs && !/^\s*(?:out )?of (?:all|everyone|everybody|those|the|these)\b[^,?]*,\s*(?:how|what|which|who)\b[^,]*$|^\s*among\b[^,?]*,\s*(?:how|what|which|who)\b[^,]*$/i.test(String(question))) return runPlan(String(question).trim(), jobs);      // "out of everyone who died, how many were men?" is one question
     try { return await askHold(question); } finally { if (holdTop) { follow = false; latestBtn(); } }   // still at the top: the round button takes the reader down to the new answer
   }
   /* ================= several jobs in one prompt, and files made on request (planner.js) ================= */
@@ -2876,6 +2886,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
     const fileAsk = await filesFirst(question); let fileNote = ""; if (fileAsk && fileAsk.text) { fileNote = fileAsk.note; question = fileAsk.text; }
+    const typed = question; if (!fileAsk && S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof Asks !== "undefined") { try { question = Asks.reword(T, question); } catch (e) { question = typed; } }      // "died" where the column is called survived
     const web = !fileAsk && typeof Repo !== "undefined" && !DATA_AI_URL && !S.research && S.kind !== "document" && S.kind !== "image" ? Repo.read(question) : null, forFiles = web ? { do: "repo", f: web } : fileAsk && !fileAsk.text ? { do: "files", f: fileAsk.f } : null;
     const fact = forFiles ? null : S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
     const meant = forFiles ? null : understood(question), sense = forFiles ? forFiles : fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
@@ -2884,7 +2895,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const design = sense || about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
     const lastTurn = S.log[S.log.length - 1], modelEdit = !sense && !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null;      // "drop rainfall" straight after a regression changes the model, not the table
     let strict = null; if (!sense && !about && !design && !modelEdit && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Exact !== "undefined") { try { strict = Exact.read(question, T); } catch (e) { console.warn("exact", e); } }      // the names in it settle what it asks (exact.js)
-    const saidFirst = question; if (strict && strict.rewrite) { question = strict.rewrite; strict = null; }
+    const saidFirst = typed; if (strict && strict.rewrite) { question = strict.rewrite; strict = null; }
     const settled = !!sense || about || !!design || !!modelEdit || !!strict;
     const said = saidFirst; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
     if (!sense && S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
@@ -3131,14 +3142,16 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
          before the person is sent back to reword it. If it cannot help, what the reader said stands. */
       if (res && res.text && how === "builtin" && S.kind === "table" && T && (planTable === T || sense?.do === "fact") && !DATA_AI_URL && !S.research && !triedCloud && !concept && !study && !reg && !sqlQ && (!sense || sense.do === "fact") && !taught.length && !madeNote && !res.cloudAsk && (!plain || !["edit", "say", "undo", "simple"].includes(plain.kind)) && (cloudAuto() || cloudOK()) && navigator.onLine && cloudUntil - Date.now() < 16000) {
         const gone = /^There is no column called \*{0,2}([^*\n]{1,60}?)\*{0,2} in /.exec(res.text), asked = !!res.clarify || /^(?:Which (?:numeric )?(?:column|measure) should I|Please specify |I could not verify )/.test(res.text) || (!!gone && !/[_\d.]/.test(gone[1]) && T.cols.some(c => c.kind === "num" && /^(?:score|value|results?|points|measure(?:ment)?|metric)$/i.test(c.name))) || (!!gone && gone[1].trim().split(/\s+/).length > 3);      // "goals", in a table that calls them score; a typed column name such as salary_usd is refused as before
-        let missed = false; if (!asked && !sense && typeof Asks !== "undefined") { try { missed = Asks.dropped(T, said, res.text + " " + viz.textContent); } catch (e) { missed = false; } }
-        let odd = false; if (!asked && typeof Asks !== "undefined") { try { odd = Asks.misfit(said, res.text); } catch (e) { odd = false; } }
+        let missed = false; if (!asked && !sense && typeof Asks !== "undefined") { try { missed = Asks.dropped(T, Asks.reword(T, said), res.text + " " + viz.textContent); } catch (e) { missed = false; } }
+        let odd = false; if (!asked && typeof Asks !== "undefined") { try { odd = Asks.misfit(Asks.reword(T, said), res.text); } catch (e) { odd = false; } }
         if (asked || odd || missed) {
           const was = S.forceCloud, kept = [...viz.childNodes], before = used.reads.slice(); viz.replaceChildren(); S.forceCloud = true;
           try { say("Taking a second look with the cloud AI."); const reply = await tableTurn(question, used, say, gone ? `A first reading on the device found no column called ${gone[1]}. If one column clearly holds it under another name, use that column and say so in the answer. If none does, say plainly that this table does not hold ${gone[1]}; never use an unrelated column in its place.` : asked || odd ? null : "A first reading on the device, which may have missed part of the question:\n" + res.text); if (reply) { res = { text: reply, next: used.next && used.next.length ? used.next : [] }; how = "hosted"; note = "To answer this, your question and the column summaries were sent to the cloud AI. Your rows were not."; } }
           catch (e) { if (e.reason === "stopped") throw e; } finally { S.forceCloud = was; }
-          if (how !== "hosted") { viz.replaceChildren(...kept); used.reads = before; }
+          if (how !== "hosted") { viz.replaceChildren(...kept); used.reads = before; if (odd || missed) res.text += DOUBT; }
         }
+      } else if (res && res.text && how === "builtin" && S.kind === "table" && T && planTable === T && !sense && !DATA_AI_URL && !S.research && !concept && !study && !reg && !sqlQ && !madeNote && !res.cloudAsk && !res.clarify && !plain?.kind?.match(/^(?:edit|say|undo|simple)$/) && typeof Asks !== "undefined") {      // no cloud to ask: the doubt is said instead
+        try { const q2 = Asks.reword(T, said); if (Asks.misfit(q2, res.text) || Asks.dropped(T, q2, res.text + " " + viz.textContent)) res.text += DOUBT; } catch (e) { /* the answer stands */ }
       }
       if (res && res.text && how !== "none" && S.kind === "table") S.lastAnswer = `Q: ${said}\nA: ${res.text.replace(/\n+/g, " ").slice(0, 1200)}`;
 

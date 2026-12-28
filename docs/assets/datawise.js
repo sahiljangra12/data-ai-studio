@@ -147,8 +147,8 @@
   }
 
   /* ---------- the way in ---------- */
-  const nav = document.querySelector("#side nav, .lb-nav") || (document.querySelector("#side [data-k=history]") || {}).parentElement;
-  if (nav) { const b = el("button"); b.type = "button"; b.dataset.k = "datawise"; b.title = "Datawise Lab"; b.innerHTML = Lab.ic("book"); b.append(el("span", "", "Datawise Lab")); b.onclick = () => { if (location.hash !== "#/datawise") history.pushState(null, "", "#/datawise"); Lab.go("datawise", true); }; const hist = nav.querySelector("[data-k=history]"); hist ? hist.after(b) : nav.append(b); }
+  const nav = (document.querySelector("#side [data-k=history]") || {}).parentElement;
+  if (nav) { const b = el("button"); b.type = "button"; b.dataset.k = "datawise"; b.innerHTML = Lab.ic("book"); b.append(el("span", "", "Datawise Lab")); b.onclick = () => { if (location.hash !== "#/datawise") history.pushState(null, "", "#/datawise"); Lab.go("datawise", true); }; const hist = nav.querySelector("[data-k=history]"); hist ? hist.after(b) : nav.append(b); }
   const enter = () => { if (parse(location.hash)) Lab.go("datawise", true); };
   addEventListener("popstate", enter); addEventListener("hashchange", enter); enter();
 })();

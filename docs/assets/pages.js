@@ -9,18 +9,17 @@
   const finder = (ph, go) => { const l = el("label", "lb-find"), i = el("input"); l.innerHTML = ic("search"); i.type = "search"; i.placeholder = ph; i.setAttribute("aria-label", ph); let t; i.oninput = () => { clearTimeout(t); t = setTimeout(() => go(i.value.trim().toLowerCase()), 80); }; l.append(i); return l; };
   const none = (w, t, p, acts = []) => { const e = el("div", "lb-empty"), r = el("div", "row"); e.append(el("b", "", t), el("p", "", p)); r.append(...acts); e.append(r); w.append(e); };
   const computed = t => !!(t.model || t.pred || t.audit || (t.how && !["none", "instant", "general"].includes(t.how))), pick = () => btn("Add data or a file", "plus", () => { Lab.go("home"); $("#file").click(); }, "main");
-  const row = (lead, title, sub, right, go) => { const li = el("li"), b = el("button", "lb-row"), s = el("span"); b.type = "button"; s.append(el("b", "", title), el("small", "", sub)); b.append(lead, s); if (right) b.append(el("em", "", right)); b.onclick = go; li.append(b); return li; };
+  const row = (lead, title, sub, right, go) => { const li = el("li"), b = el("button", "lb-row"), s = el("span"); b.type = "button"; s.append(el("b", "", title)); if (sub) s.append(el("small", "", sub)); b.append(lead, s); if (right) b.append(el("em", "", right)); b.onclick = go; li.append(b); return li; };
   const svg = (n, c) => { const x = el("i"); x.innerHTML = ic(n); const s = x.firstChild; if (c) s.style.setProperty("--c", c); return s; };
 
   /* ---------- home ---------- */
   const home = el("div"); home.id = "lab-home"; $("#filechat").append(home);
-  const START = [["Analyze a dataset", "Counts, quality, trends and what stands out", "chart", "var(--lav-ink)", "full"], ["Build a statistical model", "Regression with its checks and diagnostics", "model", "var(--em-ink)", "regression"], ["Explore data", "Every column linked, filter by pressing a bar", "explore", "var(--cy-ink)", "explore"], ["Understand a document", "Ask a PDF or Word file, with the pages it came from", "file", "var(--am-ink)", "document"], ["Start a research question", "Papers from OpenAlex, with citations", "search", "var(--ro-ink)", "papers"], ["Create a report", "Write it here, export PDF, Word or LaTeX", "reports", "var(--lav-ink)", "report"]];
+  const START = [["Analyze a dataset", "chart", "full"], ["Build a model", "model", "regression"], ["Read a document", "file", "document"]];      // the rest are under Explore
   function drawHome() {
-    const l = Chats.list().filter(c => !meta(c.id).archived).slice(0, Lab.small() ? 3 : 5), a = el("section"), b = el("section"); a.setAttribute("aria-labelledby", "h-go"); b.setAttribute("aria-labelledby", "h-st");
-    const h = el("h2", "", l.length ? "Continue" : "Your projects"); h.id = "h-go"; if (l.length) { const x = el("button", "lb-link", "All projects"); x.type = "button"; x.onclick = () => Lab.go("projects"); h.append(x); } a.append(h);
-    if (l.length) { const ul = el("ul", "lb-rows"); l.forEach(c => { const last = c.title && c.title !== c.name ? c.title : c.kind === "none" ? "Conversation" : "Open the file and ask"; ul.append(row(kindTag(c), nameOf(c), last === nameOf(c) ? plural(c.n, "answer") : last, timeAgo(c.updated), () => Lab.openProject(c.id))); }); a.append(ul); }
-    else a.append(el("p", "mut", "Open a file and it becomes a project: the data, your questions, the results and the report stay together. Projects are kept in this browser."));
-    const g = el("h2", "", "Start with"); g.id = "h-st"; const ul = el("ul", "lb-rows"); START.slice(0, Lab.small() ? 4 : 6).forEach(([t, s, i, c, k]) => ul.append(row(svg(i, c), t, s, "", () => flow(FLOWS.find(f => f.id === k))))); b.append(g, ul); home.replaceChildren(a, b);
+    const l = Chats.list().filter(c => !meta(c.id).archived).slice(0, 2), b = el("section"), ul = el("ul", "lb-starts"); b.setAttribute("aria-label", "Start with");
+    START.forEach(([t, i, k]) => { const li = el("li"); li.append(btn(t, i, () => flow(FLOWS.find(f => f.id === k)))); ul.append(li); }); b.append(ul); if (!l.length) return home.replaceChildren(b);
+    const a = el("section"), h = el("h2", "", "Continue"), rows = el("ul", "lb-rows"); h.id = "h-go"; a.setAttribute("aria-labelledby", "h-go"); a.append(h, rows);
+    l.forEach(c => rows.append(row(kindTag(c), nameOf(c), "", timeAgo(c.updated), () => Lab.openProject(c.id)))); home.replaceChildren(b, a);
   }
   document.addEventListener("studio:chats", drawHome); document.addEventListener("studio:meta", drawHome); matchMedia("(max-width: 900px)").addEventListener("change", drawHome);
 

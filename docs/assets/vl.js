@@ -156,7 +156,7 @@ const VL = (() => {
     const full = { $schema: "https://vega.github.io/schema/vega-lite/v6.json", width: w, autosize: { type: "fit-x", contains: "padding" }, config: theme(), description: o.label || "Chart", ...spec };
     const r = await v.embed(box, full, { actions: false, renderer: "svg", tooltip: { theme: "custom", offsetX: 14, offsetY: 12 }, ast: false, mode: "vega-lite", downloadFileName: "chart" });
     if (!host.isConnected) { r.finalize(); live.delete(host); return; }
-    const svg = box.querySelector("svg"); if (svg) { svg.setAttribute("role", "img"); svg.setAttribute("aria-label", o.label || "Chart"); }
+    const svg = box.querySelector("svg"); if (svg) { svg.setAttribute("role", "img"); svg.setAttribute("aria-label", o.label || "Chart"); svg.querySelectorAll("g[role=graphics-symbol]:empty").forEach(g => { g.removeAttribute("role"); g.removeAttribute("aria-roledescription"); g.setAttribute("aria-hidden", "true"); }); }
     const old = live.get(host); if (old && old.view) try { old.view.finalize(); } catch (e) { /* gone */ }
     Charts.forget(host);
     host.replaceChildren(box, ...(note ? [el("p", "cap", note)] : []));

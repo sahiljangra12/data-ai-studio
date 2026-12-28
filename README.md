@@ -68,14 +68,14 @@ Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) 
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".
 
-## The look: a glass panel over a picture (27 Dec 2026)
+## The look: a glass panel, and very little else (27 Dec 2026)
 
 `docs/assets/launch.css` sits on top of `lab.css` and gives the studio its present look; `lab.css` still holds the layout.
 
 - **The panel** (`lab.js`, "the left panel") floats at the left. Folded, it is a slim pill of icons, each naming itself beside the pointer; the round button on its edge opens and folds it. Open, it shows four places (Home, Projects, Explore, Reports) with the three latest projects as a branch under Projects; Datasets, Analyses, Research history and Datawise Lab wait under More, which opens by itself when one of them is in use. Night mode, the profile and Settings are at the foot. "All projects" slides in a second view with the search and the full list from `history.js`. On a phone it is a drawer.
 - **Little on the screen.** Home is a greeting, the question box, three ways to start and the last two projects. The toolbar says a project is saved with a dot, and in words only when it is not.
-- **The work is on a solid sheet.** Inside a project only the panel lies on the picture; tables, charts and answers do not.
-- **Pictures** (`docs/img/scenes/`): home shows a Galton board, 600 balls that each took 14 turns left or right, piled under the normal curve. Each page has its own: charts, a two-way histogram, a point cloud, a regression plane with its residuals, a printed page, series over time, dice. They are 3D drawings of random draws made with Blender by `tools/scenes/scenes.py`, then mirrored so the subject stands behind the panel (the two `home-*-tall` ones, for phones, are not), not of anyone's data.
+- **The work is on a solid sheet.** Tables, charts and answers have nothing behind them.
+- **Dots, no pictures** (`docs/assets/dots.js`): home has a field of dots that moves very slowly; each page has one small still drawing in dots (folders, a table, scattered points, a fitted line, lines of text, a series, a sample). They show nobody's data. Nothing is drawn behind a project's work, and with reduced motion nothing moves.
 - **Dark is the default.** *Settings, Appearance* still offers Light and Match device, and the choice is kept.
 - **Going back:** revert the commit that brought the glass panel in.
 

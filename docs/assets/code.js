@@ -442,5 +442,5 @@ rm(.f)
     try { box.value = said; await run(said); } finally { target = null; nextHook = null; note = keep; autoRun = false; }
     return host.lastElementChild;
   }
-  return { chat, waiting: () => !!pending, session: () => { if (!built) return null; const e = [...log.querySelectorAll(".cd-entry")].filter(x => x._code && !x.querySelector(".cd-wait")).pop(); return e ? notebook(e.dataset.mode) : null; }, asks: m => { build(); if (mode !== m) setMode(m, true); return asks(); }, show, openFile, notebook, cells: cellsOf, run: (code, m) => { build(); if (m) setMode(m); box.value = code; return run(code); }, mode: () => mode, setMode: m => { build(); setMode(m); } };
+  return { chat, waiting: () => !!pending, session: () => { if (!built) return null; const e = [...log.querySelectorAll(".cd-entry")].filter(x => x._code && !x.querySelector(".cd-wait")).pop(); return e ? notebook(e.dataset.mode) : null; }, asks: m => { build(); if (mode !== m) setMode(m, true); return asks(); }, show, openFile, notebook, cells: cellsOf, run: (code, m) => { build(); if (m) setMode(m); box.value = code; return run(code); }, load: (code, m) => { build(); if (m) setMode(m); box.value = code; box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }, mode: () => mode, setMode: m => { build(); setMode(m); } };
 })();

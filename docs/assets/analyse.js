@@ -554,18 +554,20 @@ function runTool() {
      dropped, while a table is open join that project too. When the first is a document, the others wait under it as before. */
   async function openAll(files, add) {
     let list = [...files].filter(Boolean); if (!list.length) return; const chat = typeof FileChat !== "undefined" ? FileChat : null, many = chat && typeof Files !== "undefined";
+    const tell = (file, state, why) => document.dispatchEvent(new CustomEvent("studio:reading", { detail: { file, state, why } })); if (list.length > 1) document.dispatchEvent(new CustomEvent("studio:reading", { detail: { all: list } }));      // what is happening to each file, for the list on screen (handy.js)
     if (add && many && T && chat.S.kind === "table" && !list.some(f => chat.isImage(f) || /\.(py|ipynb|r|do|ado|sps)$/i.test(f.name || ""))) return chat.addFiles(list);
     if (many && list.length > 1) { const k = list.findIndex(f => !chat.isDocument(f) && !chat.isImage(f)); if (k > 0) list = [list[k], ...list.filter((_, i) => i !== k)]; }
-    await open(list[0]); if (list.length < 2) return;
+    tell(list[0], "read"); await open(list[0]); if (list.length < 2) return; { const s = $("#status"), bad = !s.hidden && s.classList.contains("blocked"); tell(list[0], bad ? "bad" : "ok", bad ? s.textContent : ""); }
     if (many && T && chat.S.kind === "table") { const rest = list.slice(1).filter(f => !chat.isImage(f)); if (rest.length) return chat.addFiles(rest); }
     const go = f => { const rest = list.filter(x => x !== f); return openAll([f, ...rest]); };
-    setTimeout(() => { const th = $("#fc-thread"); if (!th) return; const row = el("div", "morefiles"); row.append(el("span", "", `${list.length - 1} more ${list.length === 2 ? "file is" : "files are"} ready:`)); list.slice(1).forEach(f => { const b = el("button", "", `Open ${f.name}`); b.type = "button"; b.onclick = () => go(f); row.append(b); }); th.prepend(row); }, 300);
+    setTimeout(() => { const th = $("#fc-thread"); if (!th) return; const row = el("div", "morefiles"); list.slice(1).forEach(f => tell(f, "ok", "")); row.append(el("span", "", `${list.length - 1} more ${list.length === 2 ? "file is" : "files are"} ready:`)); list.slice(1).forEach(f => { const b = el("button", "", `Open ${f.name}`); b.type = "button"; b.onclick = () => go(f); row.append(b); }); th.prepend(row); }, 300);
   }
   input.multiple = true;
   input.onchange = () => { const list = [...input.files]; input.value = ""; const add = typeof Files !== "undefined" && Files.want(); if (typeof Files !== "undefined") Files.want(false); openAll(list, add); };
   input.addEventListener("cancel", () => { if (typeof Files !== "undefined") Files.want(false); });
   ["dragenter", "dragover"].forEach(k => addEventListener(k, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(k => addEventListener(k, e => { e.preventDefault(); if (k === "drop" || e.relatedTarget === null) drop.classList.remove("over"); }));
+  document.addEventListener("studio:open-files", e => openAll(e.detail.files, e.detail.add));
   addEventListener("drop", e => { const f = e.dataTransfer && [...e.dataTransfer.files]; if (f && f.length) openAll(f, true); });
   const paste = $("#paste"), box = $("#pastebox"), toggle = $("#paste-btn");
   function showPaste(visible) {

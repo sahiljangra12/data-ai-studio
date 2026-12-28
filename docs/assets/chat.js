@@ -221,14 +221,14 @@ const FileChat = (() => {
   /* a chart drawn in the page as a picture file: the SVG with its colours written in, or that SVG painted on a canvas */
   function chartFile(host, kind) {
     const src = host.querySelector("svg"); if (!src) return Promise.reject(new Error("no chart"));
-    const box = src.getBoundingClientRect(), W = Math.round(box.width), H = Math.round(box.height), copy = src.cloneNode(true), from = [src, ...src.querySelectorAll("*")], to = [copy, ...copy.querySelectorAll("*")];
+    const box = src.getBoundingClientRect(), vb = (src.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number), W = Math.round(box.width || parseFloat(src.getAttribute("width")) || vb[2] || 640), H = Math.round(box.height || parseFloat(src.getAttribute("height")) || vb[3] || 400), copy = src.cloneNode(true), from = [src, ...src.querySelectorAll("*")], to = [copy, ...copy.querySelectorAll("*")];
     const KEEP = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "opacity", "font-family", "font-size", "font-weight", "text-anchor", "dominant-baseline", "letter-spacing"];
     from.forEach((n, i) => { const cs = getComputedStyle(n); let st = ""; KEEP.forEach(k => { const v = cs.getPropertyValue(k); if (v) st += `${k}:${v};`; }); to[i].setAttribute("style", st); to[i].removeAttribute("class"); });
     copy.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copy.setAttribute("width", W); copy.setAttribute("height", H);
     const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect"); bg.setAttribute("width", "100%"); bg.setAttribute("height", "100%"); bg.setAttribute("style", `fill:${document.documentElement.dataset.theme === "dark" ? "#08090b" : "#ffffff"}`); copy.prepend(bg);
     const text = new XMLSerializer().serializeToString(copy), svg = new Blob([text], { type: "image/svg+xml" });
     if (kind === "svg") return Promise.resolve(svg);
-    return new Promise((ok, no) => { const im = new Image(), url = URL.createObjectURL(svg); im.onload = () => { const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2; c.getContext("2d").drawImage(im, 0, 0, W * 2, H * 2); URL.revokeObjectURL(url); c.toBlob(b => (b ? ok(b) : no(new Error("no picture"))), "image/png"); }; im.onerror = () => { URL.revokeObjectURL(url); no(new Error("no picture")); }; im.src = url; });
+    return new Promise((ok, no) => { const im = new Image(), url = URL.createObjectURL(svg); im.onload = () => { const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2; c.getContext("2d").drawImage(im, 0, 0, W * 2, H * 2); URL.revokeObjectURL(url); c.toBlob(b => (b ? ok(b) : no(new Error("no picture"))), kind === "jpg" ? "image/jpeg" : "image/png", .93); }; im.onerror = () => { URL.revokeObjectURL(url); no(new Error("no picture")); }; im.src = url; });
   }
   const slug = t => (String(t || "chart").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "chart");
   function saveRow(items) { const row = el("div", "saves"); row.append(el("span", "", "Save")); items.forEach(([t, go]) => { const b = el("button", "", t); b.type = "button"; b.onclick = async () => { b.disabled = true; try { await go(); } catch (e) { console.warn(e); } b.disabled = false; }; row.append(b); }); return row; }
@@ -862,7 +862,19 @@ const FileChat = (() => {
     return { y, xs: xs2, kind: probit ? "probit" : logit ? "logit" : "regress", robust: /\b(robust|heteroskedasticity|heteroscedasticity|huber|white)\b/.test(l), cluster: clc, fe: fec && fec !== y ? fec : null };
   }
   /* "regress y on x, clustered by g" names its own outcome and predictors: it is a new model, whatever was fitted before */
-  const ownModel = q => (/\b(?:regress\w*|ols|logit|logistic|probit)\b.+\s(?:on|against)\s/i.test(q) && !/\b(same|that|this|previous|last|the) model\b|\binstead\b/i.test(q) ? regSpec(q) : null);
+  /* a command typed as Stata writes it, "regress y x1 i.x2, vce(cluster g)", is carried out as written: the columns named and no others.
+     A part this conversation cannot carry out (a condition, an option it does not know) is said, never left out in silence */
+  function written(q) {
+    if (!T) return null; const m = /^\s*(reg(?:r(?:e(?:s(?:s)?)?)?)?|logit|logistic|probit)\s+(.+?)\s*$/i.exec(q); if (!m) return null;
+    const [head, ...tail] = m[2].split(","), opts = tail.join(",").trim(), cond = /\s(?:if|in)\s+\S/i.exec(" " + head + " "), names = (cond ? head.slice(0, Math.max(0, cond.index - 1)) : head).trim().split(/\s+/), col = w => T.cols.find(c => c.name === w) || T.cols.find(c => c.name.toLowerCase() === w.toLowerCase());
+    if (names.length < 2) return null; const cols = names.map(w => col(w) || col(w.replace(/^[ic]\./i, ""))); if (cols.some(c => !c)) return null;      // words that are not columns: a sentence, read elsewhere
+    const kind = /^p/i.test(m[1]) ? "probit" : /^l/i.test(m[1]) ? "logit" : "regress", spec = { y: cols[0], xs: [...new Set(cols.slice(1))].filter(c => c !== cols[0]), kind, robust: false, cluster: null, fe: null }, odd = [], coded = names.slice(1).filter((w, i) => /^i\./i.test(w) && !col(w) && cols[i + 1].kind === "num"); if (!spec.xs.length) return null;
+    for (const o of opts.match(/[a-z_]+(?:\([^)]*\))?|\S+/gi) || []) { const g = /^(?:vce\(\s*cl(?:uster)?\s+|cl(?:uster)?\()\s*([\w.]+)\s*\)$/i.exec(o), c = g && col(g[1]); if (c) spec.cluster = c; else if (/^(?:r|robust|vce\(\s*r(?:obust)?\s*\))$/i.test(o)) spec.robust = true; else odd.push(o); }
+    if (spec.cluster) spec.robust = false; if (!cond && !odd.length && !coded.length) return spec;
+    const why = [cond && `the condition \`${head.slice(cond.index).trim()}\``, odd.length && `\`${odd.join(" ")}\``, coded.length && `\`${coded.join(" ")}\` (a number read as groups)`].filter(Boolean).join(" and ");
+    return { refuse: `This conversation cannot carry out ${why} in a typed command, so I did not run it: leaving that part out would give you a different model.\n\nRun the whole command in the **Stata** tab, which reads conditions and factor notation${cond ? ", or keep only those rows first and then fit the model" : ""}.` };
+  }
+  const ownModel = q => written(q) || (/\b(?:regress\w*|ols|logit|logistic|probit)\b.+\s(?:on|against)\s/i.test(q) && !/\b(same|that|this|previous|last|the) model\b|\binstead\b/i.test(q) ? regSpec(q) : null);
   /* The models of this chat live in its turns, by column name, so they come back when the chat is reopened. */
   const modelTurns = () => S.log.filter(t => t.model), answered = () => S.log.filter(t => t.how !== "none");
   const slim = m => ({ y: m.y.name, xs: m.xs.map(x => x.name), kind: m.kind, robust: !!m.robust, cluster: m.cluster ? m.cluster.name : null, fe: m.fe ? m.fe.name : null, cmd: m.cmd, rows: m.rows, fit: m.fit, coef: m.coef.slice(0, 40), table: T.name });
@@ -911,6 +923,7 @@ const FileChat = (() => {
     return r;
   }
   async function regressionTurn(sp, box, say, used) {
+    if (sp.refuse) return { text: sp.refuse };
     const bad = [sp.y, ...sp.xs, ...(sp.cluster ? [sp.cluster] : []), ...(sp.fe ? [sp.fe] : [])].find(c => !stataName(c.name));
     if (bad) return { text: `The column **${bad.name}** has a name with spaces or symbols, which the model syntax cannot use. Rename it (Explore → Sheet) or run the model in Explore → Stata · R · Python, where you can refer to it as you like.` };
     if (sp.y.kind !== "num") return { text: `**${sp.y.name}** holds categories, not numbers. For a yes/no outcome, code it as 0 and 1 first (for example \`generate y = ${sp.y.name} == "Yes"\` in the Stata console), then ask again.` };
@@ -1899,7 +1912,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     copy.onclick = async () => { try { await navigator.clipboard.writeText(turn.a); copy.lastChild.textContent = "Copied"; } catch (e) { copy.lastChild.textContent = "Select and copy"; } setTimeout(() => { copy.lastChild.textContent = "Copy"; }, 1600); };
     row.append(copy);
     const changed = used.reads.some(x => x.r && x.r.table_changed) || turn.steps.some(x => x.name === "make_table" || x.name === "_undo");
-    if (!changed && !turn.study && turn.how !== "none") { const again = el("button", "regen"); again.type = "button"; again.innerHTML = icon("M19 12a7 7 0 1 1-2.1-5M19 4.5V8h-3.5") + "<span>Regenerate</span>"; again.setAttribute("aria-label", "Ask this again for a fresh answer");
+    if (!changed && !turn.study && turn.how !== "none") { const again = el("button", "regen"); again.type = "button"; again.innerHTML = icon("M19 12a7 7 0 1 1-2.1-5M19 4.5V8h-3.5") + "<span>Regenerate</span>"; again.setAttribute("aria-label", "Regenerate: ask this again for a fresh answer");
       again.onclick = () => { if (S.busy || S.log[S.log.length - 1] !== turn) return; const ms = [...thread().querySelectorAll(".msg")]; ms.slice(-2).forEach(m => m.remove()); S.log.pop(); S.memory = S.memory.slice(0, -2); S.turns = Math.max(0, S.turns - 1); ask(turn.q); };
       row.append(again); }
     if (typeof Learn !== "undefined" && turn.how !== "none") {             // thumbs: kept in this browser, they shape what is suggested next time
@@ -2717,7 +2730,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     if (mine || !auto && !S.busy && !S.planning && typeof Files !== "undefined" && S.kind === "table") { const two = S.planning ? null : Files.split(String(question).trim()); if (two) { const n = S.log.length; await askHold(two[0]); const done = S.log.length > n && S.log[S.log.length - 1]; if (!done || done.how === "none") return; return ask(two[1]); } }
     if (!auto && !S.busy && !S.planning && typeof Repo !== "undefined" && S.kind !== "document" && S.kind !== "image" && !S.research && !DATA_AI_URL && Repo.read(String(question || ""))) return askHold(question);
     if (mine && !S.planning) return askHold(question);
-    if (!auto && !S.busy && !S.planning) { const as = meansNow(question); if (as) { S.as = { typed: String(question).trim(), ...as }; try { return await askHold(as.q); } finally { S.as = null; if (holdTop) { follow = false; latestBtn(); } } } }
+    if (!auto && !S.busy && !S.planning) { const as = S.kind === "table" && written(String(question)) ? null : meansNow(question); if (as) { S.as = { typed: String(question).trim(), ...as }; try { return await askHold(as.q); } finally { S.as = null; if (holdTop) { follow = false; latestBtn(); } } } }
     const sense = auto || S.planning || S.busy ? null : understood(String(question || "").trim());
     if (sense && ["back", "again", "export", "code"].includes(sense.do) && await converse(sense, String(question).trim())) return;
     const several = auto || S.planning || S.busy ? null : together(String(question || "")); if (several) { holdTop = false; return askTogether(String(question).trim(), several); }
@@ -2898,19 +2911,20 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     question = String(question || "").trim(); if (!question || S.busy) return;
     const as = S.as; S.as = null; const whole = as && !as.cloud ? as.q : "", direct = !!(as && as.cloud);          // "now by borough" is answered as the question it stands for
     const fileAsk = await filesFirst(question); let fileNote = ""; if (fileAsk && fileAsk.text) { fileNote = fileAsk.note; question = fileAsk.text; }
-    const typed = question; if (!fileAsk && S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof Asks !== "undefined") { try { question = Asks.reword(T, question); } catch (e) { question = typed; } }      // "died" where the column is called survived
+    const command = !fileAsk && S.kind === "table" && T && !DATA_AI_URL && !S.research ? written(question) : null;      // a typed command keeps every word of it: none of the readings below may touch it
+    const typed = question; if (!command && !fileAsk && S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof Asks !== "undefined") { try { question = Asks.reword(T, question); } catch (e) { question = typed; } }      // "died" where the column is called survived
     const web = !fileAsk && typeof Repo !== "undefined" && !DATA_AI_URL && !S.research && S.kind !== "document" && S.kind !== "image" ? Repo.read(question) : null, forFiles = web ? { do: "repo", f: web } : fileAsk && !fileAsk.text ? { do: "files", f: fileAsk.f } : null;
-    const fact = forFiles || direct ? null : S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
-    const meant = forFiles || direct ? null : understood(question), sense = forFiles ? forFiles : fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
+    const fact = forFiles || direct || command ? null : S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
+    const meant = forFiles || direct || command ? null : understood(question), sense = forFiles ? forFiles : fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
     S.doing = question.slice(0, 140);                                        // what a change of the table is called in its history
-    const about = !sense && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && generalNow(question);      // a concept, a fact or something to write: the open table has no part in it
-    const design = sense || about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
-    const lastTurn = S.log[S.log.length - 1], modelEdit = !sense && !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null;      // "drop rainfall" straight after a regression changes the model, not the table
+    const about = !command && !sense && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && generalNow(question);      // a concept, a fact or something to write: the open table has no part in it
+    const design = command || sense || about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
+    const lastTurn = S.log[S.log.length - 1], modelEdit = command || (!sense && !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null);      // "drop rainfall" straight after a regression changes the model, not the table
     let strict = null; if (!sense && !about && !design && !modelEdit && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Exact !== "undefined") { try { strict = Exact.read(question, T); } catch (e) { console.warn("exact", e); } }      // the names in it settle what it asks (exact.js)
     const saidFirst = as ? as.typed : typed; if (strict && strict.rewrite) { question = strict.rewrite; strict = null; }
     const settled = !!sense || about || !!design || !!modelEdit || !!strict;
     const said = saidFirst; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
-    if (!sense && S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
+    if (!command && !sense && S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
     let salesRead = null, plain = null; const planTable = !sense && S.kind === "table" && T && !S.research && typeof Plain !== "undefined" ? T : null;
     const planned = () => { if (settled || plain || !planTable || /^\s*(?:sql\s*:|select\b|with\b)/i.test(question)) return; const r = Plain.edit(T, question) ? { q: question, used: null } : Plain.synonyms(T, question); try { plain = Plain.plan(T, r.q, S.spec, S.lastAnswer); } catch (e) { console.warn("plain", e); plain = null; } if (plain) { question = r.q; salesRead = r.used; } };
     planned();                                                               // as typed first: a new name or value is never "corrected"
@@ -3599,8 +3613,10 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
 
   (function wire() {
-    const form = $("#fc-form"), q = $("#fc-q"); if (!form) return;
-    form.onsubmit = e => { e.preventDefault(); if (S.planning) S.planStop = true; if (S.busy) { if (AI.stop) AI.stop.abort(); return; } if (S.planning) return; ask(q.value); };
+    const form = $("#fc-form"), q = $("#fc-q"); if (!form) return; let sending = false;
+    form.onsubmit = e => { e.preventDefault(); if (S.planning) S.planStop = true; if (S.busy) { if (AI.stop) AI.stop.abort(); return; } if (S.planning || sending) return; const text = q.value; if (!text.trim()) return;
+      /* the press shows at once; reading the question can take a slow phone a moment, so it starts just after that is on screen */
+      const b = $("#fc-go"); sending = true; form.classList.add("sending"); b.dataset.state = "stop"; const go = async () => { sending = false; form.classList.remove("sending"); try { await ask(text); } finally { if (!S.busy && !S.planning && !sending) { b.dataset.state = "send"; b.setAttribute("aria-label", "Send"); } } }; if (document.hidden) go(); else requestAnimationFrame(() => setTimeout(go, 0)); };
     q.addEventListener("keydown", e => { if (!e.defaultPrevented && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
     q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(168, q.scrollHeight + 4) + "px";
       // Python (37 MB with its statistics) is fetched only when a question will need it: start while that question is still being typed

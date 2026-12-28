@@ -68,6 +68,36 @@ Checked by `tools/data-ai-studio/check_planner.mjs` (which jobs a prompt holds) 
 Limits: the planner reads English by rules, not with a model; dashboards, code and table files need a table, so a document
 without one gets a plain "not done".
 
+## Easier to use on every screen (28 Dec 2026, branch `usability`)
+
+The look, the calculations and the cloud service are unchanged. What changed is how the studio is laid out and how fast it answers a press.
+
+- **Phone**: one bar at the foot with five places (Home, Data, Ask AI, Results, More), a one-line header with the size of the table, and sheets that rise from the foot. Held sideways, the bar stands at the left. Every control is at least 44 px to the finger.
+- **Computer**: navigation, conversation (35 to 40 %) and workspace. *Layout of this window* shows both, one of them, hides the side panel, fills the screen, or puts everything back. The divider moves by dragging, with the arrow keys, and goes back with a double click; its place is kept.
+- **Overview**, in this order: what the data is, its size, what to be careful about, the variables (searchable, each with a menu), analyses to run, the story, then background, distributions and related columns, folded.
+- **Table**: a cell cursor (arrow keys, Home, End, Page Up, Page Down), Shift to select, Ctrl or Cmd + C to copy, column widths, frozen columns, a sheet for one row, full screen.
+- **Results**: the command that ran, what it says, the numbers, what to be careful with, and what to do next. **Export** is grouped by Document, Data, Image, Code and Complete project; charts save as PNG, SVG, PDF and JPG.
+- **A typed Stata command is carried out as written.** `regress y x1 x2, vce(cluster g)` names its columns and options, and no rewording touches it. A part the conversation cannot carry out (`if`, `i.x` on a number, an unknown option) is refused by name and never left out in silence.
+- **Your place is kept** for each project apart: the view, the scroll, the table's place and an unsent question. With history switched off none of it is stored.
+
+| File | What it does |
+|---|---|
+| `docs/assets/boot.js` | What shows before the tools arrive. `stamp_assets.py` writes it into the page and puts its hash in the page's security policy: edit this file, not the copy in `index.html` |
+| `docs/assets/handy.css` | Spacing, sizes, touch targets and every width from 320 to 3440 px; loaded last |
+| `docs/assets/handy.js` | The place kept for each project, the list of files being read, the first lines of search; the last script |
+| `docs/sw.js` | A script or style whose tag is unchanged comes from the saved copy at once; a new page brings its new files, and old copies are cleared |
+
+Scripts carry `defer`, so the browser fetches them side by side; their order is still the order in the page. After any change to a file in
+`docs/assets`, run `python3 tools/stamp_assets.py docs/index.html`.
+
+**Tests.** `browser/test_handy.py` (parts: `phone desk home table results words exports pexports place files boot sizes`). `sizes` looks for
+text cut off, things covered, sideways scrolling and small targets at each screen size, with `faults.js`. `STUDIO_URL` points a test at another address.
+
+**Going back.** Revert the commit that brought this in. Saved projects open in both versions. One person can use Settings → Earlier layout.
+
+**Limits.** Checked in Chromium, Firefox and WebKitGTK on Linux. Not checked on a real iPhone, iPad or Android phone, with a real on-screen
+keyboard, or with a real screen reader. Speed was measured in a lab, not on visitors' devices.
+
 ## The look: a glass panel, and very little else (27 Dec 2026)
 
 `docs/assets/launch.css` sits on top of `lab.css` and gives the studio its present look; `lab.css` still holds the layout.
@@ -85,7 +115,7 @@ The studio's new layout. The layout from before is still in the same files, and 
 
 - **Computer**: navigation, the conversation, and the **Research Canvas** beside it. The canvas holds the overview, the table, charts
   and results, Model Lab, checks, code, the dashboard and the report. The divider can be dragged, or moved with the arrow keys.
-- **Phone**: a bottom bar (Home, Workspace, Explore, Profile), and inside a project four views: Intelligence, Data, Results, Reports.
+- **Phone**: a bottom bar; see *Easier to use on every screen* for the present one.
 - **Pages**: Projects, Datasets, Explore, Analyses, Reports, Research history, Settings. They read what this browser has saved. A
   project is a saved chat, so chats from before are there as projects.
 

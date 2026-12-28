@@ -74,7 +74,7 @@ with sync_playwright() as pw:
     said["text"] = "It was founded in 1904. Source: [FIFA history](https://www.fifa-history.example/founding) and https://made-up.example/page."; a = fask(p, "who founded FIFA?"); t0 = a.inner_text(); a = fask(p, "who invented football?"); t = a.inner_text()
     check("general knowledge beside a table says it is not from the table", "not read from your table" in t, t[:400])
     check("web addresses that no search returned are removed, and the answer says so", "made-up.example" not in t and a.locator("a[href*='example']").count() == 0 and all("Sources not confirmed" in x and "FIFA history" in x and "made-up.example" not in x for x in (t, t0)), t0[:300] + " || " + t[:500])
-    p.evaluate("localStorage.setItem('studio-cloud-auto','off')"); p.reload(); p.set_input_files("#file", {"name": "cup.csv", "mimeType": "text/csv", "buffer": cup.encode()}); p.wait_for_function("() => T && T.name.startsWith('cup')", timeout=30000)
+    p.evaluate("localStorage.setItem('studio-cloud-auto','off')"); p.reload(); p.set_input_files("#file", {"name": "cup2.csv", "mimeType": "text/csv", "buffer": cup.encode()}); p.wait_for_function("() => T && T.name.startsWith('cup2')", timeout=30000); p.wait_for_timeout(1500)      # the last chat comes back on a reload, with a table of its own
     k = len(calls); t = fask(p, "which year had the most teams and why did they come?").inner_text(); t2 = fask(p, "average goals by team").inner_text()
     check("cloud off: a doubtful answer says so and a clear one does not", len(calls) == k and "Check this reading" not in t2, t[:300] + " || " + t2[:300])
     check("no page errors", not errs, errs[:3])

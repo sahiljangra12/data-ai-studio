@@ -7,7 +7,7 @@
    Files.read(q) · Files.turn(f, box, say) · Files.go(id) · Files.keep() and Files.back(saved) for saved projects */
 const Files = (() => {
   const S = () => FileChat.S, nf = Combine.nf, pl = Combine.pl, KEEP = 3e6; let list = [], docs = [], at = -1, next = 1, moving = false, pending = null, adding = false;
-  const cur = () => list[at] || null, find = id => list.findIndex(f => f.id === id), view = () => list.map(f => ({ id: f.id, name: f.name, n: f.t.n, cols: f.t.cols, made: f.made, from: f.from, before: f.before })), tell = () => document.dispatchEvent(new CustomEvent("studio:files"));
+  const cur = () => list[at] || null, find = id => list.findIndex(f => f.id === id), view = () => list.map(f => ({ id: f.id, name: f.name, n: f.t.n, cols: f.t.cols, made: f.made, from: f.from, before: f.before })), tell = () => document.dispatchEvent(new CustomEvent("studio:files")), tellAll = tell;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1), and = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]), b = s => `**${s}**`;
   function start(t) { list = []; docs = []; at = -1; pending = null; if (t) { list = [{ id: next++, name: t.name, format: t.format, t, made: false }]; at = 0; } tell(); }
   function sync(t) { if (moving || !t) return; const f = cur(); if (!f) return start(t); f.t = t; if (t.name !== f.name && t.file && t.file === f.file) f.name = t.name; tell(); }
@@ -22,8 +22,8 @@ const Files = (() => {
 
   /* more files for the project that is open. Documents are kept beside the tables (a codebook can explain the columns) */
   async function add(files, say) {
-    const made = [], bad = []; for (const f of files) { try { if (say) say(`Reading ${f.name}.`); if (FileChat.isImage(f)) throw new Error("A picture opens in its own project."); if (FileChat.isDocument(f) && !(typeof Formats !== "undefined" && Formats.tableFirst(f.name || ""))) { const d = await FileChat.readDocument(f); docs = [...docs.filter(x => x.name !== d.name), d]; made.push({ doc: d }); tell(); continue; }
-      if (typeof Readers !== "undefined") { const t = await tableOf(f); const sheets = t.sheets && t.sheets.length > 1 ? t.sheets : null; made.push(put(t, { file: f, sheets })); } } catch (e) { bad.push([f.name, e && /\.$/.test(e.message || "") ? e.message : "It could not be read."]); } }
+    const made = [], bad = [], tell = (file, state, why) => document.dispatchEvent(new CustomEvent("studio:reading", { detail: { file, state, why } })); if (files.length > 1 && !document.querySelector("#lab-files")) document.dispatchEvent(new CustomEvent("studio:reading", { detail: { all: files } })); for (const f of files) { tell(f, "read"); try { if (say) say(`Reading ${f.name}.`); if (FileChat.isImage(f)) throw new Error("A picture opens in its own project."); if (FileChat.isDocument(f) && !(typeof Formats !== "undefined" && Formats.tableFirst(f.name || ""))) { const d = await FileChat.readDocument(f); docs = [...docs.filter(x => x.name !== d.name), d]; made.push({ doc: d }); tellAll(); tell(f, "ok"); continue; }
+      if (typeof Readers !== "undefined") { const t = await tableOf(f); const sheets = t.sheets && t.sheets.length > 1 ? t.sheets : null; made.push(put(t, { file: f, sheets })); } tell(f, "ok"); } catch (e) { const why = e && /\.$/.test(e.message || "") ? e.message : "It could not be read."; bad.push([f.name, why]); tell(f, "bad", why); } }
     return { made, bad };
   }
   /* what was added, in the conversation */

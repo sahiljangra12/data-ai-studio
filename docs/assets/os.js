@@ -15,7 +15,7 @@
 
   /* ---------- the orb ---------- */
   const sig = $(".studio-signature"), cv = $("#orb"); let ok = false;
-  try { cv.hidden = false; ok = Orb.init(cv); } catch (e) { console.warn("orb", e); }
+  try { if (!root.classList.contains("lab")) { cv.hidden = false; ok = Orb.init(cv); } } catch (e) { console.warn("orb", e); }
   if (ok) sig.classList.add("orb-on"); else cv.hidden = true;                  // without WebGL the waves and the mark stay as they were
   const theme = () => Orb.theme(root.dataset.theme === "dark"); theme(); new MutationObserver(theme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   const mini = el("span", "mini-orb"); mini.setAttribute("aria-hidden", "true"); mini.dataset.orb = ""; $("#fc-mic").prepend(mini);      // the orb is the microphone button; it turns while an answer is worked out

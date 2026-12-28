@@ -1,0 +1,149 @@
+/* Sizes, spacing and the small-screen arrangement (handy.js, boot.js). Loaded after launch.css, whose look it keeps: this sheet
+   decides how big, how far apart and where, not what colour.
+
+   Spacing 4 8 12 16 20 24 32 48. Controls 36 with a mouse, 44 under a finger, whatever the width of the screen.
+   Widths  to 900 one surface at a time and a bar at the foot; 901 to 1179 two panels, the navigation folded and opening over them;
+           from 1180 three regions; past 1900 the extra goes to the data, never to longer lines of text. */
+:root.lab{--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:20px;--sp6:24px;--sp7:32px;--sp8:48px;--ctl:36px;--icon:19px;--read:760px;--focus:0 0 0 2px var(--bg),0 0 0 4px var(--lav-ink);--t-small:400 13px/1.45 var(--body);--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+@media (pointer:coarse),(max-width:900px){:root.lab{--ctl:44px}}
+
+/* ================================ before the tools are here (boot.js) ================================ */
+html.lab:not(.ready) :is(.navside>*,.sbar>*,.studio-signature,#device-options,.welcome,#quick,.composer-note,#lab-page){visibility:hidden}
+html.lab:not(.ready):not(.at-home) :is(#filechat,.greet){visibility:hidden}
+#boot-note:empty{display:none}#lab-tabs[aria-busy] button{opacity:.55}
+html.lab .lb-hello,html.lab .greet{animation:none!important;opacity:1}
+html.lab:not(.ready) .composer #fc-go{opacity:.6}html.lab:not(.ready) #lab-home{opacity:.7}html.lab .sending #fc-go{transform:scale(.92);background:var(--accent)}
+
+/* ================================ readable, and big enough to press ================================ */
+html.lab :is(.cv-from,.dg-h small,.dg-r .no,.dg-h .no,.lb-tag,.composer-note,.cv-facts dt,.cv-facts small,.lb-seek kbd,.lb-ctx,.analysis-info :is(span,button)){font-size:12.5px}
+html.lab .studio .composer :is(textarea){font-size:16px}
+html.lab .studio :is(.ov-tile span,.ov-tile small,.fc-overview small),html.lab .studio .msgs small{font-size:12.5px}
+html.lab .analysis-info button{min-height:28px;padding-inline:4px}
+html.lab .studio .bubble .quick button,html.lab .saves button{min-height:var(--ctl)}
+html.lab :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--lav-ink);outline-offset:2px}
+html.lab #fc-q:focus-visible{outline:0}
+@media (pointer:coarse),(max-width:900px){
+  html.lab :is(.lb-btn,.lb-ic,.lb-ds,.lb-seg button,.cv-tabs button,.lb-more,.lb-field,.lb-find,.lb-tag:is(button),.lb-pop .it,.lb-pop button,.dg-h button,.ns-search,.lb-new,.lb-seek,.lb-night,.lb-user,.lb-gear,.lb-nav button,.lb-tree button,.lb-brand a,.lb-card,summary,.msg-tools button,.answer-tools button,.lb-crumb button){min-height:44px}
+  html.lab :is(.lb-ic,.lb-gear,.lb-twig){min-width:44px}html.lab .lb-ic.lb-fold{min-width:0;min-height:0;width:28px;height:28px}html.lab .lb-ic.lb-fold::after{inset:-9px}html.lab .lb-tag:is(button){padding-inline:14px;border-radius:99px}
+  html.lab.ns-off :is(.lb-seek,.lb-new,.lb-night,.lb-user,.lb-nav button){height:44px!important;min-height:44px!important}html.lab.ns-off .lb-view{padding-block:8px}html.lab.ns-off .lb-nav{gap:0}
+  html.lab .lb-tree button{line-height:44px}html.lab .lb-stem .lb-twig{top:0;height:44px;width:44px}
+  html.lab .studio .composer :is(.attach,.mode,.mic,.send),html.lab .studio .composer .attach.starter{min-height:44px;min-width:44px}
+  html.lab .lb-ctx button{min-width:44px;min-height:36px}html.lab .analysis-info button{min-height:44px;padding-inline:6px}
+  html.lab #divider{touch-action:none}html.lab #divider::before{content:"";position:absolute;inset:0 -12px}
+  html.lab .tolatest{width:44px;height:44px}html.lab .lb-link{min-height:44px;display:inline-flex;align-items:center}html.lab .cv-table .lb-link{min-height:36px}
+  html.lab .ov-sec>summary{min-height:44px;box-sizing:border-box}html.lab .cv-list .lb-link{min-height:44px}
+}
+
+html.lab .lb-rows .kind,html.lab .kind{font-size:12px;letter-spacing:0}
+@media (pointer:coarse),(max-width:900px){html.lab .md-copy{min-height:44px;min-width:56px}html.lab .lb-ctx button{min-height:44px}html.lab .lb-seg button{min-width:44px}html.lab .studio .askbar .composer :is(.attach,.mode,.mic,.send),html.lab .studio .composer #fc-go{min-width:44px!important;min-height:44px!important}html.lab .studio .composer :is(.mic,#fc-go){width:44px}}
+
+/* ================================ overview ================================ */
+#cv-body{container:canvas/inline-size}
+.cv-sec{margin-top:var(--sp6)!important}.cv-sec>h3{margin:0 0 var(--sp2)!important;font-size:18px!important}.cv-top+.cv-sec{margin-top:var(--sp4)!important}
+html.lab .cv-facts.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp2);margin:var(--sp4) 0 0;border:0}
+html.lab .cv-facts.four>div{position:relative;padding:var(--sp3) var(--sp4);border-radius:var(--r3);box-shadow:inset 0 0 0 1px var(--line)}html.lab .cv-facts.four dd{font-size:26px;white-space:nowrap;margin-top:2px}
+.cv-go{position:absolute;inset:0;border:0;border-radius:inherit;background:none;cursor:pointer}@media (hover:hover){.cv-go:hover{background:var(--wash)}}
+@container canvas (max-width:520px){html.lab .cv-facts.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vars .lb-find{margin-bottom:var(--sp2)}.vars ul{list-style:none;margin:0;padding:0}.vars li+li{border-top:1px solid var(--line)}
+.vars li button{display:grid;grid-template-columns:minmax(110px,1fr) minmax(140px,1.7fr) minmax(110px,1fr) 104px;gap:4px var(--sp4);align-items:center;width:100%;min-height:48px;padding:var(--sp2) var(--sp1);border:0;border-radius:var(--r1);background:none;color:var(--ink);font:400 14px/1.4 var(--body);text-align:left;cursor:pointer}
+.vars li>button>span{min-width:0}.vars .vn b{display:block;font-weight:600;overflow-wrap:anywhere}.vars .vn small{font:var(--t-small);color:var(--ink3)}.vars .vi{color:var(--ink2)}.vars .vr{font-variant-numeric:tabular-nums;color:var(--ink2);overflow-wrap:anywhere}.vars .vm{font:var(--t-small);color:var(--ink3);text-align:right}.vars .vm.some{color:var(--warn)}
+@media (hover:hover){.vars li button:hover{background:var(--wash)}}.vars .lb-btn.bare{margin-top:var(--sp1)}
+@container canvas (max-width:620px){.vars li button{grid-template-columns:minmax(0,1fr) auto}.vars .vi{grid-column:1/3;grid-row:2;font-size:13.5px}.vars .vr{grid-column:1;grid-row:3;font:var(--t-small);color:var(--ink3)}.vars .vm{grid-column:2;grid-row:1}}
+.cv-more{margin-top:var(--sp3);border-top:1px solid var(--line)}.cv-more+.cv-more{margin-top:0}.cv-more>summary{display:flex;align-items:center;flex-wrap:wrap;gap:0 var(--sp3);min-height:48px;cursor:pointer;font:600 15.5px/1.4 var(--body);list-style:none}.cv-more>summary::-webkit-details-marker{display:none}.cv-more>summary::before{content:"";width:7px;height:7px;border:solid var(--ink3);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform var(--quick);flex:none}.cv-more[open]>summary::before{transform:rotate(45deg)}.cv-more>summary small{font:var(--t-small);color:var(--ink3)}.cv-more[open]{padding-bottom:var(--sp4)}.cv-more+p{margin-top:var(--sp4)}
+.cv-more h4{margin:var(--sp4) 0 6px;font:var(--t-head)}
+
+/* ================================ results ================================ */
+.cv-ran{margin:var(--sp2) 0;border-radius:var(--r2);box-shadow:inset 0 0 0 1px var(--line);padding:0 var(--sp3)}.cv-ran>summary{display:flex;align-items:center;gap:var(--sp3);min-height:44px;cursor:pointer;font:var(--t-ui);color:var(--ink2);list-style:none}.cv-ran>summary::-webkit-details-marker{display:none}.cv-ran>summary::before{content:"";width:6px;height:6px;border:solid var(--ink3);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);flex:none}.cv-ran[open]>summary::before{transform:rotate(45deg)}.cv-ran>summary code{flex:1;min-width:0;font:13px/1.5 var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lab .cv-ran .cv-code{margin:var(--sp1) 0 var(--sp4)}.cv-ran .cv-code header{flex-wrap:wrap}.cv-ran .cv-code header b{display:none}.cv-ran .cv-code header .lb-tag{margin-right:auto}
+.cv-words{margin:var(--sp2) 0 var(--sp3)}.cv-words details summary{min-height:var(--ctl);display:flex;align-items:center;gap:var(--sp3);list-style:none}.cv-words summary::-webkit-details-marker{display:none}.cv-words summary::before{content:"";width:6px;height:6px;border:solid var(--ink3);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);flex:none}.cv-words [open]>summary::before{transform:rotate(45deg)}
+html.lab button.lb-tag{min-height:calc(var(--ctl) - 4px);padding-inline:12px}
+.cv-table.few :is(th,td):is(:nth-child(3),:nth-child(5),:nth-child(6)){display:none}
+.cv-res>h4,.cv-res h4.care{margin:var(--sp4) 0 0;font:var(--t-head)}.cv-care li{font-size:14px}
+.cv-next{display:flex;flex-wrap:wrap;gap:var(--sp2);margin:var(--sp4) 0 var(--sp2)}
+.lb-why{margin:var(--sp2) 0 0;color:var(--warn);font-size:14px}.lb-why:empty{display:none}
+/* the export menu, by purpose */
+html.lab .lb-pop:has(.sv){max-height:min(76dvh,720px);overflow:auto}
+
+/* ================================ table ================================ */
+.dg-r>div{height:var(--dg-h,32px)!important;padding-top:calc((var(--dg-h,32px) - 18px)/2)!important;cursor:cell;user-select:none;-webkit-user-select:none}.dg-r .pad{padding:0;border:0}.dg-r .no{cursor:pointer}
+.dg-r .held{background:color-mix(in srgb,var(--accent) 24%,transparent)}.dg-r .cur{box-shadow:inset 0 0 0 2px var(--lav-ink)}
+.dg :is(.dg-h button,.dg-r>div).fz{position:sticky;z-index:2;background:var(--solid)}.dg-r .fz.held{background:color-mix(in srgb,var(--accent) 24%,var(--solid))}.dg-r .no{z-index:3}.dg-h .no{z-index:4}.dg-r:nth-child(even) .fz:not(.held){background:color-mix(in srgb,var(--wash) 50%,var(--solid))}
+.dg-h button{position:relative}.dg-h button.fz{position:sticky}.dg-h button>i{position:absolute;right:0;top:0;bottom:0;width:9px;cursor:col-resize;touch-action:none}.dg-h button>i:hover{background:var(--lav-ink);opacity:.5}
+@media (pointer:coarse){.dg-h button>i{width:18px}}
+.dg-pos{flex:1 1 100%;order:9;font:var(--t-small);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dg-pos:empty{display:none}.dg-note{margin-right:auto}
+.dg-row{min-width:min(440px,78vw)}.dg-row .row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp3);margin:0 0 var(--sp2);position:sticky;top:0;background:inherit}.dg-row .flip svg{transform:scaleX(-1)}.dg-row dl{margin:0}.dg-row dl>div{display:grid;grid-template-columns:minmax(90px,2fr) 3fr;gap:var(--sp4);padding:10px 0;border-top:1px solid var(--line)}.dg-row dt{color:var(--ink3);overflow-wrap:anywhere}.dg-row dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.dg-row .gap{color:var(--warn)}
+html.lab.dg-full :is(#lab-tabs,.cv-head,.cv-sub,.sbar){display:none!important}html.lab.dg-full{--foot:0px}html.lab.dg-full #explore{position:fixed!important;inset:0;z-index:70;height:auto!important;width:auto!important;border-radius:0!important;border:0!important;background:var(--bg)!important;padding:var(--safe-t) env(safe-area-inset-right,0px) var(--safe-b) env(safe-area-inset-left,0px)!important}html.lab.dg-full #cv-body{padding:var(--sp3)}html.lab.dg-full :is(.pane,.pane>main){overflow:visible;transform:none;-webkit-backdrop-filter:none;backdrop-filter:none}html.lab.dg-full .navside{display:none}
+
+/* ================================ files being read ================================ */
+#lab-files{position:fixed;z-index:90;right:16px;bottom:16px;width:min(380px,calc(100vw - 24px));max-height:min(46dvh,400px);overflow:auto;padding:var(--sp3) var(--sp4);border-radius:var(--r4);background:var(--g-thick);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 1px var(--g-low),var(--g-lift)}
+#lab-files header{display:flex;align-items:center}#lab-files header b{flex:1;font:var(--t-head)}#lab-files ul{list-style:none;margin:0;padding:0}#lab-files li{display:flex;align-items:center;gap:var(--sp1);padding:var(--sp2) 0;border-top:1px solid var(--line)}#lab-files li>span{flex:1;min-width:0}#lab-files li b{display:block;font:500 14px/1.4 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lab-files small{font:var(--t-small);color:var(--ink3)}#lab-files .bad small{color:var(--warn)}#lab-files .read small::after{content:"";display:inline-block;width:10px;height:10px;margin-left:6px;border:2px solid var(--line2);border-top-color:var(--ink);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-1px}@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){#lab-files .read small::after{animation:none}}
+
+/* ================================ home ================================ */
+html.lab #lab-home .lb-rows li{display:flex;align-items:center}html.lab #lab-home .lb-row{flex:1;min-width:0}html.lab #lab-home .lb-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ================================ a desk ================================ */
+@media screen and (min-width:901px){
+  html.lab.ns-gone{--side:0px}html.lab.ns-gone .navside{display:none}html.lab.ns-gone #lab-bar .phone-only{display:grid}html.lab.ns-gone:not(.at-home,[data-page]) .pane{margin-left:12px}html.lab.ns-gone .pane{margin-left:0}
+  html.lab #filechat.studio.has-file :is(.msgs,.askbar){padding-inline:max(16px,calc((100% - var(--read))/2))}
+  html.lab .lb-exp{padding-inline:14px}
+  html.lab .tolatest{left:auto;right:16px;margin:0;transform:none}
+}
+@media screen and (min-width:901px) and (max-width:1179px){
+  /* the open navigation lies over the work */
+  html.lab.ns-on .pane{margin-left:calc(66px + 12px)}html.lab.ns-on:not(.at-home,[data-page]) .pane{margin-left:calc(66px + 32px)}
+  html.lab.ns-on .navside{z-index:60;background:var(--g-thick);box-shadow:inset 0 0 0 1px var(--g-low),var(--g-lift)}
+}
+@container canvas (min-width:1500px){
+  .cv:has(>.cv-sec){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:var(--sp8);align-items:start}.cv:has(>.cv-sec)>:is(.cv-top,.cv-facts,.cv-more,.small){grid-column:1/3}.cv:has(>.cv-sec)>.cv-sec{grid-column:1}.cv:has(>.cv-sec)>.cv-sec:first-of-type{grid-column:1/3}.cv:has(>.cv-sec)>.cv-sec:nth-of-type(3){grid-column:2;grid-row:4/span 3}.cv-sec>.lead{max-width:78ch}
+  .cv-swipe:has(.cv-res+.cv-res){display:grid;grid-template-columns:repeat(auto-fit,minmax(680px,1fr));column-gap:var(--sp8);align-items:start}
+}
+
+/* ================================ phone and tablet: one surface, one bar ================================ */
+@media screen and (max-width:900px){
+  :root.lab{--foot:64px;--bar:52px}
+  html.lab #lab-tabs{width:min(520px,calc(100% - 16px));height:58px;border-radius:29px;bottom:max(6px,var(--safe-b));padding:3px 4px}
+  html.lab #lab-tabs button{font-size:12px;position:relative;border-radius:26px;color:var(--ink2)}html.lab #lab-tabs button svg{width:22px;height:22px}
+  html.lab #lab-tabs [data-k=ask] svg{box-sizing:border-box;width:46px;height:28px;padding:4px 0;border-radius:14px;background:var(--accent);color:var(--on-accent)}html.lab #lab-tabs [data-k=ask]{gap:1px}html.lab #lab-tabs [data-k=ask][aria-current=page]{background:none;font-weight:600}html.lab #lab-tabs [data-k=ask][aria-current=page] svg{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+  #lab-tabs .dot{position:absolute;top:7px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--lav-ink)}
+  /* the header: where you are, how big it is, and what can be taken away */
+  html.lab .sbar{min-height:var(--bar);height:calc(var(--bar) + var(--safe-t));box-sizing:border-box}#lab-bar{gap:0}
+  html.lab .lb-crumb{flex:1;min-width:0;display:grid;justify-items:start;gap:0}html.lab .lb-crumb .name{min-height:0;height:auto;max-width:100%;padding:0;font-size:16px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;position:relative}html.lab .lb-crumb button.name{padding-block:3px}html.lab .lb-crumb small{font:var(--t-small);line-height:1.2;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#lab-bar .sp{display:none}
+  html.lab[data-page] .lb-crumb button.name{min-height:44px}html.lab .lb-crumb{position:relative}html.lab .lb-crumb button.name{position:static}html.lab .lb-crumb button.name::after{content:"";position:absolute;inset:50% 0 auto;height:48px;margin-top:-24px}html.lab.ns-on .pane{margin-left:0}
+  html.lab #lab-bar .lb-exp{box-shadow:none;width:44px;padding:0;justify-content:center;border-radius:50%}html.lab #lab-bar .lb-exp span{display:none}
+  html.lab .lb-top>.lb-ic{display:none}
+  /* sheets */
+  html.lab dialog.lb-sheet{background:var(--solid);max-height:min(86dvh,760px);padding-bottom:max(16px,var(--safe-b))}
+  html.lab #side .lb-ic.lb-fold{width:30px;height:30px}
+  html.lab .lb-sheet section.lb-tiles{margin:0;padding:0;border:0}.lb-tiles h3{margin:var(--sp3) 4px var(--sp1);font:600 13.5px/1.4 var(--body);color:var(--ink2)}.lb-tiles>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp1)}html.lab .lb-sheet .lb-tiles>div>button{display:grid;justify-items:center;align-content:center;gap:5px;min-height:68px;padding:var(--sp2) 2px;border:0;border-radius:var(--r3);background:none;color:var(--ink);font:500 12.5px/1.25 var(--body);text-align:center;cursor:pointer}html.lab .lb-sheet .lb-tiles button svg{width:23px;height:23px;color:var(--ink2)}html.lab .lb-tiles button[aria-current]{background:var(--sel)}.lb-tiles button:active{background:var(--wash)}
+  /* a view fills what is left */
+  html.lab .cv-head{padding:0 8px;min-height:48px;border-top:0}html.lab[data-view=explore]:not([data-page]) #explore{border-top:0}html.lab .cv-tabs{scrollbar-width:none}
+  html.lab #cv-body{padding:12px 14px 24px}html.lab #cv-body:has(.dg){overflow:hidden;padding-bottom:10px}
+  .dg{min-height:0}.dg-bar{flex-wrap:nowrap;gap:6px;padding-bottom:8px}.dg-bar .lb-find{flex:1 1 0;min-width:0}.dg-bar .lb-find input{min-width:0;width:100%}.dg-bar select{flex:0 0 104px;width:104px;min-width:0;padding-inline:10px!important;text-overflow:ellipsis}.dg-bar>.lb-btn{padding-inline:8px}.dg-bar .dg-note,.dg-pos{display:none}.dg-bar .dg-big{flex:none}
+  html.lab .cv-top{gap:var(--sp2)}html.lab .cv-top h2{font-size:22px}
+  html.lab .cv-res>header{flex-wrap:wrap}html.lab .cv-code header{flex-wrap:wrap}html.lab .cv-code header b{flex:1 1 100%}html.lab .cv-code header .lb-tag{margin-right:auto}html.lab .cv-res>header>div{flex:1 1 100%}
+  html.lab .studio .msgs{padding-bottom:12px}html.lab .studio.has-file .askbar{padding-bottom:6px}
+  html.lab .studio .ov-tile,html.lab .ov-facts{font-size:13px}
+  html.lab .lp{padding-top:76px}html.lab .lb-starts .lb-btn{padding-inline:14px}
+  html.lab .tolatest{right:14px;left:auto;margin:0;transform:none}
+  #lab-files{right:12px;bottom:calc(var(--foot) + var(--safe-b) + 10px)}
+  html.lab .studio:not(.has-file) .analysis-info{flex-wrap:nowrap;white-space:nowrap}html.lab .studio:not(.has-file) .analysis-info>button:last-child{display:none}html.lab .studio:not(.has-file) .analysis-info{max-width:100%;margin-inline:0;width:100%;box-sizing:border-box;padding-inline:6px}html.lab .studio:not(.has-file) .composer-note{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;min-width:0}html.lab .studio:not(.has-file) .analysis-info button{flex:none}
+  html.lab .cv h2.same{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.lab .cv-top:has(>div>.same:only-child):not(:has(select)){display:none}
+  html.lab .studio:not(.has-file) .analysis-info button{min-height:44px}
+}
+/* a phone on its side: the bar stands at the left, and the words keep the height */
+@media screen and (max-width:900px) and (max-height:480px) and (orientation:landscape){
+  :root.lab{--foot:0px;--bar:44px}
+  html.lab #lab-tabs{left:max(4px,env(safe-area-inset-left));top:4px;bottom:4px;transform:none;width:58px;height:auto;flex-direction:column;border-radius:22px}html.lab #lab-tabs button{border-radius:18px;font-size:11.5px}html.lab #lab-tabs button svg{width:20px;height:20px}html.lab #lab-tabs [data-k=ask] svg{width:38px;height:24px;padding:3px 0}
+  html.lab .pane{margin-left:calc(64px + env(safe-area-inset-left))!important;padding-bottom:0}html.lab .cv-head{min-height:44px}html.lab :is(.cv-tabs button,.lb-more){min-height:44px}
+  html.lab #lab-dots.home{display:none}html.lab .studio:not(.has-file) .askbar{position:static}html.lab .studio .greet{font-size:30px}html.lab .lb-hello{padding-bottom:10px}
+}
+/* a large phone on its side is as wide as a small desk but very low: two panels, and the question box on one line */
+@media screen and (min-width:901px) and (max-height:500px){
+  html.lab :is(#lab-ctx,.studio.has-file .analysis-info){display:none!important}html.lab .studio.has-file .composer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:4px 6px}html.lab .studio.has-file .composer textarea{min-height:40px;height:40px;padding:9px 8px!important}html.lab .studio.has-file .composer:not(.busy) :is(#m-deep,#m-research,#insert-col){display:none}html.lab .studio.has-file .askbar{padding-bottom:6px}
+  html.lab .navside{overflow:visible}html.lab.ns-off .navside{top:6px;bottom:6px}html.lab .lb-fold{top:10px!important}html.lab .sbar{height:46px;min-height:46px}html.lab .cv-head{min-height:46px}html.lab:not(.at-home,[data-page]) .pane{margin-block:6px;height:calc(var(--screen,100dvh) - 12px)}#lab-dots.home{display:none!important}
+}
+html.lab.typing-mobile #lab-tabs,html.lab.typing-lifted #lab-tabs{display:none}
+@media screen and (max-width:900px){html.lab:is(.typing-mobile,.typing-lifted).lab-file .cv-head{display:none}}
+@media screen and (max-width:359px){html.lab #lab-tabs{gap:0}html.lab #lab-tabs button{font-size:11.5px;flex:1 1 0;min-width:0}html.lab #lab-tabs [data-k=ask] svg{width:40px}.lb-tiles>div{grid-template-columns:repeat(3,minmax(0,1fr))}html.lab #cv-body{padding-inline:10px}}
+@media (forced-colors:active){html.lab #lab-tabs button[aria-current=page],.dg-r .cur{outline:2px solid Highlight;outline-offset:-2px}}
+@media print{#lab-files{display:none}}

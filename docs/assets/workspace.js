@@ -7,19 +7,21 @@
   let paired = false, frame;
   const divider = document.querySelector("#divider"), main = pane.querySelector("main");
   const inLab = root.classList.contains('lab'), key = inLab ? "studio-lab-chat" : "studio-results-width", initial = inLab ? 40 : 34;
-  let width = initial;
-  try { const n = Number(localStorage.getItem(key)); if (n > 0 && n < 100) width = n; } catch {}
+  let width = initial, kept = false;
+  try { const n = Number(localStorage.getItem(key)); if (n > 0 && n < 100) { width = n; kept = true; } } catch {}
   function resize(percent, persist = false) {
     const space = main.clientWidth - divider.offsetWidth;
     if (!space) return;
     const min = Math.min(50, Math.ceil(35000 / space));
-    const value = Math.max(min, Math.min(100 - min, percent));
+    /* on a very wide screen a conversation stretched to its share is hard to read: until someone sets it, the extra goes to the data */
+    const own = persist || kept, cap = inLab && !own ? Math.min(percent, 72000 / space) : percent;
+    const value = Math.max(min, Math.min(100 - min, cap));
     main.style.setProperty("--chat-width", (value * space / 100) + "px");
     divider.setAttribute("aria-valuemin", min);
     divider.setAttribute("aria-valuemax", 100 - min);
     divider.setAttribute("aria-valuenow", Math.round(value));
     if (persist) {
-      width = value;
+      width = value; kept = true;
       try { localStorage.setItem(key, String(width)); } catch {}
     }
   }
@@ -38,7 +40,8 @@
     main.classList.remove("resizing");
     if (paired) resize(Number(divider.getAttribute("aria-valuenow")), true);
   };
-  divider.ondblclick = () => resize(initial, true);
+  const reset = () => { width = initial; kept = false; try { localStorage.removeItem(key); } catch {} resize(initial); };      // back to the studio's own split
+  divider.ondblclick = reset; document.addEventListener('studio:layout-reset', reset);
   divider.onkeydown = e => {
     const n = Number(divider.getAttribute("aria-valuenow"));
     const step = root.classList.contains('wb') ? -3 : 3;

@@ -288,6 +288,7 @@ const Router = (() => {
     const t0 = Date.now(), typed = tidy(text), d = { typed, q: typed, reads: [], note: "", intent: "", level: 1, tool: "reader", act: null, ask: null, general: false }, C = ctx.cols || [], steps = [];
     const done = () => { d.intent = intentOf(d.q, d, ctx); const T = TOOLS[d.intent] || TOOLS.open; d.tool = T.tool; d.level = d.general || d.intent === "open" || d.intent === "explain" ? (HARD.test(d.q) ? 4 : 2) : T.level; d.hard = d.level === 4; if (!ctx.cloud && d.level > 1) d.level = 1; d.trace = { steps, ms: Date.now() - t0, at: Date.now() }; return d; };
     if (/^(?:my|our|the)\s+(?:main\s+|research\s+|working\s+)?(?:goal|aim|objective|purpose|question|hypothesis)\b.{0,40}?(?:\bis\b|:|=)|^(?:please\s+)?(?:assume|remember|note)\b|^(?:research )?(?:goal|hypothesis|objective|question)\s*:/i.test(typed)) return done();      // kept in the person's own words
+    if (ctx.command && ctx.command(typed)) return done();                    // a Stata command is carried out as written
     if (!typed || typed.length > 1500 || /^\s*(?:sql\s*:|select\b|with\s+\w+\s+as\b)/i.test(typed) || /^\s*(?:reg|regress|logit|probit|summarize|sum|tab|tabulate|gen|generate|ttest|reghdfe|xtreg|ivregress|bysort|by)\s+[^,]*,\s*\w+/i.test(typed) && !/\b(?:on|and)\b/i.test(typed)) return done();
     const s0 = sum(typed); if (s0) { d.act = { do: "sum", text: s0 }; steps.push("arithmetic"); return done(); }
     const en = english(typed); if (en) { d.q = en; d.hindi = true; steps.push("Hindi and English read as English"); }

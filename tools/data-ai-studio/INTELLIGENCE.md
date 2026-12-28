@@ -1,3 +1,27 @@
+# The router (28 December 2026)
+
+Every question now passes once through `docs/assets/router.js` before any other part of the studio reads it. The parts that answered before still do the work; they no longer read the typed words each in its own way.
+
+1. **Read**: Hindi in Latin letters mixed with English, spelling, a short message completed from the last one.
+2. **Decide**: a question about the world or a method (the table stays out of it), about this table, or about the last answer.
+3. **Resolve**: which column a word means, with a score from 0 to 1. A reading below certainty is told in the answer. Two columns that fit equally well: it asks. No column: it says so and uses no other.
+4. **Rewrite** in plain English with the table's own column names, and hand that to the engines. A model asked for in any wording becomes one `regress y on x1, x2`. A column that was named is never left out in silence.
+5. **Record** intent, level, engine and time (`Router.log()` in the browser console).
+
+| Level | Who answers | Example |
+|---|---|---|
+| 0 | exact tools on the device | figures, tests, models, charts, changes to rows, exports, arithmetic |
+| 1 | rules, passage search and small models on the device | facts in a document, what a script does |
+| 2 | the free cloud services, in turn | general knowledge, open explanations |
+| 4 | the same services today; an advanced model once a budget is set | proofs, research design, long derivations |
+| 3, 5 | paid models, second opinions | shut: see `ai/STUDIO.md` in `open-data-company` |
+
+`docread.js` finds facts in documents (authors, counts, years, method, limits, funding, a person's name, studies, languages) and reads scripts from their own lines, with the page, on the device. When the document does not say, it says so.
+
+One question waits at most 30 seconds in all for a busy AI service.
+
+Checks: `check_router.mjs`, `core-eval/`. **Going back:** revert the merge commit of this branch.
+
 # The Sahil Lab Intelligence Engine
 
 What answers a request in Data AI Studio, what was measured on 24 December 2026, and what is not done. Most of the engine was already here; this pass filled the gaps the audit found.

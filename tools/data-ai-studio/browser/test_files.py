@@ -15,7 +15,7 @@ def idle(p): p.wait_for_function("() => document.querySelector('#fc-go').dataset
 def ask(p, q):
     n = p.locator("#fc-thread .msg.ai").count(); p.fill("#fc-q", q); p.click("#fc-go"); p.wait_for_function("n => document.querySelectorAll('#fc-thread .msg.ai').length > n", arg=n, timeout=60000); idle(p); return p.locator("#fc-thread .msg.ai").last.inner_text()
 def attach(p, files):
-    with p.expect_file_chooser() as c: p.click("#fc-attach"); p.get_by_text("Add to this project").click()
+    with p.expect_file_chooser() as c: p.click("#fc-attach"); p.get_by_text("Files for this project").click()
     n = p.locator(".files-added").count(); c.value.set_files(files); p.wait_for_function("n => document.querySelectorAll('.files-added .aitext').length > n && document.querySelectorAll('.files-added')[n].innerText.length > 30", arg=n, timeout=60000); idle(p)
 T = "() => [T.name, T.n, T.cols.map(c => c.name).join(',')]"
 with sync_playwright() as pw:

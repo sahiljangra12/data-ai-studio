@@ -51,6 +51,7 @@ node tools/data-ai-studio/check_planner.mjs; z14=$?              # which jobs a 
 node tools/data-ai-studio/check_intel.mjs && node tools/data-ai-studio/check_exact.mjs; y5=$?                 # what is a general question, a causal design, a comparison of models; the intent model gives the same scores as in Python
 python3 tools/data-ai-studio/sahilbench/run.py --quiet --floor 95; y6=$?   # SahilBench: general questions beside a table, carried-over analyses, DiD and IV, honesty, hostile cells
 python3 tools/data-ai-studio/browser/test_lab.py; y7=$?         # the Scientific Glass workspace: every page, view and size, by mouse, touch and keyboard
+python3 tools/data-ai-studio/browser/test_handy.py; hy1=$?      # everyday use: one bar on a phone, the layout at a desk, the table, results, exports, keeping one's place, 17 sizes
 node tools/data-ai-studio/check_understand.mjs; z15=$?           # what a message means in the conversation: follow-ups, lookalikes, the question bank
 python3 tools/data-ai-studio/browser/test_acceptance.py; z16=$?  # the 16 acceptance tests of the master plan
 node tools/data-ai-studio/check_privacy.mjs; z17=$?              # what makes the studio ask before a document leaves the device
@@ -70,4 +71,6 @@ python3 tools/data-ai-studio/check_methods2.py && node tools/data-ai-studio/chec
 python3 tools/data-ai-studio/browser/test_more_methods.py; mm2=$?   # those methods in the page
 node tools/data-ai-studio/check_talk.mjs && python3 tools/data-ai-studio/browser/test_talk.py && node tools/data-ai-studio/check_words.mjs && node tools/data-ai-studio/check_repo.mjs && python3 tools/data-ai-studio/browser/test_repo.py; rp1=$?   # a public GitHub repository or a data file at a web address, against a stand-in for GitHub
 python3 tools/data-ai-studio/browser/test_context.py; cx1=$?   # twenty-five messages that lean on each other, two tables, every model held against statsmodels
-exit $(( cx1 || rp1 || mf1 || mf2 || mm1 || mm2 || dw1 || dw2 || z24 || z23 || y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))
+node tools/data-ai-studio/check_router.mjs; ro1=$?             # the router and the document reader: one reading of every question
+python3 tools/data-ai-studio/core-eval/run.py --quiet --split dev --floor 95; ro2=$?   # the core evaluation, the half that may be read
+exit $(( ro1 || ro2 || hy1 || cx1 || rp1 || mf1 || mf2 || mm1 || mm2 || dw1 || dw2 || z24 || z23 || y5 || y6 || y7 || z22 || z21 || z20 || z19 || z18 || z17 || z16 || z15 || z14 || z13 || z12 || z11 || z10 || z9 || z7 || z8 || z6 || a || b || c || d || e || f || g || h || i || j || k || l || m || n || o || q || r || s || t || u || v || w || x || y || z1 || z2 || z3 || z4 || z5 ))

@@ -103,6 +103,7 @@ const Chats = (() => {
   const root = document.documentElement, wide = () => matchMedia("(min-width: 901px)").matches;
   function setSide(open) {
     root.classList.toggle("ns-off", !open); root.classList.toggle("ns-on", open);
+    if (!open) { const p = $(".pane"); if (p) p.inert = false; }         // workspace.js would do it a frame later, and a key pressed in between was lost
     const b = $("#side-open"); if (b) b.setAttribute("aria-expanded", String(open));
     if (wide()) { try { localStorage.setItem("studio-side", open ? "on" : "off"); } catch (e) { /* not kept */ } }
     dispatchEvent(new Event("resize"));                                  // charts and the galaxy follow the new width

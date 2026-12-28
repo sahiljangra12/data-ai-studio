@@ -218,7 +218,7 @@ with sync_playwright() as pw:
     t, s_, m = ask(p, "Logistic regression of smoker on age and income"); r3 = coef_row(m, "age")
     case("advanced statistics", "logit coefficient matches statsmodels", r3 and abs(r3[0] - lg.params["age"]) < 5e-4, (r3, lg.params["age"]))
     case("advanced statistics", "logit SE matches", r3 and abs(r3[1] - lg.bse["age"]) < 5e-4, r3)
-    t, s_, m = ask(p, "run a regression"); case("missing information", "a regression with no outcome asks which outcome, with choices", "Which outcome" in t and m.locator(".quick button").count() >= 1, t[:120])
+    t, s_, m = ask(p, "run a regression"); case("missing information", "a regression with no outcome takes the main measure, says so, and offers others", "You did not name an outcome" in t and coef_row(m, "age") is not None and m.locator(".quick button", has_text="regress").count() >= 1, t[:120])
     t, s_, m = ask(p, "what's the average"); case("ambiguous requests", "a bare 'average' with a table gives each column's average", f"{D.age.mean():.2f}"[:5] in t.replace(",", "") and "income" in t, t[:160])
     t, s_, m = ask(p, "average bmi by county"); want = D.groupby("county").bmi.mean()
     case("table questions", "average bmi by county (chart and numbers)", m.locator(".fig").count() >= 1 and all(any(abs(x - v) < 0.01 for x in nums(t)) for v in want.round(2)), t[:160])

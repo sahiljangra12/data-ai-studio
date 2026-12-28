@@ -28,6 +28,10 @@ No script runs until the person presses Run. Checked by `check_repo.mjs` and `te
 
 **Longer conversations.** Remarks between analyses ("explain it simply", "the same in Stata", "only the significant variables") keep the last model, whichever table is in use (`test_context.py`).
 
+**A chat, not separate questions.** `talk.js` gives a short reply its whole meaning from what was said before ("now by borough", "what about men?", "in 2020?", "plot it") and the answer
+says how it was read. "Yes", "do it", "you decide" and "do everything by yourself" carry out the next step instead of asking. The cloud AI is told the conversation, answers from the device
+included; values that are not in the shared column summaries go as marks (@v1) that the page turns back, and nothing said while the cloud was off is sent. Checked by `check_talk.mjs` and `test_talk.py`.
+
 **Exports.** Parquet was added (pyarrow, in the browser). Text cells that a spreadsheet would run as a formula are made harmless in CSV and tab-separated files; CSV files inside the analysis package are not guarded yet.
 
 ## The Intelligence Engine (24 Dec 2026)

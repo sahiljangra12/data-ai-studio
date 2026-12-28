@@ -102,6 +102,7 @@ const StudioContext = (() => {
     if(by){
       let gs=sorted.filter(c=>aliases(c).some(n=>by[1].startsWith(n+' ')));
       if(gs.length>1&&gs.filter(c=>by[1].startsWith(norm(c.name)+' ')).length===1)gs=gs.filter(c=>by[1].startsWith(norm(c.name)+' '));   // the full name wins over a shorter alias
+      if(gs.length>1){const full=gs.filter(c=>by[1].startsWith(norm(c.name)+' ')),most=Math.max(0,...full.map(c=>norm(c.name).length)),long=full.filter(c=>norm(c.name).length===most);if(long.length===1)gs=long;}   // pickup_borough, beside a column called pickup
       if(!gs.length&&/^(day|month|year|quarter|week) /.test(by[1])&&!follow&&!guarded)return null;
       let within=false;
       if(!gs.length){                                                     // "by number of cylinders (cyl)": one column named anywhere in the phrase

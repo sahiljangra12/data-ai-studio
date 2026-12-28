@@ -129,7 +129,7 @@ html.lab .studio .bubble .quick button.primary{background:var(--accent);color:va
 html.lab #lab-ask{box-shadow:none}
 html.lab .lb-card[aria-current=true]{background:none;border-color:var(--ink)}
 html.lab .analysis-info{align-items:center}html.lab .analysis-info :is(span,button){line-height:1.4;margin-block:0;padding-block:0;align-self:center}
-html.lab .tolatest{background:var(--raise);opacity:1;box-shadow:0 0 0 1px var(--line2)}
+html.lab .tolatest{background:var(--raise);box-shadow:0 0 0 1px var(--line2)}
 /* a figure is read at size: the numbers lead, the words follow */
 html.lab .cv-facts{margin:20px 0 8px}html.lab .cv-facts dd{font-size:30px;margin-top:5px}
 html.lab .cv h2{font-size:26px;line-height:1.15;letter-spacing:0;margin-bottom:6px}html.lab .cv-res h3{font-size:20px}html.lab .cv-about>h3{font-size:22px}

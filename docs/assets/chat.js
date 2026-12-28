@@ -252,7 +252,7 @@ const FileChat = (() => {
     /* one way of writing numbers down each column: whole numbers with thousands marks (years and codes left plain), others to the decimals the column needs */
     const fmt = d.columns.map((name, j) => { if (!numeric[j]) return cellText; if (/^(p|p[-_ .]?val(ue)?s?|p>\|[tz]\||pr\(.*\)|.*[ _]p[-_ ]?value)$/i.test(String(name).trim())) return x => (x === null ? "" : x < 0.001 ? "< 0.001" : x.toFixed(3)); const xs = d.rows.map(r => r[j]).filter(x => x !== null), whole = xs.every(Number.isInteger), big = Math.max(...xs.map(Math.abs));
       if (whole) { const plain = /(^|[^a-z])(year|yr|id|code|zip|postcode)([^a-z]|$)/i.test(name) || xs.every(x => x >= 1000 && x <= 2200); return x => (x === null ? "" : plain ? String(x) : x.toLocaleString("en-US")); }
-      const dec = big >= 1 ? 2 : 3, nf = new Intl.NumberFormat("en-US", big < 1 ? { maximumSignificantDigits: dec } : { minimumFractionDigits: xs.every(x => Number.isInteger(+(x * 100).toFixed(6))) ? Math.min(2, dec) : 0, maximumFractionDigits: dec }); const fine = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3 }); return x => (x === null ? "" : x !== 0 && Math.abs(x) < 0.1 ? fine.format(x) : nf.format(x)); });
+      const dec = big >= 1 ? 2 : 3, nf = new Intl.NumberFormat("en-US", big < 1 ? { maximumSignificantDigits: dec } : { minimumFractionDigits: xs.every(x => Number.isInteger(+(x * 100).toFixed(6))) ? Math.min(2, dec) : 0, maximumFractionDigits: dec }); const fine = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3 }); return x => (x === null ? "" : x !== 0 && Math.abs(x) < 1 ? fine.format(x) : nf.format(x)); });
     v.append(el("h4", "", d.title || "Result"));
     d.columns.forEach((c, j) => hr.append(el("th", numeric[j] ? "num" : "", c))); const th = el("thead"); th.append(hr); const tb = el("tbody");
     const add = (from, to) => { for (let i = from; i < Math.min(to, d.rows.length); i++) { const tr = el("tr"); d.rows[i].forEach((x, j) => tr.append(el("td", numeric[j] ? "num" : "", fmt[j](x)))); tb.append(tr); } };
@@ -865,10 +865,10 @@ const FileChat = (() => {
   const ownModel = q => (/\b(?:regress\w*|ols|logit|logistic|probit)\b.+\s(?:on|against)\s/i.test(q) && !/\b(same|that|this|previous|last|the) model\b|\binstead\b/i.test(q) ? regSpec(q) : null);
   /* The models of this chat live in its turns, by column name, so they come back when the chat is reopened. */
   const modelTurns = () => S.log.filter(t => t.model), answered = () => S.log.filter(t => t.how !== "none");
-  const slim = m => ({ y: m.y.name, xs: m.xs.map(x => x.name), kind: m.kind, robust: !!m.robust, cluster: m.cluster ? m.cluster.name : null, fe: m.fe ? m.fe.name : null, cmd: m.cmd, rows: m.rows, fit: m.fit, coef: m.coef.slice(0, 40), table: T.name });
+  const slim = m => ({ y: m.yOf || m.y.name, xs: m.xs.map(x => x.name), kind: m.kind, robust: !!m.robust, cluster: m.cluster ? m.cluster.name : null, fe: m.fe ? m.fe.name : null, ...(m.where ? { where: m.where } : {}), cmd: m.cmd, rows: m.rows, fit: m.fit, coef: m.coef.slice(0, 40), table: T.name });
   function liveModel(m) {                                                // a kept model on the table as it is now; null when a column is gone
     m = m || (modelTurns().pop() || {}).model; if (!m || !T) return null; const col = n => T.cols.find(c => c.name === n), y = col(m.y), xs = m.xs.map(col), cluster = m.cluster ? col(m.cluster) : null, fe = m.fe ? col(m.fe) : null;
-    return !y || xs.some(x => !x) || (m.cluster && !cluster) || (m.fe && !fe) ? null : { y, xs, kind: m.kind, robust: m.robust, cluster, fe, table: T };
+    return !y || xs.some(x => !x) || (m.cluster && !cluster) || (m.fe && !fe) ? null : { y, xs, kind: m.kind, robust: m.robust, cluster, fe, table: T, ...(m.where && col(m.where.rows.column) ? { where: { ...m.where, cmd: pickRows(m.where.rows).cmd } } : {}) };
   }
   function regFollow(q) {
     const last = liveModel(), l = q.toLowerCase(); if (!last) return null;
@@ -882,10 +882,10 @@ const FileChat = (() => {
     return changed && spec.xs.length ? spec : null;
   }
   const regCmd = sp => sp.fe && sp.kind === "regress"
-    ? `reghdfe ${sp.y.name} ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? "i." : "") + c.name).join(" ")}, absorb(${sp.fe.name})${sp.cluster ? ` vce(cluster ${sp.cluster.name})` : sp.robust ? " vce(robust)" : ""}`
-    : `${sp.kind} ${sp.y.name} ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? "i." : "") + c.name).join(" ")}${sp.cluster ? `, vce(cluster ${sp.cluster.name})` : sp.robust ? ", robust" : ""}`;
+    ? `reghdfe ${sp.y.name} ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? "i." : "") + c.name).join(" ")}${sp.where ? ` if ${sp.where.cmd}` : ""}, absorb(${sp.fe.name})${sp.cluster ? ` vce(cluster ${sp.cluster.name})` : sp.robust ? " vce(robust)" : ""}`
+    : `${sp.kind} ${sp.y.name} ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? "i." : "") + c.name).join(" ")}${sp.where ? ` if ${sp.where.cmd}` : ""}${sp.cluster ? `, vce(cluster ${sp.cluster.name})` : sp.robust ? ", robust" : ""}`;
   const pyName = n => (okName(n) ? n : `Q('${String(n).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/'/g, "\\\\'")}')`);      // single quotes: the formula itself stands in double ones
-  const regPy = sp => `import statsmodels.formula.api as smf\n\nm = smf.${sp.kind === "regress" ? "ols" : sp.kind}("${pyName(sp.y.name)} ~ ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? `C(${pyName(c.name)})` : pyName(c.name))).join(" + ")}${sp.fe ? ` + C(${pyName(sp.fe.name)})` : ""}", data=df).fit(${sp.cluster ? `cov_type="cluster", cov_kwds={"groups": df["${sp.cluster.name}"]}` : sp.robust ? `cov_type="HC1"` : sp.kind === "regress" ? "" : "disp=0"})\nprint(m.summary())`;
+  const regPy = sp => `import statsmodels.formula.api as smf\n\nm = smf.${sp.kind === "regress" ? "ols" : sp.kind}("${pyName(sp.y.name)} ~ ${sp.xs.map(c => (c.kind === "cat" || c.kind === "text" ? `C(${pyName(c.name)})` : pyName(c.name))).join(" + ")}${sp.fe ? ` + C(${pyName(sp.fe.name)})` : ""}", data=${sp.where ? `df.query(${JSON.stringify(sp.where.cmd.replace(/"/g, "'"))})` : "df"}).fit(${sp.cluster ? `cov_type="cluster", cov_kwds={"groups": df["${sp.cluster.name}"]}` : sp.robust ? `cov_type="HC1"` : sp.kind === "regress" ? "" : "disp=0"})\nprint(m.summary())`;
   const regCol = c => ({ name: c.name, kind: c.kind, v: c.v, unique: c.p.unique, idLike: !!c.p.idLike });
   /* a regression the cloud AI ran with run_test, in the shape the checker reads */
   function hostedModel(used) {
@@ -913,35 +913,32 @@ const FileChat = (() => {
   async function regressionTurn(sp, box, say, used) {
     const bad = [sp.y, ...sp.xs, ...(sp.cluster ? [sp.cluster] : []), ...(sp.fe ? [sp.fe] : [])].find(c => !stataName(c.name));
     if (bad) return { text: `The column **${bad.name}** has a name with spaces or symbols, which the model syntax cannot use. Rename it (Explore → Sheet) or run the model in Explore → Stata · R · Python, where you can refer to it as you like.` };
-    if (sp.y.kind !== "num") return { text: `**${sp.y.name}** holds categories, not numbers. For a yes/no outcome, code it as 0 and 1 first (for example \`generate y = ${sp.y.name} == "Yes"\` in the Stata console), then ask again.` };
+    let dummy = null;                                                        // a yes/no outcome is coded 1 and 0 for the fit only: no column is added to the table
+    if (sp.y.kind !== "num" && sp.y.p.unique === 2) { const V = (sp.y.p.top || []).map(x => String(x[0])), one = V.find(v => /^(?:yes|y|true|t|1|positive|present|case)$/i.test(v)); if (one !== undefined) { const nm = `${sp.y.name.slice(0, 24)}_is_${one.replace(/\W/g, "").toLowerCase()}`; dummy = { nm, one, make: `generate byte ${nm} = ${sp.y.name} == "${one}" if !missing(${sp.y.name})`, y: { ...sp.y, name: nm, kind: "num", v: sp.y.v.map(v => (v === null || v === undefined || v === "" ? NaN : +(String(v) === one))), p: { ...sp.y.p, unique: 2, idLike: false } } }; if (sp.kind === "regress" && !sp.linear) sp = { ...sp, kind: "logit" }; } }
+    if (sp.y.kind !== "num" && !dummy) return { text: `**${sp.y.name}** holds categories, not numbers. For a yes/no outcome, code it as 0 and 1 first (for example \`generate y = ${sp.y.name} == "Yes"\` in the Stata console), then ask again.` };
+    const own = sp; if (dummy) sp = { ...sp, y: dummy.y };
     const cmd = regCmd(sp); say("Fitting the model with statsmodels on this device.");
-    const r = await Py.stata(cmd + (sp.kind === "regress" ? "" : "") , s => say(s));
+    const r = await Py.stata(dummy ? `${dummy.make}\n${cmd}\ndrop ${dummy.nm}` : cmd, s => say(s));
     used.reads.push({ name: "run_stata", args: { code: cmd }, r: r.fit ? { n: r.fit.n, model: r.fit.model } : { error: r.error || "no estimates" } });
     if (r.error || !r.fit || !r.coef) return { text: "The model could not be fitted: " + String(r.error || "no estimates came back").replace(/\s+/g, " ").slice(0, 300) };
-    S.lastReg = { ...sp, table: T };
-    keepModel(sp, cmd, r);
+    S.lastReg = { ...own, table: T };
+    keepModel(own, cmd, r);
     const f = r.fit, c = r.coef, isOLS = sp.kind === "regress", stat = c.statname || (isOLS ? "t" : "z");
     const rows = c.names.map((n, i) => [n === "_cons" ? "Constant" : n, c.b[i], c.se[i], c.stat[i], c.p[i], c.lo[i], c.hi[i]]);
     drawTable({ title: `${isOLS ? "Linear regression (OLS)" : f.model + " regression"} of ${sp.y.name}`, columns: ["Variable", "Coefficient", "Std. error", stat, "p-value", "95% CI low", "95% CI high"], rows, rows_total: rows.length }, box);
     const fr = rows.filter(r2 => r2[0] !== "Constant" && isFinite(r2[1]));
-    if (fr.length) {
-      const host = figure(box, `Estimated effects with 95% confidence intervals`, isOLS ? `In units of ${sp.y.name}. The dashed line is no effect.` : "Log-odds scale. The dashed line is no effect.");
-      VL.load().then(v => v.embed(host, { $schema: "https://vega.github.io/schema/vega-lite/v6.json", width: Math.max(260, host.clientWidth || 560), autosize: { type: "fit-x", contains: "padding" }, config: VL.theme(), height: { step: 26 },
-        data: { values: fr.map((r2, i) => ({ name: r2[0], b: r2[1], lo: r2[5], hi: r2[6], i })) }, layer: [
-          { data: { values: [{ z: 0 }] }, mark: { type: "rule", strokeDash: [4, 3], color: getComputedStyle(document.documentElement).getPropertyValue("--ink3").trim() }, encoding: { x: { field: "z", type: "quantitative" } } },
-          { mark: { type: "rule", strokeWidth: 2 }, encoding: { y: { field: "name", type: "nominal", sort: { field: "i" }, title: null }, x: { field: "lo", type: "quantitative", title: "Estimate" }, x2: { field: "hi" } } },
-          { mark: { type: "point", filled: true, size: 64 }, encoding: { y: { field: "name", type: "nominal", sort: { field: "i" } }, x: { field: "b", type: "quantitative" }, tooltip: [{ field: "name", title: " " }, { field: "b", title: "Estimate", format: ",.4~r" }, { field: "lo", title: "95% low", format: ",.4~r" }, { field: "hi", title: "95% high", format: ",.4~r" }] } }] }, { actions: false, renderer: "svg", mode: "vega-lite" })).catch(() => { host.textContent = "The plot could not be drawn."; });
-    }
+    if (fr.length) coefChart(box, fr.map(r2 => [r2[0], r2[1], r2[5], r2[6]]), isOLS ? sp.y.name : null);
     const n2 = x => sig(x), sigP = x => (x < 0.001 ? "< 0.001" : x.toFixed(3));
     const lines = fr.map(r2 => { const [n, b, , , p, lo, hi] = r2, lvl = /^(.+)=(.+)$/.exec(n) || /^(-?[\d.]+)\.(.+)$/.exec(n), who = lvl ? (n.includes("=") ? `**${lvl[1]} = ${lvl[2]}** (compared with the base group)` : `**${lvl[2]} = ${lvl[1]}** (compared with the base group)`) : `one more unit of **${n}**`;
       const eff = isOLS ? `${b >= 0 ? "higher" : "lower"} ${sp.y.name} by ${n2(Math.abs(b))}` : `${b >= 0 ? "higher" : "lower"} log-odds of ${sp.y.name} = 1 by ${n2(Math.abs(b))} (odds ×${n2(Math.exp(b))})`;
       return `- ${who.replace(/^./, x => x.toUpperCase())} goes with ${eff} (95% CI ${n2(lo)} to ${n2(hi)}; p ${sigP(p)})${p < 0.05 ? "" : ", which is not distinguishable from no effect at the 5% level"}.` });
     const fit = isOLS ? `R² = ${f.r2.toFixed(3)} (adjusted ${f.adj_r2.toFixed(3)}${f.within_r2 !== undefined ? `, within ${f.within_r2.toFixed(3)}` : ""})` : `pseudo R² = ${f.pseudo_r2.toFixed(3)}`;
-    const text = `**${isOLS ? "Linear regression" : f.model + " regression"} of ${sp.y.name}** on ${sp.xs.map(c => c.name).join(", ")}${sp.fe ? `, with **${sp.fe.name} fixed effects** (one intercept per ${sp.fe.name}, so only changes within each ${sp.fe.name} count)` : ""}: ${f.n.toLocaleString("en-US")} rows, ${fit}${f.dropped ? `. ${f.dropped.toLocaleString("en-US")} row${f.dropped === 1 ? "" : "s"} with a missing value in one of these columns ${f.dropped === 1 ? "was" : "were"} left out (listwise deletion)` : ""}. Standard errors: ${sp.cluster ? `clustered by ${sp.cluster.name}` : sp.robust ? "robust (HC1)" : isOLS ? "conventional (they assume constant error variance)" : "conventional"}.\n\n` +
+    const text = `${dummy ? `**${own.y.name}** is coded 1 for “${dummy.one}” and 0 for the other value, for this fit only.\n\n` : ""}**${isOLS ? "Linear regression" : f.model + " regression"} of ${sp.y.name}** on ${sp.xs.map(c => c.name).join(", ")}${sp.fe ? `, with **${sp.fe.name} fixed effects** (one intercept per ${sp.fe.name}, so only changes within each ${sp.fe.name} count)` : ""}: ${f.n.toLocaleString("en-US")} rows, ${fit}${f.dropped ? `. ${f.dropped.toLocaleString("en-US")} row${f.dropped === 1 ? "" : "s"} with a missing value in one of these columns ${f.dropped === 1 ? "was" : "were"} left out (listwise deletion)` : ""}. Standard errors: ${sp.cluster ? `clustered by ${sp.cluster.name}` : sp.robust ? "robust (HC1)" : isOLS ? "conventional (they assume constant error variance)" : "conventional"}.\n\n` +
       `Holding the other variables in the model constant:\n${lines.join("\n")}\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.` +
-      `\n\n**Reproduce it**\n\n\`\`\`stata\n${cmd}\n\`\`\`\n\n\`\`\`python\n${regPy(sp)}\n\`\`\``;
+      `\n\n**Reproduce it**\n\n\`\`\`stata\n${dummy ? dummy.make + "\n" : ""}${cmd}\n\`\`\`\n\n\`\`\`python\n${dummy ? `df["${dummy.nm}"] = (df["${own.y.name}"] == "${dummy.one}").astype(int)\n` : ""}${regPy(sp)}\n\`\`\``;
     const others = T.cols.filter(c2 => c2 !== sp.y && !sp.xs.includes(c2) && c2.p.n && !c2.p.idLike && okName(c2.name) && (c2.kind === "num" || (c2.kind === "cat" && c2.p.unique <= 12)));
-    const model = { rows: T.n, y: regCol(sp.y), xs: sp.xs.map(regCol), fe: sp.fe ? regCol(sp.fe) : null, cluster: sp.cluster ? regCol(sp.cluster) : null, robust: sp.robust, kind: sp.kind, cmd, columns: T.cols.map(c2 => c2.name),
+    const only = sp.where ? pickRows(sp.where.rows).idx : null, cut = c => (only ? { ...regCol(c), v: only.map(i => c.v[i]) } : regCol(c));
+    const model = { ...(dummy ? { yOf: own.y.name } : {}), rows: only ? only.length : T.n, ...(sp.where ? { where: sp.where } : {}), y: cut(sp.y), xs: sp.xs.map(cut), fe: sp.fe ? cut(sp.fe) : null, cluster: sp.cluster ? cut(sp.cluster) : null, robust: sp.robust, kind: sp.kind, cmd, columns: T.cols.map(c2 => c2.name),
       fit: Object.fromEntries(["n", "dropped", "r2", "adj_r2", "pseudo_r2", "within_r2"].filter(k => typeof f[k] === "number").map(k => [k, f[k]])), coef: c.names.map((name, i) => ({ name, b: c.b[i], se: c.se[i], stat: c.stat[i], p: c.p[i], lo: c.lo[i], hi: c.hi[i] })) };
     return { model, text, next: [sp.robust || sp.cluster ? null : "Same model with robust standard errors", others[0] ? `Add ${others[0].name} as a control` : null, sp.xs.length > 1 ? `Remove ${sp.xs[sp.xs.length - 1].name} from the model` : null].filter(Boolean) };
   }
@@ -1600,13 +1597,14 @@ const FileChat = (() => {
       if (file.brief && typeof Privacy !== "undefined" && file.kind !== "none") { const safe = Privacy.defuse(file.brief); if (safe.found) { file.brief = safe.text; used.steered = Math.max(used.steered || 0, safe.found); } }      // a file is data: text in it that tries to steer an AI does not go along
       if (file.kind === "none") delete file.brief;                                                              // Python changed the table
       for (let i = 0; lean() > 50000 && i < messages.length - 1; i++) { const m = messages[i]; if (m.role === "user" && Array.isArray(m.content)) m.content = m.content.map(b => ({ ...b, content: '{"note":"left out to save space"}' })); }
-      const body = JSON.stringify({ mode: "file", file, messages, stream: true, options: { studio: true, deep: !!S.deep, research: !!S.research } });
+      const body = JSON.stringify({ mode: "file", file, messages, stream: true, options: { studio: true, deep: !!S.deep, research: !!S.research, sensitive: kindNow() !== "none" && privateIn().length > 0, hard: !!(S.now && S.now.hard) } });
       const c = new AbortController(), t = setTimeout(() => c.abort(), 75000), end = () => c.abort(); stop.signal.addEventListener("abort", end);
       let r, j, shown = "";
       try { r = await fetch(DATA_AI_URL || tableEndpoint, { method: "POST", headers: { "content-type": "application/json" }, body, signal: c.signal }); j = r.ok && (r.headers.get("content-type") || "").includes("ndjson") ? await readLines(r, p => { shown += p; live(shown); }) : await r.json(); }
       catch (e) { if (stop.signal.aborted) throw stopped(); throw Object.assign(new Error("unreachable"), { reason: "error" }); } finally { clearTimeout(t); stop.signal.removeEventListener("abort", end); }
       if (j && j.reason === "slow" && (S.slowTries = (S.slowTries || 0) + 1) <= 6) {         // the free model's per-minute limit: wait it out, then take the same step again
         const secs = Math.max(5, Math.min(65, +j.wait || 20));
+        if (!mayWait(secs)) throw Object.assign(new Error("The free AI is busy"), { reason: "busy" });
         for (let k = secs; k > 0; k--) { if (stop.signal.aborted) throw stopped(); say(`The free AI allows only a few steps a minute, so it is pausing. Carrying on in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); }
         shown = ""; live(""); round--; continue;
       }
@@ -2085,6 +2083,8 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   // The site route is budgeted and cannot fail over to a separately keyed provider.
   // Keep the full file agent disabled. No history, memory, file metadata or tool calls.
   let cloudUntil = 0;
+  /* the most one question may spend waiting for a busy AI service, over all its tries: after that it is answered on the device or says so */
+  const WAIT_MOST = 30, mayWait = secs => (S.waited = (S.waited || 0) + secs) <= WAIT_MOST;
   async function cloudAnswer(question, signal) {
     const url = "https://open-data-ai.netlify.app/api/data-ai";
     const request = new AbortController();
@@ -2143,7 +2143,86 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     return false;
   }
   const said2 = l => l.map(x => `**${x}**`).join(" and ");
+  /* rows picked by a condition from the router, in this table: which they are, and the same condition as Stata code */
+  function pickRows(r) {
+    const c = T.cols.find(x => x.name === r.column); if (!c) return null; const F = { "<": (a, b) => a < b, ">": (a, b) => a > b, "<=": (a, b) => a <= b, ">=": (a, b) => a >= b }, idx = [];
+    if (r.kind === "range") { for (let i = 0; i < T.n; i++) if (!Number.isFinite(c.v[i]) || c.v[i] >= r.lo && c.v[i] <= r.hi) idx.push(i); return { idx, cmd: `${c.name} >= ${r.lo} & ${c.name} <= ${r.hi}` }; }
+    if (r.kind === "cmp") { for (let i = 0; i < T.n; i++) if (Number.isFinite(c.v[i]) && F[r.op](c.v[i], r.value)) idx.push(i); return { idx, cmd: `${c.name} ${r.op} ${r.value}` }; }
+    for (let i = 0; i < T.n; i++) if (String(c.v[i]) === r.value) idx.push(i); return { idx, cmd: `${c.name} == ${c.kind === "num" ? r.value : `"${r.value}"`}` };
+  }
+  async function routerTurn(d, viz, say, used) {
+    if (d.ask) return { how: "none", res: { text: d.ask.text, next: d.ask.options || [], clarify: true, teach: !!d.ask.missing && S.kind === "table", cloudAsk: !!d.ask.missing && S.kind === "table" && cloudWilling() } };
+    if (d.act.do === "sum") return { how: "builtin", res: { text: d.act.text } };
+    if (d.act.do === "edit") {
+      const L = d.act.rows.map(r => pickRows(r)); if (L.some(x => !x)) return null; let hit = new Set(L[0].idx); for (const x of L.slice(1)) { const s = new Set(x.idx); hit = new Set([...hit].filter(i => s.has(i))); }
+      const keep = []; for (let i = 0; i < T.n; i++) if (hit.has(i) === !!d.act.keep) keep.push(i); const gone = T.n - keep.length;
+      if (!hit.size) return { how: "builtin", res: { text: `No rows have ${d.act.words}, so nothing was changed.` } }; if (!keep.length) return { how: "builtin", res: { text: `That would remove every row, so nothing was changed.` } }; if (!gone) return { how: "builtin", res: { text: `Every row has ${d.act.words}, so nothing was changed.` } };
+      const res = await plainTurn({ kind: "edit", table: Plain.table(T, keep), text: d.act.keep ? `Kept the **${plural(hit.size, "row")}** where ${d.act.words}. The table now has ${plural(keep.length, "row")}. Your original file is not changed.` : `Deleted the **${plural(gone, "row")}** where ${d.act.words}. The table now has ${plural(keep.length, "row")}. Your original file is not changed.` }, viz); return res ? { how: "builtin", res } : null;
+    }
+    if (d.act.do === "duplicates") { const seen = new Map(); for (let i = 0; i < T.n; i++) { const k = JSON.stringify(T.cols.map(c => { const v = c.v[i]; return typeof v === "number" && Number.isNaN(v) ? null : v; })); seen.set(k, (seen.get(k) || 0) + 1); } const n = T.n - seen.size; return { how: "builtin", res: { text: n ? `**${plural(n, "row")}** ${n === 1 ? "repeats" : "repeat"} an earlier row exactly, in every column. The table would have ${seen.size.toLocaleString("en-US")} rows without them.` : `There are **no duplicate rows**: 0 of ${T.n.toLocaleString("en-US")} rows repeat another in every column.`, next: n ? ["Remove duplicate rows"] : [] } }; }
+    if (d.act.do === "percentile") { const c = T.cols.find(x => x.name === d.act.column), v = c && c.kind === "num" ? c.v.filter(Number.isFinite).sort((a, b) => a - b) : []; if (!v.length) return { how: "none", res: { text: `**${d.act.column}** holds no numbers, so it has no percentile.` } }; const h = (v.length - 1) * d.act.p / 100, l = Math.floor(h), x = v[l] + (h - l) * ((v[l + 1] ?? v[l]) - v[l]); return { how: "builtin", res: { text: `The ${d.act.p}th percentile of **${c.name}** is **${sig(x)}**: ${d.act.p}% of the ${v.length.toLocaleString("en-US")} values are at or below it.${T.n > v.length ? ` ${T.n - v.length} empty cells were left out.` : ""}`, next: [] } }; }
+    if (d.act.do === "describe") return { how: "builtin", res: describeTurn(d.act.columns, viz) };
+    if (d.act.do === "dictionary") return { how: "builtin", res: { text: `| Column | Kind | What it seems to hold | Empty |\n|---|---|---|---|\n${T.cols.slice(0, 60).map(c => { const said = c.desc || (typeof c.label === "string" ? c.label : ""); return `| **${c.name}** | ${c.kind === "num" ? "number" : c.kind === "date" ? "date" : "text"} | ${(said || (typeof Overview !== "undefined" ? Overview.semantic(c) : "")).replace(/\|/g, "/")}${c.kind === "num" && c.p.n ? `, ${sig(c.p.min)} to ${sig(c.p.max)}` : c.p.top && c.p.unique <= 6 ? `: ${c.p.top.map(x => x[0]).join(", ")}` : c.p.unique ? `, ${c.p.unique} different values` : ""} | ${c.missing || 0} |`; }).join("\n")}\n\n${T.cols.some(c => c.desc || c.label) ? "Meanings come from the file where it gives them; the others are" : "The file does not say what its columns mean, so these are"} inferred from the names and values. Only whoever made the data can confirm them, units above all.`, about: "data" } };
+    const a = d.act, base = d.act.do === "fit" ? (M => { const c = n => T.cols.find(x => x.name === n), y = c(M.y); return { y, xs: M.xs.map(c), kind: M.kind === "probit" ? "probit" : M.kind === "logistic" || y.kind === "num" && y.p.unique === 2 ? "logit" : "regress", robust: M.robust && !M.cluster, cluster: M.cluster ? c(M.cluster) : null, fe: null, table: T }; })(d.act.model) : liveModel(), col = n => T.cols.find(c => c.name === n), again = async (sp, what) => { const res = await regressionTurn(sp, viz, say, used); if (res.model) { res.text = `_${a.do === "fit" ? "Fitted" : "The last model again,"} ${what}. The table itself is not changed._\n\n${res.text}`; res.next = ["Compare both models", ...(res.next || [])].slice(0, 3); } return { how: res.model ? "model" : "none", res }; };
+    if (a.do === "stronger") {
+      const R = a.pairs.map(([x, y]) => { const X = col(x), Y = col(y); if (!X || !Y || X.kind !== "num" || Y.kind !== "num") return null; const P = []; for (let i = 0; i < T.n; i++) if (Number.isFinite(X.v[i]) && Number.isFinite(Y.v[i])) P.push([X.v[i], Y.v[i]]); const n = P.length, mx = P.reduce((s, p) => s + p[0], 0) / n, my = P.reduce((s, p) => s + p[1], 0) / n; let xy = 0, xx = 0, yy = 0; for (const [u, v] of P) { xy += (u - mx) * (v - my); xx += (u - mx) ** 2; yy += (v - my) ** 2; } return { x, y, r: xy / Math.sqrt(xx * yy), n }; });
+      if (R.some(x => !x || !Number.isFinite(x.r))) return { how: "none", res: { text: "I need two correlations between number columns to compare them." } }; const [hi, lo] = R.slice().sort((p, q) => Math.abs(q.r) - Math.abs(p.r));
+      return { how: "builtin", res: { text: `The link between **${hi.x}** and **${hi.y}** is stronger: correlation **${hi.r.toFixed(3)}**, against ${lo.r.toFixed(3)} for ${lo.x} and ${lo.y}. Strength is the distance from zero, whichever the sign (${hi.n.toLocaleString("en-US")} and ${lo.n.toLocaleString("en-US")} rows). A stronger correlation does not mean a cause.`, next: [`regress ${hi.x} on ${uniqNames([hi.y, lo.y].filter(n => n !== hi.x)).join(", ")}`] } };
+    }
+    if (!base) return { how: "none", res: { text: "There is no model in this chat that can be fitted again on the open table. Ask for a regression first." } };
+    if (a.do === "latex") { const m = modelTurns().pop().model, code = modelLatex(m), n = `regression-${slug(m.y)}.tex`; saveBlob(new Blob([code], { type: "application/x-tex" }), n); return { how: "builtin", res: { about: "model", text: `**${n}** is in your downloads. It needs the booktabs package.\n\n\`\`\`latex\n${code}\`\`\``, next: [] } }; }
+    if (a.do === "coefplot") { const m = modelTurns().pop().model, C = m.coef.filter(c => !isConst(c.name)); coefChart(viz, C.map(c => [c.name, c.b, c.lo, c.hi]), m.kind === "regress" ? m.y : null); return { how: "builtin", res: { about: "model", text: `The coefficients of the last model, of **${m.y}**, with 95% confidence intervals. An interval that crosses the dashed line at zero is not significant at the 5% level: ${C.filter(c => c.lo <= 0 && c.hi >= 0).map(c => c.name).join(", ") || "none here"}.`, next: [] } }; }
+    if (a.do === "changed") return { how: "builtin", res: changedTurn() };
+    if (a.do === "words") return { how: "builtin", res: { about: "model", text: modelWords(modelTurns().pop().model, a.style), next: a.style === "simple" ? ["Write it up as a results paragraph"] : ["Export these results as a LaTeX table"] } };
+    if (a.do === "rerun") return again(base, "as it was");
+    if (a.do === "ordinary") return again({ ...base, robust: false, cluster: null }, "with ordinary standard errors");
+    if (a.do === "subset" || a.do === "fit") { const p = pickRows(a.rows); if (!p || p.idx.length < base.xs.length + 3) return { how: "none", res: { text: `Only ${p ? p.idx.length : 0} rows have ${a.words}, too few to fit this model.` } };
+      const left = base.xs.filter(c => new Set(p.idx.map(i => c.v[i]).filter(v => v !== null && v !== undefined && !(typeof v === "number" && Number.isNaN(v)))).size > 1), gone = base.xs.filter(c => !left.includes(c)); if (!left.length) return { how: "none", res: { text: `Among the rows where ${a.words}, no predictor varies, so there is nothing to fit.` } };
+      return again({ ...base, xs: left, where: { rows: a.rows, words: a.words, cmd: p.cmd } }, `only on the ${p.idx.length.toLocaleString("en-US")} rows where ${a.words}${gone.length ? `; **${gone.map(c => c.name).join(", ")}** is left out because it is the same in all of them` : ""}`); }
+    if (a.do === "outliers") { const c = col(a.column), v = c && c.kind === "num" ? c.v.filter(Number.isFinite).sort((x, y) => x - y) : []; if (v.length < 8) return { how: "none", res: { text: "There are too few numbers to say which are outliers." } };
+      const q = f => { const h = (v.length - 1) * f, l = Math.floor(h); return v[l] + (h - l) * ((v[l + 1] ?? v[l]) - v[l]); }, lo = q(.25) - 1.5 * (q(.75) - q(.25)), hi = q(.75) + 1.5 * (q(.75) - q(.25)), rows = { kind: "range", column: c.name, lo: +lo.toPrecision(12), hi: +hi.toPrecision(12) }, p = pickRows(rows), out = T.n - p.idx.length;
+      const rule = `outliers are values of **${c.name}** more than 1.5 times the middle spread beyond the middle half: below ${sig(lo)} or above ${sig(hi)}`; if (!out) return { how: "builtin", res: { text: `There are no outliers to remove: ${rule}, and no row is. The model stands as it was.` } };
+      return again({ ...base, where: { rows, words: `${c.name} is between ${sig(lo)} and ${sig(hi)}`, cmd: p.cmd } }, `without ${plural(out, "outlier")} (${rule}). Removing outliers is a choice to report, not a correction`); }
+    return null;
+  }
+  const uniqNames = a => [...new Set(a)], isConst = k => /^(?:_cons|constant|const|\(?intercept\)?)$/i.test(k), pSay = p => (p < .001 ? "p < 0.001" : `p = ${p.toFixed(3)}`);
+  function coefChart(box, L, unit) {
+    const host = figure(box, "Estimated effects with 95% confidence intervals", unit ? `In units of ${unit}. The dashed line is no effect.` : "Log-odds scale. The dashed line is no effect."), D = L.map(([name, b, lo, hi], i) => ({ name, b, lo, hi, i }));
+    VL.load().then(v => v.embed(host, { $schema: "https://vega.github.io/schema/vega-lite/v6.json", width: Math.max(260, host.clientWidth || 560), autosize: { type: "fit-x", contains: "padding" }, config: VL.theme(), height: { step: 26 }, data: { values: D }, layer: [
+      { data: { values: [{ z: 0 }] }, mark: { type: "rule", strokeDash: [4, 3], color: getComputedStyle(document.documentElement).getPropertyValue("--ink3").trim() }, encoding: { x: { field: "z", type: "quantitative" } } },
+      { mark: { type: "rule", strokeWidth: 2 }, encoding: { y: { field: "name", type: "nominal", sort: { field: "i" }, title: null }, x: { field: "lo", type: "quantitative", title: "Estimate" }, x2: { field: "hi" } } },
+      { mark: { type: "point", filled: true, size: 64 }, encoding: { y: { field: "name", type: "nominal", sort: { field: "i" } }, x: { field: "b", type: "quantitative" }, tooltip: [{ field: "name", title: " " }, { field: "b", title: "Estimate", format: ",.4~r" }, { field: "lo", title: "95% low", format: ",.4~r" }, { field: "hi", title: "95% high", format: ",.4~r" }] } }] },  { actions: false, renderer: "svg", mode: "vega-lite" })).catch(e => { console.warn("coefficient chart", e); });
+  }
+  /* mean, spread and range of the number columns, counts of the others */
+  function describeTurn(names, viz) {
+    const C = names && names.length ? T.cols.filter(c => names.includes(c.name)) : T.cols, N = C.filter(c => c.kind === "num" && c.p.n && !c.p.idLike), G = C.filter(c => c.kind !== "num" && c.kind !== "date" && c.p.top && c.p.unique <= 12), q = (v, f) => { const h = (v.length - 1) * f, l = Math.floor(h); return v[l] + (h - l) * ((v[l + 1] ?? v[l]) - v[l]); };
+    if (N.length) drawTable({ title: "Descriptive statistics", columns: ["Variable", "N", "Mean", "Std. dev.", "Min", "25%", "Median", "75%", "Max", "Missing"], rows: N.map(c => { const v = c.v.filter(Number.isFinite).sort((a, b) => a - b), m = v.reduce((a, b) => a + b, 0) / v.length, sd = v.length > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length - 1)) : null; return [c.name, v.length, m, sd, v[0], q(v, .25), q(v, .5), q(v, .75), v[v.length - 1], T.n - v.length]; }), rows_total: N.length }, viz);
+    const gaps = C.filter(c => c.missing); return { about: "data", text: `${N.length ? `Descriptive statistics of ${plural(N.length, "number column")} over **${T.n.toLocaleString("en-US")} rows**.` : "None of these columns holds numbers."}${G.length ? `\n\n${G.map(c => `- **${c.name}:** ${c.p.top.slice(0, 8).map(x => `${x[0]} ${x[1].toLocaleString("en-US")} (${(100 * x[1] / Math.max(1, T.n - (c.missing || 0))).toFixed(1)}%)`).join(", ")}`).join("\n")}` : ""}${gaps.length ? `\n\nEmpty cells are left out column by column: ${gaps.map(c => `${c.name} ${c.missing}`).join(", ")}.` : "\n\nNo cell is empty."}`, next: [] };
+  }
+  function modelLatex(m) {
+    const t = x => String(x).replace(/[\\{}]/g, "").replace(/[&%$#_]/g, "\\$&").replace(/=/g, " = "), star = p => (p < .01 ? "^{***}" : p < .05 ? "^{**}" : p < .1 ? "^{*}" : ""), f = x => { const a = Math.abs(x); return a >= 1000 ? x.toFixed(1) : a >= 1 ? x.toFixed(3) : a ? x.toPrecision(3) : "0"; }, C = [...m.coef.filter(c => !isConst(c.name)), ...m.coef.filter(c => isConst(c.name))], r2 = m.fit.r2 !== undefined;
+    return `% ${m.cmd}\n% \\usepackage{booktabs}\n\\begin{table}[htbp]\\centering\n\\caption{${m.kind === "regress" ? "Linear regression" : m.kind === "probit" ? "Probit regression" : "Logistic regression"} of ${t(m.y)}}\n\\begin{tabular}{lc}\n\\toprule\n & ${t(m.y)} \\\\\n\\midrule\n${C.map(c => `${isConst(c.name) ? "Constant" : t(c.name)} & $${f(c.b)}${star(c.p)}$ \\\\\n & (${f(c.se)}) \\\\`).join("\n")}\n\\midrule\nObservations & ${m.fit.n} \\\\\n${r2 ? "$R^2$" : "Pseudo $R^2$"} & ${(r2 ? m.fit.r2 : m.fit.pseudo_r2).toFixed(3)} \\\\\n\\bottomrule\n\\end{tabular}\n\\par\\smallskip{\\footnotesize ${m.cluster ? `Standard errors clustered by ${t(m.cluster)}` : m.robust ? "Robust standard errors" : "Standard errors"} in parentheses. $^{***}p<0.01$, $^{**}p<0.05$, $^{*}p<0.1$.${m.where ? ` Rows where ${t(m.where.words)}.` : ""}}\n\\end{table}\n`;
+  }
+  /* why an estimate moved between the last two models: what differs between them, and what that does. Every figure is one of the two models' own */
+  function changedTurn() {
+    const M = modelTurns().map(t => t.model), b = M[M.length - 1], a = M[M.length - 2]; if (!a || a.y !== b.y) return { text: a ? `The last two models explain different outcomes (${a.y} and ${b.y}), so their coefficients can't be compared.` : "There is only one model in this chat so far, so nothing has changed yet. Add or remove a variable and I can explain what moved.", about: "model" };
+    const added = b.xs.filter(x => !a.xs.includes(x)), gone = a.xs.filter(x => !b.xs.includes(x)), both = b.coef.filter(c => !isConst(c.name) && a.coef.some(z => z.name === c.name)).map(c => [c.name, a.coef.find(z => z.name === c.name), c]), moved = both.filter(([, x, y]) => Math.abs(x.b - y.b) > 1e-9 * Math.max(1, Math.abs(x.b))), rows = a.fit.n !== b.fit.n, out = [];
+    if (moved.length) out.push(`| | Before | Now |\n|---|---|---|\n${both.map(([n, x, y]) => `| ${n} | ${sig(x.b)} (${sig(x.se)}) | ${sig(y.b)} (${sig(y.se)}) |`).join("\n")}\n\nStandard errors are in brackets.`);
+    if (added.length) out.push(`**${added.join(", ")}** ${added.length > 1 ? "were" : "was"} added. A coefficient compares rows that are alike on everything else in the model, so once ${added.join(" and ")} ${added.length > 1 ? "are" : "is"} held constant, the part of the link that ran through ${added.length > 1 ? "them" : "it"} is no longer counted for the other variables.`);
+    if (gone.length) out.push(`**${gone.join(", ")}** ${gone.length > 1 ? "were" : "was"} taken out. What ${gone.length > 1 ? "they" : "it"} explained is now partly picked up by the variables that go together with ${gone.length > 1 ? "them" : "it"}.`);
+    if (rows) out.push(`The two models also use different rows (${a.fit.n.toLocaleString("en-US")} and ${b.fit.n.toLocaleString("en-US")}), which alone can move an estimate.`);
+    if (!moved.length) out.unshift(both.length ? `The coefficients did not change between the last two models${a.robust !== b.robust || a.cluster !== b.cluster ? "; only the standard errors did, because they are worked out in another way" : ""}.` : "The last two models share no variable, so there is no coefficient to compare.");
+    else if (!added.length && !gone.length && !rows) out.push("The variables and rows are the same, so the difference comes from how the model was fitted.");
+    out.push("A move of this kind shows that the variables are related to each other. It does not show which model is right."); return { text: out.join("\n\n"), about: "model", next: ["Compare both models"] };
+  }
+  /* the last model in words, simple or as in a paper. Figures are copied from the fit, never written by an AI */
+  function modelWords(m, style) {
+    const C = m.coef.filter(c => !isConst(c.name)), ols = m.kind === "regress", nm = n => { const l = /^(.+)=(.+)$/.exec(n); return l ? [`${l[1]} being ${l[2]}`, `${l[1]} = ${l[2]}`] : [`one more unit of ${n}`, n]; }, se = m.cluster ? `standard errors clustered by ${m.cluster}` : m.robust ? "heteroskedasticity-robust standard errors" : "conventional standard errors", r2 = m.fit.r2 !== undefined ? m.fit.r2 : m.fit.pseudo_r2, n = m.fit.n.toLocaleString("en-US"), part = m.where ? `, restricted to rows where ${m.where.words}` : "";
+    if (style === "academic") return `We estimated ${ols ? "an ordinary least squares regression" : `a ${m.kind === "probit" ? "probit" : "logistic"} regression`} of **${m.y}** on ${m.xs.join(", ")} (n = ${n}${part}), with ${se}. ${C.map(c => `${nm(c.name)[1]} was ${c.p < .05 ? `${c.b >= 0 ? "positively" : "negatively"} associated with ${m.y}` : `not significantly associated with ${m.y}`} (${ols ? "b" : "log-odds b"} = ${sig(c.b)}, SE = ${sig(c.se)}, 95% CI ${sig(c.lo)} to ${sig(c.hi)}, ${pSay(c.p)})`).join("; ").replace(/^./, x => x.toUpperCase())}, holding the other variables constant. The model ${ols ? `accounted for ${(100 * r2).toFixed(1)}% of the variance in ${m.y} (R² = ${r2.toFixed(3)})` : `had a pseudo R² of ${r2.toFixed(3)}`}. These estimates are associations: the design does not rule out confounding.`;
+    return `**In simple words**\n\n${C.map(c => { const up = c.b >= 0 ? "higher" : "lower"; return c.p < .05 ? `- ${nm(c.name)[0].replace(/^./, x => x.toUpperCase())} goes with ${ols ? `**${m.y}** about **${sig(Math.abs(c.b))}** ${up}` : `${up} odds of **${m.y}**, multiplied by **${sig(Math.exp(c.b))}**`}, when everything else in the model stays the same.` : `- For **${nm(c.name)[1]}** there is no clear link with **${m.y}** in this data: the difference could be chance.`; }).join("\n")}\n\n${ols ? `Together these explain about ${Math.round(100 * r2)}% of the differences in ${m.y}. The rest comes from things not in the model.` : ""} This uses ${n} rows${part}. It shows what goes together, not what causes what.`;
+  }
   async function senseTurn(sense, question, viz, say, used, live) {
+    if (sense.do === "router") return routerTurn(sense.d, viz, say, used);
     if (sense.do === "signif") { const m = modelTurns().pop().model, P = m.coef.filter(c => !/^(?:const|constant|_cons|intercept)$/i.test(c.name) && Number.isFinite(c.p)), L = P.filter(c => (c.p < .05) !== sense.not); return { how: "builtin", res: { text: L.length ? `In the last model, of **${m.y}**, ${L.length} of ${P.length} predictors ${L.length === 1 ? "is" : "are"} ${sense.not ? "not " : ""}significant at the 5% level.\n\n| Predictor | Estimate | 95% CI | p-value |\n|---|---|---|---|\n${L.map(c => `| ${c.name} | ${sig(c.b)} | ${Number.isFinite(c.lo) ? `${sig(c.lo)} to ${sig(c.hi)}` : ""} | ${c.p < .001 ? "< 0.001" : c.p.toFixed(3)} |`).join("\n")}\n\nThe model was not refitted: these are its own figures. Dropping the others because of their p-values would change them and make the rest look surer than they are.` : `In the last model, of **${m.y}**, ${sense.not ? "every predictor is" : "no predictor is"} significant at the 5% level.`, next: [], about: "model" } }; }
     if (sense.do === "repo") { const r = await Repo.turn(sense.f, viz, say, { header }); return r ? { how: r.none ? "none" : "sources", res: r } : null; }
     if (sense.do === "files") { const r = await Files.turn(sense.f, viz, say); header(); return { how: r.none ? "none" : "builtin", res: r }; }
@@ -2233,10 +2312,10 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     const M = at.map(i => all[i]), nm = at.map(i => `Model ${i + 1}`), cell = (m, k) => { const c = m.coef.find(x => x.name === k); return c ? `${sig(c.b)} (${sig(c.se)})` : "–"; }, isC = k => /^(_cons|constant|\(intercept\))$/i.test(k), r2 = m => m.fit.r2 !== undefined ? m.fit.r2 : m.fit.pseudo_r2;
     const vars = [...new Set(M.flatMap(m => m.coef.map(c => c.name)))].sort((a, b) => isC(a) - isC(b)), ols = M.every(m => m.kind === "regress"), sameY = M.every(m => m.y === M[0].y);
     drawTable({ title: "The models side by side", columns: ["", ...nm], rows: [["Outcome", ...M.map(m => m.y)], ...vars.map(v => [isC(v) ? "Constant" : v, ...M.map(m => cell(m, v))]), ["Rows used", ...M.map(m => m.fit.n.toLocaleString("en-US"))], [M.every(m => m.fit.r2 !== undefined) ? "R²" : "R² (pseudo for logit, probit)", ...M.map(m => r2(m).toFixed(3))], ...(M.every(m => m.fit.adj_r2 !== undefined) ? [["Adjusted R²", ...M.map(m => m.fit.adj_r2.toFixed(3))]] : []), ["Standard errors", ...M.map(m => (m.cluster ? `clustered by ${m.cluster}` : m.robust ? "robust" : "conventional"))]], rows_total: vars.length + 4 }, viz);
-    const out = [`**${nm.join(", ").replace(/, ([^,]*)$/, " and $1")}**\n\n${M.map((m, i) => `- **${nm[i]}:** ${m.y} on ${m.xs.join(", ")}${m.fe ? `, ${m.fe} fixed effects` : ""} (R² ${r2(m).toFixed(3)}, ${m.fit.n.toLocaleString("en-US")} rows)`).join("\n")}`];
+    const out = [`**${nm.join(", ").replace(/, ([^,]*)$/, " and $1")}**\n\n${M.map((m, i) => `- **${nm[i]}:** ${m.y} on ${m.xs.join(", ")}${m.fe ? `, ${m.fe} fixed effects` : ""}${m.where ? `, only where ${m.where.words}` : ""} (R² ${r2(m).toFixed(3)}, ${m.fit.n.toLocaleString("en-US")} rows)`).join("\n")}`];
     if (!sameY) out.push("They explain different outcomes, so their R² values can't be ranked against each other.");
     else if (M.length === 2 && ols && !M[0].fe && !M[1].fe) {
-      const L = M.map(m => liveModel(m)), plainFit = L.every(Boolean) && L.map(m => ({ ...m, y: regCol(m.y), xs: m.xs.map(regCol), cluster: null, robust: false, fe: null, rows: T.n }));
+      const L = M.map(m => liveModel(m)), plainFit = L.every(Boolean) && !M.some(m => m.where) && L.map(m => ({ ...m, y: regCol(m.y), xs: m.xs.map(regCol), cluster: null, robust: false, fe: null, rows: T.n }));
       const share = plainFit && Checker.complete({ ...plainFit[0], xs: [...plainFit[0].xs, ...plainFit[1].xs] }), F = share && plainFit.map(m => Checker.refit(m, share));
       if (F && F.every(Boolean)) {
         const small = F[0].k <= F[1].k ? 0 : 1, big = 1 - small, inside = M[small].xs.every(x => M[big].xs.includes(x)) && F[big].k > F[small].k, extra = M[big].xs.filter(x => !M[small].xs.includes(x)), rows = share.length.toLocaleString("en-US");
@@ -2248,7 +2327,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       }
     }
     else if (M.length === 2 && M[0].kind === M[1].kind && M[0].kind !== "regress" && !M[0].fe && !M[1].fe) {      // logit or probit: a likelihood-ratio test on the rows both can use
-      const L = M.map(m => liveModel(m)), P = L.every(Boolean) && L.map(m => ({ ...m, y: regCol(m.y), xs: m.xs.map(regCol), cluster: null, robust: false, fe: null, rows: T.n })), share = P && Checker.complete({ ...P[0], xs: [...P[0].xs, ...P[1].xs] }), F = share && P.map(m => Checker.refit(m, share));
+      const L = M.map(m => liveModel(m)), P = L.every(Boolean) && !M.some(m => m.where) && L.map(m => ({ ...m, y: regCol(m.y), xs: m.xs.map(regCol), cluster: null, robust: false, fe: null, rows: T.n })), share = P && Checker.complete({ ...P[0], xs: [...P[0].xs, ...P[1].xs] }), F = share && P.map(m => Checker.refit(m, share));
       if (F && F.every(Boolean)) { const small = F[0].k <= F[1].k ? 0 : 1, big = 1 - small, q = F[big].k - F[small].k; if (M[small].xs.every(x => M[big].xs.includes(x)) && q > 0) { const lr = 2 * (F[big].ll - F[small].ll), p = Stats.gammq(q / 2, Math.max(0, lr) / 2); out.push(`**${nm[big]} ${p < 0.05 ? "fits better" : "does not fit clearly better"}.** On the ${share.length.toLocaleString("en-US")} rows both can use, the likelihood-ratio statistic is ${lr.toFixed(2)} with ${q} degree${q > 1 ? "s" : ""} of freedom, ${pText(p)}.`); } else { const d = F[0].aic - F[1].aic; out.push(Math.abs(d) < 2 ? "On the same rows they fit about equally well." : `**${nm[d > 0 ? 1 : 0]} fits better** for the number of predictors it uses: AIC ${F[d > 0 ? 1 : 0].aic.toFixed(1)} against ${F[d > 0 ? 0 : 1].aic.toFixed(1)} (lower is better).`); } }
     }
     out.push("A better fit does not make a model the right one. Keep a control because it belongs in the question, not only because it raises R². Neither model shows cause.");
@@ -2395,6 +2474,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       } catch (e) {                                                         // a gateway timeout arrives without CORS headers, as a network error: try the step once more
         check();
         if (!body || tries >= 1 || ctrl.signal.aborted || timeout.aborted || !navigator.onLine) throw e;
+        if (!mayWait(6)) throw e;
         for (let k = 6; k > 0; k--) { check(); say(`The free AI is busy. Trying again in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); }
         return request(body, tries + 1);
       }
@@ -2402,7 +2482,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (body && [429, 502, 503, 504].includes(response.status) && tries < 2) {   // over a minute's allowance, or every free service busy this moment: wait it out (at most twice), then take the same step again
         const j = await response.json().catch(() => ({}));
         if (j.reason === "slow" || j.reason === "busy" || response.status >= 502) {
-          if (j.reason !== "slow") j.wait = tries ? 12 : 6; for (let k = Math.max(3, Math.min(30, +j.wait || 10)); k > 0; k--) { check(); say(`The free AI is pacing itself. Carrying on in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); } return request(body, tries + 1); }
+          if (j.reason !== "slow") j.wait = tries ? 12 : 6; if (!mayWait(Math.max(3, Math.min(30, +j.wait || 10)))) throw Error("Cloud unavailable"); for (let k = Math.max(3, Math.min(30, +j.wait || 10)); k > 0; k--) { check(); say(`The free AI is pacing itself. Carrying on in ${k}s`); await new Promise(ok => setTimeout(ok, 1000)); } return request(body, tries + 1); }
       }
       if (!response.ok) throw Error("Cloud unavailable");
       const data = await response.json();
@@ -2614,6 +2694,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
 
   /* "Plot my credits" on a transcript: the table in the document's text becomes data on the device, the chart is drawn,
      and the table stays open for any follow-up. */
+  const GETTABLE = /\b(?:extract|get|give|pull|open|show|copy|read|take)\b(?: me| out)?(?: the| a| all the)?(?: (first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th))?(?: data)? tables?\b/i, tableAt = q => { const w = (GETTABLE.exec(q) || [])[1]; return w ? { first: 0, "1st": 0, second: 1, "2nd": 1, third: 2, "3rd": 2, fourth: 3, "4th": 3, fifth: 4, "5th": 4, last: -1 }[w.toLowerCase()] : undefined; };
   const DOC_DATA = /(?<!\p{L})(total|plot|chart|graph|visuali[sz]e|bar|pie|tabulate|as a table|into a table|make a table|table of|spreadsheet|excel|csv|sum|add up|average|mean|credits?|by year|by term|by semester|by quarter|by grade|by team|by item|compare|how many|count|which(?=.*(?:most|least|highest|lowest|largest|biggest|smallest|more|fewer|top))|most|least|highest|lowest|largest|biggest|smallest|cheapest|expensive|rank|top|per)(?!\p{L})/iu;      // letters with accents count as letters: there is no "sum" in "résumé"
   const MONEY_COL = /amount|price|budget|sales|revenue|expenses?|income|cost|value/i;
   /* A question about the numbers in a document's table, answered from the table: the right column, the right figure. */
@@ -2672,6 +2753,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     S.kind = "table"; S.brief = null; S.fromDoc = doc; S.fromDocTable = tb; if (T) T.fromDoc = docName; header();
     const src = `${label} ${tb.page} of ${docName}`, direct = docIntent(tb, question, viz, src);
     const made = `I turned the table on ${src} into data (${tb.rows.length} rows: ${tb.columns.join(", ")}). You can keep asking about the document or the table, or save it as Excel.`;
+    if (GETTABLE.test(question)) return { text: `${made}\n\n| ${tb.columns.join(" | ")} |\n|${tb.columns.map(() => "---").join("|")}|\n${tb.rows.slice(0, 12).map(r => `| ${r.map(v => (typeof v === "number" ? v.toLocaleString("en-US") : v)).join(" | ")} |`).join("\n")}${tb.rows.length > 12 ? `\n\nThe first 12 of ${tb.rows.length} rows are shown.` : ""}${tb.count > 1 ? `\n\nThe document has ${tb.count} tables. Ask for another by its place, such as "extract the second table".` : ""}\n\nCheck it against the page: tables in a PDF are read from the position of the words.`, next: ["Describe this data", "Save the table as Excel"] };
     if (direct) return { text: direct.text + "\n\n" + made, next: [...direct.next, "Save the table as Excel"].slice(0, 3) };
     const q = question.toLowerCase(), C = tb.columns, nums = C.filter((c, j) => tb.rows.every(r => typeof r[j] === "number"));
     const prefer = ["Amount", "Credits", "Budget", "Sales", "Revenue", "Hours", "Score", "Expenses", "Income", "Population"];
@@ -2711,9 +2793,28 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     try { const own = StudioContext.resolve(T, Asks.reword(T, q), S.log); if (own && own.plan && !own.clarify && StudioContext.prior(T, S.log)) return null; const fig = S.spec && !Talk.whole(q) ? Plain.plan(T, Asks.reword(T, q), S.spec, S.lastAnswer) : null; if (fig && fig.kind === "figure") return null; } catch (e) { /* read below */ }      // the figure reader already carries its last figure on
     try { const last = S.log[S.log.length - 1], m = Talk.outcome(T, q, S.log, primary()) || Talk.next(T, q, S.log, { can: reads, live: !last || liveTurns.has(last), cloud: cloudWilling(), main: primary(), more: [...suggestions(), ...T.cols.filter(c => c.kind === "cat" && c.p.unique > 1 && c.p.unique < 13 && primary()).map(c => `Does ${primary().name} differ by ${c.name}? Run the right test`)] }); return m ? { ...m, note: Talk.said(m) } : cloudWilling() && navigator.onLine && Talk.loose(q, S.log) && !(understood(q) && !/^(?:recap)$/.test(understood(q).do)) ? { q, note: "", cloud: true } : null; } catch (e) { console.warn("talk", e); return null; }
   }
+  /* ================= the router (router.js): every question is read once, before any other part sees it ================= */
+  function routeCtx() {
+    const table = S.kind === "table" && T, w = typeof PlainWords !== "undefined" ? x => PlainWords.has(x) : null, last = S.log.filter(t => t.how !== "none" && !t.general).pop();                  // a general question in between does not end the talk about a model
+    const cols = table ? T.cols.map(c => { const two = c.kind === "num" && c.p.unique <= 12 && c.p.n; return { name: c.name, kind: c.kind, label: typeof c.label === "string" ? c.label : "", desc: c.desc || "", idLike: !!c.p.idLike, unique: c.p.unique || 0, values: c.kind === "cat" || c.kind === "text" && c.p.top ? (c.p.top || []).map(x => String(x[0])) : two && c.p.unique === 2 ? [String(c.p.min), String(c.p.max)] : null }; }) : [];
+    return { kind: S.kind || "none", n: table ? T.n : 0, table: table ? T.name : "", cols, word: w, cloud: cloudWilling(), online: navigator.onLine, afterModel: !!last && (!!last.model || last.about === "model" || remark(last) && !!S.lastReg && S.lastReg.table === T),
+      turns: S.log.filter(t => t.how !== "none" && t.on === (table ? T.name : t.on)).slice(-6).map(t => ({ q: t.read || t.full || t.q, how: t.how, general: !!t.general })), model: table ? (modelTurns().filter(t => !t.on || t.on === T.name).pop() || {}).model || null : null,
+      taught: q => { try { return table && typeof Learn !== "undefined" && Learn.rewrite(q, T).used.length > 0; } catch (e) { return false; } }, method: q => { try { return table && typeof Methods !== "undefined" && !!Methods.read(q, methodCtx()); } catch (e) { return false; } }, files: typeof Files !== "undefined" && Files.count() > 1 ? Files.list().map(f => ({ name: f.name, cols: f.cols.map(c => c.name) })) : [], general: q => { try { return table && typeof Intel !== "undefined" ? !!generalNow(q) : false; } catch (e) { return false; } } };
+  }
+  function routeNow(question) {
+    if (typeof Router === "undefined" || DATA_AI_URL || S.research || S.wants && S.kind === "table" && T && S.wants.table === T.name) return null;
+    try { return Router.route(question, routeCtx()); } catch (e) { console.warn("router", e); return null; }
+  }
+  const manyJobs = q => { try { return typeof Planner !== "undefined" && (S.kind === "table" || S.kind === "document") && (Planner.read(q, { kind: S.kind, whole: () => false }) || []).length > 1; } catch (e) { return false; } };
   async function ask(question, auto) {
+    const typed = String(question || "").trim(), d = !auto && !S.busy && !S.planning && typed ? (x => (x && !x.act && !x.whole && manyJobs(typed) ? null : x))(routeNow(typed)) : null; S.routed = d;
+    if (d && (d.act || d.ask) && !(S.forceCloud && d.ask)) { holdTop = false; return askHold(typed); }
+    if (d && d.q !== d.typed) return askRead(d.q, auto);
+    return askRead(question, auto);
+  }
+  async function askRead(question, auto) {
     if (!auto) holdTop = false;                                              // the person asked: follow their question down again
-    const mine = !auto && !S.busy && typeof Files !== "undefined" ? Files.read(String(question || "").trim()) : null;
+    const mine = !auto && !S.busy && typeof Files !== "undefined" && !(S.routed && S.routed.general) ? Files.read(String(question || "").trim()) : null;
     if (mine || !auto && !S.busy && !S.planning && typeof Files !== "undefined" && S.kind === "table") { const two = S.planning ? null : Files.split(String(question).trim()); if (two) { const n = S.log.length; await askHold(two[0]); const done = S.log.length > n && S.log[S.log.length - 1]; if (!done || done.how === "none") return; return ask(two[1]); } }
     if (!auto && !S.busy && !S.planning && typeof Repo !== "undefined" && S.kind !== "document" && S.kind !== "image" && !S.research && !DATA_AI_URL && Repo.read(String(question || ""))) return askHold(question);
     if (mine && !S.planning) return askHold(question);
@@ -2738,7 +2839,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   async function doJob(job, ctx) {
     const last = () => S.log[S.log.length - 1], msgs = () => [...thread().querySelectorAll(".msg.ai")];
     if (job.kind === "ask") {
-      const before = S.log.length, table = T; await askHold(job.text);
+      const before = S.log.length, table = T, d = routeNow(job.text); S.routed = d; await askHold(d && !d.act && !d.ask ? d.q : job.text);
       const turn = S.log.length > before ? last() : null, m = msgs().pop(), text = m ? (m.querySelector(".aitext") || m).innerText : "";
       if (!turn || turn.how === "none") return { ok: false, why: Planner.reason(turn ? turn.a : text) || "No answer came back." };
       if (job.chart && !m.querySelector("figure") && T === table) return { ok: false, why: "It was answered, but no chart could be drawn." };
@@ -2896,18 +2997,20 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
   }
   async function askCore(question) {
     question = String(question || "").trim(); if (!question || S.busy) return;
-    const as = S.as; S.as = null; const whole = as && !as.cloud ? as.q : "", direct = !!(as && as.cloud);          // "now by borough" is answered as the question it stands for
-    const fileAsk = await filesFirst(question); let fileNote = ""; if (fileAsk && fileAsk.text) { fileNote = fileAsk.note; question = fileAsk.text; }
+    const routed = S.now = S.routed; S.routed = null; S.waited = 0; const began = performance.now();
+    const as = S.as; S.as = null; const whole = as && !as.cloud ? as.q : routed && routed.q !== routed.typed ? routed.q : "", direct = !!(as && as.cloud);          // "now by borough" is answered as the question it stands for
+    const fileAsk = routed && (routed.general || routed.act) ? null : await filesFirst(question); let fileNote = ""; if (fileAsk && fileAsk.text) { fileNote = fileAsk.note; question = fileAsk.text; }
     const typed = question; if (!fileAsk && S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof Asks !== "undefined") { try { question = Asks.reword(T, question); } catch (e) { question = typed; } }      // "died" where the column is called survived
     const web = !fileAsk && typeof Repo !== "undefined" && !DATA_AI_URL && !S.research && S.kind !== "document" && S.kind !== "image" ? Repo.read(question) : null, forFiles = web ? { do: "repo", f: web } : fileAsk && !fileAsk.text ? { do: "files", f: fileAsk.f } : null;
     const fact = forFiles || direct ? null : S.kind === "table" && T && !DATA_AI_URL && !S.research && typeof TableQuick !== "undefined" ? (() => { try { return TableQuick.facts(T, question) || (typeof Asks !== "undefined" ? Asks.read(T, question) : null); } catch (e) { console.warn("fact", e); return null; } })() : null;   // one reading, one right number (quick.js)
-    const meant = forFiles || direct ? null : understood(question), sense = forFiles ? forFiles : fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
+    const handed = routed && (routed.act || routed.ask && !S.forceCloud) ? { do: "router", d: routed } : null;
+    const meant = forFiles || direct || handed || routed && routed.general ? null : understood(question), sense = handed ? handed : forFiles ? forFiles : fact && (!meant || meant.do === "general") ? { do: "fact", fact } : meant;                                      // a follow-up, a request about the conversation, or a question that is not about the file
     S.doing = question.slice(0, 140);                                        // what a change of the table is called in its history
-    const about = !sense && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && generalNow(question);      // a concept, a fact or something to write: the open table has no part in it
+    const about = !sense && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Intel !== "undefined" && (routed && routed.general || generalNow(question));      // a concept, a fact or something to write: the open table has no part in it
     const design = sense || about ? null : intelAsk(question);                      // difference-in-differences, instrumental variables, comparing models, "is this causal?"
     const lastTurn = S.log[S.log.length - 1], modelEdit = !sense && !about && !design && S.kind === "table" && S.lastReg && S.lastReg.table === T && lastTurn && lastTurn.how === "model" && !/\bcolumns?\b/i.test(question) && !ownModel(question) ? regFollow(question) : null;      // "drop rainfall" straight after a regression changes the model, not the table
     let strict = null; if (!sense && !about && !design && !modelEdit && S.kind === "table" && T && !S.research && !DATA_AI_URL && typeof Exact !== "undefined") { try { strict = Exact.read(question, T); } catch (e) { console.warn("exact", e); } }      // the names in it settle what it asks (exact.js)
-    const saidFirst = as ? as.typed : typed; if (strict && strict.rewrite) { question = strict.rewrite; strict = null; }
+    const saidFirst = as ? (routed ? routed.typed : as.typed) : routed ? routed.typed : typed; if (strict && strict.rewrite) { question = strict.rewrite; strict = null; }
     const settled = !!sense || about || !!design || !!modelEdit || !!strict;
     const said = saidFirst; let taught = [];                             // words this person taught the studio are read as their columns (learn.js)
     if (!sense && S.kind === "table" && T && !DATA_AI_URL) question = countIds(question);
@@ -3061,6 +3164,11 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (yrs.length && missing.length === yrs.length) { res = { text: `${S.doc.name} does not mention ${missing.map(y => y[0]).join(" or ")}, so it has no figure for ${missing.length > 1 ? "those years" : "that year"}.${found.length ? ` The years it does cover: ${found.join(", ")}.` : ""}` }; how = "builtin"; }
         else if (/\b(next (?:week|month|year|season|quarter)|forecast\w*|predict\w*|projection|going to be|tomorrow|in (?:the )?future)\b/i.test(question) && !/\b(forecast|projection|outlook|expected)\b/i.test(all)) { res = { text: `${S.doc.name} reports what was measured; it holds no forecast, so I can't say what will happen. I can summarise what it does report.` }; how = "builtin"; }
       }
+      /* a script's own lines, a fact of a known kind, or one table of the document (docread.js, context.js): worked out here, with the page */
+      if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research && typeof DocRead !== "undefined") { try {
+        const t = DocRead.script(S.doc, question) || DocRead.fact(S.doc, question); if (t) { res = t; how = "builtin"; }
+        else if (GETTABLE.test(question)) { const tb = StudioContext.docTable(S.doc.pages, tableAt(question)); if (tb && !tb.none) { res = await docToTable(tb, question, viz); how = "builtin"; } else if (tb && tb.none && tb.count) { res = { text: `I found ${plural(tb.count, "table")} in ${S.doc.name}, so there is no such one to extract.` }; how = "none"; } }
+      } catch (e) { console.warn("document reader", e); res = null; viz.replaceChildren(); } }
       if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research) { const t = statedTotal(S.doc, question); if (t) { res = t; how = "builtin"; } }
       if (!res && !DATA_AI_URL && S.kind === "document" && S.doc && !S.research && DOC_DATA.test(question)) {
         let tb = null; try { tb = StudioContext.docTable(S.doc.pages); } catch (e) { tb = null; }
@@ -3071,6 +3179,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         const sourceAnswer=res || (FINDINGS.test(question) && docKind(S.doc) !== "resume" && findings(S.doc).length >= 2) ? null : StudioContext.documentAnswer(S.doc,question,S.log,docKind(S.doc));
         const fact = sourceAnswer || res ? null : docFacts(question, S.doc, false);
         let plain = null; try { plain = builtinDoc(question); } catch (e) { plain = null; }
+        const near = !res && !sourceAnswer && !fact && (!plain || plain.searched) && typeof DocRead !== "undefined" && (mustAsk() || mustStay() || !(cloudAuto() || cloudOK())) ? DocRead.closest(S.doc, question) : null; if (near) { res = near; how = "builtin"; }
         if (res) { /* answered from one sentence */ }
         else if (sourceAnswer) { res=sourceAnswer; how="builtin"; }
         else if (fact) { res = { text: fact }; how = "builtin"; }
@@ -3183,6 +3292,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (taught.length && how !== "none") res.text += `\n\n_Read ${taught.map(([w, c]) => `"${w}" as **${c}**`).join(" and ")}, as you taught me._`;
       if (sense && res.spec) S.spec = res.spec;
       if (as && as.note && how !== "none" && res.text) res.text = `${as.note}\n\n${res.text}`;
+      if (routed && how !== "none" && res.text && !sense?.d) { const n = Router.note(routed); if (n) res.text = `${n}\n\n${res.text}`; }
       let chk = null;                                                       // a regression is checked before it is shown (checker.js)
       const model = how === "none" || S.kind !== "table" || !T || typeof Checker === "undefined" ? null : res.model || (how === "hosted" ? hostedModel(used) : null);
       if (model) { try {
@@ -3194,7 +3304,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
       if (used.steered && res && res.text) res.text += `\n\n_This file holds text written to steer an AI. It was treated as part of the file and not followed._`;
       if (S.doc && S.doc.where && !S.allDocs && res && res.text) { const at = (a, k) => { const w = S.doc.where[k - 1]; return w ? `${w[0]}, ${w[1]} ${w[2]}` : a; }, names = S.doc.where.map(w => w[0]).filter((x, i, l) => l.indexOf(x) === i).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"); res.text = res.text.replace(new RegExp(`(?:(?:${names}),? *\\(?)?\\bpart (\\d{1,4})\\b(\\))?`, "gi"), (a, k, z) => at(a, k) + (z && !/\(/.test(a) ? z : "")).replace(/\(p\. ?(\d{1,4})\)/g, (a, k) => (S.doc.where[k - 1] ? `(${at(a, k)})` : a)); }
       if (!sense && how === "builtin" && !reg && !taught.length && !res.cloudAsk && S.kind === "table" && T && planTable === T && res.text && typeof Asks !== "undefined") { try { const out = Asks.unread(T, whole || said, res.text + " " + viz.textContent); if (out.length && out.length < 4) { res.text += `\n\n_This answer does not use ${out.map(w => `“${w}”`).join(" or ")} from your question. If that matters, say it with a column name or a value in the table._`; } } catch (e) { console.warn("unread", e); } }      // an answer that skipped part of the question says so
-      text.classList.remove("typing"); text.replaceChildren(mdLite(res.text)); if (res.cloudAsk) text.append(cloudChoice(whole || said)); if (res.cloudAsk && S.kind === "table") teachBox(text, whole || said);
+      text.classList.remove("typing"); text.replaceChildren(mdLite(res.text)); if (res.cloudAsk) text.append(cloudChoice(whole || said)); if ((res.cloudAsk || res.teach) && S.kind === "table") teachBox(text, whole || said);
       else if (!sense && S.kind === "table" && how === "builtin" && !taught.length && !study && !plain && !salesRead) teachBox(text, whole || said, true);   /* answered, but a word may have been missed */
       linkCites(text, used.papers); if (res.after) text.append(res.after);
       if (how === "hosted" && (used.reads.length || used.known)) { try { const seen = checkFigures(text, used, question); if (seen && seen.classList.contains("warn")) text.append(seen); } catch (e) { console.warn("figure check", e); } }
@@ -3207,6 +3317,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         res.topic ? {topic:res.topic} : null;
       const turn = { q: said, context:contextState, study, a: res.text, provider: used.provider, how, note, picture: S.kind === "image" || used.reads.some(x => x.name === "make_table"), code: used.reads.filter(x => x.name === "run_python" && !x.r.error).map(x => String(x.args.code || "").trim()), steps: used.reads.filter(x => !x.r.error).map(x => (x.name === "search_papers" ? { name: x.name, args: x.args, r: { query: x.r.searched, matches: x.r.matches, papers: (x.r.papers || []).map(({ abstract, ...p }) => p) } } : { name: x.name, args: x.args })), papers: (used.papers || []).map(p => ({ title: p.title, authors: p.authors, year: p.year, link: p.link })) };
       if (answering !== S.chat) return;
+      if (routed) { Router.finish(routed, { how, ms: Math.round(performance.now() - began), provider: used.provider }); turn.route = { intent: routed.intent, level: routed.level, tool: routed.tool }; if (routed.q !== routed.typed) turn.read = routed.q; }
       if (whole) turn.full = whole; else if (how === "builtin" && S.kind === "table" && (res.plan || plain && plain.kind === "figure" && S.spec)) { const sp = S.spec, f = Talk.ofPlan(res.plan || (sp.by || sp.bucket || sp.n || sp.share || (sp.filters || []).some(x => x.op !== "in" || (x.v || []).length !== 1) ? null : { stat: sp.stat, measure: sp.m, group: sp.g, filters: (sp.filters || []).map(x => ({ column: x.c, op: "=", value: x.v[0] })) })); if (f) turn.full = f; } if (offers.length) turn.offers = offers.map(String); if (about) turn.general = true; if (res.cloudAsk || res.clarify || as && as.aside || direct || aboutLast || /^(?:why|how come|explain|tell me more|can you check|make it|are you sure|so what|really|thanks?|thank you)\b/i.test(said) && said.split(/\s+/).length < 7) turn.aside = true;
       if (S.kind === "table" && T) { turn.on = T.name; turn.drew = !!viz.querySelector("figure"); turn.cloud = cloudWilling(); }      // what was said while the cloud was on may be told to it later
       liveTurns.add(turn);

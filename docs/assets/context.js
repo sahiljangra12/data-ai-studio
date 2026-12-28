@@ -259,7 +259,9 @@ const StudioContext = (() => {
   /* A table inside a document's text (a transcript, an invoice, a budget) as rows and columns. Handles rows whose first
      cell wraps onto extra lines (a long course title), a year or term written on its own line, cells split by "|" (Word
      tables) and totals, subtotals and tax lines (left out, kept as `stated` to check the sum against). */
-  function docTable(pages){
+  /* nth: "the second table"; without it, the longest one */
+  function docTable(pages,nth){
+    const every=[];
     const isNum=w=>/^[-+(]?[$€£₹]?\d[\d,]*(?:\.\d+)?%?\)?$/.test(w), num=w=>{const n=+String(w).replace(/[$€£₹,%()]/g,'');return /^\(.*\)$/.test(w)?-n:n;};
     const code=w=>/^(?:[A-F][+-]?|P|F|NP|S|U|CR|NC|W|I|IP|TR|AU|EX)$/.test(w);
     const tail=w=>isNum(w)||code(w);
@@ -279,12 +281,12 @@ const StudioContext = (() => {
         const rest=ws.slice(k); if(!k||!rest.length||!rest.some(isNum))return null;
         return {label:ws.slice(0,k).join(' '),rest};
       };
-      let run=[],pend=[],headAt=-1,stated=null,head='';
+      let run=[],pend=[],headAt=-1,stated=null,head='',heads=null;
       const flush=()=>{
         if(run.length>=3){
           const sigs=run.map(r=>r.sig), sig=Object.entries(sigs.reduce((a,x)=>(a[x]=(a[x]||0)+1,a),{})).sort((a,b)=>b[1]-a[1])[0][0];
           const rows=run.filter(r=>r.sig===sig);
-          if(rows.length>=3&&(!best||rows.length>best.rows.length))best={rows,sig,head,page:pi+1,stated};
+          if(rows.length>=3){ const one={rows,sig,head,heads:heads&&heads.join(' ')===head?heads:null,page:pi+1,stated}; every.push(one); if(!best||rows.length>best.rows.length)best=one; }
         }
         run=[];pend=[];stated=null;
       };
@@ -294,6 +296,8 @@ const StudioContext = (() => {
         const r=parse(l);
         if(r&&TOTAL.test(r.label)){ if(run.length){ stated=stated||{label:r.label,value:num(r.rest.find(isNum))}; } if(run.length>=3)flush(); return; }
         if(r&&r.label.length<=140){
+          { const hw=pend.length?pend[pend.length-1].split(/\s+/):[];                      // the line above the first row, with one word for every cell: the table's own headings
+            if(run.length<=1&&hw.length>=2&&hw.length===1+r.rest.length&&hw.every(w=>/^[\p{L}][\p{L}\p{N}_.%()/-]*$/u.test(w))&&!r.label.includes(' ')){ flush(); head=hw.join(' '); headAt=i-1; heads=hw; } }
           if(pend.length){ const p=pend.join(' '), lw=p.split(' ')[0]; r.label=LEAD.test(lw)&&!LEAD.test(r.label.split(' ')[0])?p+' '+r.label:LEAD.test(r.label.split(' ')[0])?r.label.split(' ')[0]+' '+p+' '+r.label.split(' ').slice(1).join(' '):p+' '+r.label; pend=[]; }
           r.sig=r.rest.map(w=>isNum(w)?'n':'c').join(''); run.push(r); return;
         }
@@ -307,6 +311,7 @@ const StudioContext = (() => {
       });
       flush();
     });
+    if(nth!==undefined){ best=every[nth<0?every.length+nth:nth]||null; if(!best)return {none:true,count:every.length}; }
     if(!best)return null;
     const {rows,sig,head}=best, h=head.toLowerCase();
     const first=rows.map(r=>r.label.split(' ')[0]);
@@ -325,9 +330,9 @@ const StudioContext = (() => {
       return list[j]||(k==='n'?'Value '+(j+1):'Code '+(j+1)); });
     const leadName=/\bquarter\b/.test(h)?'Quarter':/\b(?:year|session)\b/.test(h)||first.every(w=>/^\d{4}/.test(w))?'Year':/\b(?:term|semester)\b/.test(h)?'Term':'Code';
     const labelName=/\b(?:course|subject|module|paper|title)\b/.test(h)?'Course':/\b(?:item|description|product)\b/.test(h)?'Item':/\bteam\b/.test(h)?'Team':/\bdepartment\b/.test(h)?'Department':/\bregion\b/.test(h)?'Region':/\bcategory\b/.test(h)?'Category':'Name';
-    const columns=[...(lead?[leadName]:[]),labelName,...restNames];
+    const columns=best.heads&&!lead&&best.heads.length===1+restNames.length?best.heads:[...(lead?[leadName]:[]),labelName,...restNames];
     const out=rows.map(r=>{const w=r.label.split(' ');if(lead)w[0]=w[0].replace(/^(\d{4})[-/](\d{2})$/,'$1–$2');return [...(lead?[w[0]]:[]),lead?w.slice(1).join(' '):r.label,...r.rest.map((x,i)=>sig[i]==='n'?num(x):x)];});
-    return {columns,rows:out,page:best.page,stated:best.stated};
+    return {columns,rows:out,page:best.page,stated:best.stated,count:every.length};
   }
   function execute(t,plan,statOf,rank){
     const get=k=>t.cols.find(c=>c.name===k);

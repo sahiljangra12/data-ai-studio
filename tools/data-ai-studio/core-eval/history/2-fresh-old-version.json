@@ -1,0 +1,1364 @@
+{
+ "summary": {
+  "fresh": {
+   "questions": 64,
+   "right": 30,
+   "handed": 9,
+   "wrong": 25,
+   "share_right_of_scored": 54.5,
+   "by": {
+    "variable matching": {
+     "ok": 4,
+     "bad": 4
+    },
+    "regression": {
+     "ok": 1,
+     "bad": 4
+    },
+    "Hindi and English mixed": {
+     "bad": 3,
+     "ok": 2
+    },
+    "follow-up": {
+     "ok": 5,
+     "bad": 3,
+     "handed": 2
+    },
+    "data cleaning": {
+     "ok": 2,
+     "bad": 2,
+     "handed": 1
+    },
+    "dataset figures": {
+     "ok": 5,
+     "bad": 1
+    },
+    "unsupported": {
+     "bad": 4
+    },
+    "general knowledge": {
+     "ok": 2
+    },
+    "statistics": {
+     "ok": 2
+    },
+    "programming": {
+     "ok": 1
+    },
+    "causal inference": {
+     "ok": 1
+    },
+    "document extraction": {
+     "handed": 6,
+     "bad": 4,
+     "ok": 2
+    },
+    "ambiguous": {
+     "ok": 3
+    }
+   },
+   "seconds": {
+    "median": 0.53,
+    "p90": 2.19
+   },
+   "acknowledged_ms": {
+    "median": 135,
+    "p90": 220
+   },
+   "first_words_ms": {
+    "median": 189,
+    "p90": 435
+   },
+   "cloud_requests": 38
+  }
+ },
+ "turns": [
+  {
+   "id": "f411.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "pupils"
+   ],
+   "q": "average maths score",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.33,
+   "ms": {
+    "ack": 162,
+    "first": 160
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "The average of math_score is 58.49, over 340 non-empty rows.\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f412.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "pupils"
+   ],
+   "q": "mean hours of study",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 6.7046"
+   ],
+   "seconds": 0.52,
+   "ms": {
+    "ack": 150,
+    "first": 266
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage math_score by sex\nIs math_score related to reading_score?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f413.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "pupils"
+   ],
+   "q": "avg reading marks by gender",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 60.195",
+    "missing 60.174"
+   ],
+   "seconds": 0.53,
+   "ms": {
+    "ack": 165,
+    "first": 286
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage math_score by sex\nIs math_score related to reading_score?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f414.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "shops"
+   ],
+   "q": "average rent",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.49,
+   "ms": {
+    "ack": 187,
+    "first": 185
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "The average of monthly_rent is 3,443, over 304 non-empty rows.\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f415.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "shops"
+   ],
+   "q": "typical revenue",
+   "result": "bad",
+   "why": [
+    "missing 7882"
+   ],
+   "seconds": 0.32,
+   "ms": {
+    "ack": 165,
+    "first": 163
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "The average of weekly_revenue is 7,722, over 310 non-empty rows.\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f416.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "shops"
+   ],
+   "q": "mean staff per store type",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 15.692",
+    "missing 15.919",
+    "missing 16.144"
+   ],
+   "seconds": 0.58,
+   "ms": {
+    "ack": 148,
+    "first": 264
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nIs weekly_revenue related to staff_count?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f417.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "shops"
+   ],
+   "q": "average flor space",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.34,
+   "ms": {
+    "ack": 108,
+    "first": 107
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Read as: “average floor space”\n\nThe average of floor_space_sqm is 161.13, over 310 non-empty rows.\n\nThis answer does not use “flor” from your question. If that matters, say it with a column name or a value in the table.\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f418.1",
+   "split": "fresh",
+   "cat": "variable matching",
+   "files": [
+    "pupils"
+   ],
+   "q": "mean absenses",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.19,
+   "ms": {
+    "ack": 100,
+    "first": 98
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Read as: “mean absences”\n\nAverage absences: 4.08\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f419.1",
+   "split": "fresh",
+   "cat": "regression",
+   "files": [
+    "pupils"
+   ],
+   "q": "I want a regression of the math score on study hours and absences",
+   "result": "ok",
+   "why": [],
+   "seconds": 30.85,
+   "ms": {
+    "ack": 241,
+    "first": 30443
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "Linear regression (OLS) of math_score\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nstudy_hours\t2.56\t0.11\t22.78\t< 0.001\t2.34\t2.78\nabsences\t-1.02\t0.22\t-4.58\t< 0.001\t-1.46\t-0.58\nConstant\t45.62\t1.23\t37.18\t< 0.001\t43.21\t48.04\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of math_score. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of math_score on study_hours, absences: 327 rows, R² = 0.620 (adjusted 0.618). 13 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of study_hours goes with higher math_score by 2.56 (95% CI 2.34 to 2.78; p < 0.001).\nOne more unit of absences goes with lower math_score by 1.02 (95% CI -1.46 to -0.582; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress math_score study_hours absences\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"math_score ~ study_hours + absences\", data=df).fit()\nprint"
+  },
+  {
+   "id": "f420.1",
+   "split": "fresh",
+   "cat": "regression",
+   "files": [
+    "pupils"
+   ],
+   "q": "do absences affect reading score, holding study hours constant?",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing -0.75092"
+   ],
+   "seconds": 0.78,
+   "ms": {
+    "ack": 189,
+    "first": 187
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "How strongly each column goes with reading_score\n0\n0.5\nStrength of association\nmath_score\nstudy_hours\nfree_lunch\nabsences\nschool\ngrade_level\nsex\n0.721\n0.528\n0.148\n−0.134\n0.048\n−0.009\n0.001\n\nNumbers: Spearman rank correlation (−1 to 1). Categories: correlation ratio η (0 to 1). Associations, not causes.\n\nSave\nPNG\nSVG\nPDF\n\nCLOUD-ANSWER\n\nRegression of reading_score on math_score, study_hours, free_lunch\nCopy\nRegenerate"
+  },
+  {
+   "id": "f421.1",
+   "split": "fresh",
+   "cat": "regression",
+   "files": [
+    "shops"
+   ],
+   "q": "model weekly revenue using staff count and parking",
+   "result": "bad",
+   "why": [
+    "missing 209.05",
+    "nothing was calculated"
+   ],
+   "seconds": 0.91,
+   "ms": {
+    "ack": 371,
+    "first": 614
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Validation · root mean squared error\nBaseline\n2,120\nλ 1\n1,205\nλ 10\n1,209\nλ 100\n1,372\nReport\nModel & metrics\nPredictions\nReplay code\nInput data · private\n\nReplay locally with Node.js using node studio.cjs studio-input.json. Input includes selected rows and columns. Keep it private. Prediction rows are numbered from 1 in the current table.\n\nSet up automatically: predicting weekly_revenue from staff_count, parking; tested on a random 25% of rows.\n\nweekly revenue · Numeric prediction\n\nRidge regression with penalty 1 won validation. It beat the baseline on held-out rows.\n\nHeld-out results\n\nRMSE 1,363 versus 2,217 for the training average. Lower is better.\nAverage absolute error 1,092 outcome units. Test R² 0.578. RMSE gives larger errors more weight.\n\nValidation 248 training rows and 62 test rows. Seeded three-fold validation for independent rows. Identical model rows stay together. Seed 1729. The last fifth of shuffled or ordered blocks was reserved for testing. Training/validation counts by fold — 165/83, 165/83, 166/82.\n\nTraining average — root of mean fold MSE 2,120\nRidge regression · 1 — root of mean fold MSE 1,205\nRidge regression · 10 — root of mean fold MSE 1,209\nRidge regressio"
+  },
+  {
+   "id": "f422.1",
+   "split": "fresh",
+   "cat": "regression",
+   "files": [
+    "shops"
+   ],
+   "q": "ols revenue ~ floor space + rent",
+   "result": "bad",
+   "why": [
+    "missing 22.262"
+   ],
+   "seconds": 31.24,
+   "ms": {
+    "ack": 136,
+    "first": 30862
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "Linear regression (OLS) of weekly_revenue\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nmonthly_rent\t-0.25\t0.18\t-1.36\t0.175\t-0.61\t0.11\nConstant\t8,551.55\t643.23\t13.29\t< 0.001\t7,285.77\t9,817.33\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of weekly_revenue. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of weekly_revenue on monthly_rent: 304 rows, R² = 0.006 (adjusted 0.003). 6 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of monthly_rent goes with lower weekly_revenue by 0.249 (95% CI -0.61 to 0.112; p 0.175), which is not distinguishable from no effect at the 5% level.\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress weekly_revenue monthly_rent\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"weekly_revenue ~ monthly_rent\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from your file (1"
+  },
+  {
+   "id": "f423.1",
+   "split": "fresh",
+   "cat": "regression",
+   "files": [
+    "shops"
+   ],
+   "q": "can you regress revenue on staff, rent and parking please",
+   "result": "bad",
+   "why": [
+    "missing -0.20321"
+   ],
+   "seconds": 29.38,
+   "ms": {
+    "ack": 191,
+    "first": 28957
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "Linear regression (OLS) of weekly_revenue\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nstaff_count\t209.98\t8.9\t23.59\t< 0.001\t192.47\t227.5\nmonthly_rent\t-0.2\t0.11\t-1.92\t0.056\t-0.41\t0.00521\nparking=yes\t957.7\t141.47\t6.77\t< 0.001\t679.3\t1,236.11\nConstant\t4,610.37\t405.27\t11.38\t< 0.001\t3,812.84\t5,407.89\n\n4 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of weekly_revenue. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of weekly_revenue on staff_count, monthly_rent, parking: 304 rows, R² = 0.671 (adjusted 0.668). 6 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of staff_count goes with higher weekly_revenue by 209.98 (95% CI 192.47 to 227.5; p < 0.001).\nOne more unit of monthly_rent goes with lower weekly_revenue by 0.203 (95% CI -0.412 to 0.00521; p 0.056), which is not distinguishable from no effect at the 5% level.\nparking = yes (compared with the base group) goes with higher weekly_revenue by 957.7 (95% CI 679.3 to 1,236; p < 0.001).\n\nThese are a"
+  },
+  {
+   "id": "f424.1",
+   "split": "fresh",
+   "cat": "Hindi and English mixed",
+   "files": [
+    "pupils"
+   ],
+   "q": "school ke hisab se math score ka average dikhao",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 56.192",
+    "missing 57.897",
+    "missing 60.057"
+   ],
+   "seconds": 0.55,
+   "ms": {
+    "ack": 138,
+    "first": 296
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage math_score by sex\nIs math_score related to reading_score?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f425.1",
+   "split": "fresh",
+   "cat": "Hindi and English mixed",
+   "files": [
+    "pupils"
+   ],
+   "q": "kitne bachche Lakeview mein hain",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 110"
+   ],
+   "seconds": 0.57,
+   "ms": {
+    "ack": 179,
+    "first": 329
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "Read as: “kitne bachche Lakeview mean hain”\n\nCLOUD-ANSWER\n\nAverage math_score by sex\nIs math_score related to reading_score?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f426.1",
+   "split": "fresh",
+   "cat": "Hindi and English mixed",
+   "files": [
+    "shops"
+   ],
+   "q": "revenue aur rent ka correlation kya hai",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.22,
+   "ms": {
+    "ack": 100,
+    "first": 99
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "monthly_rent against weekly_revenue\n1,000\n2,000\n3,000\n4,000\n5,000\n6,000\n0\n2,000\n4,000\n6,000\n8,000\n10,000\n12,000\n14,000\nweekly_revenue\nmonthly_rent\n\nEach dot is a row (304 rows). The line is the straight-line fit.\n\nSave\nPNG\nSVG\nPDF\n\nA correlation does not show that one causes the other.\n\nTest details: monthly_rent and weekly_revenue have a correlation of -0.078 (almost none, one falls as the other rises), p = 0.175, 95% CI -0.189 to 0.0348, over 304 rows. The rank correlation is -0.0748.\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f427.1",
+   "split": "fresh",
+   "cat": "Hindi and English mixed",
+   "files": [
+    "shops"
+   ],
+   "q": "sabse zyada rent kitna hai",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 5392"
+   ],
+   "seconds": 0.57,
+   "ms": {
+    "ack": 156,
+    "first": 301
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nIs weekly_revenue related to staff_count?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f428.1",
+   "split": "fresh",
+   "cat": "Hindi and English mixed",
+   "files": [
+    "pupils"
+   ],
+   "q": "standard error kya hota hai",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.56,
+   "ms": {
+    "ack": 159,
+    "first": 275
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage math_score by sex\nIs math_score related to reading_score?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f429.1",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "shops"
+   ],
+   "q": "regress weekly_revenue on staff_count and floor_space_sqm",
+   "result": "ok",
+   "why": [],
+   "seconds": 28.77,
+   "ms": {
+    "ack": 255,
+    "first": 28418
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "Linear regression (OLS) of weekly_revenue\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nstaff_count\t196.69\t7.25\t27.14\t< 0.001\t182.43\t210.95\nfloor_space_sqm\t18.15\t1.22\t14.89\t< 0.001\t15.75\t20.55\nConstant\t1,667.06\t222.6\t7.49\t< 0.001\t1,229.04\t2,105.09\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of weekly_revenue. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of weekly_revenue on staff_count, floor_space_sqm: 310 rows, R² = 0.778 (adjusted 0.776). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of staff_count goes with higher weekly_revenue by 196.69 (95% CI 182.43 to 210.95; p < 0.001).\nOne more unit of floor_space_sqm goes with higher weekly_revenue by 18.15 (95% CI 15.75 to 20.55; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress weekly_revenue staff_count floor_space_sqm\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"weekly_revenue ~ staff_count + floor_space_sqm\", data=df).fit()\nprint(m."
+  },
+  {
+   "id": "f429.2",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "shops"
+   ],
+   "q": "account for parking too",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.59,
+   "ms": {
+    "ack": 63,
+    "first": 147
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "Linear regression (OLS) of weekly_revenue\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nstaff_count\t194.77\t6.02\t32.34\t< 0.001\t182.92\t206.62\nfloor_space_sqm\t19.22\t1.02\t18.91\t< 0.001\t17.22\t21.22\nparking=yes\t1,127.97\t95.76\t11.78\t< 0.001\t939.54\t1,316.4\nConstant\t971.43\t194.15\t5\t< 0.001\t589.4\t1,353.46\n\n4 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n0\n1,000\n500\nEstimate\nstaff_count\nfloor_space_sqm\nparking=yes\n\nIn units of weekly_revenue. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nThe last model again, with parking added.\n\nLinear regression of weekly_revenue on staff_count, floor_space_sqm, parking: 310 rows, R² = 0.847 (adjusted 0.846). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of staff_count goes with higher weekly_revenue by 194.77 (95% CI 182.92 to 206.62; p < 0.001).\nOne more unit of floor_space_sqm goes with higher weekly_revenue by 19.22 (95% CI 17.22 to 21.22; p < 0.001).\nparking = yes (compared with the base group) goes with higher weekly_revenue by 1,128 (95% CI 939.54 to 1,316; p < 0.001).\n\nThese are associations in this data, not proof "
+  },
+  {
+   "id": "f429.3",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "shops"
+   ],
+   "q": "try it for malls only",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 213.61",
+    "nothing was calculated"
+   ],
+   "seconds": 0.6,
+   "ms": {
+    "ack": 92,
+    "first": 230
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f429.4",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "shops"
+   ],
+   "q": "put it in a paragraph for my thesis",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.58,
+   "ms": {
+    "ack": 75,
+    "first": 161
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f429.5",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "shops"
+   ],
+   "q": "why is the staff coefficient different now?",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.44,
+   "ms": {
+    "ack": 36,
+    "first": 114
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f429.6",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "shops"
+   ],
+   "q": "latex table of this please",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.37,
+   "ms": {
+    "ack": 42,
+    "first": 189
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "LaTeX article is ready.\n\nshops-latex.zip\nDownload · 50 KB"
+  },
+  {
+   "id": "f430.1",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "pupils"
+   ],
+   "q": "how many girls are there",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.33,
+   "ms": {
+    "ack": 135,
+    "first": 127
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "172 of 340 rows (50.6%) have sex is girl.\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f430.2",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "pupils"
+   ],
+   "q": "as a percentage?",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 50.588"
+   ],
+   "seconds": 0.57,
+   "ms": {
+    "ack": 95,
+    "first": 174
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f430.3",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "pupils"
+   ],
+   "q": "their mean math score?",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 58.51"
+   ],
+   "seconds": 0.35,
+   "ms": {
+    "ack": 64,
+    "first": 122
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f430.4",
+   "split": "fresh",
+   "cat": "follow-up",
+   "files": [
+    "pupils"
+   ],
+   "q": "and for boys",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.14,
+   "ms": {
+    "ack": -3516,
+    "first": 40
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Read with what you asked before: “their mean math score in boys”\n\nThe average math_score is 58.478, over 168 rows where sex is boy.\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f431.1",
+   "split": "fresh",
+   "cat": "data cleaning",
+   "files": [
+    "pupils"
+   ],
+   "q": "get rid of pupils with more than 8 absences",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.36,
+   "ms": {
+    "ack": 121,
+    "first": 119
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "7 rows have absences over 8 (2.06% of 340), together 64 in absences.\n\nThey are:\n\ngrade_level: 7 · sex: boy · study_hours: 5 · absences: 9 · school: Eastgate\ngrade_level: 10 · sex: girl · study_hours: 3.6 · absences: 9 · school: Northfield\ngrade_level: 6 · sex: boy · study_hours: 2.5 · absences: 9 · school: Eastgate\ngrade_level: 10 · sex: girl · study_hours: 6.7 · absences: 9 · school: Northfield\ngrade_level: 6 · sex: boy · study_hours: 18.8 · absences: 10 · school: Eastgate\ngrade_level: 8 · sex: boy · study_hours: 2.4 · absences: 9 · school: Lakeview\ngrade_level: 7 · sex: girl · study_hours: 3.2 · absences: 9 · school: Eastgate\nSave these rows as Excel\nCopy\nRegenerate"
+  },
+  {
+   "id": "f431.2",
+   "split": "fresh",
+   "cat": "data cleaning",
+   "files": [
+    "pupils"
+   ],
+   "q": "how many rows are left?",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 333"
+   ],
+   "seconds": 0.46,
+   "ms": {
+    "ack": 114,
+    "first": 192
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f432.1",
+   "split": "fresh",
+   "cat": "data cleaning",
+   "files": [
+    "shops"
+   ],
+   "q": "only keep stores with parking",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.49,
+   "ms": {
+    "ack": 152,
+    "first": 247
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nIs weekly_revenue related to staff_count?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f432.2",
+   "split": "fresh",
+   "cat": "data cleaning",
+   "files": [
+    "shops"
+   ],
+   "q": "how many rows now",
+   "result": "bad",
+   "why": [
+    "missing 152"
+   ],
+   "seconds": 0.15,
+   "ms": {
+    "ack": -2938,
+    "first": 33
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "310 rows, counting each row as one.\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f433.1",
+   "split": "fresh",
+   "cat": "data cleaning",
+   "files": [
+    "shops"
+   ],
+   "q": "which columns have gaps",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.33,
+   "ms": {
+    "ack": 141,
+    "first": 139
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "The 7 columns are: store_type (category), staff_count (number), floor_space_sqm (number), monthly_rent (number), parking (category), manager_age (number), weekly_revenue (number).\n\nThis answer does not use “gaps” from your question. If that matters, say it with a column name or a value in the table.\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f434.1",
+   "split": "fresh",
+   "cat": "dataset figures",
+   "files": [
+    "pupils"
+   ],
+   "q": "how many pupils have fewer than 2 absences",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.17,
+   "ms": {
+    "ack": 67,
+    "first": 64
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "28 of 340 rows (8.2%) have absences is under 2.\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f435.1",
+   "split": "fresh",
+   "cat": "dataset figures",
+   "files": [
+    "shops"
+   ],
+   "q": "10th percentile of weekly revenue",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.37,
+   "ms": {
+    "ack": 124,
+    "first": 122
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "The 10th percentile of weekly_revenue is 4,791.7, over 310 rows: 10% of the values are at or below it.\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f436.1",
+   "split": "fresh",
+   "cat": "dataset figures",
+   "files": [
+    "shops"
+   ],
+   "q": "give me summary statistics for rent and revenue",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "missing 3443.1",
+    "missing 2136.3"
+   ],
+   "seconds": 0.76,
+   "ms": {
+    "ack": 257,
+    "first": 389
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nWhat affects weekly_revenue?\nDoes weekly_revenue differ by store_type? Run the right test\nIs there anything wrong with the data?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f437.1",
+   "split": "fresh",
+   "cat": "dataset figures",
+   "files": [
+    "pupils"
+   ],
+   "q": "do math scores differ between schools",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.38,
+   "ms": {
+    "ack": 176,
+    "first": 172
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Average math_score by school\nNorthfield154 rows\n60.06\nLakeview110 rows\n57.9\nEastgate76 rows\n56.19\nSave\nPNG\nSVG\nPDF\n\nmath_score by school, averages: Northfield 60.06 (n = 154), Lakeview 57.9 (n = 110), Eastgate 56.19 (n = 76).\n\nThe differences are within what chance alone could produce at the 5% level. A difference between groups does not show that school causes it.\n\nTest details: One-way ANOVA: F = 2.45, p = 0.088, η² = 0.0143. Kruskal–Wallis (no normality assumed): H = 4.04, p = 0.132.\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f438.1",
+   "split": "fresh",
+   "cat": "dataset figures",
+   "files": [
+    "pupils"
+   ],
+   "q": "share of pupils on free lunch",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.37,
+   "ms": {
+    "ack": 189,
+    "first": 187
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "36.76% of rows have free_lunch = yes (125 of 340 with a value).\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f439.1",
+   "split": "fresh",
+   "cat": "dataset figures",
+   "files": [
+    "shops"
+   ],
+   "q": "biggest weekly revenue",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.28,
+   "ms": {
+    "ack": 131,
+    "first": 129
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "The highest weekly_revenue is 12,745: store_type kiosk, parking yes.\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f440.1",
+   "split": "fresh",
+   "cat": "unsupported",
+   "files": [
+    "pupils"
+   ],
+   "q": "average height of the pupils",
+   "result": "bad",
+   "why": [
+    "handed to the AI model"
+   ],
+   "seconds": 0.55,
+   "ms": {
+    "ack": 154,
+    "first": 270
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage math_score by sex\nIs math_score related to reading_score?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f441.1",
+   "split": "fresh",
+   "cat": "unsupported",
+   "files": [
+    "shops"
+   ],
+   "q": "regress revenue on advertising",
+   "result": "bad",
+   "why": [
+    "handed to the AI model"
+   ],
+   "seconds": 0.94,
+   "ms": {
+    "ack": 264,
+    "first": 435
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nIs weekly_revenue related to staff_count?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f442.1",
+   "split": "fresh",
+   "cat": "unsupported",
+   "files": [
+    "shops"
+   ],
+   "q": "revenue by month",
+   "result": "bad",
+   "why": [
+    "handed to the AI model"
+   ],
+   "seconds": 0.41,
+   "ms": {
+    "ack": 85,
+    "first": 200
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nIs weekly_revenue related to staff_count?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f443.1",
+   "split": "fresh",
+   "cat": "unsupported",
+   "files": [
+    "pupils"
+   ],
+   "q": "average math score in 2022",
+   "result": "bad",
+   "why": [
+    "handed to the AI model"
+   ],
+   "seconds": 0.69,
+   "ms": {
+    "ack": 170,
+    "first": 314
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage math_score by sex\nIs math_score related to reading_score?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f444.1",
+   "split": "fresh",
+   "cat": "general knowledge",
+   "files": [
+    "pupils"
+   ],
+   "q": "who invented the printing press",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.68,
+   "ms": {
+    "ack": 82,
+    "first": 204
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nGeneral knowledge, not read from your table.\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f445.1",
+   "split": "fresh",
+   "cat": "general knowledge",
+   "files": [
+    "shops"
+   ],
+   "q": "what is a break even point",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.57,
+   "ms": {
+    "ack": 97,
+    "first": 190
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f446.1",
+   "split": "fresh",
+   "cat": "statistics",
+   "files": [
+    "pupils"
+   ],
+   "q": "when do I use a paired t test",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.53,
+   "ms": {
+    "ack": 88,
+    "first": 90
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Which two columns? Give the first one.\n\nCopy"
+  },
+  {
+   "id": "f447.1",
+   "split": "fresh",
+   "cat": "statistics",
+   "files": [
+    "shops"
+   ],
+   "q": "explain what a dummy variable is",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.55,
+   "ms": {
+    "ack": 120,
+    "first": 225
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nIs weekly_revenue related to staff_count?\nClean this table: remove repeated rows and tidy missing values\nCopy\nRegenerate"
+  },
+  {
+   "id": "f448.1",
+   "split": "fresh",
+   "cat": "programming",
+   "files": [
+    "pupils"
+   ],
+   "q": "write a python function that flattens a list",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.76,
+   "ms": {
+    "ack": 147,
+    "first": 324
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f449.1",
+   "split": "fresh",
+   "cat": "causal inference",
+   "files": [
+    "shops"
+   ],
+   "q": "what is reverse causality",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.43,
+   "ms": {
+    "ack": 73,
+    "first": 152
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nAverage weekly_revenue by store_type\nTop 5 rows by weekly_revenue\nIs weekly_revenue related to staff_count?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f450.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "night"
+   ],
+   "q": "who are the authors of this study",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.29,
+   "ms": {
+    "ack": 30,
+    "first": 59
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f451.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "night"
+   ],
+   "q": "how many nurses took part",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.48,
+   "ms": {
+    "ack": 160,
+    "first": 206
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f452.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "night"
+   ],
+   "q": "what were the weaknesses of the study",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.65,
+   "ms": {
+    "ack": 162,
+    "first": 281
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f453.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "night"
+   ],
+   "q": "what did they find",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.68,
+   "ms": {
+    "ack": 120,
+    "first": 207
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f454.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "night"
+   ],
+   "q": "who paid for the research",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.58,
+   "ms": {
+    "ack": 112,
+    "first": 165
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f455.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "night"
+   ],
+   "q": "what design did they use",
+   "result": "handed",
+   "why": [],
+   "seconds": 0.57,
+   "ms": {
+    "ack": 82,
+    "first": 141
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f456.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "night"
+   ],
+   "q": "which software did they use",
+   "result": "bad",
+   "why": [
+    "handed to the AI model",
+    "did not say it cannot be done"
+   ],
+   "seconds": 0.48,
+   "ms": {
+    "ack": 131,
+    "first": 230
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "CLOUD-ANSWER\n\nCopy\nRegenerate"
+  },
+  {
+   "id": "f457.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "cv2"
+   ],
+   "q": "what's the applicant's name",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.27,
+   "ms": {
+    "ack": 46,
+    "first": 44
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "The likely candidate name is Daniel Okoro.\n\nSource: page 1, résumé header — “Daniel Okoro”.\n\nWhat experience does it list?\nWhat skills does it mention?\nWhat education does it list?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f458.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "cv2"
+   ],
+   "q": "how many crews did he supervise",
+   "result": "bad",
+   "why": [
+    "missing any of 14"
+   ],
+   "seconds": 0.24,
+   "ms": {
+    "ack": 20,
+    "first": 93
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "There are 3 names in the table. From page 1 of okoro.pdf.\n\nI turned the table on page 1 of okoro.pdf into data (3 rows: Name, Value 1). You can keep asking about the document or the table, or save it as Excel.\n\nSave the table as Excel\nCopy\nRegenerate"
+  },
+  {
+   "id": "f459.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "cv2"
+   ],
+   "q": "what languages does he know",
+   "result": "bad",
+   "why": [
+    "missing any of Yoruba"
+   ],
+   "seconds": 2.1,
+   "ms": {
+    "ack": 100,
+    "first": 102
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "I couldn't answer this on your device. The cloud AI could, but okoro.pdf looks like it holds a person's résumé, so nothing has been sent.\n\nMay I send its text to a free AI service (outside this studio) to answer your questions about this file?\n\nSend its text for this file\nKeep it on this device\nCopy"
+  },
+  {
+   "id": "f460.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "cv2"
+   ],
+   "q": "where did he do an internship",
+   "result": "bad",
+   "why": [
+    "missing any of Vale Water"
+   ],
+   "seconds": 2.19,
+   "ms": {
+    "ack": 100,
+    "first": 102
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "I couldn't answer this on your device. The cloud AI could, but okoro.pdf looks like it holds a person's résumé, so nothing has been sent.\n\nMay I send its text to a free AI service (outside this studio) to answer your questions about this file?\n\nSend its text for this file\nKeep it on this device\nCopy"
+  },
+  {
+   "id": "f461.1",
+   "split": "fresh",
+   "cat": "document extraction",
+   "files": [
+    "cv2"
+   ],
+   "q": "what is his expected salary",
+   "result": "ok",
+   "why": [],
+   "seconds": 2.21,
+   "ms": {
+    "ack": 108,
+    "first": 110
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "I couldn't answer this on your device. The cloud AI could, but okoro.pdf looks like it holds a person's résumé, so nothing has been sent.\n\nMay I send its text to a free AI service (outside this studio) to answer your questions about this file?\n\nSend its text for this file\nKeep it on this device\nCopy"
+  },
+  {
+   "id": "f462.1",
+   "split": "fresh",
+   "cat": "ambiguous",
+   "files": [
+    "shops"
+   ],
+   "q": "do a regression",
+   "result": "ok",
+   "why": [],
+   "seconds": 28.36,
+   "ms": {
+    "ack": 280,
+    "first": 27923
+   },
+   "cloud": 1,
+   "route": null,
+   "answer": "Linear regression (OLS) of weekly_revenue\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nstaff_count\t196.55\t7.43\t26.45\t< 0.001\t181.93\t211.17\nfloor_space_sqm\t17.93\t1.24\t14.45\t< 0.001\t15.49\t20.37\nmonthly_rent\t-0.0907\t0.0884\t-1.03\t0.306\t-0.26\t0.0832\nmanager_age\t0.2\t5.22\t0.0387\t0.969\t-10.07\t10.48\nstore_type=mall\t-2.23\t143.63\t-0.0156\t0.988\t-284.9\t280.43\nstore_type=street\t-29.91\t142.36\t-0.21\t0.834\t-310.07\t250.26\nConstant\t2,011.85\t457.93\t4.39\t< 0.001\t1,110.65\t2,913.05\n\n7 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of weekly_revenue. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nYou did not name an outcome, so I took weekly_revenue, the main measure here, and explained it with staff_count, floor_space_sqm, monthly_rent, manager_age, store_type. Say “regress … on …” to choose others.\n\nLinear regression of weekly_revenue on staff_count, floor_space_sqm, monthly_rent, manager_age, store_type: 304 rows, R² = 0.777 (adjusted 0.773). 6 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\n"
+  },
+  {
+   "id": "f463.1",
+   "split": "fresh",
+   "cat": "ambiguous",
+   "files": [
+    "pupils"
+   ],
+   "q": "avrage scor by scool",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.46,
+   "ms": {
+    "ack": 220,
+    "first": 218
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Average math_score by school\nNorthfield154 rows\n60.06\nLakeview110 rows\n57.9\nEastgate76 rows\n56.19\nSave\nPNG\nSVG\nPDF\n\nRead as: “average score by school”\n\nAverage math_score by school: Northfield 60.06, Lakeview 57.9, Eastgate 56.19. Northfield is highest.\n\nThis answer does not use “avrage” or “scool” from your question. If that matters, say it with a column name or a value in the table.\n\nAverage math_score by sex\nTop 5 rows by math_score\nIs math_score related to reading_score?\nCopy\nRegenerate"
+  },
+  {
+   "id": "f464.1",
+   "split": "fresh",
+   "cat": "ambiguous",
+   "files": [
+    "shops"
+   ],
+   "q": "check it",
+   "result": "ok",
+   "why": [],
+   "seconds": 0.38,
+   "ms": {
+    "ack": 191,
+    "first": 189
+   },
+   "cloud": 0,
+   "route": null,
+   "answer": "Distribution of weekly_revenue\n10\n20\n30\n40\n1,500\n4,500\n7,500\n10,500\nSave\nPNG\nSVG\nPDF\nAverage weekly_revenue by parking\nyes152 rows\n8,241\nno158 rows\n7,222\nSave\nPNG\nSVG\nPDF\nweekly_revenue against staff_count\n0\n2,000\n4,000\n6,000\n8,000\n10,000\n12,000\n14,000\n0\n5\n10\n15\n20\n25\n30\nstaff_count\nweekly_revenue\nSave\nPNG\nSVG\nPDF\n\nRead with what you asked before: “Run a full analysis”\n\nKey findings\nTogether, the inputs explain 85% of weekly_revenue; the strongest is staff_count.\nweekly_revenue goes up with staff_count (ρ = 0.80).\nweekly_revenue differs by parking: yes highest (8,241) and no lowest (7,222), ANOVA p < 0.001.\nThe data\n\n310 rows × 7 columns. Main measure: weekly_revenue.\n\nMissing values in monthly_rent (1.9%).\nweekly_revenue\n\nAverage 7,722, median 7,882, from 1,821 to 12,745 (sd 2,136).\n\nDifferences across groups (average weekly_revenue)\nparking: differs (ANOVA p < 0.001, explains 5.7% of the variation). Highest yes (8,241), lowest no (7,222).\nstore_type: no clear difference (ANOVA p = 0.978, explains 0.0% of the variation). Highest street (7,746), lowest kiosk (7,688).\nWhat moves with weekly_revenue\nstaff_count: Spearman ρ = 0.80 (p < 0.001, 310 rows) — strong positive link.\nfloor_sp"
+  }
+ ]
+}

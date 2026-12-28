@@ -49,7 +49,7 @@ const Files = (() => {
     let f = null; try { f = Combine.read(q, view(), at, { pending }); } catch (e) { console.warn("files", e); } if (f && !f.pend) { if (f.do !== "cancel" || pending) return f; } return f;
   }
   /* "merge A with B on id and then run a regression of y on x": the merge first, the rest on the table it made */
-  function split(q) { const m = /^(.*?)(?:[.;]\s+(?:then\s+)?|,?\s+(?:and\s+)?then,?\s+|,?\s+and\s+(?=(?:run|fit|regress|estimate|show|plot|chart|draw|calculate|compute|tell|give|find|export|save|download)\b))(.{6,})$/is.exec(q); if (!m) return null; const a = read(m[1]); return a && ["join", "append", "long", "wide", "use"].includes(a.do) && !read(m[2]) ? [m[1], m[2]] : null; }
+  function split(q) { const m = /^(.*?)(?:[.;]\s+(?:then\s+)?|,?\s+(?:and\s+)?then,?\s+|(?:,?\s+and\s+|,\s*)(?=(?:run|fit|regress|estimate|show|plot|chart|draw|calculate|compute|tell|give|find|export|save|download|remove|drop|delete|clean|create|make|summari[sz]e|describe|compare|test|predict)\b))(.{6,})$/is.exec(q); if (!m) return null; const a = read(m[1]); return a && ["join", "append", "long", "wide", "use"].includes(a.do) && !read(m[2]) ? [m[1], m[2]] : null; }
 
   const py = n => JSON.stringify(n), keys = on => and(on.map(x => (x[0] === x[1] ? b(x[0]) : `${b(x[0])} = ${b(x[1])}`)));
   /* the same step in other languages. It is a translation: the studio did the work with its own code (combine.js) */

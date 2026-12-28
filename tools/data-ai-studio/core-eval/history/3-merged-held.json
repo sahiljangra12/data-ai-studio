@@ -80,16 +80,16 @@
     }
    },
    "seconds": {
-    "median": 0.64,
-    "p90": 36.79
+    "median": 0.7,
+    "p90": 36.74
    },
    "acknowledged_ms": {
-    "median": 222,
-    "p90": 436
+    "median": 234,
+    "p90": 502
    },
    "first_words_ms": {
-    "median": 259,
-    "p90": 35934
+    "median": 273,
+    "p90": 36147
    },
    "cloud_requests": 106
   }
@@ -105,10 +105,10 @@
    "q": "what is the largest ocean",
    "result": "ok",
    "why": [],
-   "seconds": 0.48,
+   "seconds": 0.51,
    "ms": {
-    "ack": 223,
-    "first": 222
+    "ack": 238,
+    "first": 234
    },
    "cloud": 0,
    "route": {
@@ -126,10 +126,10 @@
    "q": "who composed the four seasons",
    "result": "ok",
    "why": [],
-   "seconds": 0.59,
+   "seconds": 0.9,
    "ms": {
-    "ack": 93,
-    "first": 159
+    "ack": 175,
+    "first": 321
    },
    "cloud": 1,
    "route": {
@@ -149,10 +149,10 @@
    "q": "why do leaves change colour",
    "result": "ok",
    "why": [],
-   "seconds": 0.87,
+   "seconds": 0.8,
    "ms": {
-    "ack": 275,
-    "first": 381
+    "ack": 154,
+    "first": 340
    },
    "cloud": 1,
    "route": {
@@ -172,10 +172,10 @@
    "q": "how does a refrigerator work",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.79,
    "ms": {
-    "ack": 178,
-    "first": 311
+    "ack": 213,
+    "first": 321
    },
    "cloud": 1,
    "route": {
@@ -193,10 +193,10 @@
    "q": "what does UNESCO stand for",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.66,
    "ms": {
-    "ack": 114,
-    "first": 220
+    "ack": 173,
+    "first": 250
    },
    "cloud": 1,
    "route": {
@@ -216,10 +216,10 @@
    "q": "explain opportunity cost simply",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.58,
    "ms": {
-    "ack": 167,
-    "first": 250
+    "ack": 177,
+    "first": 251
    },
    "cloud": 1,
    "route": {
@@ -239,10 +239,10 @@
    "q": "what is plate tectonics",
    "result": "ok",
    "why": [],
-   "seconds": 1.5,
+   "seconds": 0.71,
    "ms": {
-    "ack": 529,
-    "first": 768
+    "ack": 197,
+    "first": 297
    },
    "cloud": 1,
    "route": {
@@ -260,10 +260,10 @@
    "q": "tell me about the silk road",
    "result": "ok",
    "why": [],
-   "seconds": 0.54,
+   "seconds": 0.74,
    "ms": {
-    "ack": 107,
-    "first": 180
+    "ack": 133,
+    "first": 273
    },
    "cloud": 1,
    "route": {
@@ -283,10 +283,10 @@
    "q": "how many bones are in the human body",
    "result": "ok",
    "why": [],
-   "seconds": 0.8,
+   "seconds": 1.24,
    "ms": {
-    "ack": 262,
-    "first": 471
+    "ack": 609,
+    "first": 817
    },
    "cloud": 1,
    "route": {
@@ -306,10 +306,10 @@
    "q": "what is the speed of light",
    "result": "ok",
    "why": [],
-   "seconds": 1.02,
+   "seconds": 1.67,
    "ms": {
-    "ack": 279,
-    "first": 281
+    "ack": 301,
+    "first": 503
    },
    "cloud": 1,
    "route": {
@@ -327,10 +327,10 @@
    "q": "difference between a virus and a bacterium",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.9,
    "ms": {
-    "ack": 146,
-    "first": 254
+    "ack": 130,
+    "first": 231
    },
    "cloud": 1,
    "route": {
@@ -350,10 +350,10 @@
    "q": "who invented the printing press",
    "result": "ok",
    "why": [],
-   "seconds": 1.09,
+   "seconds": 1.37,
    "ms": {
-    "ack": 166,
-    "first": 275
+    "ack": 216,
+    "first": 350
    },
    "cloud": 1,
    "route": {
@@ -371,10 +371,10 @@
    "q": "what is the law of large numbers",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 0.77,
    "ms": {
-    "ack": 118,
-    "first": 230
+    "ack": 82,
+    "first": 132
    },
    "cloud": 1,
    "route": {
@@ -394,10 +394,10 @@
    "q": "explain anova like I'm new to statistics",
    "result": "ok",
    "why": [],
-   "seconds": 1.42,
+   "seconds": 1.58,
    "ms": {
-    "ack": 292,
-    "first": 459
+    "ack": 352,
+    "first": 544
    },
    "cloud": 1,
    "route": {
@@ -417,10 +417,10 @@
    "q": "what is a z score",
    "result": "ok",
    "why": [],
-   "seconds": 0.73,
+   "seconds": 0.75,
    "ms": {
-    "ack": 149,
-    "first": 237
+    "ack": 201,
+    "first": 307
    },
    "cloud": 1,
    "route": {
@@ -438,10 +438,10 @@
    "q": "what does the adjusted r squared mean",
    "result": "ok",
    "why": [],
-   "seconds": 0.66,
+   "seconds": 0.56,
    "ms": {
-    "ack": 141,
-    "first": 203
+    "ack": 106,
+    "first": 169
    },
    "cloud": 1,
    "route": {
@@ -461,10 +461,10 @@
    "q": "when is the median better than the mean",
    "result": "ok",
    "why": [],
-   "seconds": 1.11,
+   "seconds": 1.08,
    "ms": {
-    "ack": 222,
-    "first": 313
+    "ack": 205,
+    "first": 325
    },
    "cloud": 1,
    "route": {
@@ -484,10 +484,10 @@
    "q": "difference between type i and type ii errors",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.87,
    "ms": {
-    "ack": 236,
-    "first": 246
+    "ack": 200,
+    "first": 297
    },
    "cloud": 1,
    "route": {
@@ -505,10 +505,10 @@
    "q": "explain maximum likelihood",
    "result": "ok",
    "why": [],
-   "seconds": 0.53,
+   "seconds": 0.82,
    "ms": {
-    "ack": 102,
-    "first": 167
+    "ack": 184,
+    "first": 312
    },
    "cloud": 1,
    "route": {
@@ -528,10 +528,10 @@
    "q": "what is an effect size",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.84,
    "ms": {
-    "ack": 177,
-    "first": 321
+    "ack": 195,
+    "first": 365
    },
    "cloud": 1,
    "route": {
@@ -551,10 +551,10 @@
    "q": "whats a kruskal wallis test",
    "result": "ok",
    "why": [],
-   "seconds": 0.85,
+   "seconds": 1.12,
    "ms": {
-    "ack": 150,
-    "first": 232
+    "ack": 191,
+    "first": 392
    },
    "cloud": 1,
    "route": {
@@ -574,8 +574,8 @@
    "why": [],
    "seconds": 0.55,
    "ms": {
-    "ack": 97,
-    "first": 179
+    "ack": 107,
+    "first": 222
    },
    "cloud": 1,
    "route": {
@@ -595,10 +595,10 @@
    "q": "what is a poisson distribution",
    "result": "ok",
    "why": [],
-   "seconds": 1.0,
+   "seconds": 0.86,
    "ms": {
-    "ack": 286,
-    "first": 390
+    "ack": 253,
+    "first": 364
    },
    "cloud": 1,
    "route": {
@@ -620,8 +620,8 @@
    "why": [],
    "seconds": 1.44,
    "ms": {
-    "ack": 316,
-    "first": 476
+    "ack": 228,
+    "first": 377
    },
    "cloud": 1,
    "route": {
@@ -639,10 +639,10 @@
    "q": "what is regression to the mean",
    "result": "ok",
    "why": [],
-   "seconds": 0.71,
+   "seconds": 0.6,
    "ms": {
-    "ack": 114,
-    "first": 183
+    "ack": 135,
+    "first": 218
    },
    "cloud": 1,
    "route": {
@@ -662,10 +662,10 @@
    "q": "explain what a hazard ratio is",
    "result": "ok",
    "why": [],
-   "seconds": 0.78,
+   "seconds": 0.71,
    "ms": {
-    "ack": 185,
-    "first": 273
+    "ack": 204,
+    "first": 300
    },
    "cloud": 1,
    "route": {
@@ -685,10 +685,10 @@
    "q": "difference between ols and logistic regression",
    "result": "ok",
    "why": [],
-   "seconds": 1.26,
+   "seconds": 2.1,
    "ms": {
-    "ack": 336,
-    "first": 504
+    "ack": 566,
+    "first": 891
    },
    "cloud": 1,
    "route": {
@@ -706,10 +706,10 @@
    "q": "what is a cohort study",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.66,
    "ms": {
-    "ack": 133,
-    "first": 265
+    "ack": 115,
+    "first": 235
    },
    "cloud": 1,
    "route": {
@@ -729,10 +729,10 @@
    "q": "how do I write a hypothesis",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.73,
    "ms": {
-    "ack": 169,
-    "first": 272
+    "ack": 143,
+    "first": 213
    },
    "cloud": 1,
    "route": {
@@ -750,10 +750,10 @@
    "q": "what is stratified sampling",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.69,
    "ms": {
-    "ack": 92,
-    "first": 162
+    "ack": 184,
+    "first": 194
    },
    "cloud": 1,
    "route": {
@@ -773,10 +773,10 @@
    "q": "what is construct validity",
    "result": "ok",
    "why": [],
-   "seconds": 1.42,
+   "seconds": 0.82,
    "ms": {
-    "ack": 324,
-    "first": 633
+    "ack": 238,
+    "first": 332
    },
    "cloud": 1,
    "route": {
@@ -794,10 +794,10 @@
    "q": "explain a pre-analysis plan",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.7,
    "ms": {
-    "ack": 127,
-    "first": 188
+    "ack": 141,
+    "first": 262
    },
    "cloud": 1,
    "route": {
@@ -817,10 +817,10 @@
    "q": "what is a meta analysis",
    "result": "ok",
    "why": [],
-   "seconds": 0.73,
+   "seconds": 0.91,
    "ms": {
-    "ack": 214,
-    "first": 301
+    "ack": 348,
+    "first": 442
    },
    "cloud": 1,
    "route": {
@@ -838,10 +838,10 @@
    "q": "how do I deal with attrition in a panel study",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.9,
    "ms": {
-    "ack": 117,
-    "first": 206
+    "ack": 163,
+    "first": 288
    },
    "cloud": 1,
    "route": {
@@ -861,10 +861,10 @@
    "q": "what is grounded theory",
    "result": "ok",
    "why": [],
-   "seconds": 0.83,
+   "seconds": 1.43,
    "ms": {
-    "ack": 188,
-    "first": 284
+    "ack": 355,
+    "first": 542
    },
    "cloud": 1,
    "route": {
@@ -882,10 +882,10 @@
    "q": "cross sectional vs longitudinal studies",
    "result": "ok",
    "why": [],
-   "seconds": 0.85,
+   "seconds": 0.57,
    "ms": {
-    "ack": 141,
-    "first": 247
+    "ack": 116,
+    "first": 208
    },
    "cloud": 1,
    "route": {
@@ -905,10 +905,10 @@
    "q": "how do I structure a literature review",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.73,
    "ms": {
-    "ack": 216,
-    "first": 284
+    "ack": 195,
+    "first": 273
    },
    "cloud": 1,
    "route": {
@@ -926,10 +926,10 @@
    "q": "what is 23% of 1850",
    "result": "ok",
    "why": [],
-   "seconds": 0.48,
+   "seconds": 0.51,
    "ms": {
-    "ack": 111,
-    "first": 109
+    "ack": 137,
+    "first": 130
    },
    "cloud": 0,
    "route": {
@@ -949,10 +949,10 @@
    "q": "square root of 2025",
    "result": "ok",
    "why": [],
-   "seconds": 0.69,
+   "seconds": 0.55,
    "ms": {
-    "ack": 286,
-    "first": 270
+    "ack": 215,
+    "first": 191
    },
    "cloud": 0,
    "route": {
@@ -970,10 +970,10 @@
    "q": "(18 + 7) * 4 - 9",
    "result": "ok",
    "why": [],
-   "seconds": 0.3,
+   "seconds": 0.54,
    "ms": {
-    "ack": 108,
-    "first": 105
+    "ack": 133,
+    "first": 125
    },
    "cloud": 0,
    "route": {
@@ -993,10 +993,10 @@
    "q": "what is 3 to the power of 7",
    "result": "ok",
    "why": [],
-   "seconds": 0.37,
+   "seconds": 0.6,
    "ms": {
-    "ack": 160,
-    "first": 142
+    "ack": 301,
+    "first": 271
    },
    "cloud": 0,
    "route": {
@@ -1014,10 +1014,10 @@
    "q": "calculate 1024 / 32",
    "result": "ok",
    "why": [],
-   "seconds": 0.28,
+   "seconds": 0.41,
    "ms": {
-    "ack": 119,
-    "first": 115
+    "ack": 122,
+    "first": 104
    },
    "cloud": 0,
    "route": {
@@ -1037,10 +1037,10 @@
    "q": "what is 8 factorial",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.64,
    "ms": {
-    "ack": 137,
-    "first": 133
+    "ack": 144,
+    "first": 142
    },
    "cloud": 0,
    "route": {
@@ -1058,10 +1058,10 @@
    "q": "what is 250 increased by 12%",
    "result": "ok",
    "why": [],
-   "seconds": 0.41,
+   "seconds": 0.6,
    "ms": {
-    "ack": 133,
-    "first": 129
+    "ack": 152,
+    "first": 144
    },
    "cloud": 0,
    "route": {
@@ -1081,10 +1081,10 @@
    "q": "what is an integral",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.67,
    "ms": {
-    "ack": 168,
-    "first": 241
+    "ack": 133,
+    "first": 261
    },
    "cloud": 1,
    "route": {
@@ -1104,10 +1104,10 @@
    "q": "explain matrix multiplication",
    "result": "ok",
    "why": [],
-   "seconds": 0.67,
+   "seconds": 0.7,
    "ms": {
-    "ack": 238,
-    "first": 244
+    "ack": 179,
+    "first": 260
    },
    "cloud": 1,
    "route": {
@@ -1127,10 +1127,10 @@
    "q": "what is the pythagorean theorem",
    "result": "ok",
    "why": [],
-   "seconds": 0.98,
+   "seconds": 1.42,
    "ms": {
-    "ack": 183,
-    "first": 259
+    "ack": 339,
+    "first": 456
    },
    "cloud": 1,
    "route": {
@@ -1150,10 +1150,10 @@
    "q": "what is a logarithm",
    "result": "ok",
    "why": [],
-   "seconds": 0.67,
+   "seconds": 0.69,
    "ms": {
-    "ack": 181,
-    "first": 259
+    "ack": 278,
+    "first": 281
    },
    "cloud": 1,
    "route": {
@@ -1173,10 +1173,10 @@
    "q": "drop rows with missing days_on_market",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 0.91,
    "ms": {
-    "ack": 192,
-    "first": 299
+    "ack": 314,
+    "first": 581
    },
    "cloud": 0,
    "route": {
@@ -1196,10 +1196,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.27,
+   "seconds": 0.57,
    "ms": {
-    "ack": 171,
-    "first": 163
+    "ack": 234,
+    "first": 220
    },
    "cloud": 0,
    "route": {
@@ -1219,10 +1219,10 @@
    "q": "keep only houses with a garage",
    "result": "ok",
    "why": [],
-   "seconds": 0.48,
+   "seconds": 0.9,
    "ms": {
-    "ack": 166,
-    "first": 272
+    "ack": 235,
+    "first": 416
    },
    "cloud": 0,
    "route": {
@@ -1242,10 +1242,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.42,
+   "seconds": 0.55,
    "ms": {
-    "ack": 301,
-    "first": 292
+    "ack": 348,
+    "first": 340
    },
    "cloud": 0,
    "route": {
@@ -1265,10 +1265,10 @@
    "q": "remove homes built before 1960",
    "result": "ok",
    "why": [],
-   "seconds": 0.53,
+   "seconds": 0.47,
    "ms": {
-    "ack": 170,
-    "first": 288
+    "ack": 187,
+    "first": 302
    },
    "cloud": 0,
    "route": {
@@ -1288,10 +1288,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.33,
    "ms": {
-    "ack": 239,
-    "first": 218
+    "ack": 214,
+    "first": 208
    },
    "cloud": 0,
    "route": {
@@ -1311,10 +1311,10 @@
    "q": "exclude Canton",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.91,
    "ms": {
-    "ack": 183,
-    "first": 308
+    "ack": 246,
+    "first": 370
    },
    "cloud": 0,
    "route": {
@@ -1334,10 +1334,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.37,
    "ms": {
-    "ack": 191,
-    "first": 187
+    "ack": 149,
+    "first": 147
    },
    "cloud": 0,
    "route": {
@@ -1359,8 +1359,8 @@
    "why": [],
    "seconds": 0.46,
    "ms": {
-    "ack": 173,
-    "first": 287
+    "ack": 153,
+    "first": 255
    },
    "cloud": 0,
    "route": {
@@ -1380,10 +1380,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.46,
+   "seconds": 0.33,
    "ms": {
-    "ack": 297,
-    "first": 296
+    "ack": 203,
+    "first": 190
    },
    "cloud": 0,
    "route": {
@@ -1403,10 +1403,10 @@
    "q": "how many blanks in days on market",
    "result": "ok",
    "why": [],
-   "seconds": 0.57,
+   "seconds": 0.44,
    "ms": {
-    "ack": 373,
-    "first": 366
+    "ack": 283,
+    "first": 276
    },
    "cloud": 0,
    "route": {
@@ -1426,10 +1426,10 @@
    "q": "where are the missing values",
    "result": "ok",
    "why": [],
-   "seconds": 0.48,
+   "seconds": 0.5,
    "ms": {
-    "ack": 277,
-    "first": 267
+    "ack": 265,
+    "first": 259
    },
    "cloud": 0,
    "route": {
@@ -1449,10 +1449,10 @@
    "q": "check for duplicates",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.45,
    "ms": {
-    "ack": 416,
-    "first": 396
+    "ack": 115,
+    "first": 113
    },
    "cloud": 0,
    "route": {
@@ -1472,10 +1472,10 @@
    "q": "replace missing days_on_market with the mean",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 0.98,
    "ms": {
-    "ack": 209,
-    "first": 326
+    "ack": 354,
+    "first": 520
    },
    "cloud": 0,
    "route": {
@@ -1495,10 +1495,10 @@
    "q": "how many missing values are there",
    "result": "ok",
    "why": [],
-   "seconds": 0.43,
+   "seconds": 0.74,
    "ms": {
-    "ack": 227,
-    "first": 223
+    "ack": 466,
+    "first": 462
    },
    "cloud": 0,
    "route": {
@@ -1518,10 +1518,10 @@
    "q": "average price",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.61,
    "ms": {
-    "ack": 375,
-    "first": 369
+    "ack": 406,
+    "first": 401
    },
    "cloud": 0,
    "route": {
@@ -1541,10 +1541,10 @@
    "q": "mean living area",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.54,
    "ms": {
-    "ack": 331,
-    "first": 326
+    "ack": 333,
+    "first": 325
    },
    "cloud": 0,
    "route": {
@@ -1564,10 +1564,10 @@
    "q": "average size of the houses",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 1.35,
    "ms": {
-    "ack": 383,
-    "first": 378
+    "ack": 773,
+    "first": 767
    },
    "cloud": 0,
    "route": {
@@ -1587,10 +1587,10 @@
    "q": "average number of beds",
    "result": "ok",
    "why": [],
-   "seconds": 0.57,
+   "seconds": 0.47,
    "ms": {
-    "ack": 363,
-    "first": 359
+    "ack": 239,
+    "first": 226
    },
    "cloud": 0,
    "route": {
@@ -1610,10 +1610,10 @@
    "q": "mean sale price",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.49,
    "ms": {
-    "ack": 294,
-    "first": 275
+    "ack": 285,
+    "first": 281
    },
    "cloud": 0,
    "route": {
@@ -1633,10 +1633,10 @@
    "q": "avg days on the market",
    "result": "ok",
    "why": [],
-   "seconds": 0.47,
+   "seconds": 0.44,
    "ms": {
-    "ack": 296,
-    "first": 238
+    "ack": 246,
+    "first": 237
    },
    "cloud": 0,
    "route": {
@@ -1656,10 +1656,10 @@
    "q": "average square footage",
    "result": "ok",
    "why": [],
-   "seconds": 0.61,
+   "seconds": 0.62,
    "ms": {
-    "ack": 398,
-    "first": 387
+    "ack": 372,
+    "first": 353
    },
    "cloud": 0,
    "route": {
@@ -1679,10 +1679,10 @@
    "q": "mean SALEPRICE",
    "result": "ok",
    "why": [],
-   "seconds": 0.53,
+   "seconds": 0.78,
    "ms": {
-    "ack": 237,
-    "first": 228
+    "ack": 552,
+    "first": 548
    },
    "cloud": 0,
    "route": {
@@ -1702,10 +1702,10 @@
    "q": "average livng area",
    "result": "ok",
    "why": [],
-   "seconds": 0.47,
+   "seconds": 0.87,
    "ms": {
-    "ack": 295,
-    "first": 291
+    "ack": 501,
+    "first": 493
    },
    "cloud": 0,
    "route": {
@@ -1725,10 +1725,10 @@
    "q": "how much do houses cost on average",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.67,
    "ms": {
-    "ack": 303,
-    "first": 301
+    "ack": 425,
+    "first": 418
    },
    "cloud": 0,
    "route": {
@@ -1748,10 +1748,10 @@
    "q": "average blood pressure",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.51,
    "ms": {
-    "ack": 294,
-    "first": 285
+    "ack": 306,
+    "first": 299
    },
    "cloud": 0,
    "route": {
@@ -1774,10 +1774,10 @@
     "handed to the AI model",
     "missing 54.843"
    ],
-   "seconds": 0.92,
+   "seconds": 0.82,
    "ms": {
-    "ack": 436,
-    "first": 561
+    "ack": 248,
+    "first": 442
    },
    "cloud": 1,
    "route": {
@@ -1797,10 +1797,10 @@
    "q": "average weight by gender",
    "result": "ok",
    "why": [],
-   "seconds": 0.53,
+   "seconds": 0.59,
    "ms": {
-    "ack": 297,
-    "first": 290
+    "ack": 240,
+    "first": 232
    },
    "cloud": 0,
    "route": {
@@ -1820,10 +1820,10 @@
    "q": "average bp in the drug group",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.43,
    "ms": {
-    "ack": 249,
-    "first": 241
+    "ack": 276,
+    "first": 273
    },
    "cloud": 0,
    "route": {
@@ -1843,10 +1843,10 @@
    "q": "average weight of women",
    "result": "ok",
    "why": [],
-   "seconds": 0.59,
+   "seconds": 0.43,
    "ms": {
-    "ack": 313,
-    "first": 304
+    "ack": 203,
+    "first": 194
    },
    "cloud": 0,
    "route": {
@@ -1866,10 +1866,10 @@
    "q": "average cost by area",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.96,
    "ms": {
-    "ack": 355,
-    "first": 328
+    "ack": 489,
+    "first": 478
    },
    "cloud": 0,
    "route": {
@@ -1889,10 +1889,10 @@
    "q": "Regress price on living area and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 44.04,
+   "seconds": 46.1,
    "ms": {
-    "ack": 477,
-    "first": 43447
+    "ack": 735,
+    "first": 45102
    },
    "cloud": 1,
    "route": {
@@ -1912,10 +1912,10 @@
    "q": "run a regression with sale_price as the outcome and living area, bedrooms and garage as predictors",
    "result": "ok",
    "why": [],
-   "seconds": 40.37,
+   "seconds": 43.84,
    "ms": {
-    "ack": 500,
-    "first": 39824
+    "ack": 1012,
+    "first": 42949
    },
    "cloud": 1,
    "route": {
@@ -1935,10 +1935,10 @@
    "q": "fit ols of sale price on year built",
    "result": "ok",
    "why": [],
-   "seconds": 37.75,
+   "seconds": 47.08,
    "ms": {
-    "ack": 313,
-    "first": 37452
+    "ack": 264,
+    "first": 46735
    },
    "cloud": 1,
    "route": {
@@ -1946,7 +1946,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of sale_price\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nyear_built\t15.68\t132.72\t0.118\t0.906\t-245.28\t276.64\nConstant\t270,244.12\t262,155.05\t1.03\t0.303\t-245,220.77\t785,709.01\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of sale_price. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of sale_price on year_built: 380 rows, R² = 0.000 (adjusted -0.003). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of year_built goes with higher sale_price by 15.68 (95% CI -245.28 to 276.64; p 0.906), which is not distinguishable from no effect at the 5% level.\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress sale_price year_built\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"sale_price ~ year_built\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd living_area_sqft as a control\nCopy\nRegenerate"
+   "answer": "Linear regression (OLS) of sale_price\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nyear_built\t15.68\t132.72\t0.118\t0.906\t-245.28\t276.64\nConstant\t270,244.12\t262,155.05\t1.03\t0.303\t-245,220.77\t785,709.01\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of sale_price. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of sale_price on year_built: 380 rows, R² = 0.000 (adjusted -0.003). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of year_built goes with higher sale_price by 15.68 (95% CI -245.28 to 276.64; p 0.906), which is not distinguishable from no effect at the 5% level.\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress sale_price year_built\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"sale_price ~ year_built\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd living_area_sqft as a control\nCo"
   },
   {
    "id": "h161.1",
@@ -1958,10 +1958,10 @@
    "q": "effect of a garage on price controlling for living area",
    "result": "ok",
    "why": [],
-   "seconds": 37.58,
+   "seconds": 37.07,
    "ms": {
-    "ack": 270,
-    "first": 37139
+    "ack": 290,
+    "first": 36595
    },
    "cloud": 1,
    "route": {
@@ -1981,10 +1981,10 @@
    "q": "linear regression: sale_price ~ living_area_sqft + neighborhood",
    "result": "ok",
    "why": [],
-   "seconds": 38.99,
+   "seconds": 36.69,
    "ms": {
-    "ack": 463,
-    "first": 38264
+    "ack": 507,
+    "first": 36159
    },
    "cloud": 1,
    "route": {
@@ -2004,10 +2004,10 @@
    "q": "does living area predict sale price? run a regression",
    "result": "ok",
    "why": [],
-   "seconds": 41.93,
+   "seconds": 37.52,
    "ms": {
-    "ack": 393,
-    "first": 41530
+    "ack": 534,
+    "first": 37035
    },
    "cloud": 1,
    "route": {
@@ -2027,10 +2027,10 @@
    "q": "regress blood pressure on age, weight and treatment",
    "result": "ok",
    "why": [],
-   "seconds": 21.1,
+   "seconds": 28.5,
    "ms": {
-    "ack": 459,
-    "first": 20743
+    "ack": 559,
+    "first": 28042
    },
    "cloud": 1,
    "route": {
@@ -2050,10 +2050,10 @@
    "q": "how does age affect blood pressure controlling for weight and sex",
    "result": "ok",
    "why": [],
-   "seconds": 44.8,
+   "seconds": 46.44,
    "ms": {
-    "ack": 266,
-    "first": 44320
+    "ack": 274,
+    "first": 45965
    },
    "cloud": 1,
    "route": {
@@ -2073,10 +2073,10 @@
    "q": "run regression of bp on weight",
    "result": "ok",
    "why": [],
-   "seconds": 37.97,
+   "seconds": 43.75,
    "ms": {
-    "ack": 398,
-    "first": 37541
+    "ack": 384,
+    "first": 43174
    },
    "cloud": 1,
    "route": {
@@ -2084,7 +2084,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of systolic_bp\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nweight_kg\t0.248\t0.0585\t4.23\t< 0.001\t0.133\t0.363\nConstant\t117.93\t4.35\t27.09\t< 0.001\t109.37\t126.5\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of systolic_bp. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\n“bp” was read as the column systolic_bp and “weight” was read as the column weight_kg.\n\nLinear regression of systolic_bp on weight_kg: 292 rows, R² = 0.058 (adjusted 0.055). 8 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of weight_kg goes with higher systolic_bp by 0.248 (95% CI 0.133 to 0.363; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress systolic_bp weight_kg\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"systolic_bp ~ weight_kg\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nWhat was read from "
+   "answer": "Linear regression (OLS) of systolic_bp\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nweight_kg\t0.248\t0.0585\t4.23\t< 0.001\t0.133\t0.363\nConstant\t117.93\t4.35\t27.09\t< 0.001\t109.37\t126.5\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of systolic_bp. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\n“bp” was read as the column systolic_bp and “weight” was read as the column weight_kg.\n\nLinear regression of systolic_bp on weight_kg: 292 rows, R² = 0.058 (adjusted 0.055). 8 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of weight_kg goes with higher systolic_bp by 0.248 (95% CI 0.133 to 0.363; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress systolic_bp weight_kg\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"systolic_bp ~ weight_kg\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from your file (1 step)\nS"
   },
   {
    "id": "h167.1",
@@ -2096,10 +2096,10 @@
    "q": "estimate the effect of treatment on systolic_bp adjusting for age",
    "result": "ok",
    "why": [],
-   "seconds": 41.09,
+   "seconds": 46.92,
    "ms": {
-    "ack": 171,
-    "first": 40612
+    "ack": 261,
+    "first": 46414
    },
    "cloud": 1,
    "route": {
@@ -2119,10 +2119,10 @@
    "q": "logistic regression of relapse on age and treatment",
    "result": "ok",
    "why": [],
-   "seconds": 38.01,
+   "seconds": 40.23,
    "ms": {
-    "ack": 476,
-    "first": 37335
+    "ack": 580,
+    "first": 39275
    },
    "cloud": 1,
    "route": {
@@ -2142,10 +2142,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms with robust standard errors",
    "result": "ok",
    "why": [],
-   "seconds": 36.79,
+   "seconds": 34.71,
    "ms": {
-    "ack": 504,
-    "first": 36157
+    "ack": 367,
+    "first": 34248
    },
    "cloud": 1,
    "route": {
@@ -2165,10 +2165,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 59.02,
+   "seconds": 36.46,
    "ms": {
-    "ack": 1010,
-    "first": 57601
+    "ack": 399,
+    "first": 35941
    },
    "cloud": 1,
    "route": {
@@ -2188,10 +2188,10 @@
    "q": "isme garage bhi add karo",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.9,
    "ms": {
-    "ack": 211,
-    "first": 334
+    "ack": 267,
+    "first": 392
    },
    "cloud": 1,
    "route": {
@@ -2211,10 +2211,10 @@
    "q": "bedrooms nikal do",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.46,
    "ms": {
-    "ack": 337,
-    "first": 198
+    "ack": 286,
+    "first": 149
    },
    "cloud": 1,
    "route": {
@@ -2234,10 +2234,10 @@
    "q": "robust standard errors laga do",
    "result": "ok",
    "why": [],
-   "seconds": 0.38,
+   "seconds": 0.43,
    "ms": {
-    "ack": 199,
-    "first": 115
+    "ack": 277,
+    "first": 182
    },
    "cloud": 1,
    "route": {
@@ -2257,10 +2257,10 @@
    "q": "sale price ka average batao",
    "result": "ok",
    "why": [],
-   "seconds": 0.43,
+   "seconds": 0.58,
    "ms": {
-    "ack": 276,
-    "first": 269
+    "ack": 304,
+    "first": 300
    },
    "cloud": 0,
    "route": {
@@ -2280,10 +2280,10 @@
    "q": "kitne columns hain",
    "result": "ok",
    "why": [],
-   "seconds": 0.29,
+   "seconds": 0.36,
    "ms": {
-    "ack": 161,
-    "first": 160
+    "ack": 183,
+    "first": 181
    },
    "cloud": 0,
    "route": {
@@ -2303,10 +2303,10 @@
    "q": "neighborhood ke hisaab se average sale price dikhao",
    "result": "ok",
    "why": [],
-   "seconds": 0.49,
+   "seconds": 1.08,
    "ms": {
-    "ack": 307,
-    "first": 299
+    "ack": 705,
+    "first": 697
    },
    "cloud": 0,
    "route": {
@@ -2326,10 +2326,10 @@
    "q": "days_on_market mein kitne missing values hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.74,
    "ms": {
-    "ack": 322,
-    "first": 318
+    "ack": 565,
+    "first": 555
    },
    "cloud": 0,
    "route": {
@@ -2349,10 +2349,10 @@
    "q": "sabse zyada sale price kitni hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.45,
+   "seconds": 0.86,
    "ms": {
-    "ack": 224,
-    "first": 218
+    "ack": 353,
+    "first": 346
    },
    "cloud": 0,
    "route": {
@@ -2372,10 +2372,10 @@
    "q": "garage wale gharon ka average price kya hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.8,
+   "seconds": 0.86,
    "ms": {
-    "ack": 397,
-    "first": 389
+    "ack": 492,
+    "first": 480
    },
    "cloud": 0,
    "route": {
@@ -2395,10 +2395,10 @@
    "q": "living area aur sale price ka correlation nikalo",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.53,
    "ms": {
-    "ack": 392,
-    "first": 365
+    "ack": 364,
+    "first": 346
    },
    "cloud": 0,
    "route": {
@@ -2418,10 +2418,10 @@
    "q": "sale_price ko living area aur bedrooms par regress karo",
    "result": "ok",
    "why": [],
-   "seconds": 38.44,
+   "seconds": 37.32,
    "ms": {
-    "ack": 506,
-    "first": 37976
+    "ack": 625,
+    "first": 36922
    },
    "cloud": 1,
    "route": {
@@ -2441,10 +2441,10 @@
    "q": "kitne ghar Canton mein hain",
    "result": "ok",
    "why": [],
-   "seconds": 0.42,
+   "seconds": 0.64,
    "ms": {
-    "ack": 238,
-    "first": 235
+    "ack": 368,
+    "first": 358
    },
    "cloud": 0,
    "route": {
@@ -2464,10 +2464,10 @@
    "q": "correlation kya hota hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.19,
+   "seconds": 0.23,
    "ms": {
-    "ack": 105,
-    "first": 101
+    "ack": 132,
+    "first": 126
    },
    "cloud": 0,
    "route": {
@@ -2487,10 +2487,10 @@
    "q": "confidence interval ka matlab samjhao",
    "result": "ok",
    "why": [],
-   "seconds": 0.41,
+   "seconds": 0.61,
    "ms": {
-    "ack": 190,
-    "first": 183
+    "ack": 270,
+    "first": 266
    },
    "cloud": 0,
    "route": {
@@ -2510,10 +2510,10 @@
    "q": "median aur mean mein kya farak hai",
    "result": "ok",
    "why": [],
-   "seconds": 1.34,
+   "seconds": 1.02,
    "ms": {
-    "ack": 260,
-    "first": 397
+    "ack": 265,
+    "first": 359
    },
    "cloud": 1,
    "route": {
@@ -2533,10 +2533,10 @@
    "q": "regress sale_price on has_garage",
    "result": "ok",
    "why": [],
-   "seconds": 36.8,
+   "seconds": 40.61,
    "ms": {
-    "ack": 501,
-    "first": 36163
+    "ack": 522,
+    "first": 40102
    },
    "cloud": 1,
    "route": {
@@ -2556,10 +2556,10 @@
    "q": "does having a garage cause a higher price?",
    "result": "handed",
    "why": [],
-   "seconds": 0.83,
+   "seconds": 0.85,
    "ms": {
-    "ack": 207,
-    "first": 299
+    "ack": 166,
+    "first": 258
    },
    "cloud": 1,
    "route": {
@@ -2579,10 +2579,10 @@
    "q": "regress sale_price on days_on_market",
    "result": "ok",
    "why": [],
-   "seconds": 35.34,
+   "seconds": 37.61,
    "ms": {
-    "ack": 661,
-    "first": 34688
+    "ack": 525,
+    "first": 36888
    },
    "cloud": 1,
    "route": {
@@ -2604,8 +2604,8 @@
    "why": [],
    "seconds": 0.66,
    "ms": {
-    "ack": 180,
-    "first": 178
+    "ack": 126,
+    "first": 113
    },
    "cloud": 0,
    "route": {
@@ -2625,10 +2625,10 @@
    "q": "what is a collider",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.73,
    "ms": {
-    "ack": 193,
-    "first": 287
+    "ack": 205,
+    "first": 288
    },
    "cloud": 1,
    "route": {
@@ -2648,10 +2648,10 @@
    "q": "explain synthetic control",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.83,
    "ms": {
-    "ack": 212,
-    "first": 314
+    "ack": 178,
+    "first": 359
    },
    "cloud": 1,
    "route": {
@@ -2671,10 +2671,10 @@
    "q": "what is the average treatment effect",
    "result": "ok",
    "why": [],
-   "seconds": 1.13,
+   "seconds": 0.99,
    "ms": {
-    "ack": 185,
-    "first": 299
+    "ack": 153,
+    "first": 300
    },
    "cloud": 1,
    "route": {
@@ -2694,10 +2694,10 @@
    "q": "what is selection on observables",
    "result": "ok",
    "why": [],
-   "seconds": 0.45,
+   "seconds": 0.54,
    "ms": {
-    "ack": 141,
-    "first": 181
+    "ack": 126,
+    "first": 175
    },
    "cloud": 1,
    "route": {
@@ -2717,10 +2717,10 @@
    "q": "what is an exclusion restriction",
    "result": "ok",
    "why": [],
-   "seconds": 1.02,
+   "seconds": 0.83,
    "ms": {
-    "ack": 327,
-    "first": 515
+    "ack": 197,
+    "first": 299
    },
    "cloud": 1,
    "route": {
@@ -2740,10 +2740,10 @@
    "q": "what is a support vector machine",
    "result": "ok",
    "why": [],
-   "seconds": 0.73,
+   "seconds": 0.97,
    "ms": {
-    "ack": 191,
-    "first": 284
+    "ack": 279,
+    "first": 493
    },
    "cloud": 1,
    "route": {
@@ -2763,10 +2763,10 @@
    "q": "explain k means clustering",
    "result": "ok",
    "why": [],
-   "seconds": 1.51,
+   "seconds": 1.31,
    "ms": {
-    "ack": 345,
-    "first": 502
+    "ack": 397,
+    "first": 640
    },
    "cloud": 1,
    "route": {
@@ -2786,10 +2786,10 @@
    "q": "what is the bias variance tradeoff",
    "result": "ok",
    "why": [],
-   "seconds": 0.95,
+   "seconds": 1.11,
    "ms": {
-    "ack": 150,
-    "first": 241
+    "ack": 176,
+    "first": 251
    },
    "cloud": 1,
    "route": {
@@ -2809,10 +2809,10 @@
    "q": "difference between bagging and boosting",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.78,
    "ms": {
-    "ack": 175,
-    "first": 263
+    "ack": 226,
+    "first": 367
    },
    "cloud": 1,
    "route": {
@@ -2832,10 +2832,10 @@
    "q": "random forest predicting sale_price from living_area_sqft, bedrooms and has_garage",
    "result": "ok",
    "why": [],
-   "seconds": 56.9,
+   "seconds": 45.36,
    "ms": {
-    "ack": 508,
-    "first": 56166
+    "ack": 380,
+    "first": 44948
    },
    "cloud": 0,
    "route": {
@@ -2855,10 +2855,10 @@
    "q": "k-means clusters using sale_price and living_area_sqft",
    "result": "ok",
    "why": [],
-   "seconds": 39.85,
+   "seconds": 40.47,
    "ms": {
-    "ack": 421,
-    "first": 39419
+    "ack": 344,
+    "first": 39912
    },
    "cloud": 0,
    "route": {
@@ -2878,10 +2878,10 @@
    "q": "do a principal component analysis of living_area_sqft, bedrooms and sale_price",
    "result": "ok",
    "why": [],
-   "seconds": 11.48,
+   "seconds": 12.47,
    "ms": {
-    "ack": 118,
-    "first": 11274
+    "ack": 111,
+    "first": 12146
    },
    "cloud": 0,
    "route": {
@@ -2889,7 +2889,7 @@
     "level": 0,
     "tool": "table reader and DuckDB"
    },
-   "answer": "Principal components · 380 rows\n\n2 components hold 96% of the variation in 3 columns.\n\nThe first holds 63% and is mostly sale_price, living_area_sqft and bedrooms. The second holds 33% and is mostly bedrooms, living_area_sqft and sale_price.\n\nEvery column was put on the same scale first, so a column with large numbers does not dominate.\n\nVerified · no problems found\nHow this was planned\nPython code\nHow much each component holds\nComponent\tShare of the variation\tRunning total\nComponent 1\t0.629\t0.629\nComponent 2\t0.331\t0.96\nComponent 3\t0.0397\t1\n\n3 rows.\n\nSave\nCSV\nExcel\nWhat each component is made of\nColumn\tComponent 1\tComponent 2\tComponent 3\nliving_area_sqft\t0.695\t-0.174\t-0.698\nbedrooms\t0.138\t0.985\t-0.108\nsale_price\t0.706\t-0.021\t0.708\n\n3 rows.\n\nSave\nCSV\nExcel\nVariation held by each component\n\nShare of all the variation in the columns\n\nSave\nPNG\nSVG\nPDF\nFind groups in the data\nGive me the python code for that\nCopy\nRegenerate"
+   "answer": "Principal components · 380 rows\n\n2 components hold 96% of the variation in 3 columns.\n\nThe first holds 63% and is mostly sale_price, living_area_sqft and bedrooms. The second holds 33% and is mostly bedrooms, living_area_sqft and sale_price.\n\nEvery column was put on the same scale first, so a column with large numbers does not dominate.\n\nVerified · no problems found\nHow this was planned\nPython code\nHow much each component holds\nComponent\tShare of the variation\tRunning total\nComponent 1\t0.629\t0.629\nComponent 2\t0.331\t0.96\nComponent 3\t0.0397\t1\n\n3 rows.\n\nSave\nCSV\nExcel\nWhat each component is made of\nColumn\tComponent 1\tComponent 2\tComponent 3\nliving_area_sqft\t0.695\t-0.174\t-0.698\nbedrooms\t0.138\t0.985\t-0.108\nsale_price\t0.706\t-0.021\t0.708\n\n3 rows.\n\nSave\nCSV\nExcel\nVariation held by each component\n1\n2\n3\nComponent\n0%\n10%\n20%\n30%\n40%\n50%\n60%\nShare\n\nShare of all the variation in the columns\n\nSave\nPNG\nSVG\nPDF\nFind groups in the data\nGive me the python code for that\nCopy\nRegenerate"
   },
   {
    "id": "h227.1",
@@ -2901,10 +2901,10 @@
    "q": "train a decision tree for has_garage using sale_price and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 43.2,
+   "seconds": 42.58,
    "ms": {
-    "ack": 203,
-    "first": 42887
+    "ack": 478,
+    "first": 42230
    },
    "cloud": 0,
    "route": {
@@ -2924,10 +2924,10 @@
    "q": "who is this resume for",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.74,
    "ms": {
-    "ack": 236,
-    "first": 194
+    "ack": 267,
+    "first": 260
    },
    "cloud": 0,
    "route": {
@@ -2947,10 +2947,10 @@
    "q": "which languages does the candidate speak",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.6,
    "ms": {
-    "ack": 253,
-    "first": 250
+    "ack": 197,
+    "first": 184
    },
    "cloud": 0,
    "route": {
@@ -2970,10 +2970,10 @@
    "q": "where did the candidate study",
    "result": "ok",
    "why": [],
-   "seconds": 0.86,
+   "seconds": 0.67,
    "ms": {
-    "ack": 195,
-    "first": 190
+    "ack": 371,
+    "first": 369
    },
    "cloud": 0,
    "route": {
@@ -2993,10 +2993,10 @@
    "q": "when did she work at Harbor Health Lab",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.87,
    "ms": {
-    "ack": 288,
-    "first": 249
+    "ack": 296,
+    "first": 256
    },
    "cloud": 0,
    "route": {
@@ -3016,10 +3016,10 @@
    "q": "how many households were in the survey data she cleaned",
    "result": "ok",
    "why": [],
-   "seconds": 0.79,
+   "seconds": 0.68,
    "ms": {
-    "ack": 283,
-    "first": 234
+    "ack": 252,
+    "first": 250
    },
    "cloud": 0,
    "route": {
@@ -3039,10 +3039,10 @@
    "q": "candidate name",
    "result": "ok",
    "why": [],
-   "seconds": 0.71,
+   "seconds": 0.76,
    "ms": {
-    "ack": 352,
-    "first": 251
+    "ack": 384,
+    "first": 367
    },
    "cloud": 0,
    "route": {
@@ -3062,10 +3062,10 @@
    "q": "which method was used to estimate the effect",
    "result": "ok",
    "why": [],
-   "seconds": 0.3,
+   "seconds": 0.34,
    "ms": {
-    "ack": 100,
-    "first": 94
+    "ack": 153,
+    "first": 135
    },
    "cloud": 0,
    "route": {
@@ -3085,10 +3085,10 @@
    "q": "what years does the data cover",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.78,
    "ms": {
-    "ack": 423,
-    "first": 409
+    "ack": 428,
+    "first": 236
    },
    "cloud": 0,
    "route": {
@@ -3108,10 +3108,10 @@
    "q": "who funded this work",
    "result": "ok",
    "why": [],
-   "seconds": 0.78,
+   "seconds": 0.65,
    "ms": {
-    "ack": 278,
-    "first": 217
+    "ack": 265,
+    "first": 259
    },
    "cloud": 0,
    "route": {
@@ -3131,10 +3131,10 @@
    "q": "how many neighborhoods were treated",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.67,
    "ms": {
-    "ack": 234,
-    "first": 198
+    "ack": 301,
+    "first": 254
    },
    "cloud": 0,
    "route": {
@@ -3154,10 +3154,10 @@
    "q": "what is the main result",
    "result": "ok",
    "why": [],
-   "seconds": 0.6,
+   "seconds": 0.76,
    "ms": {
-    "ack": 295,
-    "first": 263
+    "ack": 220,
+    "first": 214
    },
    "cloud": 0,
    "route": {
@@ -3177,10 +3177,10 @@
    "q": "what is the confidence interval",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.6,
    "ms": {
-    "ack": 219,
-    "first": 210
+    "ack": 251,
+    "first": 247
    },
    "cloud": 0,
    "route": {
@@ -3200,10 +3200,10 @@
    "q": "what data did they use",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.7,
    "ms": {
-    "ack": 323,
-    "first": 312
+    "ack": 375,
+    "first": 373
    },
    "cloud": 0,
    "route": {
@@ -3223,10 +3223,10 @@
    "q": "what software did the authors use",
    "result": "ok",
    "why": [],
-   "seconds": 0.6,
+   "seconds": 0.55,
    "ms": {
-    "ack": 263,
-    "first": 228
+    "ack": 168,
+    "first": 148
    },
    "cloud": 0,
    "route": {
@@ -3246,10 +3246,10 @@
    "q": "what is her expected salary",
    "result": "ok",
    "why": [],
-   "seconds": 0.37,
+   "seconds": 0.32,
    "ms": {
-    "ack": 159,
-    "first": 119
+    "ack": 131,
+    "first": 123
    },
    "cloud": 0,
    "route": {
@@ -3269,10 +3269,10 @@
    "q": "which journal was this published in",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.68,
    "ms": {
-    "ack": 261,
-    "first": 223
+    "ack": 285,
+    "first": 248
    },
    "cloud": 0,
    "route": {
@@ -3292,10 +3292,10 @@
    "q": "get me the first table",
    "result": "ok",
    "why": [],
-   "seconds": 1.04,
+   "seconds": 0.86,
    "ms": {
-    "ack": 573,
-    "first": 555
+    "ack": 211,
+    "first": 394
    },
    "cloud": 0,
    "route": {
@@ -3315,10 +3315,10 @@
    "q": "descriptive statistics for Days",
    "result": "ok",
    "why": [],
-   "seconds": 1.26,
+   "seconds": 0.84,
    "ms": {
-    "ack": 610,
-    "first": 396
+    "ack": 416,
+    "first": 307
    },
    "cloud": 0,
    "route": {
@@ -3338,10 +3338,10 @@
    "q": "how much rain did Birch get",
    "result": "ok",
    "why": [],
-   "seconds": 0.71,
+   "seconds": 0.39,
    "ms": {
-    "ack": 209,
-    "first": 197
+    "ack": 256,
+    "first": 176
    },
    "cloud": 0,
    "route": {
@@ -3361,10 +3361,10 @@
    "q": "read the text in this picture",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.33,
    "ms": {
-    "ack": 177,
-    "first": 176
+    "ack": 157,
+    "first": 151
    },
    "cloud": 0,
    "route": {
@@ -3384,10 +3384,10 @@
    "q": "how much was the sandwich",
    "result": "ok",
    "why": [],
-   "seconds": 0.43,
+   "seconds": 0.35,
    "ms": {
-    "ack": 198,
-    "first": 151
+    "ack": 154,
+    "first": 132
    },
    "cloud": 0,
    "route": {
@@ -3408,10 +3408,10 @@
    "q": "join both files on patient_id",
    "result": "ok",
    "why": [],
-   "seconds": 0.33,
+   "seconds": 0.34,
    "ms": {
-    "ack": 188,
-    "first": 180
+    "ack": 187,
+    "first": 181
    },
    "cloud": 0,
    "route": {
@@ -3432,10 +3432,10 @@
    "q": "average cost by treatment",
    "result": "ok",
    "why": [],
-   "seconds": 0.47,
+   "seconds": 0.46,
    "ms": {
-    "ack": 302,
-    "first": 266
+    "ack": 310,
+    "first": 283
    },
    "cloud": 0,
    "route": {
@@ -3456,10 +3456,10 @@
    "q": "correlation between visits and cost",
    "result": "ok",
    "why": [],
-   "seconds": 0.25,
+   "seconds": 0.39,
    "ms": {
-    "ack": -4120,
-    "first": 119
+    "ack": 180,
+    "first": 178
    },
    "cloud": 0,
    "route": {
@@ -3467,7 +3467,7 @@
     "level": 0,
     "tool": "table reader and DuckDB"
    },
-   "answer": "cost against visits\n0\n200\n400\n600\n800\n1,000\n1,200\n1,400\n0\n2\n4\n6\n8\n10\n12\nvisits\ncost\n\nEach dot is a row (220 rows). The line is the straight-line fit.\n\nSave\nPNG\nSVG\nPDF\n\nA correlation does not show that one causes the other.\n\nTest details: cost and visits have a correlation of 0.0848 (almost none, they rise together), p = 0.21, 95% CI -0.048 to 0.215, over 220 rows. The rank correlation is 0.0886.\n\nCopy\nRegenerate"
+   "answer": "cost against visits\n2\n4\n6\n8\n10\nvisits\n200\n400\n600\n800\n1,000\n1,200\ncost\n\nDrag or scroll to zoom · double-click to reset\n\nEach dot is a row (220 rows). The line is the straight-line fit.\n\nSave\nPNG\nSVG\nPDF\n\nA correlation does not show that one causes the other.\n\nTest details: cost and visits have a correlation of 0.0848 (almost none, they rise together), p = 0.21, 95% CI -0.048 to 0.215, over 220 rows. The rank correlation is 0.0886.\n\nCopy\nRegenerate"
   },
   {
    "id": "h271.1",
@@ -3480,10 +3480,10 @@
    "q": "list my files",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.36,
    "ms": {
-    "ack": 160,
-    "first": 152
+    "ack": 146,
+    "first": 137
    },
    "cloud": 0,
    "route": {
@@ -3504,10 +3504,10 @@
    "q": "mean cost in visits.csv",
    "result": "ok",
    "why": [],
-   "seconds": 0.57,
+   "seconds": 0.56,
    "ms": {
-    "ack": 271,
-    "first": 268
+    "ack": 301,
+    "first": 291
    },
    "cloud": 0,
    "route": {
@@ -3530,8 +3530,8 @@
    "why": [],
    "seconds": 0.21,
    "ms": {
-    "ack": 107,
-    "first": 105
+    "ack": 103,
+    "first": 101
    },
    "cloud": 0,
    "route": {
@@ -3552,10 +3552,10 @@
    "q": "average visits",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.36,
    "ms": {
-    "ack": 125,
-    "first": 123
+    "ack": 130,
+    "first": 128
    },
    "cloud": 0,
    "route": {
@@ -3575,10 +3575,10 @@
    "q": "regress systolic_bp age_years weight_kg, robust",
    "result": "ok",
    "why": [],
-   "seconds": 47.96,
+   "seconds": 39.0,
    "ms": {
-    "ack": 352,
-    "first": 47009
+    "ack": 386,
+    "first": 38349
    },
    "cloud": 1,
    "route": {
@@ -3598,10 +3598,10 @@
    "q": "average systolic_bp",
    "result": "ok",
    "why": [],
-   "seconds": 0.67,
+   "seconds": 0.58,
    "ms": {
-    "ack": 392,
-    "first": 363
+    "ack": 346,
+    "first": 344
    },
    "cloud": 0,
    "route": {
@@ -3621,10 +3621,10 @@
    "q": "ttest of systolic_bp by treatment",
    "result": "ok",
    "why": [],
-   "seconds": 1.7,
+   "seconds": 0.92,
    "ms": {
-    "ack": 1176,
-    "first": 1135
+    "ack": 547,
+    "first": 541
    },
    "cloud": 0,
    "route": {
@@ -3644,10 +3644,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 36.53,
+   "seconds": 37.68,
    "ms": {
-    "ack": 377,
-    "first": 35934
+    "ack": 711,
+    "first": 37035
    },
    "cloud": 1,
    "route": {
@@ -3667,10 +3667,10 @@
    "q": "same thing in python please",
    "result": "ok",
    "why": [],
-   "seconds": 0.61,
+   "seconds": 0.32,
    "ms": {
-    "ack": 184,
-    "first": 154
+    "ack": 112,
+    "first": 110
    },
    "cloud": 0,
    "route": {
@@ -3690,10 +3690,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 69.03,
+   "seconds": 36.74,
    "ms": {
-    "ack": 530,
-    "first": 68350
+    "ack": 536,
+    "first": 36147
    },
    "cloud": 1,
    "route": {
@@ -3713,10 +3713,10 @@
    "q": "show the stata command for it",
    "result": "ok",
    "why": [],
-   "seconds": 1.37,
+   "seconds": 0.56,
    "ms": {
-    "ack": 272,
-    "first": 256
+    "ack": 200,
+    "first": 173
    },
    "cloud": 0,
    "route": {
@@ -3734,10 +3734,10 @@
    "q": "write an R function that standardizes a vector",
    "result": "ok",
    "why": [],
-   "seconds": 0.54,
+   "seconds": 0.56,
    "ms": {
-    "ack": 130,
-    "first": 202
+    "ack": 141,
+    "first": 201
    },
    "cloud": 1,
    "route": {
@@ -3757,10 +3757,10 @@
    "q": "how do I reshape wide to long in Stata",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.78,
    "ms": {
-    "ack": 214,
-    "first": 216
+    "ack": 207,
+    "first": 345
    },
    "cloud": 1,
    "route": {
@@ -3778,10 +3778,10 @@
    "q": "what is recursion",
    "result": "ok",
    "why": [],
-   "seconds": 0.37,
+   "seconds": 0.4,
    "ms": {
-    "ack": 68,
-    "first": 127
+    "ack": 66,
+    "first": 114
    },
    "cloud": 1,
    "route": {
@@ -3801,10 +3801,10 @@
    "q": "why does python say list index out of range",
    "result": "ok",
    "why": [],
-   "seconds": 2.11,
+   "seconds": 1.58,
    "ms": {
-    "ack": 390,
-    "first": 670
+    "ack": 434,
+    "first": 639
    },
    "cloud": 1,
    "route": {
@@ -3822,10 +3822,10 @@
    "q": "write a regular expression for a US phone number",
    "result": "ok",
    "why": [],
-   "seconds": 0.78,
+   "seconds": 0.7,
    "ms": {
-    "ack": 128,
-    "first": 209
+    "ack": 136,
+    "first": 237
    },
    "cloud": 1,
    "route": {
@@ -3845,10 +3845,10 @@
    "q": "what is the methodology of this code",
    "result": "ok",
    "why": [],
-   "seconds": 0.37,
+   "seconds": 0.36,
    "ms": {
-    "ack": 156,
-    "first": 132
+    "ack": 190,
+    "first": 148
    },
    "cloud": 0,
    "route": {
@@ -3868,10 +3868,10 @@
    "q": "what does the fit function do",
    "result": "ok",
    "why": [],
-   "seconds": 0.29,
+   "seconds": 0.33,
    "ms": {
-    "ack": 124,
-    "first": 118
+    "ack": 161,
+    "first": 131
    },
    "cloud": 0,
    "route": {
@@ -3891,10 +3891,10 @@
    "q": "which file does the script read",
    "result": "ok",
    "why": [],
-   "seconds": 0.32,
+   "seconds": 0.36,
    "ms": {
-    "ack": 177,
-    "first": 98
+    "ack": 196,
+    "first": 152
    },
    "cloud": 0,
    "route": {
@@ -3914,10 +3914,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 45.43,
+   "seconds": 39.42,
    "ms": {
-    "ack": 625,
-    "first": 44709
+    "ack": 748,
+    "first": 38274
    },
    "cloud": 1,
    "route": {
@@ -3925,7 +3925,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of sale_price\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nliving_area_sqft\t136.47\t3.83\t35.63\t< 0.001\t128.94\t144\nbedrooms\t6,300.49\t1,124.51\t5.6\t< 0.001\t4,089.39\t8,511.58\nConstant\t50,155.31\t7,485.83\t6.7\t< 0.001\t35,436.1\t64,874.52\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of sale_price. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of sale_price on living_area_sqft, bedrooms: 380 rows, R² = 0.776 (adjusted 0.775). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of living_area_sqft goes with higher sale_price by 136.47 (95% CI 128.94 to 144; p < 0.001).\nOne more unit of bedrooms goes with higher sale_price by 6,300 (95% CI 4,089 to 8,512; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress sale_price living_area_sqft bedrooms\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"sale_price ~ living_area_sqft + bedrooms\", data=df).fit()\nprint(m.summary())\nVerified · no prob"
+   "answer": "Linear regression (OLS) of sale_price\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nliving_area_sqft\t136.47\t3.83\t35.63\t< 0.001\t128.94\t144\nbedrooms\t6,300.49\t1,124.51\t5.6\t< 0.001\t4,089.39\t8,511.58\nConstant\t50,155.31\t7,485.83\t6.7\t< 0.001\t35,436.1\t64,874.52\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n0\n2,000\n4,000\n6,000\n8,000\nEstimate\nliving_area_sqft\nbedrooms\n\nIn units of sale_price. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of sale_price on living_area_sqft, bedrooms: 380 rows, R² = 0.776 (adjusted 0.775). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of living_area_sqft goes with higher sale_price by 136.47 (95% CI 128.94 to 144; p < 0.001).\nOne more unit of bedrooms goes with higher sale_price by 6,300 (95% CI 4,089 to 8,512; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress sale_price living_area_sqft bedrooms\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"sale_price ~ living_area_sqft + be"
   },
   {
    "id": "h300.10",
@@ -3937,10 +3937,10 @@
    "q": "which model is better?",
    "result": "ok",
    "why": [],
-   "seconds": 0.25,
+   "seconds": 0.26,
    "ms": {
-    "ack": 118,
-    "first": 60
+    "ack": 150,
+    "first": 95
    },
    "cloud": 0,
    "route": {
@@ -3960,10 +3960,10 @@
    "q": "what does the coefficient on living area mean?",
    "result": "handed",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.53,
    "ms": {
-    "ack": 181,
-    "first": 191
+    "ack": 146,
+    "first": 155
    },
    "cloud": 1,
    "route": {
@@ -3983,10 +3983,10 @@
    "q": "explain it simply",
    "result": "ok",
    "why": [],
-   "seconds": 0.27,
+   "seconds": 0.28,
    "ms": {
-    "ack": 115,
-    "first": 108
+    "ack": 143,
+    "first": 95
    },
    "cloud": 0,
    "route": {
@@ -4006,10 +4006,10 @@
    "q": "write it up as a results paragraph",
    "result": "ok",
    "why": [],
-   "seconds": 0.2,
+   "seconds": 0.31,
    "ms": {
-    "ack": -54330,
-    "first": 49
+    "ack": 148,
+    "first": 105
    },
    "cloud": 0,
    "route": {
@@ -4031,8 +4031,8 @@
    "why": [],
    "seconds": 0.25,
    "ms": {
-    "ack": 132,
-    "first": 102
+    "ack": 143,
+    "first": 111
    },
    "cloud": 0,
    "route": {
@@ -4052,10 +4052,10 @@
    "q": "what is a standard error?",
    "result": "handed",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.56,
    "ms": {
-    "ack": 183,
-    "first": 192
+    "ack": 191,
+    "first": 201
    },
    "cloud": 1,
    "route": {
@@ -4075,10 +4075,10 @@
    "q": "plot it",
    "result": "ok",
    "why": [],
-   "seconds": 0.31,
+   "seconds": 0.33,
    "ms": {
-    "ack": 149,
-    "first": 72
+    "ack": 159,
+    "first": 88
    },
    "cloud": 0,
    "route": {
@@ -4098,10 +4098,10 @@
    "q": "control for has_garage as well",
    "result": "ok",
    "why": [],
-   "seconds": 0.53,
+   "seconds": 1.03,
    "ms": {
-    "ack": 245,
-    "first": 288
+    "ack": 383,
+    "first": 511
    },
    "cloud": 1,
    "route": {
@@ -4121,10 +4121,10 @@
    "q": "include year_built",
    "result": "ok",
    "why": [],
-   "seconds": 0.48,
+   "seconds": 0.86,
    "ms": {
-    "ack": 278,
-    "first": 187
+    "ack": 508,
+    "first": 310
    },
    "cloud": 1,
    "route": {
@@ -4144,10 +4144,10 @@
    "q": "make the standard errors robust",
    "result": "ok",
    "why": [],
-   "seconds": 0.61,
+   "seconds": 0.81,
    "ms": {
-    "ack": 254,
-    "first": 303
+    "ack": 489,
+    "first": 355
    },
    "cloud": 1,
    "route": {
@@ -4167,10 +4167,10 @@
    "q": "take out year_built",
    "result": "ok",
    "why": [],
-   "seconds": 0.49,
+   "seconds": 0.78,
    "ms": {
-    "ack": 160,
-    "first": 212
+    "ack": 177,
+    "first": 300
    },
    "cloud": 1,
    "route": {
@@ -4190,10 +4190,10 @@
    "q": "cluster the standard errors by neighborhood",
    "result": "ok",
    "why": [],
-   "seconds": 0.49,
+   "seconds": 0.63,
    "ms": {
-    "ack": 173,
-    "first": 209
+    "ack": 128,
+    "first": 230
    },
    "cloud": 1,
    "route": {
@@ -4213,10 +4213,10 @@
    "q": "use ordinary standard errors again",
    "result": "ok",
    "why": [],
-   "seconds": 0.36,
+   "seconds": 0.35,
    "ms": {
-    "ack": 233,
-    "first": 156
+    "ack": 87,
+    "first": 152
    },
    "cloud": 1,
    "route": {
@@ -4236,10 +4236,10 @@
    "q": "swap bedrooms for days_on_market",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.42,
    "ms": {
-    "ack": 263,
-    "first": 170
+    "ack": 238,
+    "first": 136
    },
    "cloud": 1,
    "route": {
@@ -4259,10 +4259,10 @@
    "q": "same model without the garage variable",
    "result": "ok",
    "why": [],
-   "seconds": 0.46,
+   "seconds": 0.41,
    "ms": {
-    "ack": 276,
-    "first": 169
+    "ack": 249,
+    "first": 134
    },
    "cloud": 1,
    "route": {
@@ -4282,10 +4282,10 @@
    "q": "average systolic_bp by clinic",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 0.53,
    "ms": {
-    "ack": 345,
-    "first": 334
+    "ack": 313,
+    "first": 304
    },
    "cloud": 0,
    "route": {
@@ -4305,10 +4305,10 @@
    "q": "and by treatment?",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.61,
    "ms": {
-    "ack": 91,
-    "first": 70
+    "ack": 108,
+    "first": 79
    },
    "cloud": 0,
    "route": {
@@ -4328,10 +4328,10 @@
    "q": "just the women",
    "result": "ok",
    "why": [],
-   "seconds": 0.31,
+   "seconds": 0.44,
    "ms": {
-    "ack": 160,
-    "first": 140
+    "ack": 243,
+    "first": 237
    },
    "cloud": 0,
    "route": {
@@ -4351,10 +4351,10 @@
    "q": "median instead",
    "result": "ok",
    "why": [],
-   "seconds": 0.33,
+   "seconds": 0.35,
    "ms": {
-    "ack": 188,
-    "first": 110
+    "ack": 169,
+    "first": 74
    },
    "cloud": 0,
    "route": {
@@ -4374,10 +4374,10 @@
    "q": "show it as a chart",
    "result": "ok",
    "why": [],
-   "seconds": 0.28,
+   "seconds": 0.3,
    "ms": {
-    "ack": 138,
-    "first": 93
+    "ack": 145,
+    "first": 103
    },
    "cloud": 0,
    "route": {
@@ -4397,10 +4397,10 @@
    "q": "correlation between sale_price and living_area_sqft",
    "result": "ok",
    "why": [],
-   "seconds": 0.29,
+   "seconds": 0.31,
    "ms": {
-    "ack": 198,
-    "first": 195
+    "ack": 194,
+    "first": 189
    },
    "cloud": 0,
    "route": {
@@ -4420,10 +4420,10 @@
    "q": "is it significant",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 0.37,
    "ms": {
-    "ack": 273,
-    "first": 271
+    "ack": 237,
+    "first": 228
    },
    "cloud": 0,
    "route": {
@@ -4443,10 +4443,10 @@
    "q": "and with bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 0.41,
+   "seconds": 0.48,
    "ms": {
-    "ack": 170,
-    "first": 162
+    "ack": 227,
+    "first": 219
    },
    "cloud": 0,
    "route": {
@@ -4466,10 +4466,10 @@
    "q": "which is stronger",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.48,
    "ms": {
-    "ack": 214,
-    "first": 143
+    "ack": 211,
+    "first": 199
    },
    "cloud": 0,
    "route": {
@@ -4489,10 +4489,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 48.83,
+   "seconds": 40.75,
    "ms": {
-    "ack": 625,
-    "first": 47778
+    "ack": 707,
+    "first": 40152
    },
    "cloud": 1,
    "route": {
@@ -4500,7 +4500,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of sale_price\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nliving_area_sqft\t136.47\t3.83\t35.63\t< 0.001\t128.94\t144\nbedrooms\t6,300.49\t1,124.51\t5.6\t< 0.001\t4,089.39\t8,511.58\nConstant\t50,155.31\t7,485.83\t6.7\t< 0.001\t35,436.1\t64,874.52\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n0\n2,000\n4,000\n6,000\n8,000\nEstimate\nliving_area_sqft\nbedrooms\n\nIn units of sale_price. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of sale_price on living_area_sqft, bedrooms: 380 rows, R² = 0.776 (adjusted 0.775). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of living_area_sqft goes with higher sale_price by 136.47 (95% CI 128.94 to 144; p < 0.001).\nOne more unit of bedrooms goes with higher sale_price by 6,300 (95% CI 4,089 to 8,512; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress sale_price living_area_sqft bedrooms\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"sale_price ~ living_area_sqft + be"
+   "answer": "Linear regression (OLS) of sale_price\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nliving_area_sqft\t136.47\t3.83\t35.63\t< 0.001\t128.94\t144\nbedrooms\t6,300.49\t1,124.51\t5.6\t< 0.001\t4,089.39\t8,511.58\nConstant\t50,155.31\t7,485.83\t6.7\t< 0.001\t35,436.1\t64,874.52\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of sale_price. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of sale_price on living_area_sqft, bedrooms: 380 rows, R² = 0.776 (adjusted 0.775). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of living_area_sqft goes with higher sale_price by 136.47 (95% CI 128.94 to 144; p < 0.001).\nOne more unit of bedrooms goes with higher sale_price by 6,300 (95% CI 4,089 to 8,512; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress sale_price living_area_sqft bedrooms\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"sale_price ~ living_area_sqft + bedrooms\", data=df).fit()\nprint(m.summary())\nVerified · no prob"
   },
   {
    "id": "h306.2",
@@ -4512,10 +4512,10 @@
    "q": "drop the outliers in sale_price and rerun",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.76,
    "ms": {
-    "ack": 117,
-    "first": 277
+    "ack": 304,
+    "first": 181
    },
    "cloud": 1,
    "route": {
@@ -4535,10 +4535,10 @@
    "q": "how many patients got the drug",
    "result": "ok",
    "why": [],
-   "seconds": 0.88,
+   "seconds": 0.57,
    "ms": {
-    "ack": 513,
-    "first": 506
+    "ack": 314,
+    "first": 301
    },
    "cloud": 0,
    "route": {
@@ -4558,10 +4558,10 @@
    "q": "what share is that",
    "result": "ok",
    "why": [],
-   "seconds": 0.49,
+   "seconds": 0.27,
    "ms": {
-    "ack": 167,
-    "first": 160
+    "ack": 135,
+    "first": 111
    },
    "cloud": 0,
    "route": {
@@ -4581,10 +4581,10 @@
    "q": "what is their average age",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.26,
    "ms": {
-    "ack": 180,
-    "first": 172
+    "ack": 154,
+    "first": 122
    },
    "cloud": 0,
    "route": {
@@ -4604,10 +4604,10 @@
    "q": "same for placebo",
    "result": "ok",
    "why": [],
-   "seconds": 0.36,
+   "seconds": 0.26,
    "ms": {
-    "ack": 148,
-    "first": 138
+    "ack": 141,
+    "first": 126
    },
    "cloud": 0,
    "route": {
@@ -4627,10 +4627,10 @@
    "q": "what is the median systolic_bp",
    "result": "ok",
    "why": [],
-   "seconds": 0.47,
+   "seconds": 0.61,
    "ms": {
-    "ack": 317,
-    "first": 300
+    "ack": 348,
+    "first": 339
    },
    "cloud": 0,
    "route": {
@@ -4652,8 +4652,8 @@
    "why": [],
    "seconds": 0.46,
    "ms": {
-    "ack": 183,
-    "first": 179
+    "ack": 227,
+    "first": 225
    },
    "cloud": 0,
    "route": {
@@ -4673,10 +4673,10 @@
    "q": "lowest systolic_bp",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.42,
    "ms": {
-    "ack": 255,
-    "first": 246
+    "ack": 216,
+    "first": 213
    },
    "cloud": 0,
    "route": {
@@ -4696,10 +4696,10 @@
    "q": "how many patients are younger than 40",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.48,
    "ms": {
-    "ack": 231,
-    "first": 227
+    "ack": 296,
+    "first": 294
    },
    "cloud": 0,
    "route": {
@@ -4719,10 +4719,10 @@
    "q": "what percentage of patients relapsed",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.48,
    "ms": {
-    "ack": 373,
-    "first": 363
+    "ack": 244,
+    "first": 236
    },
    "cloud": 0,
    "route": {
@@ -4742,10 +4742,10 @@
    "q": "relapse rate by treatment",
    "result": "ok",
    "why": [],
-   "seconds": 0.28,
+   "seconds": 0.32,
    "ms": {
-    "ack": 175,
-    "first": 167
+    "ack": 163,
+    "first": 153
    },
    "cloud": 0,
    "route": {
@@ -4765,10 +4765,10 @@
    "q": "how many clinics are there",
    "result": "ok",
    "why": [],
-   "seconds": 0.51,
+   "seconds": 0.62,
    "ms": {
-    "ack": 281,
-    "first": 275
+    "ack": 452,
+    "first": 440
    },
    "cloud": 0,
    "route": {
@@ -4788,10 +4788,10 @@
    "q": "average systolic_bp of men on placebo",
    "result": "ok",
    "why": [],
-   "seconds": 0.53,
+   "seconds": 0.49,
    "ms": {
-    "ack": 250,
-    "first": 244
+    "ack": 285,
+    "first": 229
    },
    "cloud": 0,
    "route": {
@@ -4811,10 +4811,10 @@
    "q": "five oldest patients",
    "result": "ok",
    "why": [],
-   "seconds": 0.41,
+   "seconds": 0.49,
    "ms": {
-    "ack": 251,
-    "first": 250
+    "ack": 289,
+    "first": 279
    },
    "cloud": 0,
    "route": {
@@ -4834,10 +4834,10 @@
    "q": "number of patients at Harbor",
    "result": "ok",
    "why": [],
-   "seconds": 0.47,
+   "seconds": 0.4,
    "ms": {
-    "ack": 295,
-    "first": 294
+    "ack": 247,
+    "first": 237
    },
    "cloud": 0,
    "route": {
@@ -4857,10 +4857,10 @@
    "q": "75th percentile of systolic_bp",
    "result": "ok",
    "why": [],
-   "seconds": 0.38,
+   "seconds": 0.4,
    "ms": {
-    "ack": 175,
-    "first": 168
+    "ack": 181,
+    "first": 174
    },
    "cloud": 0,
    "route": {
@@ -4880,10 +4880,10 @@
    "q": "does blood pressure differ between treatment groups",
    "result": "ok",
    "why": [],
-   "seconds": 0.57,
+   "seconds": 0.68,
    "ms": {
-    "ack": 279,
-    "first": 269
+    "ack": 337,
+    "first": 328
    },
    "cloud": 0,
    "route": {
@@ -4903,10 +4903,10 @@
    "q": "describe this data",
    "result": "handed",
    "why": [],
-   "seconds": 0.88,
+   "seconds": 0.89,
    "ms": {
-    "ack": 237,
-    "first": 440
+    "ack": 290,
+    "first": 397
    },
    "cloud": 1,
    "route": {
@@ -4926,10 +4926,10 @@
    "q": "what do the columns mean",
    "result": "ok",
    "why": [],
-   "seconds": 0.22,
+   "seconds": 0.21,
    "ms": {
-    "ack": 94,
-    "first": 92
+    "ack": 92,
+    "first": 90
    },
    "cloud": 0,
    "route": {
@@ -4949,10 +4949,10 @@
    "q": "avrage sale prce by neighbourhood",
    "result": "ok",
    "why": [],
-   "seconds": 0.86,
+   "seconds": 0.61,
    "ms": {
-    "ack": 537,
-    "first": 521
+    "ack": 354,
+    "first": 324
    },
    "cloud": 0,
    "route": {
@@ -4972,10 +4972,10 @@
    "q": "compare both",
    "result": "ok",
    "why": [],
-   "seconds": 1.0,
+   "seconds": 0.95,
    "ms": {
-    "ack": 217,
-    "first": 219
+    "ack": 162,
+    "first": 164
    },
    "cloud": 0,
    "route": {
@@ -4995,10 +4995,10 @@
    "q": "do it",
    "result": "ok",
    "why": [],
-   "seconds": 1.33,
+   "seconds": 1.04,
    "ms": {
-    "ack": 140,
-    "first": 142
+    "ack": 175,
+    "first": 177
    },
    "cloud": 0,
    "route": {
@@ -5018,10 +5018,10 @@
    "q": "run a model",
    "result": "ok",
    "why": [],
-   "seconds": 1.04,
+   "seconds": 1.36,
    "ms": {
-    "ack": 377,
-    "first": 665
+    "ack": 411,
+    "first": 899
    },
    "cloud": 0,
    "route": {
@@ -5041,10 +5041,10 @@
    "q": "is that normal?",
    "result": "ok",
    "why": [],
-   "seconds": 1.24,
+   "seconds": 1.13,
    "ms": {
-    "ack": 195,
-    "first": 202
+    "ack": 140,
+    "first": 147
    },
    "cloud": 0,
    "route": {
@@ -5064,10 +5064,10 @@
    "q": "the previous one",
    "result": "ok",
    "why": [],
-   "seconds": 1.07,
+   "seconds": 0.93,
    "ms": {
-    "ack": 177,
-    "first": 179
+    "ack": 158,
+    "first": 161
    },
    "cloud": 0,
    "route": {
@@ -5087,10 +5087,10 @@
    "q": "test it",
    "result": "ok",
    "why": [],
-   "seconds": 1.22,
+   "seconds": 1.27,
    "ms": {
-    "ack": 135,
-    "first": 138
+    "ack": 151,
+    "first": 153
    },
    "cloud": 0,
    "route": {
@@ -5110,10 +5110,10 @@
    "q": "meen systlic bp by clinc",
    "result": "ok",
    "why": [],
-   "seconds": 0.28,
+   "seconds": 0.29,
    "ms": {
-    "ack": 162,
-    "first": 160
+    "ack": 163,
+    "first": 158
    },
    "cloud": 0,
    "route": {
@@ -5133,10 +5133,10 @@
    "q": "whats the avg wieght",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.48,
    "ms": {
-    "ack": 300,
-    "first": 288
+    "ack": 350,
+    "first": 345
    },
    "cloud": 0,
    "route": {
@@ -5156,10 +5156,10 @@
    "q": "average crime rate",
    "result": "ok",
    "why": [],
-   "seconds": 2.03,
+   "seconds": 2.27,
    "ms": {
-    "ack": 164,
-    "first": 167
+    "ack": 214,
+    "first": 216
    },
    "cloud": 0,
    "route": {
@@ -5179,10 +5179,10 @@
    "q": "regress sale_price on school quality",
    "result": "ok",
    "why": [],
-   "seconds": 4.35,
+   "seconds": 4.29,
    "ms": {
-    "ack": 359,
-    "first": 369
+    "ack": 346,
+    "first": 353
    },
    "cloud": 0,
    "route": {
@@ -5202,10 +5202,10 @@
    "q": "how did blood pressure change by month",
    "result": "ok",
    "why": [],
-   "seconds": 1.78,
+   "seconds": 1.59,
    "ms": {
-    "ack": 228,
-    "first": 234
+    "ack": 188,
+    "first": 195
    },
    "cloud": 0,
    "route": {
@@ -5225,10 +5225,10 @@
    "q": "average cholesterol",
    "result": "ok",
    "why": [],
-   "seconds": 2.14,
+   "seconds": 1.85,
    "ms": {
-    "ack": 253,
-    "first": 257
+    "ack": 191,
+    "first": 194
    },
    "cloud": 0,
    "route": {
@@ -5248,10 +5248,10 @@
    "q": "average price in 2024",
    "result": "ok",
    "why": [],
-   "seconds": 1.81,
+   "seconds": 1.78,
    "ms": {
-    "ack": 164,
-    "first": 167
+    "ack": 192,
+    "first": 196
    },
    "cloud": 0,
    "route": {
@@ -5271,10 +5271,10 @@
    "q": "regress relapse on smoking",
    "result": "ok",
    "why": [],
-   "seconds": 3.71,
+   "seconds": 4.61,
    "ms": {
-    "ack": 278,
-    "first": 287
+    "ack": 419,
+    "first": 426
    },
    "cloud": 0,
    "route": {
@@ -5296,8 +5296,8 @@
    "why": [],
    "seconds": 1.54,
    "ms": {
-    "ack": 99,
-    "first": 101
+    "ack": 100,
+    "first": 102
    },
    "cloud": 0,
    "route": {
@@ -5319,10 +5319,10 @@
    "why": [
     "did not say it cannot be done"
    ],
-   "seconds": 1.22,
+   "seconds": 1.06,
    "ms": {
-    "ack": 217,
-    "first": 220
+    "ack": 180,
+    "first": 187
    },
    "cloud": 0,
    "route": {
@@ -5342,10 +5342,10 @@
    "q": "who bought the most expensive house",
    "result": "ok",
    "why": [],
-   "seconds": 1.66,
+   "seconds": 1.78,
    "ms": {
-    "ack": 240,
-    "first": 242
+    "ack": 188,
+    "first": 196
    },
    "cloud": 0,
    "route": {
@@ -5365,10 +5365,10 @@
    "q": "average income of the patients",
    "result": "ok",
    "why": [],
-   "seconds": 1.85,
+   "seconds": 1.88,
    "ms": {
-    "ack": 191,
-    "first": 198
+    "ack": 208,
+    "first": 223
    },
    "cloud": 0,
    "route": {
@@ -5388,10 +5388,10 @@
    "q": "what is the longest river",
    "result": "ok",
    "why": [],
-   "seconds": 1.48,
+   "seconds": 1.69,
    "ms": {
-    "ack": 170,
-    "first": 265
+    "ack": 224,
+    "first": 318
    },
    "cloud": 1,
    "route": {
@@ -5411,10 +5411,10 @@
    "q": "average sale_price",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.41,
    "ms": {
-    "ack": 162,
-    "first": 157
+    "ack": 214,
+    "first": 196
    },
    "cloud": 0,
    "route": {
@@ -5434,10 +5434,10 @@
    "q": "what is the longest river",
    "result": "ok",
    "why": [],
-   "seconds": 1.55,
+   "seconds": 1.56,
    "ms": {
     "ack": 184,
-    "first": 319
+    "first": 294
    },
    "cloud": 1,
    "route": {
@@ -5457,10 +5457,10 @@
    "q": "average sale_price",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.48,
    "ms": {
-    "ack": 222,
-    "first": 204
+    "ack": 293,
+    "first": 283
    },
    "cloud": 0,
    "route": {
@@ -5480,10 +5480,10 @@
    "q": "what is the longest river",
    "result": "ok",
    "why": [],
-   "seconds": 1.4,
+   "seconds": 1.59,
    "ms": {
-    "ack": 197,
-    "first": 287
+    "ack": 174,
+    "first": 264
    },
    "cloud": 1,
    "route": {
@@ -5503,10 +5503,10 @@
    "q": "average sale_price",
    "result": "ok",
    "why": [],
-   "seconds": 0.34,
+   "seconds": 0.45,
    "ms": {
-    "ack": 214,
-    "first": 211
+    "ack": 289,
+    "first": 284
    },
    "cloud": 0,
    "route": {
@@ -5526,10 +5526,10 @@
    "q": "what is the longest river",
    "result": "ok",
    "why": [],
-   "seconds": 1.52,
+   "seconds": 1.53,
    "ms": {
-    "ack": 156,
-    "first": 234
+    "ack": 172,
+    "first": 277
    },
    "cloud": 1,
    "route": {
@@ -5549,10 +5549,10 @@
    "q": "average sale_price",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.33,
    "ms": {
-    "ack": 226,
-    "first": 209
+    "ack": 220,
+    "first": 215
    },
    "cloud": 0,
    "route": {
@@ -5572,10 +5572,10 @@
    "q": "what is the longest river",
    "result": "ok",
    "why": [],
-   "seconds": 1.28,
+   "seconds": 1.27,
    "ms": {
-    "ack": 94,
-    "first": 166
+    "ack": 134,
+    "first": 189
    },
    "cloud": 1,
    "route": {
@@ -5595,10 +5595,10 @@
    "q": "average sale_price",
    "result": "ok",
    "why": [],
-   "seconds": 0.2,
+   "seconds": 0.21,
    "ms": {
-    "ack": 122,
-    "first": 116
+    "ack": 129,
+    "first": 122
    },
    "cloud": 0,
    "route": {
@@ -5618,10 +5618,10 @@
    "q": "average systolic_bp by clinic",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.71,
    "ms": {
-    "ack": 279,
-    "first": 272
+    "ack": 378,
+    "first": 362
    },
    "cloud": 0,
    "route": {
@@ -5641,10 +5641,10 @@
    "q": "regress systolic_bp on age_years",
    "result": "ok",
    "why": [],
-   "seconds": 40.9,
+   "seconds": 41.87,
    "ms": {
-    "ack": 430,
-    "first": 40318
+    "ack": 533,
+    "first": 41376
    },
    "cloud": 0,
    "route": {
@@ -5664,10 +5664,10 @@
    "q": "explain variance",
    "result": "ok",
    "why": [],
-   "seconds": 0.36,
+   "seconds": 0.48,
    "ms": {
-    "ack": 176,
-    "first": 175
+    "ack": 242,
+    "first": 235
    },
    "cloud": 0,
    "route": {
@@ -5687,10 +5687,10 @@
    "q": "describe this data",
    "result": "ok",
    "why": [],
-   "seconds": 0.82,
+   "seconds": 0.56,
    "ms": {
-    "ack": 316,
-    "first": 314
+    "ack": 272,
+    "first": 270
    },
    "cloud": 0,
    "route": {
@@ -5710,10 +5710,10 @@
    "q": "who won the world cup in 1998",
    "result": "ok",
    "why": [],
-   "seconds": 1.06,
+   "seconds": 1.0,
    "ms": {
-    "ack": 264,
-    "first": 339
+    "ack": 162,
+    "first": 248
    },
    "cloud": 1,
    "route": {
@@ -5733,10 +5733,10 @@
    "q": "explain the poisson process",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.72,
    "ms": {
-    "ack": 201,
-    "first": 285
+    "ack": 175,
+    "first": 272
    },
    "cloud": 1,
    "route": {
@@ -5756,10 +5756,10 @@
    "q": "rewrite this resume for a policy job",
    "result": "ok",
    "why": [],
-   "seconds": 2.86,
+   "seconds": 3.01,
    "ms": {
     "ack": 287,
-    "first": 288
+    "first": 289
    },
    "cloud": 0,
    "route": {
@@ -5779,10 +5779,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 18.33,
+   "seconds": 19.37,
    "ms": {
-    "ack": 183,
-    "first": 18118
+    "ack": 272,
+    "first": 19144
    },
    "cloud": 1,
    "route": {
@@ -5802,10 +5802,10 @@
    "q": "give me this regression as a latex table",
    "result": "ok",
    "why": [],
-   "seconds": 0.3,
+   "seconds": 0.33,
    "ms": {
-    "ack": 83,
-    "first": 81
+    "ack": 114,
+    "first": 75
    },
    "cloud": 0,
    "route": {
@@ -5825,10 +5825,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 40.74,
+   "seconds": 43.69,
    "ms": {
-    "ack": 701,
-    "first": 40096
+    "ack": 499,
+    "first": 43334
    },
    "cloud": 1,
    "route": {
@@ -5848,10 +5848,10 @@
    "q": "export to excel",
    "result": "ok",
    "why": [],
-   "seconds": 1.26,
+   "seconds": 0.94,
    "ms": {
-    "ack": 138,
-    "first": 604
+    "ack": 144,
+    "first": 506
    },
    "cloud": 0,
    "route": {
@@ -5871,10 +5871,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 43.93,
+   "seconds": 38.63,
    "ms": {
-    "ack": 647,
-    "first": 43038
+    "ack": 561,
+    "first": 38102
    },
    "cloud": 1,
    "route": {
@@ -5894,10 +5894,10 @@
    "q": "save as csv",
    "result": "ok",
    "why": [],
-   "seconds": 0.3,
+   "seconds": 0.61,
    "ms": {
-    "ack": 103,
-    "first": 101
+    "ack": 99,
+    "first": 92
    },
    "cloud": 0,
    "route": {
@@ -5917,10 +5917,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 36.0,
+   "seconds": 38.55,
    "ms": {
-    "ack": 458,
-    "first": 35441
+    "ack": 755,
+    "first": 37892
    },
    "cloud": 1,
    "route": {
@@ -5940,10 +5940,10 @@
    "q": "create a word document of the results",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 1.02,
    "ms": {
-    "ack": 187,
-    "first": 313
+    "ack": 195,
+    "first": 404
    },
    "cloud": 0,
    "route": {
@@ -5963,10 +5963,10 @@
    "q": "regress sale_price on living_area_sqft and bedrooms",
    "result": "ok",
    "why": [],
-   "seconds": 42.54,
+   "seconds": 37.18,
    "ms": {
-    "ack": 641,
-    "first": 41754
+    "ack": 502,
+    "first": 36662
    },
    "cloud": 1,
    "route": {
@@ -5986,10 +5986,10 @@
    "q": "make slides from this",
    "result": "ok",
    "why": [],
-   "seconds": 1.23,
+   "seconds": 1.08,
    "ms": {
-    "ack": 279,
-    "first": 893
+    "ack": 302,
+    "first": 917
    },
    "cloud": 0,
    "route": {
@@ -6010,10 +6010,10 @@
    "q": "Merge these two datasets using participant_id, remove duplicate records, calculate descriptive statistics, run a regression of score on hours controlling for age and gender, create a coefficient plot and export everything in LaTeX.",
    "result": "ok",
    "why": [],
-   "seconds": 42.96,
+   "seconds": 37.13,
    "ms": {
-    "ack": 1114,
-    "first": 370
+    "ack": 1260,
+    "first": 396
    },
    "cloud": 1,
    "route": {

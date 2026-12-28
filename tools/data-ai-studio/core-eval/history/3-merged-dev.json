@@ -81,16 +81,16 @@
     }
    },
    "seconds": {
-    "median": 0.7,
-    "p90": 43.16
+    "median": 0.69,
+    "p90": 40.62
    },
    "acknowledged_ms": {
-    "median": 264,
-    "p90": 503
+    "median": 253,
+    "p90": 498
    },
    "first_words_ms": {
-    "median": 293,
-    "p90": 42480
+    "median": 279,
+    "p90": 39799
    },
    "cloud_requests": 105
   }
@@ -106,10 +106,10 @@
    "q": "what is the capital of australia",
    "result": "ok",
    "why": [],
-   "seconds": 0.48,
+   "seconds": 0.57,
    "ms": {
-    "ack": 253,
-    "first": 250
+    "ack": 367,
+    "first": 354
    },
    "cloud": 0,
    "route": {
@@ -127,10 +127,10 @@
    "q": "who wrote pride and prejudice",
    "result": "ok",
    "why": [],
-   "seconds": 0.73,
+   "seconds": 0.64,
    "ms": {
-    "ack": 109,
-    "first": 173
+    "ack": 108,
+    "first": 175
    },
    "cloud": 1,
    "route": {
@@ -150,10 +150,10 @@
    "q": "why is the sky blue",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.58,
    "ms": {
-    "ack": 255,
-    "first": 245
+    "ack": 220,
+    "first": 211
    },
    "cloud": 0,
    "route": {
@@ -173,10 +173,10 @@
    "q": "how do vaccines work",
    "result": "ok",
    "why": [],
-   "seconds": 0.66,
+   "seconds": 0.86,
    "ms": {
-    "ack": 173,
-    "first": 295
+    "ack": 220,
+    "first": 428
    },
    "cloud": 1,
    "route": {
@@ -194,10 +194,10 @@
    "q": "what does NATO stand for",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.83,
    "ms": {
-    "ack": 134,
-    "first": 238
+    "ack": 113,
+    "first": 218
    },
    "cloud": 1,
    "route": {
@@ -217,10 +217,10 @@
    "q": "explain inflation to a ten year old",
    "result": "ok",
    "why": [],
-   "seconds": 1.02,
+   "seconds": 0.8,
    "ms": {
-    "ack": 269,
-    "first": 374
+    "ack": 271,
+    "first": 370
    },
    "cloud": 1,
    "route": {
@@ -240,10 +240,10 @@
    "q": "what is photosynthesis",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.66,
    "ms": {
-    "ack": 329,
-    "first": 317
+    "ack": 377,
+    "first": 369
    },
    "cloud": 0,
    "route": {
@@ -261,10 +261,10 @@
    "q": "tell me about the french revolution",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.79,
    "ms": {
-    "ack": 129,
-    "first": 237
+    "ack": 177,
+    "first": 349
    },
    "cloud": 1,
    "route": {
@@ -284,10 +284,10 @@
    "q": "how many continents are there",
    "result": "ok",
    "why": [],
-   "seconds": 0.82,
+   "seconds": 0.92,
    "ms": {
-    "ack": 321,
-    "first": 470
+    "ack": 318,
+    "first": 538
    },
    "cloud": 1,
    "route": {
@@ -307,10 +307,10 @@
    "q": "what's the boiling point of water",
    "result": "ok",
    "why": [],
-   "seconds": 0.88,
+   "seconds": 1.09,
    "ms": {
-    "ack": 207,
-    "first": 294
+    "ack": 132,
+    "first": 217
    },
    "cloud": 1,
    "route": {
@@ -328,10 +328,10 @@
    "q": "difference between weather and climate",
    "result": "ok",
    "why": [],
-   "seconds": 0.93,
+   "seconds": 0.72,
    "ms": {
-    "ack": 137,
-    "first": 316
+    "ack": 164,
+    "first": 240
    },
    "cloud": 1,
    "route": {
@@ -351,10 +351,10 @@
    "q": "who discovered penicillin",
    "result": "ok",
    "why": [],
-   "seconds": 1.02,
+   "seconds": 1.05,
    "ms": {
-    "ack": 255,
-    "first": 263
+    "ack": 173,
+    "first": 282
    },
    "cloud": 1,
    "route": {
@@ -372,10 +372,10 @@
    "q": "What is Bayes rule?",
    "result": "ok",
    "why": [],
-   "seconds": 0.55,
+   "seconds": 0.47,
    "ms": {
-    "ack": 145,
-    "first": 139
+    "ack": 139,
+    "first": 133
    },
    "cloud": 0,
    "route": {
@@ -395,10 +395,10 @@
    "q": "explain regression like I am a beginner",
    "result": "ok",
    "why": [],
-   "seconds": 1.81,
+   "seconds": 1.91,
    "ms": {
-    "ack": 450,
-    "first": 814
+    "ack": 501,
+    "first": 734
    },
    "cloud": 1,
    "route": {
@@ -418,10 +418,10 @@
    "q": "what is a p-value",
    "result": "ok",
    "why": [],
-   "seconds": 0.91,
+   "seconds": 0.78,
    "ms": {
-    "ack": 521,
-    "first": 498
+    "ack": 415,
+    "first": 413
    },
    "cloud": 0,
    "route": {
@@ -439,10 +439,10 @@
    "q": "what does r squared tell you",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 1.06,
    "ms": {
-    "ack": 108,
-    "first": 170
+    "ack": 166,
+    "first": 280
    },
    "cloud": 1,
    "route": {
@@ -462,10 +462,10 @@
    "q": "when should I use a t test vs a mann whitney test",
    "result": "ok",
    "why": [],
-   "seconds": 1.04,
+   "seconds": 1.01,
    "ms": {
-    "ack": 152,
-    "first": 288
+    "ack": 254,
+    "first": 344
    },
    "cloud": 1,
    "route": {
@@ -485,10 +485,10 @@
    "q": "what is the difference between standard deviation and standard error",
    "result": "ok",
    "why": [],
-   "seconds": 1.14,
+   "seconds": 1.02,
    "ms": {
-    "ack": 157,
-    "first": 243
+    "ack": 181,
+    "first": 272
    },
    "cloud": 1,
    "route": {
@@ -506,10 +506,10 @@
    "q": "explain confidence intervals",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 0.58,
    "ms": {
-    "ack": 107,
-    "first": 199
+    "ack": 155,
+    "first": 223
    },
    "cloud": 1,
    "route": {
@@ -529,10 +529,10 @@
    "q": "what is statistical power",
    "result": "ok",
    "why": [],
-   "seconds": 0.91,
+   "seconds": 0.76,
    "ms": {
-    "ack": 165,
-    "first": 288
+    "ack": 184,
+    "first": 273
    },
    "cloud": 1,
    "route": {
@@ -552,10 +552,10 @@
    "q": "whats a chi square test",
    "result": "ok",
    "why": [],
-   "seconds": 1.09,
+   "seconds": 0.97,
    "ms": {
-    "ack": 167,
-    "first": 284
+    "ack": 213,
+    "first": 306
    },
    "cloud": 1,
    "route": {
@@ -573,10 +573,10 @@
    "q": "explain overfitting",
    "result": "ok",
    "why": [],
-   "seconds": 0.6,
+   "seconds": 0.48,
    "ms": {
-    "ack": 186,
-    "first": 158
+    "ack": 110,
+    "first": 107
    },
    "cloud": 0,
    "route": {
@@ -596,10 +596,10 @@
    "q": "what is a normal distribution",
    "result": "ok",
    "why": [],
-   "seconds": 0.93,
+   "seconds": 0.97,
    "ms": {
-    "ack": 258,
-    "first": 265
+    "ack": 279,
+    "first": 422
    },
    "cloud": 1,
    "route": {
@@ -619,10 +619,10 @@
    "q": "why do we use robust standard errors",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.77,
    "ms": {
-    "ack": 224,
-    "first": 329
+    "ack": 179,
+    "first": 291
    },
    "cloud": 1,
    "route": {
@@ -640,10 +640,10 @@
    "q": "what is simpsons paradox",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.6,
    "ms": {
-    "ack": 123,
-    "first": 200
+    "ack": 144,
+    "first": 206
    },
    "cloud": 1,
    "route": {
@@ -663,10 +663,10 @@
    "q": "explain what an odds ratio is",
    "result": "ok",
    "why": [],
-   "seconds": 0.74,
+   "seconds": 0.66,
    "ms": {
-    "ack": 207,
-    "first": 343
+    "ack": 255,
+    "first": 258
    },
    "cloud": 1,
    "route": {
@@ -686,10 +686,10 @@
    "q": "difference between fixed and random effects",
    "result": "ok",
    "why": [],
-   "seconds": 0.66,
+   "seconds": 0.73,
    "ms": {
-    "ack": 169,
-    "first": 306
+    "ack": 190,
+    "first": 296
    },
    "cloud": 1,
    "route": {
@@ -707,10 +707,10 @@
    "q": "what is a randomized controlled trial",
    "result": "ok",
    "why": [],
-   "seconds": 0.57,
+   "seconds": 0.83,
    "ms": {
-    "ack": 98,
-    "first": 185
+    "ack": 126,
+    "first": 250
    },
    "cloud": 1,
    "route": {
@@ -730,10 +730,10 @@
    "q": "how do I write a good research question",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.87,
    "ms": {
-    "ack": 273,
-    "first": 275
+    "ack": 181,
+    "first": 306
    },
    "cloud": 1,
    "route": {
@@ -751,10 +751,10 @@
    "q": "what sampling method should I use for a household survey",
    "result": "ok",
    "why": [],
-   "seconds": 0.69,
+   "seconds": 1.13,
    "ms": {
-    "ack": 152,
-    "first": 225
+    "ack": 170,
+    "first": 285
    },
    "cloud": 1,
    "route": {
@@ -774,10 +774,10 @@
    "q": "what is the difference between internal and external validity",
    "result": "ok",
    "why": [],
-   "seconds": 1.45,
+   "seconds": 1.47,
    "ms": {
-    "ack": 312,
-    "first": 410
+    "ack": 406,
+    "first": 529
    },
    "cloud": 1,
    "route": {
@@ -795,10 +795,10 @@
    "q": "how do I calculate sample size for a survey",
    "result": "ok",
    "why": [],
-   "seconds": 0.84,
+   "seconds": 0.79,
    "ms": {
-    "ack": 121,
-    "first": 227
+    "ack": 141,
+    "first": 267
    },
    "cloud": 1,
    "route": {
@@ -818,10 +818,10 @@
    "q": "explain a conceptual framework",
    "result": "ok",
    "why": [],
-   "seconds": 0.69,
+   "seconds": 0.78,
    "ms": {
-    "ack": 194,
-    "first": 266
+    "ack": 209,
+    "first": 291
    },
    "cloud": 1,
    "route": {
@@ -839,10 +839,10 @@
    "q": "what is a systematic review",
    "result": "ok",
    "why": [],
-   "seconds": 0.89,
+   "seconds": 0.59,
    "ms": {
-    "ack": 156,
-    "first": 198
+    "ack": 99,
+    "first": 199
    },
    "cloud": 1,
    "route": {
@@ -862,10 +862,10 @@
    "q": "how do I avoid selection bias",
    "result": "ok",
    "why": [],
-   "seconds": 0.95,
+   "seconds": 0.76,
    "ms": {
-    "ack": 230,
-    "first": 307
+    "ack": 189,
+    "first": 284
    },
    "cloud": 1,
    "route": {
@@ -883,10 +883,10 @@
    "q": "what is triangulation in research",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.63,
    "ms": {
-    "ack": 141,
-    "first": 143
+    "ack": 194,
+    "first": 278
    },
    "cloud": 1,
    "route": {
@@ -906,10 +906,10 @@
    "q": "qualitative vs quantitative research",
    "result": "ok",
    "why": [],
-   "seconds": 1.48,
+   "seconds": 0.95,
    "ms": {
-    "ack": 502,
-    "first": 755
+    "ack": 440,
+    "first": 546
    },
    "cloud": 1,
    "route": {
@@ -927,10 +927,10 @@
    "q": "what is 17% of 2340",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.5,
    "ms": {
-    "ack": 121,
-    "first": 116
+    "ack": 134,
+    "first": 128
    },
    "cloud": 0,
    "route": {
@@ -950,10 +950,10 @@
    "q": "sqrt of 1764",
    "result": "ok",
    "why": [],
-   "seconds": 0.45,
+   "seconds": 0.5,
    "ms": {
-    "ack": 173,
-    "first": 144
+    "ack": 224,
+    "first": 204
    },
    "cloud": 0,
    "route": {
@@ -971,10 +971,10 @@
    "q": "12 * 37 + 5",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.38,
    "ms": {
-    "ack": 116,
-    "first": 111
+    "ack": 106,
+    "first": 105
    },
    "cloud": 0,
    "route": {
@@ -994,10 +994,10 @@
    "q": "what is 2 to the power of 10",
    "result": "ok",
    "why": [],
-   "seconds": 0.48,
+   "seconds": 0.51,
    "ms": {
-    "ack": 186,
-    "first": 179
+    "ack": 218,
+    "first": 161
    },
    "cloud": 0,
    "route": {
@@ -1015,10 +1015,10 @@
    "q": "calculate (45 - 12) / 6",
    "result": "ok",
    "why": [],
-   "seconds": 0.4,
+   "seconds": 0.41,
    "ms": {
-    "ack": 144,
-    "first": 134
+    "ack": 126,
+    "first": 120
    },
    "cloud": 0,
    "route": {
@@ -1038,10 +1038,10 @@
    "q": "what is 15 factorial divided by 13 factorial",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.46,
    "ms": {
-    "ack": 240,
-    "first": 232
+    "ack": 101,
+    "first": 98
    },
    "cloud": 0,
    "route": {
@@ -1059,10 +1059,10 @@
    "q": "convert 98.6 fahrenheit to celsius",
    "result": "ok",
    "why": [],
-   "seconds": 0.46,
+   "seconds": 0.58,
    "ms": {
-    "ack": 116,
-    "first": 110
+    "ack": 115,
+    "first": 108
    },
    "cloud": 0,
    "route": {
@@ -1082,10 +1082,10 @@
    "q": "explain the chain rule",
    "result": "ok",
    "why": [],
-   "seconds": 0.79,
+   "seconds": 0.82,
    "ms": {
-    "ack": 231,
-    "first": 344
+    "ack": 269,
+    "first": 361
    },
    "cloud": 1,
    "route": {
@@ -1105,10 +1105,10 @@
    "q": "what is an eigenvector",
    "result": "ok",
    "why": [],
-   "seconds": 1.22,
+   "seconds": 1.03,
    "ms": {
-    "ack": 352,
-    "first": 571
+    "ack": 272,
+    "first": 451
    },
    "cloud": 1,
    "route": {
@@ -1128,10 +1128,10 @@
    "q": "what is a derivative",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.9,
    "ms": {
-    "ack": 193,
-    "first": 275
+    "ack": 298,
+    "first": 474
    },
    "cloud": 1,
    "route": {
@@ -1151,10 +1151,10 @@
    "q": "prove that sqrt 2 is irrational",
    "result": "ok",
    "why": [],
-   "seconds": 1.24,
+   "seconds": 1.02,
    "ms": {
-    "ack": 416,
-    "first": 581
+    "ack": 357,
+    "first": 539
    },
    "cloud": 1,
    "route": {
@@ -1174,10 +1174,10 @@
    "q": "remove rows where bmi is missing",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.54,
    "ms": {
-    "ack": 259,
-    "first": 400
+    "ack": 215,
+    "first": 335
    },
    "cloud": 0,
    "route": {
@@ -1197,10 +1197,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.41,
+   "seconds": 0.42,
    "ms": {
-    "ack": 215,
-    "first": 170
+    "ack": 233,
+    "first": 228
    },
    "cloud": 0,
    "route": {
@@ -1220,10 +1220,10 @@
    "q": "keep only smokers",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.46,
    "ms": {
-    "ack": 178,
-    "first": 277
+    "ack": 164,
+    "first": 253
    },
    "cloud": 0,
    "route": {
@@ -1243,10 +1243,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.41,
    "ms": {
-    "ack": 175,
-    "first": 173
+    "ack": 189,
+    "first": 183
    },
    "cloud": 0,
    "route": {
@@ -1266,10 +1266,10 @@
    "q": "drop everyone under 30",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.6,
    "ms": {
-    "ack": 205,
-    "first": 320
+    "ack": 159,
+    "first": 284
    },
    "cloud": 0,
    "route": {
@@ -1289,10 +1289,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.66,
+   "seconds": 0.44,
    "ms": {
-    "ack": 394,
-    "first": 287
+    "ack": 194,
+    "first": 190
    },
    "cloud": 0,
    "route": {
@@ -1312,10 +1312,10 @@
    "q": "delete rows with region southwest",
    "result": "ok",
    "why": [],
-   "seconds": 0.8,
+   "seconds": 0.59,
    "ms": {
-    "ack": 248,
-    "first": 409
+    "ack": 223,
+    "first": 328
    },
    "cloud": 0,
    "route": {
@@ -1335,10 +1335,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 0.34,
    "ms": {
-    "ack": 354,
-    "first": 347
+    "ack": 179,
+    "first": 170
    },
    "cloud": 0,
    "route": {
@@ -1358,10 +1358,10 @@
    "q": "keep rows where children is more than 2",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.53,
    "ms": {
-    "ack": 200,
-    "first": 310
+    "ack": 202,
+    "first": 334
    },
    "cloud": 0,
    "route": {
@@ -1381,10 +1381,10 @@
    "q": "how many rows are there now?",
    "result": "ok",
    "why": [],
-   "seconds": 0.4,
+   "seconds": 0.55,
    "ms": {
-    "ack": 264,
-    "first": 258
+    "ack": 250,
+    "first": 240
    },
    "cloud": 0,
    "route": {
@@ -1404,10 +1404,10 @@
    "q": "how many missing values are in bmi",
    "result": "ok",
    "why": [],
-   "seconds": 0.51,
+   "seconds": 0.73,
    "ms": {
-    "ack": 299,
-    "first": 291
+    "ack": 461,
+    "first": 455
    },
    "cloud": 0,
    "route": {
@@ -1427,10 +1427,10 @@
    "q": "which columns have missing values",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.57,
    "ms": {
-    "ack": 316,
-    "first": 309
+    "ack": 318,
+    "first": 304
    },
    "cloud": 0,
    "route": {
@@ -1450,10 +1450,10 @@
    "q": "are there any duplicate rows",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.55,
    "ms": {
-    "ack": 265,
-    "first": 231
+    "ack": 176,
+    "first": 164
    },
    "cloud": 0,
    "route": {
@@ -1473,10 +1473,10 @@
    "q": "fill missing bmi with the median",
    "result": "ok",
    "why": [],
-   "seconds": 0.75,
+   "seconds": 0.64,
    "ms": {
-    "ack": 197,
-    "first": 303
+    "ack": 268,
+    "first": 400
    },
    "cloud": 0,
    "route": {
@@ -1496,10 +1496,10 @@
    "q": "what is the average bmi",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.34,
    "ms": {
-    "ack": 268,
-    "first": 181
+    "ack": 126,
+    "first": 124
    },
    "cloud": 0,
    "route": {
@@ -1519,10 +1519,10 @@
    "q": "average income",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.47,
    "ms": {
-    "ack": 302,
-    "first": 296
+    "ack": 299,
+    "first": 292
    },
    "cloud": 0,
    "route": {
@@ -1542,10 +1542,10 @@
    "q": "what is the mean age",
    "result": "ok",
    "why": [],
-   "seconds": 0.81,
+   "seconds": 0.54,
    "ms": {
-    "ack": 429,
-    "first": 424
+    "ack": 284,
+    "first": 276
    },
    "cloud": 0,
    "route": {
@@ -1565,10 +1565,10 @@
    "q": "average years of education",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.69,
    "ms": {
-    "ack": 422,
-    "first": 420
+    "ack": 290,
+    "first": 280
    },
    "cloud": 0,
    "route": {
@@ -1588,10 +1588,10 @@
    "q": "mean schooling",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.59,
    "ms": {
-    "ack": 355,
-    "first": 345
+    "ack": 352,
+    "first": 346
    },
    "cloud": 0,
    "route": {
@@ -1611,10 +1611,10 @@
    "q": "whats the avg satisfcation",
    "result": "ok",
    "why": [],
-   "seconds": 0.54,
+   "seconds": 0.5,
    "ms": {
-    "ack": 277,
-    "first": 238
+    "ack": 332,
+    "first": 325
    },
    "cloud": 0,
    "route": {
@@ -1634,10 +1634,10 @@
    "q": "average salary",
    "result": "ok",
    "why": [],
-   "seconds": 0.86,
+   "seconds": 0.53,
    "ms": {
-    "ack": 593,
-    "first": 584
+    "ack": 352,
+    "first": 335
    },
    "cloud": 0,
    "route": {
@@ -1657,10 +1657,10 @@
    "q": "typical earnings",
    "result": "ok",
    "why": [],
-   "seconds": 0.79,
+   "seconds": 0.76,
    "ms": {
-    "ack": 413,
-    "first": 406
+    "ack": 384,
+    "first": 380
    },
    "cloud": 0,
    "route": {
@@ -1680,10 +1680,10 @@
    "q": "how old are respondents on average",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.66,
    "ms": {
-    "ack": 301,
-    "first": 294
+    "ack": 422,
+    "first": 418
    },
    "cloud": 0,
    "route": {
@@ -1703,10 +1703,10 @@
    "q": "average Annual Income",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.61,
    "ms": {
-    "ack": 350,
-    "first": 345
+    "ack": 317,
+    "first": 309
    },
    "cloud": 0,
    "route": {
@@ -1726,10 +1726,10 @@
    "q": "mean of ANNUALINCOME",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.53,
    "ms": {
-    "ack": 370,
-    "first": 368
+    "ack": 325,
+    "first": 318
    },
    "cloud": 0,
    "route": {
@@ -1749,10 +1749,10 @@
    "q": "average insurance cost",
    "result": "ok",
    "why": [],
-   "seconds": 0.55,
+   "seconds": 0.6,
    "ms": {
-    "ack": 338,
-    "first": 331
+    "ack": 320,
+    "first": 313
    },
    "cloud": 0,
    "route": {
@@ -1772,10 +1772,10 @@
    "q": "average medical charges for men",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.55,
    "ms": {
-    "ack": 346,
-    "first": 343
+    "ack": 259,
+    "first": 255
    },
    "cloud": 0,
    "route": {
@@ -1795,10 +1795,10 @@
    "q": "average income by sex",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.55,
    "ms": {
-    "ack": 479,
-    "first": 478
+    "ack": 364,
+    "first": 354
    },
    "cloud": 0,
    "route": {
@@ -1818,10 +1818,10 @@
    "q": "average income of females",
    "result": "ok",
    "why": [],
-   "seconds": 0.55,
+   "seconds": 0.53,
    "ms": {
-    "ack": 385,
-    "first": 362
+    "ack": 338,
+    "first": 318
    },
    "cloud": 0,
    "route": {
@@ -1841,10 +1841,10 @@
    "q": "mean body mass index",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 1.08,
    "ms": {
-    "ack": 468,
-    "first": 460
+    "ack": 727,
+    "first": 716
    },
    "cloud": 0,
    "route": {
@@ -1864,10 +1864,10 @@
    "q": "average number of kids",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.72,
    "ms": {
-    "ack": 299,
-    "first": 292
+    "ack": 333,
+    "first": 329
    },
    "cloud": 0,
    "route": {
@@ -1887,10 +1887,10 @@
    "q": "Run a regression of charges on age, BMI and smoking.",
    "result": "ok",
    "why": [],
-   "seconds": 43.19,
+   "seconds": 39.48,
    "ms": {
-    "ack": 493,
-    "first": 42480
+    "ack": 432,
+    "first": 38781
    },
    "cloud": 1,
    "route": {
@@ -1910,10 +1910,10 @@
    "q": "regress charges on age",
    "result": "ok",
    "why": [],
-   "seconds": 44.83,
+   "seconds": 38.35,
    "ms": {
-    "ack": 462,
-    "first": 44163
+    "ack": 470,
+    "first": 37852
    },
    "cloud": 1,
    "route": {
@@ -1921,7 +1921,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t275.33\t28.41\t9.69\t< 0.001\t219.49\t331.17\nConstant\t10,563.64\t1,207.35\t8.75\t< 0.001\t8,190.41\t12,936.88\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age: 420 rows, R² = 0.183 (adjusted 0.182). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 275.33 (95% CI 219.49 to 331.17; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd sex as a control\nCopy\nRegenerate"
+   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t275.33\t28.41\t9.69\t< 0.001\t219.49\t331.17\nConstant\t10,563.64\t1,207.35\t8.75\t< 0.001\t8,190.41\t12,936.88\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age: 420 rows, R² = 0.183 (adjusted 0.182). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 275.33 (95% CI 219.49 to 331.17; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd sex as a control\nCopy\nRegenerate"
   },
   {
    "id": "d148.1",
@@ -1933,10 +1933,10 @@
    "q": "run regression taking charges as outcome and age and children as predictors",
    "result": "ok",
    "why": [],
-   "seconds": 47.38,
+   "seconds": 44.24,
    "ms": {
-    "ack": 881,
-    "first": 46428
+    "ack": 732,
+    "first": 43507
    },
    "cloud": 1,
    "route": {
@@ -1944,7 +1944,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t274.28\t28.46\t9.64\t< 0.001\t218.33\t330.22\nchildren\t194.63\t270.01\t0.721\t0.471\t-336.12\t725.37\nConstant\t10,231.66\t1,292.86\t7.91\t< 0.001\t7,690.31\t12,773\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, children: 420 rows, R² = 0.184 (adjusted 0.181). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 274.28 (95% CI 218.33 to 330.22; p < 0.001).\nOne more unit of children goes with higher charges by 194.63 (95% CI -336.12 to 725.37; p 0.471), which is not distinguishable from no effect at the 5% level.\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age children\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + children\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI rea"
+   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t274.28\t28.46\t9.64\t< 0.001\t218.33\t330.22\nchildren\t194.63\t270.01\t0.721\t0.471\t-336.12\t725.37\nConstant\t10,231.66\t1,292.86\t7.91\t< 0.001\t7,690.31\t12,773\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, children: 420 rows, R² = 0.184 (adjusted 0.181). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 274.28 (95% CI 218.33 to 330.22; p < 0.001).\nOne more unit of children goes with higher charges by 194.63 (95% CI -336.12 to 725.37; p 0.471), which is not distinguishable from no effect at the 5% level.\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age children\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + children\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read f"
   },
   {
    "id": "d149.1",
@@ -1956,10 +1956,10 @@
    "q": "does bmi predict charges? run ols",
    "result": "ok",
    "why": [],
-   "seconds": 45.7,
+   "seconds": 47.57,
    "ms": {
-    "ack": 533,
-    "first": 45073
+    "ack": 636,
+    "first": 46916
    },
    "cloud": 1,
    "route": {
@@ -1967,7 +1967,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nbmi\t259.98\t69.03\t3.77\t< 0.001\t124.29\t395.68\nConstant\t14,003.64\t2,090.07\t6.7\t< 0.001\t9,895.03\t18,112.26\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on bmi: 411 rows, R² = 0.034 (adjusted 0.031). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of bmi goes with higher charges by 259.98 (95% CI 124.29 to 395.68; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd age as a control\nCopy\nRegenerate"
+   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nbmi\t259.98\t69.03\t3.77\t< 0.001\t124.29\t395.68\nConstant\t14,003.64\t2,090.07\t6.7\t< 0.001\t9,895.03\t18,112.26\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on bmi: 411 rows, R² = 0.034 (adjusted 0.031). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of bmi goes with higher charges by 259.98 (95% CI 124.29 to 395.68; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd age as a control\nCopy\nRegenerate"
   },
   {
    "id": "d150.1",
@@ -1979,10 +1979,10 @@
    "q": "effect of smoking on charges controlling for age and sex",
    "result": "ok",
    "why": [],
-   "seconds": 43.93,
+   "seconds": 48.78,
    "ms": {
-    "ack": 435,
-    "first": 43257
+    "ack": 363,
+    "first": 48056
    },
    "cloud": 1,
    "route": {
@@ -2002,10 +2002,10 @@
    "q": "linear model: charges ~ age + bmi + region",
    "result": "ok",
    "why": [],
-   "seconds": 43.16,
+   "seconds": 50.42,
    "ms": {
-    "ack": 682,
-    "first": 42643
+    "ack": 585,
+    "first": 49722
    },
    "cloud": 1,
    "route": {
@@ -2025,10 +2025,10 @@
    "q": "estimate how charges depend on age bmi and children",
    "result": "ok",
    "why": [],
-   "seconds": 52.98,
+   "seconds": 54.03,
    "ms": {
-    "ack": 333,
-    "first": 52223
+    "ack": 423,
+    "first": 53512
    },
    "cloud": 1,
    "route": {
@@ -2048,10 +2048,10 @@
    "q": "regress insurance cost on age and smoking status",
    "result": "ok",
    "why": [],
-   "seconds": 43.29,
+   "seconds": 40.62,
    "ms": {
-    "ack": 530,
-    "first": 42840
+    "ack": 517,
+    "first": 39892
    },
    "cloud": 1,
    "route": {
@@ -2071,10 +2071,10 @@
    "q": "regress income on education",
    "result": "ok",
    "why": [],
-   "seconds": 55.68,
+   "seconds": 40.34,
    "ms": {
-    "ack": 615,
-    "first": 54773
+    "ack": 444,
+    "first": 39768
    },
    "cloud": 1,
    "route": {
@@ -2082,7 +2082,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of annual_income\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nyears_of_schooling\t1,953.03\t115.49\t16.91\t< 0.001\t1,725.91\t2,180.15\nConstant\t25,409.36\t1,672.88\t15.19\t< 0.001\t22,119.46\t28,699.26\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of annual_income. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\n“income” was read as the column annual_income and “education” was read as the column years_of_schooling.\n\nLinear regression of annual_income on years_of_schooling: 360 rows, R² = 0.444 (adjusted 0.443). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of years_of_schooling goes with higher annual_income by 1,953 (95% CI 1,726 to 2,180; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress annual_income years_of_schooling\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"annual_income ~ years_of_schooling\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nWhat wa"
+   "answer": "Linear regression (OLS) of annual_income\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nyears_of_schooling\t1,953.03\t115.49\t16.91\t< 0.001\t1,725.91\t2,180.15\nConstant\t25,409.36\t1,672.88\t15.19\t< 0.001\t22,119.46\t28,699.26\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of annual_income. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\n“income” was read as the column annual_income and “education” was read as the column years_of_schooling.\n\nLinear regression of annual_income on years_of_schooling: 360 rows, R² = 0.444 (adjusted 0.443). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of years_of_schooling goes with higher annual_income by 1,953 (95% CI 1,726 to 2,180; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress annual_income years_of_schooling\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"annual_income ~ years_of_schooling\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from your fil"
   },
   {
    "id": "d155.1",
@@ -2094,10 +2094,10 @@
    "q": "run regression taking income as outcome with age and education as predictors",
    "result": "ok",
    "why": [],
-   "seconds": 50.15,
+   "seconds": 45.79,
    "ms": {
-    "ack": 850,
-    "first": 49492
+    "ack": 498,
+    "first": 45370
    },
    "cloud": 1,
    "route": {
@@ -2117,10 +2117,10 @@
    "q": "regress annual_income on schooling, age and gender",
    "result": "ok",
    "why": [],
-   "seconds": 42.92,
+   "seconds": 50.71,
    "ms": {
-    "ack": 797,
-    "first": 42222
+    "ack": 552,
+    "first": 50187
    },
    "cloud": 1,
    "route": {
@@ -2140,10 +2140,10 @@
    "q": "how does education affect income controlling for age and gender",
    "result": "ok",
    "why": [],
-   "seconds": 51.15,
+   "seconds": 67.84,
    "ms": {
-    "ack": 215,
-    "first": 50144
+    "ack": 301,
+    "first": 67405
    },
    "cloud": 1,
    "route": {
@@ -2163,10 +2163,10 @@
    "q": "logistic regression of smoker on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 50.38,
+   "seconds": 77.53,
    "ms": {
-    "ack": 651,
-    "first": 49778
+    "ack": 692,
+    "first": 76765
    },
    "cloud": 1,
    "route": {
@@ -2186,10 +2186,10 @@
    "q": "robust standard errors: regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 47.29,
+   "seconds": 55.27,
    "ms": {
-    "ack": 557,
-    "first": 46565
+    "ack": 680,
+    "first": 54322
    },
    "cloud": 1,
    "route": {
@@ -2209,10 +2209,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 48.97,
+   "seconds": 48.32,
    "ms": {
-    "ack": 992,
-    "first": 48375
+    "ack": 422,
+    "first": 47943
    },
    "cloud": 1,
    "route": {
@@ -2220,7 +2220,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t262.42\t28.48\t9.22\t< 0.001\t206.44\t318.4\nbmi\t217.18\t63.05\t3.44\t< 0.001\t93.24\t341.12\nConstant\t4,711.15\t2,154.39\t2.19\t0.029\t476.05\t8,946.24\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, bmi: 411 rows, R² = 0.200 (adjusted 0.196). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 262.42 (95% CI 206.44 to 318.4; p < 0.001).\nOne more unit of bmi goes with higher charges by 217.18 (95% CI 93.24 to 341.12; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from yo"
+   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t262.42\t28.48\t9.22\t< 0.001\t206.44\t318.4\nbmi\t217.18\t63.05\t3.44\t< 0.001\t93.24\t341.12\nConstant\t4,711.15\t2,154.39\t2.19\t0.029\t476.05\t8,946.24\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, bmi: 411 rows, R² = 0.200 (adjusted 0.196). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 262.42 (95% CI 206.44 to 318.4; p < 0.001).\nOne more unit of bmi goes with higher charges by 217.18 (95% CI 93.24 to 341.12; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nW"
   },
   {
    "id": "d172.2",
@@ -2232,10 +2232,10 @@
    "q": "Ab isme children aur sex control kar do",
    "result": "ok",
    "why": [],
-   "seconds": 1.09,
+   "seconds": 0.73,
    "ms": {
-    "ack": 188,
-    "first": 281
+    "ack": 193,
+    "first": 249
    },
    "cloud": 1,
    "route": {
@@ -2255,10 +2255,10 @@
    "q": "bmi ko hata do",
    "result": "ok",
    "why": [],
-   "seconds": 0.67,
+   "seconds": 0.47,
    "ms": {
-    "ack": 275,
-    "first": 323
+    "ack": 298,
+    "first": 176
    },
    "cloud": 1,
    "route": {
@@ -2278,10 +2278,10 @@
    "q": "isko simple bhasha mein samjhao",
    "result": "ok",
    "why": [],
-   "seconds": 0.36,
+   "seconds": 0.28,
    "ms": {
-    "ack": 128,
-    "first": 122
+    "ack": 161,
+    "first": 118
    },
    "cloud": 0,
    "route": {
@@ -2301,10 +2301,10 @@
    "q": "charges ka average kya hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.54,
+   "seconds": 0.47,
    "ms": {
-    "ack": 364,
-    "first": 358
+    "ack": 307,
+    "first": 303
    },
    "cloud": 0,
    "route": {
@@ -2324,10 +2324,10 @@
    "q": "kitne rows hain",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.49,
    "ms": {
-    "ack": 286,
-    "first": 284
+    "ack": 235,
+    "first": 230
    },
    "cloud": 0,
    "route": {
@@ -2347,10 +2347,10 @@
    "q": "region ke hisab se average charges batao",
    "result": "ok",
    "why": [],
-   "seconds": 0.8,
+   "seconds": 0.61,
    "ms": {
-    "ack": 477,
-    "first": 451
+    "ack": 341,
+    "first": 331
    },
    "cloud": 0,
    "route": {
@@ -2370,10 +2370,10 @@
    "q": "bmi mein kitni missing values hain",
    "result": "ok",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.56,
    "ms": {
-    "ack": 306,
-    "first": 299
+    "ack": 285,
+    "first": 279
    },
    "cloud": 0,
    "route": {
@@ -2393,10 +2393,10 @@
    "q": "sabse zyada charges kis region mein hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 1.08,
    "ms": {
-    "ack": 320,
-    "first": 295
+    "ack": 560,
+    "first": 496
    },
    "cloud": 0,
    "route": {
@@ -2416,10 +2416,10 @@
    "q": "smokers ka average charges kitna hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.55,
+   "seconds": 0.6,
    "ms": {
-    "ack": 340,
-    "first": 330
+    "ack": 298,
+    "first": 291
    },
    "cloud": 0,
    "route": {
@@ -2439,10 +2439,10 @@
    "q": "age aur charges ka correlation batao",
    "result": "ok",
    "why": [],
-   "seconds": 0.8,
+   "seconds": 1.03,
    "ms": {
-    "ack": 514,
-    "first": 468
+    "ack": 693,
+    "first": 678
    },
    "cloud": 0,
    "route": {
@@ -2462,10 +2462,10 @@
    "q": "charges ko age aur bmi pe regress karo",
    "result": "ok",
    "why": [],
-   "seconds": 50.49,
+   "seconds": 46.31,
    "ms": {
-    "ack": 750,
-    "first": 49894
+    "ack": 413,
+    "first": 45658
    },
    "cloud": 1,
    "route": {
@@ -2485,10 +2485,10 @@
    "q": "sabse kam age kitni hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.45,
+   "seconds": 0.49,
    "ms": {
-    "ack": 280,
-    "first": 275
+    "ack": 265,
+    "first": 257
    },
    "cloud": 0,
    "route": {
@@ -2508,10 +2508,10 @@
    "q": "regression kya hota hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.73,
+   "seconds": 0.67,
    "ms": {
-    "ack": 412,
-    "first": 400
+    "ack": 397,
+    "first": 392
    },
    "cloud": 0,
    "route": {
@@ -2531,10 +2531,10 @@
    "q": "p value ka matlab kya hai",
    "result": "ok",
    "why": [],
-   "seconds": 0.4,
+   "seconds": 0.46,
    "ms": {
-    "ack": 229,
-    "first": 225
+    "ack": 214,
+    "first": 207
    },
    "cloud": 0,
    "route": {
@@ -2554,10 +2554,10 @@
    "q": "standard deviation ko simple bhasha mein samjhao",
    "result": "ok",
    "why": [],
-   "seconds": 0.61,
+   "seconds": 0.62,
    "ms": {
-    "ack": 236,
-    "first": 226
+    "ack": 221,
+    "first": 214
    },
    "cloud": 0,
    "route": {
@@ -2577,10 +2577,10 @@
    "q": "regress charges on smoker and age",
    "result": "ok",
    "why": [],
-   "seconds": 45.09,
+   "seconds": 45.31,
    "ms": {
-    "ack": 545,
-    "first": 44287
+    "ack": 1169,
+    "first": 44541
    },
    "cloud": 1,
    "route": {
@@ -2600,10 +2600,10 @@
    "q": "does smoking cause higher charges?",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.8,
    "ms": {
-    "ack": 182,
-    "first": 175
+    "ack": 213,
+    "first": 205
    },
    "cloud": 0,
    "route": {
@@ -2623,10 +2623,10 @@
    "q": "regress charges on bmi",
    "result": "ok",
    "why": [],
-   "seconds": 42.86,
+   "seconds": 41.63,
    "ms": {
-    "ack": 637,
-    "first": 42254
+    "ack": 449,
+    "first": 41157
    },
    "cloud": 1,
    "route": {
@@ -2634,7 +2634,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nbmi\t259.98\t69.03\t3.77\t< 0.001\t124.29\t395.68\nConstant\t14,003.64\t2,090.07\t6.7\t< 0.001\t9,895.03\t18,112.26\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on bmi: 411 rows, R² = 0.034 (adjusted 0.031). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of bmi goes with higher charges by 259.98 (95% CI 124.29 to 395.68; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd age as a control\nCopy\nRegenerate"
+   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nbmi\t259.98\t69.03\t3.77\t< 0.001\t124.29\t395.68\nConstant\t14,003.64\t2,090.07\t6.7\t< 0.001\t9,895.03\t18,112.26\n\n2 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on bmi: 411 rows, R² = 0.034 (adjusted 0.031). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of bmi goes with higher charges by 259.98 (95% CI 124.29 to 395.68; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nWhat was read from your file (1 step)\nSame model with robust standard errors\nAdd age as a control\nCopy\nRegenerate"
   },
   {
    "id": "d199.2",
@@ -2646,10 +2646,10 @@
    "q": "can I say bmi causes higher charges?",
    "result": "ok",
    "why": [],
-   "seconds": 0.43,
+   "seconds": 1.06,
    "ms": {
-    "ack": 230,
-    "first": 228
+    "ack": 444,
+    "first": 435
    },
    "cloud": 0,
    "route": {
@@ -2669,10 +2669,10 @@
    "q": "what is an instrumental variable",
    "result": "ok",
    "why": [],
-   "seconds": 1.0,
+   "seconds": 0.55,
    "ms": {
-    "ack": 396,
-    "first": 391
+    "ack": 250,
+    "first": 244
    },
    "cloud": 0,
    "route": {
@@ -2692,10 +2692,10 @@
    "q": "explain propensity score matching",
    "result": "ok",
    "why": [],
-   "seconds": 0.92,
+   "seconds": 0.65,
    "ms": {
-    "ack": 186,
-    "first": 290
+    "ack": 254,
+    "first": 257
    },
    "cloud": 1,
    "route": {
@@ -2715,10 +2715,10 @@
    "q": "what is the parallel trends assumption",
    "result": "ok",
    "why": [],
-   "seconds": 0.95,
+   "seconds": 1.37,
    "ms": {
-    "ack": 179,
-    "first": 301
+    "ack": 348,
+    "first": 434
    },
    "cloud": 1,
    "route": {
@@ -2740,8 +2740,8 @@
    "why": [],
    "seconds": 0.51,
    "ms": {
-    "ack": 264,
-    "first": 257
+    "ack": 245,
+    "first": 237
    },
    "cloud": 0,
    "route": {
@@ -2761,10 +2761,10 @@
    "q": "how does regression discontinuity work",
    "result": "ok",
    "why": [],
-   "seconds": 1.64,
+   "seconds": 1.27,
    "ms": {
-    "ack": 452,
-    "first": 464
+    "ack": 276,
+    "first": 443
    },
    "cloud": 1,
    "route": {
@@ -2784,10 +2784,10 @@
    "q": "what is a random forest",
    "result": "ok",
    "why": [],
-   "seconds": 1.47,
+   "seconds": 1.29,
    "ms": {
-    "ack": 379,
-    "first": 538
+    "ack": 332,
+    "first": 339
    },
    "cloud": 1,
    "route": {
@@ -2807,10 +2807,10 @@
    "q": "explain gradient boosting",
    "result": "ok",
    "why": [],
-   "seconds": 1.13,
+   "seconds": 0.92,
    "ms": {
-    "ack": 283,
-    "first": 451
+    "ack": 222,
+    "first": 344
    },
    "cloud": 1,
    "route": {
@@ -2830,10 +2830,10 @@
    "q": "what is cross validation",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.41,
    "ms": {
-    "ack": 250,
-    "first": 243
+    "ack": 192,
+    "first": 190
    },
    "cloud": 0,
    "route": {
@@ -2853,10 +2853,10 @@
    "q": "difference between supervised and unsupervised learning",
    "result": "ok",
    "why": [],
-   "seconds": 1.31,
+   "seconds": 0.76,
    "ms": {
-    "ack": 477,
-    "first": 617
+    "ack": 220,
+    "first": 317
    },
    "cloud": 1,
    "route": {
@@ -2876,10 +2876,10 @@
    "q": "predict charges using age, bmi, smoker with a random forest",
    "result": "ok",
    "why": [],
-   "seconds": 53.2,
+   "seconds": 50.69,
    "ms": {
-    "ack": 458,
-    "first": 52907
+    "ack": 516,
+    "first": 50205
    },
    "cloud": 0,
    "route": {
@@ -2899,10 +2899,10 @@
    "q": "cluster the data on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 57.01,
+   "seconds": 38.08,
    "ms": {
-    "ack": 659,
-    "first": 56443
+    "ack": 454,
+    "first": 37754
    },
    "cloud": 0,
    "route": {
@@ -2922,10 +2922,10 @@
    "q": "run pca on age, bmi and children",
    "result": "ok",
    "why": [],
-   "seconds": 22.71,
+   "seconds": 24.82,
    "ms": {
-    "ack": 268,
-    "first": 22213
+    "ack": 218,
+    "first": 24604
    },
    "cloud": 0,
    "route": {
@@ -2945,10 +2945,10 @@
    "q": "build a decision tree to predict smoker from age and charges",
    "result": "ok",
    "why": [],
-   "seconds": 47.57,
+   "seconds": 42.14,
    "ms": {
-    "ack": 570,
-    "first": 46871
+    "ack": 330,
+    "first": 41607
    },
    "cloud": 0,
    "route": {
@@ -2968,10 +2968,10 @@
    "q": "What is the name on this resume?",
    "result": "ok",
    "why": [],
-   "seconds": 0.8,
+   "seconds": 0.66,
    "ms": {
-    "ack": 435,
-    "first": 316
+    "ack": 238,
+    "first": 203
    },
    "cloud": 0,
    "route": {
@@ -2991,10 +2991,10 @@
    "q": "what is her email",
    "result": "ok",
    "why": [],
-   "seconds": 0.61,
+   "seconds": 0.95,
    "ms": {
-    "ack": 312,
-    "first": 251
+    "ack": 356,
+    "first": 338
    },
    "cloud": 0,
    "route": {
@@ -3014,10 +3014,10 @@
    "q": "which university did she get her masters from",
    "result": "ok",
    "why": [],
-   "seconds": 0.55,
+   "seconds": 0.57,
    "ms": {
-    "ack": 266,
-    "first": 196
+    "ack": 267,
+    "first": 223
    },
    "cloud": 0,
    "route": {
@@ -3037,10 +3037,10 @@
    "q": "what skills does she have",
    "result": "ok",
    "why": [],
-   "seconds": 0.92,
+   "seconds": 0.72,
    "ms": {
-    "ack": 463,
-    "first": 461
+    "ack": 279,
+    "first": 236
    },
    "cloud": 0,
    "route": {
@@ -3060,10 +3060,10 @@
    "q": "where did she intern",
    "result": "ok",
    "why": [],
-   "seconds": 0.51,
+   "seconds": 0.32,
    "ms": {
-    "ack": 230,
-    "first": 200
+    "ack": 125,
+    "first": 120
    },
    "cloud": 0,
    "route": {
@@ -3083,10 +3083,10 @@
    "q": "phone number?",
    "result": "ok",
    "why": [],
-   "seconds": 0.53,
+   "seconds": 0.66,
    "ms": {
-    "ack": 262,
-    "first": 191
+    "ack": 345,
+    "first": 311
    },
    "cloud": 0,
    "route": {
@@ -3106,10 +3106,10 @@
    "q": "What methodology did the authors use?",
    "result": "ok",
    "why": [],
-   "seconds": 0.61,
+   "seconds": 0.84,
    "ms": {
-    "ack": 373,
-    "first": 367
+    "ack": 262,
+    "first": 221
    },
    "cloud": 0,
    "route": {
@@ -3129,10 +3129,10 @@
    "q": "who are the authors",
    "result": "ok",
    "why": [],
-   "seconds": 0.75,
+   "seconds": 0.8,
    "ms": {
-    "ack": 272,
-    "first": 267
+    "ack": 318,
+    "first": 293
    },
    "cloud": 0,
    "route": {
@@ -3152,10 +3152,10 @@
    "q": "how many sensors were used",
    "result": "ok",
    "why": [],
-   "seconds": 0.95,
+   "seconds": 0.77,
    "ms": {
-    "ack": 514,
-    "first": 424
+    "ack": 306,
+    "first": 198
    },
    "cloud": 0,
    "route": {
@@ -3175,10 +3175,10 @@
    "q": "what are the limitations",
    "result": "ok",
    "why": [],
-   "seconds": 0.96,
+   "seconds": 0.84,
    "ms": {
-    "ack": 409,
-    "first": 313
+    "ack": 345,
+    "first": 275
    },
    "cloud": 0,
    "route": {
@@ -3198,10 +3198,10 @@
    "q": "what did they find",
    "result": "ok",
    "why": [],
-   "seconds": 0.82,
+   "seconds": 0.58,
    "ms": {
-    "ack": 341,
-    "first": 328
+    "ack": 206,
+    "first": 188
    },
    "cloud": 0,
    "route": {
@@ -3221,10 +3221,10 @@
    "q": "what is the title of this paper",
    "result": "ok",
    "why": [],
-   "seconds": 0.9,
+   "seconds": 0.78,
    "ms": {
-    "ack": 494,
-    "first": 484
+    "ack": 386,
+    "first": 367
    },
    "cloud": 0,
    "route": {
@@ -3244,10 +3244,10 @@
    "q": "how were standard errors computed",
    "result": "handed",
    "why": [],
-   "seconds": 0.86,
+   "seconds": 0.67,
    "ms": {
-    "ack": 192,
-    "first": 259
+    "ack": 129,
+    "first": 217
    },
    "cloud": 1,
    "route": {
@@ -3267,10 +3267,10 @@
    "q": "what is her GPA",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.79,
    "ms": {
-    "ack": 213,
-    "first": 181
+    "ack": 324,
+    "first": 251
    },
    "cloud": 0,
    "route": {
@@ -3290,10 +3290,10 @@
    "q": "what was the sample's average income",
    "result": "handed",
    "why": [],
-   "seconds": 1.28,
+   "seconds": 1.32,
    "ms": {
-    "ack": 309,
-    "first": 438
+    "ack": 370,
+    "first": 498
    },
    "cloud": 1,
    "route": {
@@ -3313,10 +3313,10 @@
    "q": "what is her date of birth",
    "result": "ok",
    "why": [],
-   "seconds": 0.66,
+   "seconds": 0.67,
    "ms": {
-    "ack": 242,
-    "first": 222
+    "ack": 240,
+    "first": 199
    },
    "cloud": 0,
    "route": {
@@ -3336,10 +3336,10 @@
    "q": "extract the table from this pdf",
    "result": "ok",
    "why": [],
-   "seconds": 1.04,
+   "seconds": 0.7,
    "ms": {
-    "ack": 240,
-    "first": 411
+    "ack": 414,
+    "first": 353
    },
    "cloud": 0,
    "route": {
@@ -3359,10 +3359,10 @@
    "q": "what is the average Rainfall_mm",
    "result": "ok",
    "why": [],
-   "seconds": 1.25,
+   "seconds": 1.14,
    "ms": {
-    "ack": 943,
-    "first": 764
+    "ack": 744,
+    "first": 728
    },
    "cloud": 0,
    "route": {
@@ -3382,10 +3382,10 @@
    "q": "which station had the most rainfall",
    "result": "ok",
    "why": [],
-   "seconds": 0.42,
+   "seconds": 0.49,
    "ms": {
-    "ack": -5820,
-    "first": 80
+    "ack": 191,
+    "first": 159
    },
    "cloud": 0,
    "route": {
@@ -3405,10 +3405,10 @@
    "q": "what does this image say",
    "result": "handed",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.57,
    "ms": {
-    "ack": 261,
-    "first": 265
+    "ack": 210,
+    "first": 217
    },
    "cloud": 1,
    "route": {
@@ -3428,10 +3428,10 @@
    "q": "what is the total on this receipt",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.33,
    "ms": {
-    "ack": 168,
-    "first": 125
+    "ack": 132,
+    "first": 99
    },
    "cloud": 0,
    "route": {
@@ -3452,10 +3452,10 @@
    "q": "merge these two datasets using participant ID",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.34,
    "ms": {
-    "ack": 198,
-    "first": 189
+    "ack": 209,
+    "first": 201
    },
    "cloud": 0,
    "route": {
@@ -3476,10 +3476,10 @@
    "q": "how many rows are there",
    "result": "ok",
    "why": [],
-   "seconds": 0.42,
+   "seconds": 0.51,
    "ms": {
-    "ack": 254,
-    "first": 249
+    "ack": 318,
+    "first": 223
    },
    "cloud": 0,
    "route": {
@@ -3500,10 +3500,10 @@
    "q": "regress score on hours controlling for age and gender",
    "result": "ok",
    "why": [],
-   "seconds": 45.63,
+   "seconds": 51.12,
    "ms": {
-    "ack": 414,
-    "first": 45107
+    "ack": 345,
+    "first": 50675
    },
    "cloud": 1,
    "route": {
@@ -3524,9 +3524,9 @@
    "q": "what files are open",
    "result": "ok",
    "why": [],
-   "seconds": 0.27,
+   "seconds": 0.32,
    "ms": {
-    "ack": 133,
+    "ack": 124,
     "first": 114
    },
    "cloud": 0,
@@ -3548,10 +3548,10 @@
    "q": "average score in scores.csv",
    "result": "ok",
    "why": [],
-   "seconds": 0.4,
+   "seconds": 0.53,
    "ms": {
-    "ack": 261,
-    "first": 258
+    "ack": 274,
+    "first": 265
    },
    "cloud": 0,
    "route": {
@@ -3572,10 +3572,10 @@
    "q": "use the first file",
    "result": "ok",
    "why": [],
-   "seconds": 0.45,
+   "seconds": 0.44,
    "ms": {
-    "ack": 211,
-    "first": 184
+    "ack": 168,
+    "first": 166
    },
    "cloud": 0,
    "route": {
@@ -3596,10 +3596,10 @@
    "q": "average age",
    "result": "ok",
    "why": [],
-   "seconds": 0.5,
+   "seconds": 0.46,
    "ms": {
-    "ack": 253,
-    "first": 250
+    "ack": 245,
+    "first": 236
    },
    "cloud": 0,
    "route": {
@@ -3619,10 +3619,10 @@
    "q": "regress charges age bmi, robust",
    "result": "ok",
    "why": [],
-   "seconds": 41.81,
+   "seconds": 51.36,
    "ms": {
-    "ack": 357,
-    "first": 41135
+    "ack": 345,
+    "first": 50972
    },
    "cloud": 1,
    "route": {
@@ -3642,10 +3642,10 @@
    "q": "give the same result in Stata",
    "result": "ok",
    "why": [],
-   "seconds": 0.75,
+   "seconds": 0.33,
    "ms": {
-    "ack": 302,
-    "first": 294
+    "ack": 155,
+    "first": 153
    },
    "cloud": 0,
    "route": {
@@ -3665,10 +3665,10 @@
    "q": "summarize charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.57,
+   "seconds": 0.42,
    "ms": {
-    "ack": 283,
-    "first": 171
+    "ack": 181,
+    "first": 130
    },
    "cloud": 0,
    "route": {
@@ -3688,10 +3688,10 @@
    "q": "tabulate region",
    "result": "ok",
    "why": [],
-   "seconds": 0.75,
+   "seconds": 0.5,
    "ms": {
-    "ack": 459,
-    "first": 451
+    "ack": 214,
+    "first": 209
    },
    "cloud": 0,
    "route": {
@@ -3711,10 +3711,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 43.96,
+   "seconds": 39.81,
    "ms": {
-    "ack": 482,
-    "first": 43347
+    "ack": 377,
+    "first": 39302
    },
    "cloud": 1,
    "route": {
@@ -3734,10 +3734,10 @@
    "q": "give me the R code for this",
    "result": "ok",
    "why": [],
-   "seconds": 0.6,
+   "seconds": 0.92,
    "ms": {
-    "ack": 165,
-    "first": 136
+    "ack": 212,
+    "first": 174
    },
    "cloud": 0,
    "route": {
@@ -3755,10 +3755,10 @@
    "q": "write a python function to compute the median",
    "result": "ok",
    "why": [],
-   "seconds": 0.54,
+   "seconds": 0.74,
    "ms": {
-    "ack": 114,
-    "first": 172
+    "ack": 171,
+    "first": 281
    },
    "cloud": 1,
    "route": {
@@ -3778,10 +3778,10 @@
    "q": "how do I merge two data frames in pandas",
    "result": "ok",
    "why": [],
-   "seconds": 0.59,
+   "seconds": 0.5,
    "ms": {
-    "ack": 157,
-    "first": 232
+    "ack": 100,
+    "first": 158
    },
    "cloud": 1,
    "route": {
@@ -3799,10 +3799,10 @@
    "q": "what is a list comprehension",
    "result": "ok",
    "why": [],
-   "seconds": 0.86,
+   "seconds": 0.76,
    "ms": {
-    "ack": 166,
-    "first": 303
+    "ack": 104,
+    "first": 246
    },
    "cloud": 1,
    "route": {
@@ -3822,10 +3822,10 @@
    "q": "why do I get a KeyError in pandas",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 0.78,
    "ms": {
-    "ack": 167,
-    "first": 240
+    "ack": 195,
+    "first": 282
    },
    "cloud": 1,
    "route": {
@@ -3843,10 +3843,10 @@
    "q": "write a sql query to find duplicate emails",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.76,
    "ms": {
-    "ack": 137,
-    "first": 244
+    "ack": 106,
+    "first": 178
    },
    "cloud": 1,
    "route": {
@@ -3866,10 +3866,10 @@
    "q": "explain what this python script does",
    "result": "ok",
    "why": [],
-   "seconds": 0.3,
+   "seconds": 0.31,
    "ms": {
-    "ack": 144,
-    "first": 138
+    "ack": 157,
+    "first": 131
    },
    "cloud": 0,
    "route": {
@@ -3889,10 +3889,10 @@
    "q": "which libraries does it use",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.46,
    "ms": {
-    "ack": 232,
-    "first": 144
+    "ack": 238,
+    "first": 186
    },
    "cloud": 0,
    "route": {
@@ -3912,10 +3912,10 @@
    "q": "what is the dependent variable in this script",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.46,
    "ms": {
-    "ack": 138,
-    "first": 116
+    "ack": 169,
+    "first": 148
    },
    "cloud": 0,
    "route": {
@@ -3935,10 +3935,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 45.21,
+   "seconds": 47.07,
    "ms": {
-    "ack": 837,
-    "first": 44202
+    "ack": 472,
+    "first": 46585
    },
    "cloud": 1,
    "route": {
@@ -3958,10 +3958,10 @@
    "q": "replace children with bmi",
    "result": "ok",
    "why": [],
-   "seconds": 0.41,
+   "seconds": 0.67,
    "ms": {
-    "ack": 263,
-    "first": 152
+    "ack": 240,
+    "first": 313
    },
    "cloud": 1,
    "route": {
@@ -3981,10 +3981,10 @@
    "q": "only for smokers",
    "result": "ok",
    "why": [],
-   "seconds": 0.61,
+   "seconds": 0.65,
    "ms": {
-    "ack": 190,
-    "first": 316
+    "ack": 455,
+    "first": 289
    },
    "cloud": 1,
    "route": {
@@ -4004,10 +4004,10 @@
    "q": "compare the first model with the last one",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 0.49,
    "ms": {
-    "ack": 206,
-    "first": 130
+    "ack": 184,
+    "first": 165
    },
    "cloud": 0,
    "route": {
@@ -4027,10 +4027,10 @@
    "q": "interpret the results in simple words",
    "result": "ok",
    "why": [],
-   "seconds": 0.29,
+   "seconds": 0.47,
    "ms": {
-    "ack": -57564,
-    "first": 71
+    "ack": 185,
+    "first": 169
    },
    "cloud": 0,
    "route": {
@@ -4050,10 +4050,10 @@
    "q": "make it more academic",
    "result": "ok",
    "why": [],
-   "seconds": 0.47,
+   "seconds": 0.6,
    "ms": {
-    "ack": 245,
-    "first": 191
+    "ack": 334,
+    "first": 196
    },
    "cloud": 0,
    "route": {
@@ -4073,10 +4073,10 @@
    "q": "what is r squared?",
    "result": "handed",
    "why": [],
-   "seconds": 0.73,
+   "seconds": 0.88,
    "ms": {
-    "ack": 215,
-    "first": 223
+    "ack": 253,
+    "first": 274
    },
    "cloud": 1,
    "route": {
@@ -4096,10 +4096,10 @@
    "q": "give me the same model in Stata",
    "result": "handed",
    "why": [],
-   "seconds": 0.55,
+   "seconds": 0.73,
    "ms": {
-    "ack": 241,
-    "first": 364
+    "ack": 223,
+    "first": 379
    },
    "cloud": 1,
    "route": {
@@ -4119,10 +4119,10 @@
    "q": "add smoker as a control",
    "result": "ok",
    "why": [],
-   "seconds": 1.03,
+   "seconds": 1.07,
    "ms": {
-    "ack": 202,
-    "first": 305
+    "ack": 267,
+    "first": 317
    },
    "cloud": 1,
    "route": {
@@ -4142,10 +4142,10 @@
    "q": "now add children too",
    "result": "ok",
    "why": [],
-   "seconds": 0.69,
+   "seconds": 0.55,
    "ms": {
-    "ack": 277,
-    "first": 337
+    "ack": 145,
+    "first": 245
    },
    "cloud": 1,
    "route": {
@@ -4165,10 +4165,10 @@
    "q": "use robust standard errors",
    "result": "ok",
    "why": [],
-   "seconds": 0.69,
+   "seconds": 0.63,
    "ms": {
-    "ack": 211,
-    "first": 293
+    "ack": 141,
+    "first": 248
    },
    "cloud": 1,
    "route": {
@@ -4188,10 +4188,10 @@
    "q": "remove bmi",
    "result": "ok",
    "why": [],
-   "seconds": 0.66,
+   "seconds": 0.69,
    "ms": {
-    "ack": 296,
-    "first": 175
+    "ack": 186,
+    "first": 246
    },
    "cloud": 1,
    "route": {
@@ -4211,10 +4211,10 @@
    "q": "why did the coefficient change?",
    "result": "ok",
    "why": [],
-   "seconds": 0.37,
+   "seconds": 0.51,
    "ms": {
-    "ack": 147,
-    "first": 101
+    "ack": 199,
+    "first": 131
    },
    "cloud": 0,
    "route": {
@@ -4234,10 +4234,10 @@
    "q": "cluster by region",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 0.62,
    "ms": {
-    "ack": 383,
-    "first": 260
+    "ack": 364,
+    "first": 253
    },
    "cloud": 1,
    "route": {
@@ -4257,10 +4257,10 @@
    "q": "go back to normal standard errors",
    "result": "ok",
    "why": [],
-   "seconds": 0.59,
+   "seconds": 0.41,
    "ms": {
-    "ack": 274,
-    "first": 177
+    "ack": 256,
+    "first": 169
    },
    "cloud": 1,
    "route": {
@@ -4280,10 +4280,10 @@
    "q": "add sex",
    "result": "ok",
    "why": [],
-   "seconds": 0.66,
+   "seconds": 0.48,
    "ms": {
-    "ack": 395,
-    "first": 223
+    "ack": 339,
+    "first": 164
    },
    "cloud": 1,
    "route": {
@@ -4303,10 +4303,10 @@
    "q": "average charges by region",
    "result": "ok",
    "why": [],
-   "seconds": 0.34,
+   "seconds": 0.29,
    "ms": {
-    "ack": 204,
-    "first": 192
+    "ack": 176,
+    "first": 175
    },
    "cloud": 0,
    "route": {
@@ -4326,10 +4326,10 @@
    "q": "now by sex",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.4,
    "ms": {
-    "ack": 140,
-    "first": 101
+    "ack": 132,
+    "first": 100
    },
    "cloud": 0,
    "route": {
@@ -4349,10 +4349,10 @@
    "q": "only smokers",
    "result": "ok",
    "why": [],
-   "seconds": 0.31,
+   "seconds": 0.32,
    "ms": {
-    "ack": 133,
-    "first": 78
+    "ack": 180,
+    "first": 127
    },
    "cloud": 0,
    "route": {
@@ -4376,10 +4376,10 @@
     "missing 36730",
     "missing 35234"
    ],
-   "seconds": 0.42,
+   "seconds": 0.4,
    "ms": {
-    "ack": 129,
-    "first": 134
+    "ack": 104,
+    "first": 107
    },
    "cloud": 1,
    "route": {
@@ -4399,10 +4399,10 @@
    "q": "plot it",
    "result": "ok",
    "why": [],
-   "seconds": 0.25,
+   "seconds": 0.22,
    "ms": {
-    "ack": 139,
-    "first": 113
+    "ack": 106,
+    "first": 80
    },
    "cloud": 0,
    "route": {
@@ -4422,10 +4422,10 @@
    "q": "correlation between income and education",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.99,
    "ms": {
-    "ack": 425,
-    "first": 411
+    "ack": 599,
+    "first": 583
    },
    "cloud": 0,
    "route": {
@@ -4445,10 +4445,10 @@
    "q": "is that significant?",
    "result": "ok",
    "why": [],
-   "seconds": 0.88,
+   "seconds": 1.48,
    "ms": {
-    "ack": 256,
-    "first": 255
+    "ack": 241,
+    "first": 227
    },
    "cloud": 0,
    "route": {
@@ -4468,10 +4468,10 @@
    "q": "and with age?",
    "result": "ok",
    "why": [],
-   "seconds": 0.87,
+   "seconds": 1.02,
    "ms": {
-    "ack": 401,
-    "first": 385
+    "ack": 532,
+    "first": 444
    },
    "cloud": 0,
    "route": {
@@ -4491,10 +4491,10 @@
    "q": "which one is stronger?",
    "result": "ok",
    "why": [],
-   "seconds": 1.2,
+   "seconds": 0.84,
    "ms": {
-    "ack": 502,
-    "first": 482
+    "ack": 227,
+    "first": 220
    },
    "cloud": 0,
    "route": {
@@ -4514,10 +4514,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 40.3,
+   "seconds": 47.78,
    "ms": {
-    "ack": 405,
-    "first": 39792
+    "ack": 588,
+    "first": 47119
    },
    "cloud": 1,
    "route": {
@@ -4537,10 +4537,10 @@
    "q": "Remove outliers and run it again.",
    "result": "ok",
    "why": [],
-   "seconds": 0.92,
+   "seconds": 0.72,
    "ms": {
-    "ack": 105,
-    "first": 198
+    "ack": 155,
+    "first": 259
    },
    "cloud": 1,
    "route": {
@@ -4560,10 +4560,10 @@
    "q": "how many smokers are there",
    "result": "ok",
    "why": [],
-   "seconds": 0.75,
+   "seconds": 0.52,
    "ms": {
-    "ack": 417,
-    "first": 409
+    "ack": 232,
+    "first": 230
    },
    "cloud": 0,
    "route": {
@@ -4585,8 +4585,8 @@
    "why": [],
    "seconds": 0.34,
    "ms": {
-    "ack": 167,
-    "first": 151
+    "ack": 147,
+    "first": 99
    },
    "cloud": 0,
    "route": {
@@ -4606,10 +4606,10 @@
    "q": "and their average bmi",
    "result": "ok",
    "why": [],
-   "seconds": 0.38,
+   "seconds": 0.39,
    "ms": {
-    "ack": 161,
-    "first": 154
+    "ack": 202,
+    "first": 174
    },
    "cloud": 0,
    "route": {
@@ -4629,10 +4629,10 @@
    "q": "do it for non smokers",
    "result": "ok",
    "why": [],
-   "seconds": 0.31,
+   "seconds": 0.38,
    "ms": {
-    "ack": 141,
-    "first": 135
+    "ack": 222,
+    "first": 133
    },
    "cloud": 0,
    "route": {
@@ -4652,10 +4652,10 @@
    "q": "what is the median charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.76,
+   "seconds": 0.6,
    "ms": {
-    "ack": 479,
-    "first": 469
+    "ack": 337,
+    "first": 328
    },
    "cloud": 0,
    "route": {
@@ -4675,10 +4675,10 @@
    "q": "standard deviation of bmi",
    "result": "ok",
    "why": [],
-   "seconds": 0.41,
+   "seconds": 0.59,
    "ms": {
-    "ack": 228,
-    "first": 214
+    "ack": 284,
+    "first": 279
    },
    "cloud": 0,
    "route": {
@@ -4698,10 +4698,10 @@
    "q": "max charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.57,
+   "seconds": 0.45,
    "ms": {
-    "ack": 239,
-    "first": 235
+    "ack": 246,
+    "first": 244
    },
    "cloud": 0,
    "route": {
@@ -4721,10 +4721,10 @@
    "q": "how many people are over 50",
    "result": "ok",
    "why": [],
-   "seconds": 0.58,
+   "seconds": 0.62,
    "ms": {
-    "ack": 278,
-    "first": 270
+    "ack": 337,
+    "first": 330
    },
    "cloud": 0,
    "route": {
@@ -4744,10 +4744,10 @@
    "q": "what percent of people smoke",
    "result": "ok",
    "why": [],
-   "seconds": 0.47,
+   "seconds": 0.24,
    "ms": {
-    "ack": 204,
-    "first": 202
+    "ack": 136,
+    "first": 134
    },
    "cloud": 0,
    "route": {
@@ -4767,10 +4767,10 @@
    "q": "average charges for smokers vs non smokers",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.46,
    "ms": {
-    "ack": 277,
-    "first": 238
+    "ack": 234,
+    "first": 201
    },
    "cloud": 0,
    "route": {
@@ -4790,10 +4790,10 @@
    "q": "how many regions are there",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 0.51,
    "ms": {
-    "ack": 366,
-    "first": 355
+    "ack": 326,
+    "first": 324
    },
    "cloud": 0,
    "route": {
@@ -4813,10 +4813,10 @@
    "q": "average charges of female smokers",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 0.47,
    "ms": {
-    "ack": 317,
-    "first": 312
+    "ack": 263,
+    "first": 258
    },
    "cloud": 0,
    "route": {
@@ -4836,10 +4836,10 @@
    "q": "top 3 highest charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.51,
+   "seconds": 0.49,
    "ms": {
-    "ack": 282,
-    "first": 280
+    "ack": 308,
+    "first": 305
    },
    "cloud": 0,
    "route": {
@@ -4859,10 +4859,10 @@
    "q": "total charges in the southeast",
    "result": "ok",
    "why": [],
-   "seconds": 0.51,
+   "seconds": 0.43,
    "ms": {
     "ack": 232,
-    "first": 221
+    "first": 230
    },
    "cloud": 0,
    "route": {
@@ -4882,9 +4882,9 @@
    "q": "90th percentile of charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.4,
+   "seconds": 0.38,
    "ms": {
-    "ack": 188,
+    "ack": 230,
     "first": 172
    },
    "cloud": 0,
@@ -4905,10 +4905,10 @@
    "q": "is there a difference in charges between men and women",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.89,
    "ms": {
-    "ack": 418,
-    "first": 407
+    "ack": 583,
+    "first": 565
    },
    "cloud": 0,
    "route": {
@@ -4928,10 +4928,10 @@
    "q": "What is this dataset about?",
    "result": "handed",
    "why": [],
-   "seconds": 0.62,
+   "seconds": 0.55,
    "ms": {
-    "ack": 229,
-    "first": 298
+    "ack": 157,
+    "first": 218
    },
    "cloud": 1,
    "route": {
@@ -4951,10 +4951,10 @@
    "q": "Tell me what these variables mean.",
    "result": "ok",
    "why": [],
-   "seconds": 0.39,
+   "seconds": 0.49,
    "ms": {
-    "ack": 161,
-    "first": 142
+    "ack": 184,
+    "first": 175
    },
    "cloud": 0,
    "route": {
@@ -4974,10 +4974,10 @@
    "q": "average cst",
    "result": "ok",
    "why": [],
-   "seconds": 0.59,
+   "seconds": 0.58,
    "ms": {
-    "ack": 361,
-    "first": 352
+    "ack": 370,
+    "first": 364
    },
    "cloud": 0,
    "route": {
@@ -4997,10 +4997,10 @@
    "q": "compare them",
    "result": "ok",
    "why": [],
-   "seconds": 1.24,
+   "seconds": 0.98,
    "ms": {
-    "ack": 305,
-    "first": 313
+    "ack": 177,
+    "first": 180
    },
    "cloud": 0,
    "route": {
@@ -5020,10 +5020,10 @@
    "q": "run it",
    "result": "ok",
    "why": [],
-   "seconds": 1.35,
+   "seconds": 1.3,
    "ms": {
-    "ack": 172,
-    "first": 175
+    "ack": 197,
+    "first": 204
    },
    "cloud": 0,
    "route": {
@@ -5043,10 +5043,10 @@
    "q": "regression",
    "result": "ok",
    "why": [],
-   "seconds": 1.04,
+   "seconds": 1.23,
    "ms": {
-    "ack": 618,
-    "first": 591
+    "ack": 664,
+    "first": 653
    },
    "cloud": 0,
    "route": {
@@ -5066,10 +5066,10 @@
    "q": "is it good?",
    "result": "ok",
    "why": [],
-   "seconds": 1.33,
+   "seconds": 1.29,
    "ms": {
-    "ack": 181,
-    "first": 184
+    "ack": 242,
+    "first": 248
    },
    "cloud": 0,
    "route": {
@@ -5089,10 +5089,10 @@
    "q": "the other one",
    "result": "ok",
    "why": [],
-   "seconds": 1.24,
+   "seconds": 1.37,
    "ms": {
-    "ack": 206,
-    "first": 216
+    "ack": 278,
+    "first": 282
    },
    "cloud": 0,
    "route": {
@@ -5112,10 +5112,10 @@
    "q": "do the test",
    "result": "ok",
    "why": [],
-   "seconds": 1.15,
+   "seconds": 0.93,
    "ms": {
-    "ack": 135,
-    "first": 140
+    "ack": 75,
+    "first": 78
    },
    "cloud": 0,
    "route": {
@@ -5135,10 +5135,10 @@
    "q": "shw me avrage chrges by regon",
    "result": "ok",
    "why": [],
-   "seconds": 0.59,
+   "seconds": 0.6,
    "ms": {
-    "ack": 289,
-    "first": 278
+    "ack": 374,
+    "first": 359
    },
    "cloud": 0,
    "route": {
@@ -5158,10 +5158,10 @@
    "q": "mean chrages",
    "result": "ok",
    "why": [],
-   "seconds": 0.6,
+   "seconds": 0.64,
    "ms": {
-    "ack": 306,
-    "first": 299
+    "ack": 440,
+    "first": 433
    },
    "cloud": 0,
    "route": {
@@ -5181,10 +5181,10 @@
    "q": "average height",
    "result": "ok",
    "why": [],
-   "seconds": 1.72,
+   "seconds": 2.1,
    "ms": {
-    "ack": 196,
-    "first": 198
+    "ack": 258,
+    "first": 265
    },
    "cloud": 0,
    "route": {
@@ -5204,10 +5204,10 @@
    "q": "regress charges on income",
    "result": "ok",
    "why": [],
-   "seconds": 4.17,
+   "seconds": 4.88,
    "ms": {
-    "ack": 334,
-    "first": 345
+    "ack": 329,
+    "first": 343
    },
    "cloud": 0,
    "route": {
@@ -5227,10 +5227,10 @@
    "q": "trend of income over time",
    "result": "ok",
    "why": [],
-   "seconds": 1.99,
+   "seconds": 2.01,
    "ms": {
-    "ack": 204,
-    "first": 207
+    "ack": 200,
+    "first": 202
    },
    "cloud": 0,
    "route": {
@@ -5250,10 +5250,10 @@
    "q": "average charges in 2021",
    "result": "ok",
    "why": [],
-   "seconds": 2.12,
+   "seconds": 2.43,
    "ms": {
-    "ack": 273,
-    "first": 279
+    "ack": 429,
+    "first": 454
    },
    "cloud": 0,
    "route": {
@@ -5273,10 +5273,10 @@
    "q": "what is the average blood pressure",
    "result": "ok",
    "why": [],
-   "seconds": 2.47,
+   "seconds": 2.7,
    "ms": {
-    "ack": 243,
-    "first": 253
+    "ack": 283,
+    "first": 290
    },
    "cloud": 0,
    "route": {
@@ -5296,10 +5296,10 @@
    "q": "difference in differences of charges by treatment and post",
    "result": "ok",
    "why": [],
-   "seconds": 1.08,
+   "seconds": 0.91,
    "ms": {
-    "ack": 177,
-    "first": 182
+    "ack": 127,
+    "first": 131
    },
    "cloud": 0,
    "route": {
@@ -5319,10 +5319,10 @@
    "q": "correlation between charges and education level",
    "result": "ok",
    "why": [],
-   "seconds": 1.62,
+   "seconds": 2.06,
    "ms": {
-    "ack": 171,
-    "first": 179
+    "ack": 245,
+    "first": 248
    },
    "cloud": 0,
    "route": {
@@ -5342,10 +5342,10 @@
    "q": "map of income by country",
    "result": "ok",
    "why": [],
-   "seconds": 1.69,
+   "seconds": 1.92,
    "ms": {
-    "ack": 178,
-    "first": 190
+    "ack": 166,
+    "first": 168
    },
    "cloud": 0,
    "route": {
@@ -5365,10 +5365,10 @@
    "q": "how many patients died",
    "result": "ok",
    "why": [],
-   "seconds": 1.52,
+   "seconds": 1.63,
    "ms": {
-    "ack": 234,
-    "first": 237
+    "ack": 136,
+    "first": 142
    },
    "cloud": 0,
    "route": {
@@ -5388,10 +5388,10 @@
    "q": "what was the income last month",
    "result": "ok",
    "why": [],
-   "seconds": 2.5,
+   "seconds": 2.3,
    "ms": {
-    "ack": 291,
-    "first": 296
+    "ack": 212,
+    "first": 214
    },
    "cloud": 0,
    "route": {
@@ -5411,10 +5411,10 @@
    "q": "who was the first person on the moon",
    "result": "ok",
    "why": [],
-   "seconds": 2.51,
+   "seconds": 1.63,
    "ms": {
-    "ack": 281,
-    "first": 518
+    "ack": 198,
+    "first": 295
    },
    "cloud": 1,
    "route": {
@@ -5434,10 +5434,10 @@
    "q": "average charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.4,
    "ms": {
-    "ack": 298,
-    "first": 280
+    "ack": 278,
+    "first": 204
    },
    "cloud": 0,
    "route": {
@@ -5457,10 +5457,10 @@
    "q": "who was the first person on the moon",
    "result": "ok",
    "why": [],
-   "seconds": 1.93,
+   "seconds": 1.78,
    "ms": {
-    "ack": 340,
-    "first": 349
+    "ack": 193,
+    "first": 295
    },
    "cloud": 1,
    "route": {
@@ -5480,10 +5480,10 @@
    "q": "average charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.43,
    "ms": {
-    "ack": 364,
-    "first": 357
+    "ack": 278,
+    "first": 274
    },
    "cloud": 0,
    "route": {
@@ -5503,10 +5503,10 @@
    "q": "who was the first person on the moon",
    "result": "ok",
    "why": [],
-   "seconds": 1.79,
+   "seconds": 1.71,
    "ms": {
-    "ack": 210,
-    "first": 363
+    "ack": 269,
+    "first": 276
    },
    "cloud": 1,
    "route": {
@@ -5526,10 +5526,10 @@
    "q": "average charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.44,
+   "seconds": 0.41,
    "ms": {
-    "ack": 282,
-    "first": 279
+    "ack": 229,
+    "first": 205
    },
    "cloud": 0,
    "route": {
@@ -5549,10 +5549,10 @@
    "q": "who was the first person on the moon",
    "result": "ok",
    "why": [],
-   "seconds": 1.31,
+   "seconds": 1.36,
    "ms": {
-    "ack": 112,
-    "first": 172
+    "ack": 135,
+    "first": 218
    },
    "cloud": 1,
    "route": {
@@ -5572,10 +5572,10 @@
    "q": "average charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.32,
+   "seconds": 0.34,
    "ms": {
-    "ack": 164,
-    "first": 161
+    "ack": 159,
+    "first": 157
    },
    "cloud": 0,
    "route": {
@@ -5595,10 +5595,10 @@
    "q": "who was the first person on the moon",
    "result": "ok",
    "why": [],
-   "seconds": 1.5,
+   "seconds": 1.85,
    "ms": {
-    "ack": 185,
-    "first": 303
+    "ack": 245,
+    "first": 407
    },
    "cloud": 1,
    "route": {
@@ -5618,10 +5618,10 @@
    "q": "average charges",
    "result": "ok",
    "why": [],
-   "seconds": 0.37,
+   "seconds": 0.51,
    "ms": {
-    "ack": 252,
-    "first": 192
+    "ack": 299,
+    "first": 294
    },
    "cloud": 0,
    "route": {
@@ -5641,10 +5641,10 @@
    "q": "average charges by region",
    "result": "ok",
    "why": [],
-   "seconds": 0.94,
+   "seconds": 0.55,
    "ms": {
-    "ack": 475,
-    "first": 462
+    "ack": 363,
+    "first": 346
    },
    "cloud": 0,
    "route": {
@@ -5664,10 +5664,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 44.25,
+   "seconds": 40.26,
    "ms": {
-    "ack": 436,
-    "first": 43597
+    "ack": 485,
+    "first": 39799
    },
    "cloud": 0,
    "route": {
@@ -5675,7 +5675,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t262.42\t28.48\t9.22\t< 0.001\t206.44\t318.4\nbmi\t217.18\t63.05\t3.44\t< 0.001\t93.24\t341.12\nConstant\t4,711.15\t2,154.39\t2.19\t0.029\t476.05\t8,946.24\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n0\n50\n100\n150\n200\n250\n300\n350\nEstimate\nage\nbmi\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, bmi: 411 rows, R² = 0.200 (adjusted 0.196). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 262.42 (95% CI 206.44 to 318.4; p < 0.001).\nOne more unit of bmi goes with higher charges by 217.18 (95% CI 93.24 to 341.12; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + bmi\", data=df).fit()\nprint(m.summary())\nVeri"
+   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t262.42\t28.48\t9.22\t< 0.001\t206.44\t318.4\nbmi\t217.18\t63.05\t3.44\t< 0.001\t93.24\t341.12\nConstant\t4,711.15\t2,154.39\t2.19\t0.029\t476.05\t8,946.24\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, bmi: 411 rows, R² = 0.200 (adjusted 0.196). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 262.42 (95% CI 206.44 to 318.4; p < 0.001).\nOne more unit of bmi goes with higher charges by 217.18 (95% CI 93.24 to 341.12; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from yo"
   },
   {
    "id": "d387.1",
@@ -5687,10 +5687,10 @@
    "q": "what is a t test",
    "result": "ok",
    "why": [],
-   "seconds": 2.08,
+   "seconds": 1.46,
    "ms": {
-    "ack": 256,
-    "first": 265
+    "ack": 182,
+    "first": 187
    },
    "cloud": 0,
    "route": {
@@ -5710,10 +5710,10 @@
    "q": "what is this dataset about",
    "result": "ok",
    "why": [],
-   "seconds": 0.64,
+   "seconds": 0.67,
    "ms": {
-    "ack": 328,
-    "first": 318
+    "ack": 379,
+    "first": 376
    },
    "cloud": 0,
    "route": {
@@ -5733,10 +5733,10 @@
    "q": "who won the world cup in 1998",
    "result": "ok",
    "why": [],
-   "seconds": 1.68,
+   "seconds": 1.76,
    "ms": {
-    "ack": 428,
-    "first": 556
+    "ack": 303,
+    "first": 457
    },
    "cloud": 1,
    "route": {
@@ -5756,10 +5756,10 @@
    "q": "explain the poisson process",
    "result": "ok",
    "why": [],
-   "seconds": 0.7,
+   "seconds": 0.72,
    "ms": {
-    "ack": 175,
-    "first": 272
+    "ack": 281,
+    "first": 287
    },
    "cloud": 1,
    "route": {
@@ -5779,10 +5779,10 @@
    "q": "what should I improve in this resume",
    "result": "ok",
    "why": [],
-   "seconds": 2.17,
+   "seconds": 1.87,
    "ms": {
-    "ack": 196,
-    "first": 199
+    "ack": 177,
+    "first": 191
    },
    "cloud": 0,
    "route": {
@@ -5802,10 +5802,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 39.71,
+   "seconds": 43.51,
    "ms": {
-    "ack": 503,
-    "first": 39047
+    "ack": 618,
+    "first": 42922
    },
    "cloud": 1,
    "route": {
@@ -5825,10 +5825,10 @@
    "q": "Export these results as a LaTeX table.",
    "result": "ok",
    "why": [],
-   "seconds": 0.73,
+   "seconds": 0.34,
    "ms": {
-    "ack": 140,
-    "first": 105
+    "ack": 178,
+    "first": 143
    },
    "cloud": 0,
    "route": {
@@ -5848,10 +5848,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 39.22,
+   "seconds": 38.0,
    "ms": {
-    "ack": 400,
-    "first": 38812
+    "ack": 506,
+    "first": 37397
    },
    "cloud": 1,
    "route": {
@@ -5871,10 +5871,10 @@
    "q": "save the table as excel",
    "result": "ok",
    "why": [],
-   "seconds": 0.65,
+   "seconds": 0.76,
    "ms": {
-    "ack": 112,
-    "first": 430
+    "ack": 414,
+    "first": 411
    },
    "cloud": 0,
    "route": {
@@ -5894,10 +5894,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 48.82,
+   "seconds": 47.04,
    "ms": {
-    "ack": 485,
-    "first": 48252
+    "ack": 552,
+    "first": 46125
    },
    "cloud": 1,
    "route": {
@@ -5917,10 +5917,10 @@
    "q": "export the data to csv",
    "result": "ok",
    "why": [],
-   "seconds": 0.68,
+   "seconds": 0.47,
    "ms": {
-    "ack": 262,
-    "first": 233
+    "ack": 187,
+    "first": 162
    },
    "cloud": 0,
    "route": {
@@ -5940,10 +5940,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 44.47,
+   "seconds": 42.32,
    "ms": {
-    "ack": 537,
-    "first": 43909
+    "ack": 536,
+    "first": 41579
    },
    "cloud": 1,
    "route": {
@@ -5963,10 +5963,10 @@
    "q": "make a pdf report",
    "result": "ok",
    "why": [],
-   "seconds": 3.81,
+   "seconds": 3.44,
    "ms": {
-    "ack": 134,
-    "first": 3604
+    "ack": 234,
+    "first": 3039
    },
    "cloud": 0,
    "route": {
@@ -5986,10 +5986,10 @@
    "q": "regress charges on age and bmi",
    "result": "ok",
    "why": [],
-   "seconds": 41.19,
+   "seconds": 38.56,
    "ms": {
-    "ack": 924,
-    "first": 40607
+    "ack": 454,
+    "first": 38091
    },
    "cloud": 1,
    "route": {
@@ -5997,7 +5997,7 @@
     "level": 0,
     "tool": "statsmodels and scikit-learn in the browser"
    },
-   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t262.42\t28.48\t9.22\t< 0.001\t206.44\t318.4\nbmi\t217.18\t63.05\t3.44\t< 0.001\t93.24\t341.12\nConstant\t4,711.15\t2,154.39\t2.19\t0.029\t476.05\t8,946.24\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, bmi: 411 rows, R² = 0.200 (adjusted 0.196). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 262.42 (95% CI 206.44 to 318.4; p < 0.001).\nOne more unit of bmi goes with higher charges by 217.18 (95% CI 93.24 to 341.12; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found\nWhat was read from yo"
+   "answer": "Linear regression (OLS) of charges\nVariable\tCoefficient\tStd. error\tt\tp-value\t95% CI low\t95% CI high\nage\t262.42\t28.48\t9.22\t< 0.001\t206.44\t318.4\nbmi\t217.18\t63.05\t3.44\t< 0.001\t93.24\t341.12\nConstant\t4,711.15\t2,154.39\t2.19\t0.029\t476.05\t8,946.24\n\n3 rows.\n\nSave\nCSV\nExcel\nEstimated effects with 95% confidence intervals\n\nIn units of charges. The dashed line is no effect.\n\nSave\nPNG\nSVG\nPDF\n\nLinear regression of charges on age, bmi: 411 rows, R² = 0.200 (adjusted 0.196). 9 rows with a missing value in one of these columns were left out (listwise deletion). Standard errors: conventional (they assume constant error variance).\n\nHolding the other variables in the model constant:\n\nOne more unit of age goes with higher charges by 262.42 (95% CI 206.44 to 318.4; p < 0.001).\nOne more unit of bmi goes with higher charges by 217.18 (95% CI 93.24 to 341.12; p < 0.001).\n\nThese are associations in this data, not proof of cause: the model cannot rule out other differences between the rows.\n\nReproduce it\n\nstata\nCopy\nregress charges age bmi\npython\nCopy\nimport statsmodels.formula.api as smf\n\nm = smf.ols(\"charges ~ age + bmi\", data=df).fit()\nprint(m.summary())\nVerified · no problems found · second AI reading\nW"
   },
   {
    "id": "d403.2",
@@ -6009,10 +6009,10 @@
    "q": "download as stata",
    "result": "ok",
    "why": [],
-   "seconds": 0.75,
+   "seconds": 0.52,
    "ms": {
-    "ack": 207,
-    "first": 350
+    "ack": 147,
+    "first": 227
    },
    "cloud": 0,
    "route": {
@@ -6032,10 +6032,10 @@
    "q": "calculate descriptive statistics, run a regression of charges on age controlling for bmi, and export everything in latex",
    "result": "ok",
    "why": [],
-   "seconds": 42.42,
+   "seconds": 51.73,
    "ms": {
-    "ack": 666,
-    "first": 398
+    "ack": 1122,
+    "first": 692
    },
    "cloud": 1,
    "route": {
@@ -6055,10 +6055,10 @@
    "q": "mean hours of study",
    "result": "ok",
    "why": [],
-   "seconds": 0.54,
+   "seconds": 0.91,
    "ms": {
-    "ack": 350,
-    "first": 339
+    "ack": 610,
+    "first": 605
    },
    "cloud": 0,
    "route": {
@@ -6078,10 +6078,10 @@
    "q": "avg reading marks by gender",
    "result": "ok",
    "why": [],
-   "seconds": 0.49,
+   "seconds": 0.33,
    "ms": {
-    "ack": 296,
-    "first": 282
+    "ack": 190,
+    "first": 188
    },
    "cloud": 0,
    "route": {
@@ -6106,10 +6106,10 @@
     "missing 15.919",
     "missing 16.144"
    ],
-   "seconds": 0.92,
+   "seconds": 1.06,
    "ms": {
-    "ack": 321,
-    "first": 532
+    "ack": 381,
+    "first": 547
    },
    "cloud": 1,
    "route": {
@@ -6129,10 +6129,10 @@
    "q": "do absences affect reading score, holding study hours constant?",
    "result": "ok",
    "why": [],
-   "seconds": 54.06,
+   "seconds": 46.73,
    "ms": {
-    "ack": 244,
-    "first": 53453
+    "ack": 347,
+    "first": 46199
    },
    "cloud": 1,
    "route": {
@@ -6152,10 +6152,10 @@
    "q": "model weekly revenue using staff count and parking",
    "result": "ok",
    "why": [],
-   "seconds": 44.91,
+   "seconds": 42.87,
    "ms": {
-    "ack": 728,
-    "first": 44068
+    "ack": 769,
+    "first": 42441
    },
    "cloud": 1,
    "route": {
@@ -6175,10 +6175,10 @@
    "q": "can you regress revenue on staff, rent and parking please",
    "result": "ok",
    "why": [],
-   "seconds": 47.72,
+   "seconds": 43.43,
    "ms": {
-    "ack": 1249,
-    "first": 46754
+    "ack": 614,
+    "first": 42676
    },
    "cloud": 1,
    "route": {
@@ -6198,10 +6198,10 @@
    "q": "how many girls are there",
    "result": "ok",
    "why": [],
-   "seconds": 0.72,
+   "seconds": 0.57,
    "ms": {
-    "ack": 414,
-    "first": 405
+    "ack": 263,
+    "first": 259
    },
    "cloud": 0,
    "route": {
@@ -6221,10 +6221,10 @@
    "q": "as a percentage?",
    "result": "ok",
    "why": [],
-   "seconds": 0.54,
+   "seconds": 0.35,
    "ms": {
-    "ack": 313,
-    "first": 215
+    "ack": 210,
+    "first": 150
    },
    "cloud": 0,
    "route": {
@@ -6244,10 +6244,10 @@
    "q": "their mean math score?",
    "result": "ok",
    "why": [],
-   "seconds": 0.52,
+   "seconds": 0.49,
    "ms": {
-    "ack": 221,
-    "first": 180
+    "ack": 246,
+    "first": 173
    },
    "cloud": 0,
    "route": {
@@ -6267,10 +6267,10 @@
    "q": "and for boys",
    "result": "ok",
    "why": [],
-   "seconds": 0.51,
+   "seconds": 0.44,
    "ms": {
-    "ack": 230,
-    "first": 197
+    "ack": 215,
+    "first": 166
    },
    "cloud": 0,
    "route": {
@@ -6290,10 +6290,10 @@
    "q": "get rid of pupils with more than 8 absences",
    "result": "ok",
    "why": [],
-   "seconds": 0.63,
+   "seconds": 0.83,
    "ms": {
-    "ack": 152,
-    "first": 278
+    "ack": 318,
+    "first": 475
    },
    "cloud": 0,
    "route": {
@@ -6313,10 +6313,10 @@
    "q": "how many rows are left?",
    "result": "ok",
    "why": [],
-   "seconds": 0.35,
+   "seconds": 0.45,
    "ms": {
-    "ack": 207,
-    "first": 200
+    "ack": 257,
+    "first": 238
    },
    "cloud": 0,
    "route": {
@@ -6336,10 +6336,10 @@
    "q": "only keep stores with parking",
    "result": "ok",
    "why": [],
-   "seconds": 0.78,
+   "seconds": 0.67,
    "ms": {
-    "ack": 281,
-    "first": 463
+    "ack": 146,
+    "first": 269
    },
    "cloud": 0,
    "route": {
@@ -6359,10 +6359,10 @@
    "q": "how many rows now",
    "result": "ok",
    "why": [],
-   "seconds": 0.67,
+   "seconds": 0.33,
    "ms": {
-    "ack": 467,
-    "first": 459
+    "ack": 147,
+    "first": 139
    },
    "cloud": 0,
    "route": {
@@ -6382,10 +6382,10 @@
    "q": "how many crews did he supervise",
    "result": "ok",
    "why": [],
-   "seconds": 0.56,
+   "seconds": 0.39,
    "ms": {
-    "ack": 230,
-    "first": 228
+    "ack": 158,
+    "first": 145
    },
    "cloud": 0,
    "route": {

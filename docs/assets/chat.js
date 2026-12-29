@@ -922,11 +922,19 @@ const FileChat = (() => {
     if (r.design) { S.lastModel = { table: T, design: r.design }; S.lastReg = null; }
     return r;
   }
+  /* a figure or chart asked of a column that holds nothing: said at once, without asking any AI */
+  function emptyAsked(q) {
+    if (!/\b(average|mean|median|sum|total|max(?:imum)?|min(?:imum)?|highest|lowest|chart|plot|graph|histogram|trend|distribution|correlation|regress\w*)\b/i.test(q)) return null;
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return T.cols.find(c => c.p && !c.p.n && new RegExp(`(?:^|[^\\p{L}\\p{N}_])${c.name.length < 3 ? "(?:of|by|on|for)\\s+[\"'\`]?" : ""}${esc(c.name)}(?![\\p{L}\\p{N}_])`, "iu").test(q)) || null;
+  }
   async function regressionTurn(sp, box, say, used) {
     if (sp.refuse) return { text: sp.refuse };
     const bad = [sp.y, ...sp.xs, ...(sp.cluster ? [sp.cluster] : []), ...(sp.fe ? [sp.fe] : [])].find(c => !stataName(c.name));
     if (bad) return { text: `The column **${bad.name}** has a name with spaces or symbols, which the model syntax cannot use. Rename it (Explore → Sheet) or run the model in Explore → Stata · R · Python, where you can refer to it as you like.` };
     if (sp.y.kind !== "num") return { text: `**${sp.y.name}** holds categories, not numbers. For a yes/no outcome, code it as 0 and 1 first (for example \`generate y = ${sp.y.name} == "Yes"\` in the Stata console), then ask again.` };
+    const flat = sp.y.p && sp.y.p.unique <= 1 ? sp.y : null;
+    if (flat) return { text: flat.p.unique ? `**${flat.name}** has the same value in every row, so there is nothing for a model to explain. Choose an outcome that varies.` : `**${flat.name}** has no values, so it cannot be the outcome of a model.` };
     const cmd = regCmd(sp); say("Fitting the model with statsmodels on this device.");
     const r = await Py.stata(cmd + (sp.kind === "regress" ? "" : "") , s => say(s));
     used.reads.push({ name: "run_stata", args: { code: cmd }, r: r.fit ? { n: r.fit.n, model: r.fit.model } : { error: r.error || "no estimates" } });
@@ -3019,6 +3027,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
         if (hit.length && new Set(hit).size === 1) question = question.replace(new RegExp(`(\\b(?:from|join)\\s+)["\`\\[]?${hit[0]}["\`\\]]?(?=\\s|;|$|\\))`, "gi"), "$1data");
       }
       if (sqlQ) { say("Running your SQL with DuckDB on this device."); const r = await runTool("run_sql", { sql: question }, used); if (r.error) { res = { text: `That SQL could not run: ${String(r.error).replace(/^(Binder|Parser|Catalog|Conversion|Invalid Input) Error: /, "")}`, next: [] }; how = "none"; } else { res = { text: `**${r.rows_total.toLocaleString("en-US")} ${r.rows_total === 1 ? "row" : "rows"}** from your query, run in ${r.ms} ms.${r.rows_total > r.rows_shown ? ` The first ${r.rows_shown} are above; open **Explore → SQL** to page through or save them all.` : ""}`, next: [] }; how = "sql"; } }
+      if (!res && !sqlQ && !concept && S.kind === "table" && T) { const c = emptyAsked(question); if (c) { res = { text: `**${c.name}** is empty in ${T.n === 1 ? "the only row" : `all ${T.n.toLocaleString("en-US")} rows`}, so there is nothing to work out from it.`, next: [] }; how = "builtin"; } }
       if (!res && context && !sheetNamed && !ownSkill && !(context.text && !context.plan && !context.clarify && OPEN.test(question))) {      // Sahil Lab Data AI answers the kinds of question it has passed its exam on      // a plain description: the fuller first look below answers it
         res=context.text ? context : plannedResult(context.plan,viz,context.rank);
         if(context.explanation)res.text=context.explanation+"\n\n"+res.text;
@@ -3434,7 +3443,7 @@ ${(S.brief || (S.brief = brief())).slice(0, 2600)}`;
     /* The file is kept and nothing is done with it until the person asks (no analysis, no request to the cloud). "Look at a
        file as soon as it opens", under Privacy & help, brings the automatic first look back. */
     if (!DATA_AI_URL && !firstLook()) {
-      if (kind === "table" || kind === "document" && !S.doc.picture) { w.b.classList.add("file-ready"); body.replaceChildren(mdLite(`**${name}** is ready${kind === "table" ? ` (${T.n.toLocaleString("en-US")} rows, ${plural(T.cols.length, "column")})` : ` (${plural(S.doc.pages.length, S.doc.label)})`}. ${kind === "document" && (S.docs || []).length > 1 ? "You can also ask about all " + S.docs.length + " documents together. " : ""}What would you like me to do?`)); if (kind === "table" && overviewOn() && !S.restoring && typeof Overview !== "undefined") Overview.render(w.b, T, { short: true }); }
+      if (kind === "table" || kind === "document" && !S.doc.picture) { w.b.classList.add("file-ready"); body.replaceChildren(mdLite(`**${name}** is ready${kind === "table" ? ` (${plural(T.n, "row")}, ${plural(T.cols.length, "column")})` : ` (${plural(S.doc.pages.length, S.doc.label)})`}. ${kind === "document" && (S.docs || []).length > 1 ? "You can also ask about all " + S.docs.length + " documents together. " : ""}What would you like me to do?`)); if (kind === "table" && overviewOn() && !S.restoring && typeof Overview !== "undefined") Overview.render(w.b, T, { short: true }); }
       header(); badge(); deviceBox(); if (kind === "document" && S.doc.picture) pictureTools(w.b); return;
     }
     if (!S.restoring && (kind === "table" || kind === "document")) aboutFile(kind, body);   // the AI reads the file first and says what it is

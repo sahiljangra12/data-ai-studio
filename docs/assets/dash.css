@@ -24,7 +24,7 @@
 .db-tools { display:flex; gap:2px; opacity:.35; transition:opacity .15s }
 .db-card:hover .db-tools, .db-card:focus-within .db-tools { opacity:1 }
 .db-tools button { border:0; background:none; color:var(--ink2); width:24px; height:24px; border-radius:6px; cursor:pointer; font:14px var(--body) }
-.db-tools button:hover { background:var(--wash); color:var(--ink) }
+@media (hover:hover){.db-tools button:hover { background:var(--wash); color:var(--ink) }}
 .db-body { min-height:60px }
 .db-body svg { cursor:pointer }
 .db-kpi { font:700 34px/1.1 var(--body); letter-spacing:-.02em; color:var(--ink); margin-top:6px; font-variant-numeric:tabular-nums }

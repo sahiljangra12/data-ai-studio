@@ -48,7 +48,7 @@ html.lab .lb-seg button{border-radius:99px;min-height:32px;font-size:14px}
 html.lab.lab .lb-seg button:is([aria-selected=true],[aria-pressed=true],[aria-checked=true]){background:var(--ink);color:var(--bg);box-shadow:none}
 html.lab :is(.lb-find,.lb-search,.lb-ds,.ns-search){border-radius:99px;background:var(--wash);box-shadow:inset 0 0 0 1px var(--line)}
 html.lab :is(.lb-find:focus-within,.ns-search:focus-within){box-shadow:inset 0 0 0 1px var(--ink)}
-html.lab :is(.lb-search,.lb-ds):hover{background:var(--sel)}
+@media (hover:hover){html.lab :is(.lb-search,.lb-ds):hover{background:var(--sel)}}
 html.lab .lb-tag{font-weight:500;font-size:13px}
 html.lab select.lb-field{border-radius:99px;padding-inline:14px}
 html.lab .cv-head{padding:0 10px 0 12px;min-height:56px}
@@ -71,7 +71,7 @@ html.lab .lb-fold::after{content:"";position:absolute;inset:-9px}html.lab .lb-fo
 .lb-seek,.lb-night{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--ink2);font:var(--t-ui);cursor:pointer;white-space:nowrap;text-align:left}
 .lb-seek{margin:16px 0 1px;min-height:38px;padding:0 13px;border-radius:99px;color:var(--ink)}.lb-seek kbd{margin-left:auto;border:0;background:none;padding:0;font:500 11.5px var(--body);color:var(--ink3)}
 html.lab .lb-new{flex:none;margin:0 0 6px;min-height:38px;padding:0 13px;gap:12px;border-radius:99px;background:none;color:var(--ink);font-size:15px}
-html.lab .lb-add{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;border:0;cursor:pointer;min-height:40px;border-radius:99px;background:var(--accent);color:var(--on-accent);font:600 15px var(--body)}html.lab .lb-add:hover{background:var(--accent-2)}
+html.lab .lb-add{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;border:0;cursor:pointer;min-height:40px;border-radius:99px;background:var(--accent);color:var(--on-accent);font:600 15px var(--body)}@media (hover:hover){html.lab .lb-add:hover{background:var(--accent-2)}}
 .lb-mid{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;margin:0 -4px;padding:0 4px 12px;-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}.lb-mid::-webkit-scrollbar{display:none}
 .lb-mid .lb-nav+.lb-nav{display:none}.lb-rest .lb-mid .lb-nav+.lb-nav{display:flex;margin-top:1px}.lb-rest .lb-others{color:var(--ink3)}
 .lb-last{display:flex;align-items:center;gap:4px}html.lab .lb-last .lb-user{flex:1;min-width:0}html.lab .lb-gear{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink2);cursor:pointer}.lb-gear svg{width:19px;height:19px}.lb-gear span{display:none}html.lab .lb-gear[aria-current=page]{background:var(--hl);color:var(--ink)}
@@ -84,7 +84,7 @@ html.lab .lb-nav button[aria-current=page]{background:var(--hl);color:var(--ink)
 .lb-tree li{position:relative;padding-left:15px}.lb-tree li::before{content:"";position:absolute;left:0;top:0;width:10px;height:50%;border:solid var(--line2);border-width:0 0 1px 1px;border-bottom-left-radius:9px}.lb-tree li:not(:last-child)::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1px solid var(--line2)}
 html.lab .lb-tree button{display:block;width:100%;min-height:30px;padding:0 10px 0 21px;border:0;border-radius:99px;background:none;color:var(--ink2);font:400 14px/30px var(--body);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative}
 .lb-tree button::before{content:"";position:absolute;left:8px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--dot)}html.lab .lb-tree .lb-every{padding-left:8px;color:var(--ink3)}.lb-tree .lb-every::before{display:none}
-.lb-tree button:hover{background:var(--wash);color:var(--ink)}.lb-tree button[aria-current]{color:var(--ink);font-weight:600}
+@media (hover:hover){.lb-tree button:hover{background:var(--wash);color:var(--ink)}}.lb-tree button[aria-current]{color:var(--ink);font-weight:600}
 html.lab .lb-foot{padding-top:6px;gap:0;border-top:0}
 .lb-night{min-height:38px;padding:0 8px 0 13px;border-radius:99px;color:var(--ink2)}.lb-night svg{width:19px;height:19px;flex:none}.lb-seek svg{width:18px;height:18px;flex:none}
 .lb-add svg{width:19px;height:19px;flex:none}

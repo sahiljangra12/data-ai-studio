@@ -28,8 +28,8 @@ const Overview = (() => {
       if (p.idLike || (has(/\b(id|key|serial|uuid|code)\b/) && p.ints && p.unique >= 0.95 * p.n)) return "Identifier";
       if (p.unique === 2) return "Binary (0/1 or two codes)";
       if (c.label && p.unique <= 12 && p.ints) return "Coded category";
-      if (has(/\b(lat|latitude)\b/)) return "Latitude";
-      if (has(/\b(lon|lng|long|longitude)\b/)) return "Longitude";
+      if (has(/\b(lat|latitude)\b/) && p.min >= -90 && p.max <= 90) return "Latitude";
+      if (has(/\b(lon|lng|longitude)\b|(^| )long$/) && p.min >= -180 && p.max <= 180) return "Longitude";
       if (has(/\bage\b/) && p.min >= 0 && p.max <= 125) return "Age";
       if (has(/(pct|percent|share|rate|ratio|prop)/)) return p.max <= 1.0001 && p.min >= 0 ? "Proportion (0–1)" : "Percentage / rate";
       if (has(/(price|cost|revenue|sales|income|amount|wage|salary|spend|profit|gdp|usd|inr|eur|dollar|fee|pay)/)) return "Money amount";
@@ -105,7 +105,7 @@ const Overview = (() => {
     const num = t.cols.filter(c => c.kind === "num" && c.p.n && c.p.unique > 2 && !c.p.idLike && !c.p.yearLike && !/^(Identifier|Latitude|Longitude)/.test(semantic(c))), cat = t.cols.filter(c => (c.kind === "cat" || (c.kind === "num" && c.p.unique === 2)) && c.p.unique >= 2 && c.p.unique <= 30);
     const rank = c => (/(revenue|sales|profit|wage|salary|score|grade|price|outcome|mortality|survived|gdp|yield|income|emission)/i.test(c.name) ? 2 : /(value|rate|amount|total|y$)/i.test(c.name) ? 1 : 0), out = [...num, ...cat.filter(c => c.kind === "num")].sort((a, b) => rank(b) - rank(a)).filter((c, i) => rank(c) > 0 || i < 1).slice(0, 2), pred = [...num, ...cat].filter(c => !out.includes(c)).slice(0, 4), priv = t.cols.filter(c => PRIVATE.test(norm2(c.name)));
     const row = o.ids.length ? `one ${norm2(o.ids[0]).replace(/\b(id|code|number|no|key)\b/g, "").trim() || "record"}` : null, one = o.ids.length && (t.cols.find(c => c.name === o.ids[0]) || { p: {} }).p.unique === t.n;
-    const L = [`This table has **${t.n.toLocaleString("en-US")} rows and ${t.cols.length} columns**: ${num.length} measure${num.length === 1 ? "" : "s"}, ${cat.length} categor${cat.length === 1 ? "y" : "ies"}${o.time.length ? `, and time from ${o.time[0].from} to ${o.time[0].to}` : ""}.`];
+    const L = [`This table has **${t.n.toLocaleString("en-US")} row${t.n === 1 ? "" : "s"} and ${t.cols.length} column${t.cols.length === 1 ? "" : "s"}**: ${num.length} measure${num.length === 1 ? "" : "s"}, ${cat.length} categor${cat.length === 1 ? "y" : "ies"}${o.time.length ? `, and time from ${o.time[0].from} to ${o.time[0].to}` : ""}.`];
     L.push(o.miss ? `${o.miss === 1 ? "1 cell is" : o.miss.toLocaleString("en-US") + " cells are"} empty (${pct(o.miss / o.cells)})${o.dup.count ? `, and ${o.dup.count === 1 ? "1 row repeats" : o.dup.count.toLocaleString("en-US") + " rows repeat"} another row` : ""}.` : `No cell is empty${o.dup.count ? `, but ${o.dup.count === 1 ? "1 row repeats" : o.dup.count.toLocaleString("en-US") + " rows repeat"} another row` : ""}.`);
     L.push(field ? `From the column names it looks like data about **${field}**${row && one ? `, with ${row} per row` : ""}. That is a guess, not something the file says.` : "The column names do not say clearly what it is about, so I won't guess. Tell me, and I will use it.");
     if (out.length && pred.length) L.push(`It could show how **${out.map(c => c.name).join("** or **")}** goes with ${pred.map(c => c.name).join(", ")}.`);

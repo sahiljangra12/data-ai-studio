@@ -147,3 +147,16 @@ html.lab.typing-mobile #lab-tabs,html.lab.typing-lifted #lab-tabs{display:none}
 @media screen and (max-width:359px){html.lab #lab-tabs{gap:0}html.lab #lab-tabs button{font-size:11.5px;flex:1 1 0;min-width:0}html.lab #lab-tabs [data-k=ask] svg{width:40px}.lb-tiles>div{grid-template-columns:repeat(3,minmax(0,1fr))}html.lab #cv-body{padding-inline:10px}}
 @media (forced-colors:active){html.lab #lab-tabs button[aria-current=page],.dg-r .cur{outline:2px solid Highlight;outline-offset:-2px}}
 @media print{#lab-files{display:none}}
+
+/* Real names are long: a column's or a project's name breaks or is cut inside its own box, and never widens what is around it. */
+html.lab .cv :is(.lead,p,li,h1,h2,h3,b,dd){overflow-wrap:anywhere}
+html.lab .cv :is(table,.dg-view) *{overflow-wrap:normal}
+html.lab :is(.lb-stem,.lb-tree,.lb-tree li,.lb-nav){min-width:0}html.lab :is(.lb-stem,.lb-nav,.lb-tree li){max-width:100%}html.lab .lb-tree{max-width:calc(100% - 22px)}
+html.lab .lb-tree button{text-overflow:ellipsis}
+/* Touch: the browser's grey flash goes only from controls that answer a press themselves, a tap is not held back for a second
+   one, and a long press does not select a button's words. */
+@media (pointer:coarse){
+  html.lab :is(button,summary,[role=tab],[role=button]){touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  html.lab :is(button,summary,[role=tab],[role=button]):active:not(:disabled){opacity:.72}
+  html.lab .mact .thumb{min-width:44px;justify-content:center}
+}

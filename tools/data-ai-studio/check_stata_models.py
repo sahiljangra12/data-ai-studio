@@ -6,7 +6,7 @@ import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE, "../../docs/assets/stata.py")).read()
-G = {"NS": {}, "STATE": {}, "_finger": lambda d: (d.shape, int(pd.util.hash_pandas_object(d, index=False).sum())), "_tidy": lambda d: d}
+G = {"NS": {}, "STATE": {}, "_finger": lambda d: (d.shape, int(pd.util.hash_pandas_object(d, index=False).sum())), "_tidy": lambda d: d, "_finite": lambda v: v}
 exec(compile(SRC, "stata.py", "exec"), G)
 res = []
 def check(name, ok, detail=""):

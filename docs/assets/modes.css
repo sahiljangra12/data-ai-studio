@@ -2,7 +2,7 @@
    beside the question box, and the "pick up where you left off" cards. Loaded before glass.css. */
 .modechip { display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 13px; border-radius:999px; border:1px solid var(--line2); background:var(--glass,none); color:var(--ink); font:500 13px/1 var(--body); cursor:pointer; white-space:nowrap; box-shadow:var(--glass-hi,none) }
 .modechip::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--s1) }
-.modechip:hover { background:var(--glass-2,var(--wash)) }
+@media (hover:hover){.modechip:hover { background:var(--glass-2,var(--wash)) }}
 .modechip:focus-visible, .modecard:focus-visible, .pk:focus-visible { outline:2px solid var(--ink2); outline-offset:2px }
 .modechip.inline { border-color:transparent; background:none; box-shadow:none; color:var(--ink2); padding:0 9px }
 .modechip.inline::before { display:none }
@@ -14,13 +14,13 @@
 #modes, #pickup-wrap { width:100%; margin:0 0 18px }
 #mode-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
 .modecard { display:flex; flex-direction:column; align-items:flex-start; gap:7px; min-height:44px; padding:13px 14px; border-radius:16px; border:1px solid var(--glass-line,var(--line2)); background:var(--glass,var(--panel)); box-shadow:var(--glass-hi,none); color:var(--ink); text-align:left; font:inherit; cursor:pointer; transition:background .15s,border-color .15s }
-.modecard:hover { background:var(--glass-2,var(--wash)) }
+@media (hover:hover){.modecard:hover { background:var(--glass-2,var(--wash)) }}
 .modecard b { font:600 14.5px/1.2 var(--body) }
 .modecard small { font:400 12.5px/1.45 var(--body); color:var(--ink2) }
 .modecard[aria-checked=true] { border-color:color-mix(in srgb,var(--s1) 75%,transparent); background:color-mix(in srgb,var(--s1) 14%,var(--glass,var(--panel))) }
 #pickup { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
 .pk { display:flex; align-items:center; gap:12px; min-width:0; min-height:44px; padding:11px 14px; border-radius:16px; border:1px solid var(--glass-line,var(--line2)); background:var(--glass,var(--panel)); box-shadow:var(--glass-hi,none); color:var(--ink); text-align:left; font:inherit; cursor:pointer }
-.pk:hover { background:var(--glass-2,var(--wash)) }
+@media (hover:hover){.pk:hover { background:var(--glass-2,var(--wash)) }}
 .pk .tag { flex:none; min-width:34px; text-align:center; padding:5px 6px; border-radius:7px; font:600 10.5px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.02em; color:var(--tagc,var(--ink2)); background:color-mix(in srgb,var(--tagc,var(--ink2)) 16%,transparent) }
 .pk span { min-width:0; display:flex; flex-direction:column; gap:3px }
 .pk b, .pk small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }

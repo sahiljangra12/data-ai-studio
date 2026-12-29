@@ -3,7 +3,7 @@
 #pane-sheet[hidden] { display:none }
 .sh-bar { display:flex; flex-wrap:wrap; align-items:center; gap:5px }
 .sh-bar button { border:1px solid var(--line2); background:none; color:var(--ink); border-radius:8px; padding:5px 10px; font:550 12.5px var(--body); cursor:pointer; white-space:nowrap }
-.sh-bar button:hover:not(:disabled) { background:var(--wash) }
+@media (hover:hover){.sh-bar button:hover:not(:disabled) { background:var(--wash) }}
 .sh-bar button:disabled { opacity:.4; cursor:default }
 .sh-bar button[aria-pressed="true"] { background:var(--ink); color:var(--bg); border-color:var(--ink) }
 .sh-bar button.primary { background:var(--ink); color:var(--bg); border-color:var(--ink) }

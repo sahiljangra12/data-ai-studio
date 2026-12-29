@@ -3237,4 +3237,4 @@ def stata_run(text):
         out["table_changed"] = {"rows": int(len(d)), "columns": int(d.shape[1]), "rows_before": int(before[0][0]), "columns_before": int(before[0][1]),
                                 "added": [x for x in map(str, d.columns) if x not in set(was_cols)][:20],
                                 "removed": [x for x in was_cols if x not in set(map(str, d.columns))][:20], "can_undo": keep is not None}
-    return _json.dumps(out, default=lambda v: None if v is None else (float(v) if isinstance(v, (_np.floating, _np.integer)) else str(v)))
+    return _json.dumps(_finite(out), default=lambda v: None if v is None else (float(v) if isinstance(v, (_np.floating, _np.integer)) else str(v)))

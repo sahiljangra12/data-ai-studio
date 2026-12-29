@@ -6,7 +6,7 @@
 .chk ul{margin:4px 0 0;padding:0;list-style:none}
 .chk li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;color:var(--ink)}
 .chk li button{display:block;margin-top:6px;min-height:36px;padding:7px 12px;border:1px solid var(--line2);border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.chk li button:hover{background:var(--wash)}
+@media (hover:hover){.chk li button:hover{background:var(--wash)}}
 
 /* the verification report and the plan of an analysis (verify.js, methods.js) */
 .vfy li b{font-weight:600}

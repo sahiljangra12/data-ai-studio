@@ -525,6 +525,17 @@ STATE = {"prev": None, "name": "table"}
 
 
 # ---------- values the browser can draw ----------
+def _finite(v):
+    """The same value with NaN and the infinities as None: JSON has no word for them, and the page could not read the answer."""
+    if isinstance(v, float):
+        return v if v - v == 0 else None
+    if isinstance(v, dict):
+        return {k: _finite(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_finite(x) for x in v]
+    return v
+
+
 def _cell(v):
     if v is None or v is pd.NaT:
         return None
@@ -918,7 +929,7 @@ def run(code, free=False):
         STATE["prev"] = keep
         out["table_changed"] = {"rows": int(len(d)), "columns": int(d.shape[1]), "rows_before": int(before[0][0]), "columns_before": int(before[0][1]),
                                 "added": [c for c in new if c not in old][:20], "removed": [c for c in old if c not in set(new)][:20], "can_undo": keep is not None}
-    return json.dumps(out, default=_cell)
+    return json.dumps(_finite(out), default=_cell)
 
 
 for _n in ("read_csv", "read_excel", "read_table", "read_parquet", "read_stata", "read_spss", "read_sas", "read_feather"):

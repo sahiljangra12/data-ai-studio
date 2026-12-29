@@ -651,3 +651,7 @@ merging: "how many rows have region North" read "have" as a filter; a résumé's
 offered as a second name; answers printed raw numbers (2.019181586); a grand total of a column the tools returned was
 flagged as uncomputed; and Sahil Lab Data AI was skipped on the questions it has passed its exam on. All 27 browser
 check files, the engine, reader and model checks, and the context tests pass.
+
+## Unkind files
+
+`browser/test_worst.py` opens files with long names, other scripts, one row, an empty column and an outcome that never changes. A long name breaks or is cut inside its own box; an empty column and a flat outcome are explained at once, without an AI; NaN and infinity reach the page as empty values (`_finite` in `engine.py`). Hover styles apply only where there is a pointer that can hover (`@media (hover:hover)`), except those that reveal a control.

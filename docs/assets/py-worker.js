@@ -60,7 +60,7 @@ function boot() {
     py.globals.set("_methods_src", methodSource + "\n\n" + moreSource);
     py.runPython("import types as _t\n_methods = _t.ModuleType('methods')\nexec(compile(_methods_src, 'methods.py', 'exec'), _methods.__dict__)\nmethod_run = lambda s: _methods.run_json(NS['df'], s)\ndel _methods_src, _t");
     py.globals.set("_stata_src", stataSource);                          // in a module of its own, so its helpers never replace the engine's
-    py.runPython("import types as _t\n_stata = _t.ModuleType('stata')\n_stata.__dict__.update(NS=NS, STATE=STATE, _finger=_finger, _tidy=_tidy)\nexec(compile(_stata_src, 'stata.py', 'exec'), _stata.__dict__)\nstata_run = _stata.stata_run\ndel _stata_src, _t");
+    py.runPython("import types as _t\n_stata = _t.ModuleType('stata')\n_stata.__dict__.update(NS=NS, STATE=STATE, _finger=_finger, _tidy=_tidy, _finite=_finite)\nexec(compile(_stata_src, 'stata.py', 'exec'), _stata.__dict__)\nstata_run = _stata.stata_run\ndel _stata_src, _t");
     return true;
   })());
 }

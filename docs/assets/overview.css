@@ -18,7 +18,7 @@
 .ov-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
 .ov-table th { position:sticky; top:0; z-index:1; background:var(--panel); text-align:left; font:550 11.5px/1.3 var(--body); color:var(--ink2); padding:6px 8px; border-bottom:1px solid var(--line2); white-space:nowrap }
 .ov-table th button { all:unset; cursor:pointer }
-.ov-table th button:hover { color:var(--ink) }
+@media (hover:hover){.ov-table th button:hover { color:var(--ink) }}
 .ov-table th[aria-sort=ascending] button::after { content:" ↑" }
 .ov-table th[aria-sort=descending] button::after { content:" ↓" }
 .ov-table td { padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top }
@@ -28,7 +28,7 @@
 .ov-name { all:unset; display:inline-flex; align-items:center; gap:7px; font-weight:550; cursor:pointer; white-space:nowrap }
 .ov-table td:nth-child(2) { white-space:nowrap; color:var(--ink2) }
 .ov-name i { width:8px; height:8px; border-radius:2px; background:var(--series); flex-shrink:0 }
-.ov-name:hover,.ov-name:focus-visible { text-decoration:underline }
+.ov-name:focus-visible { text-decoration:underline }@media (hover:hover){.ov-name:hover { text-decoration:underline }}
 .ov-mean { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 7px }
 .ov-mean .src { font:normal 500 10.5px/1 var(--body); padding:3px 6px; border-radius:6px; white-space:nowrap }
 .ov-mean .src.file { background:color-mix(in srgb,var(--s3) 16%,transparent); color:var(--ink) }
@@ -52,7 +52,7 @@
 .ov-ok { color:var(--ink2); margin:0 0 12px }
 .ov-recs { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin:0 0 14px }
 .ov-rec { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; padding:10px 12px; border-radius:12px; border:1px solid var(--line2); background:var(--bg); color:var(--ink); cursor:pointer; font:13px/1.35 var(--body) }
-.ov-rec:hover { border-color:var(--ink2) }
+@media (hover:hover){.ov-rec:hover { border-color:var(--ink2) }}
 .ov-rec b { font-weight:600 }
 .ov-rec small { color:var(--ink2); font-size:12px; overflow-wrap:anywhere }
 .ov-foot { font:11.5px/1.45 var(--body); color:var(--ink3); margin:2px 0 6px }

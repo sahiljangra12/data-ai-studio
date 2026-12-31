@@ -1,15 +1,15 @@
 {
  "summary": {
   "n": 400,
-  "accuracy": 0.915,
-  "right_tool": 0.9275,
-  "new_kinds_of_table": 0.95,
-  "real_tables": 0.8971,
+  "accuracy": 0.9275,
+  "right_tool": 0.9425,
+  "new_kinds_of_table": 0.9625,
+  "real_tables": 0.875,
   "real_tests": 136,
   "skills": {
    "chart": {
     "n": 44,
-    "accuracy": 0.9545,
+    "accuracy": 0.9091,
     "real_n": 19,
     "real_accuracy": 0.9474
    },
@@ -17,25 +17,25 @@
     "n": 30,
     "accuracy": 0.9333,
     "real_n": 5,
-    "real_accuracy": 0.8
+    "real_accuracy": 0.6
    },
    "count": {
     "n": 40,
-    "accuracy": 1.0,
+    "accuracy": 0.975,
     "real_n": 21,
     "real_accuracy": 1.0
    },
    "group_stat": {
     "n": 38,
-    "accuracy": 0.9737,
+    "accuracy": 0.7368,
     "real_n": 7,
-    "real_accuracy": 1.0
+    "real_accuracy": 0.5714
    },
    "no_column": {
     "n": 50,
-    "accuracy": 0.96,
+    "accuracy": 0.98,
     "real_n": 21,
-    "real_accuracy": 0.9048
+    "real_accuracy": 0.9524
    },
    "relationship": {
     "n": 40,
@@ -45,31 +45,31 @@
    },
    "stat": {
     "n": 41,
-    "accuracy": 0.9756,
+    "accuracy": 1.0,
     "real_n": 16,
     "real_accuracy": 1.0
    },
    "top_rows": {
     "n": 53,
-    "accuracy": 0.8491,
+    "accuracy": 0.9057,
     "real_n": 23,
-    "real_accuracy": 0.7826
+    "real_accuracy": 0.8261
    },
    "trend": {
     "n": 27,
-    "accuracy": 0.963,
+    "accuracy": 0.9259,
     "real_n": 5,
-    "real_accuracy": 0.8
+    "real_accuracy": 0.6
    },
    "two_step": {
     "n": 37,
-    "accuracy": 0.5405,
+    "accuracy": 0.8919,
     "real_n": 10,
     "real_accuracy": 0.6
    }
   },
   "model": "/tmp/sl/run/merged",
-  "minutes": 37.2,
+  "minutes": 35.3,
   "exam_id": "96669017abd38075"
  },
  "cases": [
@@ -256,7 +256,7 @@
      }
     }
    ],
-   "answer": "**Grade 6** has the highest average reading_score, at **251.605**. The overall average is **248.252**.",
+   "answer": "**Grade 6** has the highest average reading_score, **251.605**, against an overall average of **248.252**.",
    "steps": 3
   },
   {
@@ -374,14 +374,23 @@
    "domain": "farm_yields",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "Which crop has the highest total yield?",
-   "calls": [],
-   "answer": "This table has no column for total yield. Its columns are: Year, District, crop, rainfall_mm, Yield (t/ha), fertiliser_kg_ha. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "sum",
+      "measure": "Yield (t/ha)",
+      "group_by": "crop"
+     }
+    }
+   ],
+   "answer": "**Wheat** has the highest total Yield (t/ha), at **577.15**. The lowest is Sugarcane at **231.76**. In between: Rice 509.92, Mustard 361.14, Cotton 310.03.",
+   "steps": 2
   },
   {
    "id": "test-00045",
@@ -417,9 +426,9 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "I want to see the 5 records where co2_per_capita is lowest",
    "calls": [
@@ -427,16 +436,12 @@
      "tool": "get_rows",
      "args": {
       "sort_by": "co2_per_capita",
-      "order": "top",
-      "n": 5,
-      "columns": [
-       "country",
-       "co2_per_capita"
-      ]
+      "order": "bottom",
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 lowest co2_per_capita values are row 8 (Norway): **8.98**; row 33 (Nigeria): **8.35**; row 45 (Uganda): **8.3**; row 16 (France): **8.15**; row 23 (Oman): **7.77**.",
+   "answer": "The 5 lowest co2_per_capita values are row 2 (Namibia): **0.05**; row 37 (Chile): **0.05**; row 40 (Finland): **0.05**; row 26 (Cambodia): **0.08**; row 27 (Spain): **0.44**.",
    "steps": 2
   },
   {
@@ -526,12 +531,12 @@
      "tool": "run_test",
      "args": {
       "test": "relationship",
-      "y": "Life expectancy",
-      "x": "gdp_per_capita"
+      "y": "gdp_per_capita",
+      "x": "Life expectancy"
      }
     }
    ],
-   "answer": "Life expectancy and gdp_per_capita move together: the link is very strong, Pearson r = **0.705312** (p < 0.0001, so it is unlikely to be chance), over 46 rows. Each 1 more of gdp_per_capita goes with **0.000161715** more Life expectancy. A link is not proof that one causes the other.",
+   "answer": "gdp_per_capita and Life expectancy move together: the link is very strong, Pearson r = **0.705312** (p < 0.0001, so it is unlikely to be chance), over 46 rows. Each 1 more of Life expectancy goes with **3076.18** more gdp_per_capita. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -570,7 +575,7 @@
      }
     }
    ],
-   "answer": "Across 5 continent groups, Asia has the highest median life_expectancy (**78.34**, average 78.34) and Americas the lowest (**70.5**, average 70.5). ANOVA: p = 0.818, so it could well be chance.",
+   "answer": "Across 5 continent groups, Asia has the highest median life_expectancy (**78.34**, average 78.34) and Americas the lowest (**70.5**, average 74.3413). ANOVA: p = 0.818, so it could well be chance.",
    "steps": 2
   },
   {
@@ -625,16 +630,16 @@
    "domain": "energy_use",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
-   "failed": "figures",
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
+   "failed": null,
    "question": "How much higher is the top site than the overall average cost_usd?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "cost_usd",
       "group_by": "site"
      }
@@ -647,8 +652,8 @@
      }
     }
    ],
-   "answer": "",
-   "steps": 5
+   "answer": "**Library** has the highest average cost_usd, **6404.33**, against an overall average of **5804.5**.",
+   "steps": 3
   },
   {
    "id": "test-00090",
@@ -667,15 +672,11 @@
      "args": {
       "sort_by": "cost",
       "order": "top",
-      "n": 10,
-      "columns": [
-       "site",
-       "cost"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 highest cost values are row 1 (Lab B): **8147**; row 2 (Lab B): **7700**; row 48 (Library): **7546**; row 84 (Gym): **7349**; row 51 (Gym): **7342**; row 47 (Lab B): **7328**; row 97 (Gym): **7277**; row 59 (Library): **7232**; row 12 (Library): **7050**; row 109 (Gym): **7011**.",
+   "answer": "The 10 highest cost values are row 1: **8147**; row 2: **7700**; row 48: **7546**; row 84: **7349**; row 51: **7342**; row 47: **7328**; row 97: **7277**; row 59: **7232**; row 12: **7050**; row 109: **7011**.",
    "steps": 2
   },
   {
@@ -708,23 +709,23 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "Compare the mean income before across groups — which one leads?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "run_test",
      "args": {
-      "stat": "mean",
-      "measure": "income_before",
-      "group_by": "group"
+      "test": "compare_groups",
+      "y": "income_before",
+      "x": "group"
      }
     }
    ],
-   "answer": "**Treatment** has the highest average income_before, at **22766.5**. The lowest is Control at **21292.9**.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test-00097",
@@ -755,14 +756,30 @@
    "domain": "clinic_visits",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top insurance than the overall average age?",
-   "calls": [],
-   "answer": "This can't be done: table has no column for insurance. Its columns are: visit_date, Clinic, age, wait_minutes, satisfaction_score, insurance. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "age",
+      "group_by": "insurance"
+     }
+    },
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "age"
+     }
+    }
+   ],
+   "answer": "**Private** has the highest average age, **44.8023**, against an overall average of **43.9847**.",
+   "steps": 3
   },
   {
    "id": "test-00101",
@@ -781,15 +798,11 @@
      "args": {
       "sort_by": "Temperature (C)",
       "order": "top",
-      "n": 10,
-      "columns": [
-       "Site Name",
-       "Temperature (C)"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 highest Temperature (C) values are row 85 (Fort McHenry): **26.736**; row 73 (Fort McHenry): **26.706**; row 13 (Fort McHenry): **26.625**; row 61 (Glen Burnie): **26.42**; row 49 (Fort McHenry): **26.335**; row 25 (Oldtown): **26.136**; row 109 (Fort McHenry): **25.911**; row 12 (Oldtown): **25.596**; row 120 (Glen Burnie): **25.574**; row 110 (Fort McHenry): **25.269**.",
+   "answer": "The 10 highest Temperature (C) values are row 85: **26.736**; row 73: **26.706**; row 13: **26.625**; row 61: **26.42**; row 49: **26.335**; row 25: **26.136**; row 109: **25.911**; row 12: **25.596**; row 120: **25.574**; row 110: **25.269**.",
    "steps": 2
   },
   {
@@ -845,9 +858,9 @@
    "domain": "energy_use",
    "new_kind": false,
    "real": false,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the total cost across buildings — which one leads?",
    "calls": [
@@ -858,10 +871,18 @@
       "measure": "cost",
       "group_by": "building"
      }
+    },
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "compare_groups",
+      "y": "cost",
+      "x": "building"
+     }
     }
    ],
-   "answer": "**Dorm 2** has the highest total cost, at **234187**. The lowest is Gym at **34427**. In between: Library 153325, Lab A 93969, Dorm 1 90539, Lab B 85105.",
-   "steps": 2
+   "answer": "**Dorm 2** has the highest median cost, at **5929.5**. The lowest is Gym at **5853**. In between: Library 5808, Dorm 1 5769, Lab A 5676.5, Lab B 5257. ANOVA: p = 0.605, so it could well be chance.",
+   "steps": 3
   },
   {
    "id": "test-00108",
@@ -907,8 +928,8 @@
    "domain": "air_quality",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
+   "passed": false,
+   "right_tool": false,
    "answer_ok": true,
    "failed": null,
    "question": "Can I see pm25 versus O3 (ppb) plotted?",
@@ -917,12 +938,12 @@
      "tool": "show_chart",
      "args": {
       "kind": "scatter",
-      "y": "pm25",
-      "x": "O3 (ppb)"
+      "y": "O3 (ppb)",
+      "x": "pm25"
      }
     }
    ],
-   "answer": "Here is pm25 against O3 (ppb): 2909 rows, with a very weak positive pattern (r = **0.0226913**). The fitted line rises **0.0133685** for each 1 more of O3 (ppb).",
+   "answer": "Here is O3 (ppb) against pm25: 2909 rows, with a very weak positive pattern (r = **0.0226913**). The fitted line rises **0.0385153** for each 1 more of pm25.",
    "steps": 2
   },
   {
@@ -990,7 +1011,7 @@
      }
     }
    ],
-   "answer": "Here is the average gas_therms by building. Dorm 1 is highest at **3217.16**; Lab A is lowest at **2964.01**.",
+   "answer": "Here is the average of gas_therms by building. Dorm 1 is highest at **3217.16**; Lab A is lowest at **2964.01**.",
    "steps": 2
   },
   {
@@ -1058,12 +1079,12 @@
      "tool": "run_test",
      "args": {
       "test": "relationship",
-      "y": "Wait (min)",
-      "x": "age"
+      "y": "age",
+      "x": "Wait (min)"
      }
     }
    ],
-   "answer": "Wait (min) and age move in opposite directions: the link is very weak, Pearson r = **-0.0766278** (p = 0.00792, so it is unlikely to be chance), over 1200 rows. Each 1 more of age goes with **-0.0681793** change in Wait (min). A link is not proof that one causes the other.",
+   "answer": "age and Wait (min) move in opposite directions: the link is very weak, Pearson r = **-0.0766278** (p = 0.00792, so it is unlikely to be chance), over 1200 rows. Each 1 more of Wait (min) goes with **-0.0861232** change in age. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -1159,7 +1180,7 @@
      }
     }
    ],
-   "answer": "Across 6 School groups, Roosevelt has the highest median attendance_pct (**94**, average 93.2056) and Hamilton the lowest (median **89.05**, average 88.5591). ANOVA: p = 0.15, so it could well be chance.",
+   "answer": "Across 6 School groups, Roosevelt has the highest median attendance_pct (**94**, average 93.2056) and Hamilton the lowest (**89.05**, average 88.5591). ANOVA: p = 0.15, so it could well be chance.",
    "steps": 2
   },
   {
@@ -1300,10 +1321,18 @@
       "measure": "income_after",
       "group_by": "Cohort"
      }
+    },
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "compare_groups",
+      "y": "income_after",
+      "x": "Cohort"
+     }
     }
    ],
-   "answer": "**2022A** has the highest median income_after, at **23137**. The lowest is 2023B at **22461**. In between: 2022B 22787, 2023A 22916.",
-   "steps": 2
+   "answer": "**2022A** has the highest median income_after, at **23137**. The lowest is 2023B at **22461**. In between: 2023A 22916, 2022B 22787.",
+   "steps": 3
   },
   {
    "id": "test-00168",
@@ -1348,7 +1377,7 @@
      }
     }
    ],
-   "answer": "reading_score and attendance move together: the link is very weak, Pearson r = **0.192655** (p = 0.367, so it could well be chance), over 24 rows. Each 1 more of attendance goes with **0.927257** more reading_score. A link is not proof that one causes the other.",
+   "answer": "reading_score and attendance move together: the link is weak, Pearson r = **0.192655** (p = 0.367, so it could well be chance), over 24 rows. Each 1 more of attendance goes with **0.927257** more reading_score. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -1419,7 +1448,7 @@
      }
     }
    ],
-   "answer": "Across 5 continent groups, Americas has the highest median life_expectancy (**73.08**, average 71.2967) and Oceania the lowest (70.3, average 71.7075). ANOVA: p = 0.532, so it could well be chance.",
+   "answer": "Across 5 continent groups, Americas has the highest median life_expectancy (**73.08**, average 71.2967) and Oceania the lowest (**70.3**, average 71.7075). ANOVA: p = 0.532, so it could well be chance.",
    "steps": 2
   },
   {
@@ -1535,10 +1564,19 @@
       "measure": "fertiliser_kg_ha",
       "group_by": "crop"
      }
+    },
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "fertiliser_kg_ha",
+      "group_by": "crop",
+      "order": "top"
+     }
     }
    ],
    "answer": "**Wheat** has the highest average fertiliser_kg_ha, at **156.412**. The lowest is Cotton at **149.624**. In between: Rice 156.325, Mustard 152.206, Sugarcane 151.586.",
-   "steps": 2
+   "steps": 3
   },
   {
    "id": "test-00198",
@@ -1546,16 +1584,16 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top region than the overall average units?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "units",
       "group_by": "region"
      }
@@ -1563,12 +1601,12 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "units"
      }
     }
    ],
-   "answer": "**North** has the highest total units, **48**, against an overall total of **158**.",
+   "answer": "**Central** has the highest average units, **11**, against an overall average of **6.86957**.",
    "steps": 3
   },
   {
@@ -1631,7 +1669,7 @@
      }
     }
    ],
-   "answer": "Across 6 School groups, Garfield has the highest median math (**239.197**, average 239.951) and Hamilton the lowest (235.355, average 236.347). ANOVA: p = 0.227, so it could well be chance.",
+   "answer": "Across 6 School groups, Garfield has the highest median math (**239.197**, average 239.951) and Hamilton the lowest (**235.355**, average 236.347). ANOVA: p = 0.227, so it could well be chance.",
    "steps": 2
   },
   {
@@ -1655,7 +1693,7 @@
      }
     }
    ],
-   "answer": "Across 4 region groups, Oceania has the highest median life_expectancy (**77.005**, average 77.2467) and Europe the lowest (70.68, average 72.7757). ANOVA: p = 0.547, so it could well be chance.",
+   "answer": "Across 4 region groups, Oceania has the highest median life_expectancy (**77.005**, average 77.2467) and Europe the lowest (**70.68**, average 72.7757). ANOVA: p = 0.547, so it could well be chance.",
    "steps": 2
   },
   {
@@ -1703,15 +1741,11 @@
      "args": {
       "sort_by": "yield_t_ha",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "district",
-       "yield_t_ha"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest yield_t_ha values are row 1270 (Karnal): **6.9**; row 2349 (Jind): **6.7**; row 2080 (Jind): **6.6**.",
+   "answer": "The 3 highest yield_t_ha values are row 1270: **6.9**; row 2349: **6.7**; row 2080: **6.6**.",
    "steps": 2
   },
   {
@@ -1770,15 +1804,11 @@
      "args": {
       "sort_by": "discount",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "sales_region",
-       "discount"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest discount values are row 3 (West): **25**; row 8 (West): **25**; row 14 (South): **25**; row 29 (South): **25**; row 30 (East): **25**.",
+   "answer": "The 5 highest discount values are row 3: **25**; row 8: **25**; row 14: **25**; row 29: **25**; row 30: **25**.",
    "steps": 2
   },
   {
@@ -1787,16 +1817,16 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top product than the overall average revenue?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "revenue",
       "group_by": "product"
      }
@@ -1804,12 +1834,12 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "revenue"
      }
     }
    ],
-   "answer": "**Office Supplies** has the highest total revenue, **117387**, against an overall total of **287524**.",
+   "answer": "**Office Supplies** has the highest average revenue, **1185.73**, against an overall average of **1150.1**.",
    "steps": 3
   },
   {
@@ -1842,16 +1872,16 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top region than the overall average GDP per capita (USD)?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "GDP per capita (USD)",
       "group_by": "Region"
      }
@@ -1864,7 +1894,7 @@
      }
     }
    ],
-   "answer": "**Americas** has the highest total GDP per capita (USD), **213277**, against an overall average of **14154.4**.",
+   "answer": "**Africa** has the highest average GDP per capita (USD), **23857.6**, against an overall average of **14154.4**.",
    "steps": 3
   },
   {
@@ -1951,22 +1981,22 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the highest revenue across product categorys — which one leads?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "run_test",
      "args": {
-      "stat": "max",
-      "measure": "revenue",
-      "group_by": "Product Category"
+      "test": "compare_groups",
+      "y": "revenue",
+      "x": "Product Category"
      }
     }
    ],
-   "answer": "**Clothing** has the highest highest revenue, at **2886**. The lowest is Technology at **1624**. In between: Toys 2867, Office Supplies 2774, Furniture 2671.",
+   "answer": "Across 5 Product Category groups, Clothing has the highest median revenue (**1317**, average 1323.48) and Furniture the lowest (**969.5**, average 1146.38). ANOVA: p = 0.58, so it could well be chance.",
    "steps": 2
   },
   {
@@ -2142,15 +2172,11 @@
      "args": {
       "sort_by": "revenue",
       "order": "bottom",
-      "n": 10,
-      "columns": [
-       "Region",
-       "revenue"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 lowest revenue values are row 129 (North): **86**; row 97 (West): **87**; row 400 (North): **104**; row 1154 (West): **112**; row 1200 (East): **113**; row 776 (West): **140**; row 827 (West): **150**; row 53 (East): **157**; row 487 (South): **157**; row 974 (West): **181**.",
+   "answer": "The 10 lowest revenue values are row 129: **86**; row 97: **87**; row 400: **104**; row 1154: **112**; row 1200: **113**; row 776: **140**; row 827: **150**; row 53: **157**; row 487: **157**; row 974: **181**.",
    "steps": 2
   },
   {
@@ -2193,16 +2219,11 @@
      "args": {
       "sort_by": "Income after ($)",
       "order": "bottom",
-      "n": 3,
-      "columns": [
-       "Cohort",
-       "Treatment",
-       "Income after ($)"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 lowest Income after ($) values are row 2609 (lowest): **2488**; row 669: **2675**; row 1292: **3246**.",
+   "answer": "The 3 lowest Income after ($) values are row 2609: **2488**; row 669: **2675**; row 1292: **3246**.",
    "steps": 2
   },
   {
@@ -2358,10 +2379,20 @@
       "measure": "discount",
       "group_by": "Product Category"
      }
+    },
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "median",
+      "measure": "discount",
+      "group_by": "Product Category",
+      "order": "top",
+      "n": 1
+     }
     }
    ],
-   "answer": "**Toys** has the highest median discount, at **7.5**. The lowest is Technology at **5**. In between: Office Supplies 5, Clothing 5, Furniture 5, Technology 5.",
-   "steps": 2
+   "answer": "**Toys** has the highest median discount, at **7.5**. The lowest is Technology at **5**.",
+   "steps": 3
   },
   {
    "id": "test-00309",
@@ -2469,7 +2500,7 @@
      }
     }
    ],
-   "answer": "units and sales move together: the link is very strong, Pearson r = **0.5749** (p < 0.0001, so it is unlikely to be chance), over 475 rows. Each 1 more of sales goes with **0.00183235** more units. A link is not proof that one causes the other.",
+   "answer": "units and sales move together: the link is strong, Pearson r = **0.5749** (p < 0.0001, so it is unlikely to be chance), over 475 rows. Each 1 more of sales goes with **0.00183235** more units. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -2508,7 +2539,7 @@
      }
     }
    ],
-   "answer": "hours_trained and Income after ($) move together: the link is very weak, Pearson r = **0.0990886** (p = 0.0316, so it is unlikely to be chance), over 471 rows. Each 1 more of Income after ($) goes with **0.0000454864** more hours_trained. A link is not proof that one causes the other.",
+   "answer": "hours_trained and Income after ($) move together: the link is weak, Pearson r = **0.0990886** (p = 0.0316, so it is unlikely to be chance), over 471 rows. Each 1 more of Income after ($) goes with **0.0000454864** more hours_trained. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -2580,7 +2611,7 @@
      }
     }
    ],
-   "answer": "**Americas** has the highest total CO2 (t per person), at **90.4**. The lowest is Africa at **7.7**. In between: Europe 55.7, Americas 90.4.",
+   "answer": "**Americas** has the highest total CO2 (t per person), at **90.4**. The lowest is Africa at **7.7**. In between: Europe 55.7.",
    "steps": 2
   },
   {
@@ -2716,15 +2747,11 @@
      "args": {
       "sort_by": "wait_minutes",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "clinic",
-       "wait_minutes"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest wait_minutes values are row 1106 (Eastside): **123.81**; row 986 (Eastside): **120.21**; row 1596 (Eastside): **116.51**.",
+   "answer": "The 3 highest wait_minutes values are row 1106: **123.81**; row 986: **120.21**; row 1596: **116.51**.",
    "steps": 2
   },
   {
@@ -2749,7 +2776,7 @@
      }
     }
    ],
-   "answer": "Here is the average co2_pc by continent. Americas is highest at **7.031**; Oceania is lowest at **4.32008**.",
+   "answer": "Here is the average of co2_pc by continent. Americas is highest at **7.031**; Oceania is lowest at **4.32008**.",
    "steps": 2
   },
   {
@@ -2812,7 +2839,7 @@
      }
     }
    ],
-   "answer": "Revenue (USD) and discount move together: the link is very weak, Pearson r = **0.132094** (p = 0.538, so it could well be chance), over 24 rows. Each 1 more of discount goes with **27.0158** more Revenue (USD). A link is not proof that one causes the other.",
+   "answer": "Revenue (USD) and discount move together: the link is weak, Pearson r = **0.132094** (p = 0.538, so it could well be chance), over 24 rows. Each 1 more of discount goes with **27.0158** more Revenue (USD). A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -2832,15 +2859,11 @@
      "args": {
       "sort_by": "cost",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "building",
-       "cost"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest cost values are row 38 (Lab A): **8876**; row 434 (Gym): **8216**; row 47 (Library): **7861**.",
+   "answer": "The 3 highest cost values are row 38: **8876**; row 434: **8216**; row 47: **7861**.",
    "steps": 2
   },
   {
@@ -2873,14 +2896,30 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top continent than the overall average CO2?",
-   "calls": [],
-   "answer": "This question doesn't make sense. CO2 is a number, so it doesn't have a continent. Tell me which of its columns you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "CO2 (t per person)",
+      "group_by": "continent"
+     }
+    },
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "CO2 (t per person)"
+     }
+    }
+   ],
+   "answer": "**Africa** has the highest average CO2 (t per person), **6.474**, against an overall average of **4.87627**.",
+   "steps": 3
   },
   {
    "id": "test-00381",
@@ -2927,11 +2966,7 @@
      "args": {
       "sort_by": "life_expectancy",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "country",
-       "life_expectancy"
-      ]
+      "n": 5
      }
     }
    ],
@@ -3062,9 +3097,9 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "Are the continent groups really different in population_m, statistically?",
    "calls": [
@@ -3077,7 +3112,7 @@
      }
     }
    ],
-   "answer": "Across 5 continent groups, Africa has the highest median population_m (**17.5435**, average 24.1315) and Europe the lowest (**10.262**, average 117.187). ANOVA: p = 0.241, so it could well be chance.",
+   "answer": "Across 5 continent groups, Africa has the highest median population_m (**17.5435**, average 24.1315) and Asia the lowest (**6.0685**, average 34.6211). ANOVA: p = 0.241, so it could well be chance.",
    "steps": 2
   },
   {
@@ -3125,11 +3160,7 @@
      "args": {
       "sort_by": "wait_minutes",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "clinic",
-       "wait_minutes"
-      ]
+      "n": 5
      }
     }
    ],
@@ -3266,17 +3297,18 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
-   "failed": "figures",
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
+   "failed": null,
    "question": "How much higher is the top group than the overall average endline income?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "max",
-      "measure": "endline_income"
+      "stat": "mean",
+      "measure": "endline_income",
+      "group_by": "group"
      }
     },
     {
@@ -3287,8 +3319,8 @@
      }
     }
    ],
-   "answer": "",
-   "steps": 5
+   "answer": "**Treatment** has the highest average endline_income, **26937.6**, against an overall average of **26048.4**.",
+   "steps": 3
   },
   {
    "id": "test-00436",
@@ -3319,22 +3351,22 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the mean training hours across groups — which one leads?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "run_test",
      "args": {
-      "stat": "mean",
-      "measure": "training_hours",
-      "group_by": "group"
+      "test": "compare_groups",
+      "y": "training_hours",
+      "x": "group"
      }
     }
    ],
-   "answer": "**Treatment** has the highest average training_hours, at **31.4459**. The lowest is Control at **31.2796**.",
+   "answer": "**Treatment** has the highest median training_hours, at **31**. The lowest is Control at **31**. The difference is **0.16629**, not quite significant (p = 0.803, so it could well be chance, and Cohen's d = 0.0327201 is very small).",
    "steps": 2
   },
   {
@@ -3353,12 +3385,12 @@
      "tool": "run_test",
      "args": {
       "test": "relationship",
-      "y": "fertiliser_kg_ha",
-      "x": "rainfall_mm"
+      "y": "rainfall_mm",
+      "x": "fertiliser_kg_ha"
      }
     }
    ],
-   "answer": "fertiliser_kg_ha and rainfall_mm move together: the link is very weak, Pearson r = **0.119998** (p = 0.585, so it could well be chance), over 23 rows. Each 1 more of rainfall_mm goes with **0.0265299** more fertiliser_kg_ha. A link is not proof that one causes the other.",
+   "answer": "rainfall_mm and fertiliser_kg_ha move together: the link is very weak, Pearson r = **0.119998** (p = 0.585, so it could well be chance), over 23 rows. Each 1 more of fertiliser_kg_ha goes with **0.542768** more rainfall_mm. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -3472,11 +3504,7 @@
      "args": {
       "sort_by": "patient_age",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "clinic",
-       "patient_age"
-      ]
+      "n": 5
      }
     }
    ],
@@ -3528,9 +3556,9 @@
    "domain": "farm_yields",
    "new_kind": false,
    "real": false,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the mean yield t ha across districts — which one leads?",
    "calls": [
@@ -3541,10 +3569,18 @@
       "measure": "yield_t_ha",
       "group_by": "District"
      }
+    },
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "compare_groups",
+      "y": "yield_t_ha",
+      "x": "District"
+     }
     }
    ],
-   "answer": "**Sirsa** has the highest average yield_t_ha, at **4.22037**. The lowest is Hisar at **3.82455**. In between: Karnal 4.18373, Panipat 4.11967, Rohtak 4.06333, Ambala 4.04583, Jind 3.93841.",
-   "steps": 2
+   "answer": "Across 7 District groups, Panipat has the highest median yield_t_ha (**4.245**, average 4.11967) and Hisar the lowest (**4.05**, average 3.82455). ANOVA: p = 0.663, so it could well be chance.",
+   "steps": 3
   },
   {
    "id": "test-00461",
@@ -3674,16 +3710,16 @@
    "domain": "energy_use",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top building than the overall average cost?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "cost",
       "group_by": "building"
      }
@@ -3696,7 +3732,7 @@
      }
     }
    ],
-   "answer": "**Lab B** has the highest average cost, **503205**, against an overall average of **5637.13**.",
+   "answer": "**Gym** has the highest average cost, **6052.57**, against an overall average of **5637.13**.",
    "steps": 3
   },
   {
@@ -3705,22 +3741,22 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the overall income after across cohorts — which one leads?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "run_test",
      "args": {
-      "stat": "sum",
-      "measure": "income_after",
-      "group_by": "cohort"
+      "test": "compare_groups",
+      "y": "income_after",
+      "x": "cohort"
      }
     }
    ],
-   "answer": "**2022A** has the highest total income_after, at **911430**. The lowest is 2022B at **145406**. In between: 2023B 280377, 2023A 238716.",
+   "answer": "Across 4 cohort groups, 2023A has the highest median income_after (**30992.5**, average 29839.5) and 2022B the lowest (**20029**, average 20772.3). ANOVA: p = 0.197, so it could well be chance.",
    "steps": 2
   },
   {
@@ -3777,16 +3813,16 @@
    "domain": "air_quality",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top monitor than the overall average ozone ppb?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "ozone_ppb",
       "group_by": "monitor"
      }
@@ -3799,7 +3835,7 @@
      }
     }
    ],
-   "answer": "**Glen Burnie** has the highest average ozone_ppb, **741.21**, against an overall average of **37.609**.",
+   "answer": "**Glen Burnie** has the highest average ozone_ppb, **43.6006**, against an overall average of **37.609**.",
    "steps": 3
   },
   {
@@ -3898,15 +3934,11 @@
      "args": {
       "sort_by": "cost",
       "order": "top",
-      "n": 10,
-      "columns": [
-       "building",
-       "cost"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 highest cost values are row 313 (Dorm 1): **8042**; row 134 (Lab A): **7997**; row 183 (Lab A): **7742**; row 252 (Lab B): **7676**; row 193 (Lab B): **7636**; row 25 (Dorm 2): **7596**; row 61 (Library): **7577**; row 133 (Dorm 1): **7526**; row 781 (Gym): **7522**; row 49 (Lab A): **7500**.",
+   "answer": "The 10 highest cost values are row 313: **8042**; row 134: **7997**; row 183: **7742**; row 252: **7676**; row 193: **7636**; row 25: **7596**; row 61: **7577**; row 133: **7526**; row 781: **7522**; row 49: **7500**.",
    "steps": 2
   },
   {
@@ -3915,16 +3947,16 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top region than the overall average Revenue?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "Revenue (USD)",
       "group_by": "region"
      }
@@ -3932,12 +3964,12 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "Revenue (USD)"
      }
     }
    ],
-   "answer": "**North** has the highest total Revenue (USD), **189547**, against an overall total of **619725**.",
+   "answer": "**North** has the highest average Revenue (USD), **1414.53**, against an overall average of **1239.45**.",
    "steps": 3
   },
   {
@@ -3946,16 +3978,16 @@
    "domain": "energy_use",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top site than the overall average kwh?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "kwh",
       "group_by": "site"
      }
@@ -3963,12 +3995,12 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "kwh"
      }
     }
    ],
-   "answer": "**Lab A** has the highest total kwh, **11166000**, against an overall total of **40226300**.",
+   "answer": "**Lab B** has the highest average kwh, **35160.6**, against an overall average of **33521.9**.",
    "steps": 3
   },
   {
@@ -3988,15 +4020,11 @@
      "args": {
       "sort_by": "Income before ($)",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "Cohort",
-       "Income before ($)"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest Income before ($) values are row 26 (highest): **89246**; row 8: **68549**; row 168: **68164**; row 105: **68128**; row 122: **63952**.",
+   "answer": "The 5 highest Income before ($) values are row 26: **89246**; row 8: **68549**; row 168: **68164**; row 105: **68128**; row 122: **63952**.",
    "steps": 2
   },
   {
@@ -4062,15 +4090,11 @@
      "args": {
       "sort_by": "units",
       "order": "bottom",
-      "n": 3,
-      "columns": [
-       "product",
-       "units"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 lowest units values are row 172 (Office Supplies): **1**; row 432 (Technology): **1**; row 468 (Technology): **1**.",
+   "answer": "The 3 lowest units values are row 172: **1**; row 432: **1**; row 468: **1**.",
    "steps": 2
   },
   {
@@ -4090,15 +4114,11 @@
      "args": {
       "sort_by": "income_after",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "intake",
-       "income_after"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest income_after values are row 78 (2022A): **87249**; row 64 (2022A): **70808**; row 153 (2022A): **66057**.",
+   "answer": "The 3 highest income_after values are row 78: **87249**; row 64: **70808**; row 153: **66057**.",
    "steps": 2
   },
   {
@@ -4204,15 +4224,11 @@
      "args": {
       "sort_by": "fertiliser_kg_ha",
       "order": "top",
-      "n": 10,
-      "columns": [
-       "district",
-       "fertiliser_kg_ha"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 highest fertiliser_kg_ha values are row 243 (Rohtak): **258.58**; row 394 (Ambala): **247.93**; row 16 (Jind): **233.48**; row 457 (Rohtak): **231.88**; row 432 (Jind): **231.01**; row 107 (Ambala): **227.69**; row 304 (Sirsa): **226.76**; row 82 (Karnal): **226.67**; row 333 (Jind): **221.76**; row 137 (Jind): **218.43**.",
+   "answer": "The 10 highest fertiliser_kg_ha values are row 243: **258.58**; row 394: **247.93**; row 16: **233.48**; row 457: **231.88**; row 432: **231.01**; row 107: **227.69**; row 304: **226.76**; row 82: **226.67**; row 333: **221.76**; row 137: **218.43**.",
    "steps": 2
   },
   {
@@ -4260,7 +4276,7 @@
      }
     }
    ],
-   "answer": "Across 3 grade groups, Grade 7 has the highest median reading (**248.67**, average 247.852) and Grade 6 the lowest (245.485, average 245.742). ANOVA: p = 0.17, so it could well be chance.",
+   "answer": "Across 3 grade groups, Grade 7 has the highest median reading (**248.67**, average 247.852) and Grade 6 the lowest (**245.485**, average 245.742). ANOVA: p = 0.17, so it could well be chance.",
    "steps": 2
   },
   {
@@ -4363,15 +4379,11 @@
      "args": {
       "sort_by": "wait_minutes",
       "order": "bottom",
-      "n": 10,
-      "columns": [
-       "site",
-       "wait_minutes"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 lowest wait_minutes values are row 31 (Midtown): **3.8**; row 8 (Harbor): **5.45**; row 27 (Eastside): **6.35**; row 18 (Midtown): **6.65**; row 37 (Harbor): **7.11**; row 20 (Midtown): **7.48**; row 9 (Midtown): **7.88**; row 39 (Midtown): **8.01**; row 2 (Harbor): **8.52**; row 25 (Harbor): **9.13**.",
+   "answer": "The 10 lowest wait_minutes values are row 31: **3.8**; row 8: **5.45**; row 27: **6.35**; row 18: **6.65**; row 37: **7.11**; row 20: **7.48**; row 9: **7.88**; row 39: **8.01**; row 2: **8.52**; row 25: **9.13**.",
    "steps": 2
   },
   {
@@ -4645,15 +4657,11 @@
      "args": {
       "sort_by": "tip_usd",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "zone",
-       "tip_usd"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest tip_usd values are row 356 (Staten Island): **8.54**; row 386 (Manhattan): **8.27**; row 553 (Queens): **7.31**; row 795 (Brooklyn): **7.21**; row 260 (Queens): **7**.",
+   "answer": "The 5 highest tip_usd values are row 356: **8.54**; row 386: **8.27**; row 553: **7.31**; row 795: **7.21**; row 260: **7**.",
    "steps": 2
   },
   {
@@ -4762,14 +4770,22 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "What is the total tip?",
-   "calls": [],
-   "answer": "This table has no column for tip. Its columns are: pickup_date, payment_type, fare_usd, zone, distance_mi, tip_usd. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "sum",
+      "measure": "tip_usd"
+     }
+    }
+   ],
+   "answer": "The total of tip_usd is **5976.59**, over 3000 rows (empty cells left out).",
+   "steps": 2
   },
   {
    "id": "test_new-00059",
@@ -4908,14 +4924,23 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "I want to see the 5 records where tip is highest",
-   "calls": [],
-   "answer": "This table has no column for tip. Its columns are: date, borough, distance, fare, tip_usd, payment. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "get_rows",
+     "args": {
+      "sort_by": "tip_usd",
+      "order": "top",
+      "n": 5
+     }
+    }
+   ],
+   "answer": "The 5 highest tip_usd values are row 27: **6.6**; row 43: **6.5**; row 34: **5**; row 20: **4.9**; row 8: **4.8**.",
+   "steps": 2
   },
   {
    "id": "test_new-00082",
@@ -5066,7 +5091,7 @@
      }
     }
    ],
-   "answer": "**Patapsco** has the highest average dissolved_o2, at **8.8**. The overall average is **8.2425**.",
+   "answer": "**Patapsco** has the highest average dissolved_o2, **8.8**, against an overall average of **8.2425**.",
    "steps": 3
   },
   {
@@ -5211,8 +5236,8 @@
    "domain": "water_quality",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
+   "passed": false,
+   "right_tool": false,
    "answer_ok": true,
    "failed": null,
    "question": "Can I see E. coli (CFU/100mL) versus dissolved o2 plotted?",
@@ -5221,12 +5246,12 @@
      "tool": "show_chart",
      "args": {
       "kind": "scatter",
-      "y": "E. coli (CFU/100mL)",
-      "x": "dissolved_o2"
+      "y": "dissolved_o2",
+      "x": "E. coli (CFU/100mL)"
      }
     }
    ],
-   "answer": "Here is E. coli (CFU/100mL) against dissolved_o2: 38 rows, with a very weak positive pattern (r = **0.0854273**). The fitted line rises **26.5056** for each 1 more of dissolved_o2.",
+   "answer": "Here is dissolved_o2 against E. coli (CFU/100mL): 38 rows, with a very weak positive pattern (r = **0.0854273**). The fitted line rises **0.000275331** for each 1 more of E. coli (CFU/100mL).",
    "steps": 2
   },
   {
@@ -5285,15 +5310,11 @@
      "args": {
       "sort_by": "nitrate",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "sample_year",
-       "nitrate"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest nitrate values are row 1209 (**7.67**): **7.67**; row 811 (**7.14**): **7.14**; row 2111 (**7.14**): **7.14**; row 850 (**7.13**): **7.13**; row 2823 (**6.87**): **6.87**.",
+   "answer": "The 5 highest nitrate values are row 1209: **7.67**; row 811: **7.14**; row 2111: **7.14**; row 850: **7.13**; row 2823: **6.87**.",
    "steps": 2
   },
   {
@@ -5413,7 +5434,7 @@
      }
     }
    ],
-   "answer": "fare_usd and tip_usd move together: the link is very strong, Pearson r = **0.563227** (p < 0.0001, so it is unlikely to be chance), over 247 rows. Each 1 more of tip_usd goes with **2.31701** more fare_usd. A link is not proof that one causes the other.",
+   "answer": "fare_usd and tip_usd move together: the link is strong, Pearson r = **0.563227** (p < 0.0001, so it is unlikely to be chance), over 247 rows. Each 1 more of tip_usd goes with **2.31701** more fare_usd. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -5433,15 +5454,11 @@
      "args": {
       "sort_by": "nitrate_mgl",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "River",
-       "nitrate_mgl"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest nitrate_mgl values are row 35 (Gwynns Falls): **6.97**; row 120 (Herring Run): **5.88**; row 194 (Herring Run): **5.83**.",
+   "answer": "The 3 highest nitrate_mgl values are row 35: **6.97**; row 120: **5.88**; row 194: **5.83**.",
    "steps": 2
   },
   {
@@ -5574,9 +5591,9 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the total tip across boroughs — which one leads?",
    "calls": [
@@ -5587,10 +5604,18 @@
       "measure": "tip_usd",
       "group_by": "borough"
      }
+    },
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "compare_groups",
+      "y": "tip_usd",
+      "x": "borough"
+     }
     }
    ],
-   "answer": "**Staten Island** has the highest total tip_usd, at **162.75**. The lowest is Bronx at **48.61**. In between: Queens 123.32, Brooklyn 110.92, Manhattan 68.78.",
-   "steps": 2
+   "answer": "Across 5 borough groups, Manhattan has the highest median tip_usd (**2.235**, average 2.14938) and Bronx the lowest (**1.575**, average 1.86962). ANOVA: p = 0.903, so it could well be chance.",
+   "steps": 3
   },
   {
    "id": "test_new-00207",
@@ -5675,7 +5700,7 @@
      }
     }
    ],
-   "answer": "fare_usd and tip move together: the link is very strong, Pearson r = **0.569932** (p < 0.0001, so it is unlikely to be chance), over 2956 rows. Each 1 more of tip goes with **2.25574** more fare_usd. A link is not proof that one causes the other.",
+   "answer": "fare_usd and tip move together: the link is strong, Pearson r = **0.569932** (p < 0.0001, so it is unlikely to be chance), over 2956 rows. Each 1 more of tip goes with **2.25574** more fare_usd. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -5781,15 +5806,11 @@
      "args": {
       "sort_by": "Nitrate (mg/L)",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "River",
-       "Nitrate (mg/L)"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest Nitrate (mg/L) values are row 281 (Jones Falls): **7.08**; row 1015 (Gwynns Falls): **6.53**; row 940 (Herring Run): **6.08**.",
+   "answer": "The 3 highest Nitrate (mg/L) values are row 281: **7.08**; row 1015: **6.53**; row 940: **6.08**.",
    "steps": 2
   },
   {
@@ -5858,15 +5879,11 @@
      "args": {
       "sort_by": "nitrate_mgl",
       "order": "top",
-      "n": 10,
-      "columns": [
-       "River",
-       "nitrate_mgl"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 highest nitrate_mgl values are row 56 (Herring Run): **4.9**; row 20 (Jones Falls): **4.5**; row 7 (Herring Run): **4.4**; row 21 (Jones Falls): **4.4**; row 44 (Herring Run): **4.4**; row 10 (Patapsco): **4.3**; row 49 (Patapsco): **4.1**; row 25 (Patapsco): **4**; row 40 (Jones Falls): **4**; row 76 (Herring Run): **3.8**.",
+   "answer": "The 10 highest nitrate_mgl values are row 56: **4.9**; row 20: **4.5**; row 7: **4.4**; row 21: **4.4**; row 44: **4.4**; row 10: **4.3**; row 49: **4.1**; row 25: **4**; row 40: **4**; row 76: **3.8**.",
    "steps": 2
   },
   {
@@ -5875,21 +5892,22 @@
    "domain": "water_quality",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
+   "passed": false,
+   "right_tool": false,
    "answer_ok": true,
    "failed": null,
    "question": "What is the distribution of rows across river values?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "show_chart",
      "args": {
-      "stat": "count",
-      "group_by": "river"
+      "kind": "bar",
+      "group_by": "river",
+      "stat": "count"
      }
     }
    ],
-   "answer": "**Gwynns Falls** is the most common river, with **17** of 40 rows. Then Jones Falls 13, Herring Run 9, Patapsco 1.",
+   "answer": "Here is the total number of rows by river. Gwynns Falls is highest at **17**; Patapsco is lowest at **1**.",
    "steps": 2
   },
   {
@@ -5992,14 +6010,30 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top borough than the overall average fare?",
-   "calls": [],
-   "answer": "This question doesn't make sense. borough is a category, so it has no highest value. Tell me which of its 5 values you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "fare_usd",
+      "group_by": "borough"
+     }
+    },
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "fare_usd"
+     }
+    }
+   ],
+   "answer": "**Queens** has the highest average fare_usd, **13.1344**, against an overall average of **12.1087**.",
+   "steps": 3
   },
   {
    "id": "test_new-00262",
@@ -6256,7 +6290,7 @@
      }
     }
    ],
-   "answer": "Here is E. coli (CFU/100mL) against dissolved_o2: 23 rows, with a weak positive pattern (r = **0.443246**). The fitted line rises **157.298** for each 1 more of dissolved_o2.",
+   "answer": "Here is E. coli (CFU/100mL) against dissolved_o2: 23 rows, with a moderate positive pattern (r = **0.443246**). The fitted line rises **157.298** for each 1 more of dissolved_o2.",
    "steps": 2
   },
   {
@@ -6265,14 +6299,30 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top borough than the overall average Fare ($)?",
-   "calls": [],
-   "answer": "This table has no column for borough. Its columns are: pickup_date, Fare ($), tip_usd, distance_mi, borough. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "Fare ($)",
+      "group_by": "borough"
+     }
+    },
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "Fare ($)"
+     }
+    }
+   ],
+   "answer": "**Manhattan** has the highest average Fare ($), **12.351**, against an overall average of **11.9338**.",
+   "steps": 3
   },
   {
    "id": "test_new-00296",
@@ -6331,15 +6381,11 @@
      "args": {
       "sort_by": "religiousness",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "gender",
-       "religiousness"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest religiousness values are row 4 (male): **5**; row 13 (male): **5**; row 28 (male): **5**.",
+   "answer": "The 3 highest religiousness values are row 4: **5**; row 13: **5**; row 28: **5**.",
    "steps": 2
   },
   {
@@ -6456,7 +6502,7 @@
      }
     }
    ],
-   "answer": "**TV-MA** is the most common rating, with **1091** of 3000 rows. Then TV-14 747, TV-PG 335, R 248, PG-13 153, TV-Y7 110, TV-Y 104, PG 88, TV-G 67, NR 34, G 14, NC-17 2, UR 2, TV-Y7-FV 2.",
+   "answer": "**TV-MA** is the most common rating, with **1091** of 3000 rows. Then TV-14 747, TV-PG 335, R 248, PG-13 153.",
    "steps": 2
   },
   {
@@ -6465,8 +6511,8 @@
    "domain": "real:fatalities",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
+   "passed": false,
+   "right_tool": false,
    "answer_ok": true,
    "failed": null,
    "question": "Can I see fatal1517 versus miles plotted?",
@@ -6475,12 +6521,12 @@
      "tool": "show_chart",
      "args": {
       "kind": "scatter",
-      "y": "fatal1517",
-      "x": "miles"
+      "y": "miles",
+      "x": "fatal1517"
      }
     }
    ],
-   "answer": "Here is fatal1517 against miles: 336 rows, with a very weak negative pattern (r = **-0.119509**). The fitted line changes by **-0.00451333** for each 1 more of miles.",
+   "answer": "Here is miles against fatal1517: 336 rows, with a weak negative pattern (r = **-0.119509**). The fitted line changes by **-3.1645** for each 1 more of fatal1517.",
    "steps": 2
   },
   {
@@ -6499,12 +6545,12 @@
      "tool": "run_test",
      "args": {
       "test": "relationship",
-      "y": "school",
-      "x": "wage"
+      "y": "wage",
+      "x": "school"
      }
     }
    ],
-   "answer": "school and wage move together: the link is weak, Pearson r = **0.277211** (p < 0.0001, so it is unlikely to be chance), over 3000 rows. Each 1 more of wage goes with **0.139947** more school. A link is not proof that one causes the other.",
+   "answer": "wage and school move together: the link is moderate, Pearson r = **0.277211** (p < 0.0001, so it is unlikely to be chance), over 3000 rows. Each 1 more of school goes with **0.549109** more wage. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -6610,9 +6656,9 @@
    "domain": "real:nycflights",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "How much higher is the top carrier than the overall average rownames?",
    "calls": [
@@ -6620,20 +6666,13 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "rownames",
-      "group_by": "carrier"
-     }
-    },
-    {
-     "tool": "aggregate",
-     "args": {
-      "stat": "mean",
-      "measure": "rownames"
+      "measure": "carrier",
+      "group_by": "rownames"
      }
     }
    ],
-   "answer": "**HA** has the highest average rownames, **216117**, against an overall average of **167932**.",
-   "steps": 3
+   "answer": "This table has no column for carrier. Its columns are: rownames, year, month, day, dep_time, sched_dep_time, dep_delay, arr_time, sched_arr_time, arr_delay, carrier, flight, tailnum, origin, dest, air_time, distance, hour, minute, time_hour. Tell me which of these you mean and I will work it out.",
+   "steps": 2
   },
   {
    "id": "test_real-00043",
@@ -6650,7 +6689,7 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "max",
+      "stat": "mean",
       "measure": "breath",
       "group_by": "state"
      }
@@ -6666,11 +6705,11 @@
      "tool": "aggregate",
      "args": {
       "stat": "max",
-      "measure": "emppop"
+      "measure": "breath"
      }
     }
    ],
-   "answer": "**71.2687** is the highest of emppop, against an overall average of **60.8057**.",
+   "answer": "This table has no column for breath. Its columns are: rownames, state, year, spirits, unemp, income, emppop, beertax, baptist, mormon, drinkage, dry, youngdrivers, miles, breath, jail, service, fatal, nfatal, sfatal, fatal1517, nfatal1517, fatal1820, nfatal1820. Tell me which of these you mean and I will work it out.",
    "steps": 4
   },
   {
@@ -6815,7 +6854,7 @@
      }
     }
    ],
-   "answer": "Here is the average flavor by country_of_origin. Papua New Guinea is highest at **8.42**; Ecuador is lowest at **7.64**.",
+   "answer": "Here is the average of flavor by country_of_origin. Papua New Guinea is highest at **8.42**; Ecuador is lowest at **7.64**.",
    "steps": 2
   },
   {
@@ -6862,11 +6901,15 @@
    "question": "How much higher is the top children than the overall average affairs?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "get_rows",
      "args": {
-      "stat": "sum",
-      "measure": "children",
-      "group_by": "affairs"
+      "sort_by": "children",
+      "order": "top",
+      "n": 1,
+      "columns": [
+       "children",
+       "affairs"
+      ]
      }
     },
     {
@@ -6875,17 +6918,10 @@
       "stat": "mean",
       "measure": "affairs"
      }
-    },
-    {
-     "tool": "aggregate",
-     "args": {
-      "stat": "max",
-      "measure": "children"
-     }
     }
    ],
-   "answer": "This table has no column for children. Its columns are: rownames, affairs, gender, age, yearsmarried, children, religiousness, education, occupation, rating. Tell me which of these you mean and I will work it out.",
-   "steps": 4
+   "answer": "**3** is the highest of children. The average of affairs is **1.45591**, over 601 rows.",
+   "steps": 3
   },
   {
    "id": "test_real-00089",
@@ -6939,22 +6975,22 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the mean review rating across movie ratings — which one leads?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "run_test",
      "args": {
-      "stat": "mean",
-      "measure": "review_rating",
-      "group_by": "movie_rating"
+      "test": "compare_groups",
+      "y": "review_rating",
+      "x": "movie_rating"
      }
     }
    ],
-   "answer": "**E** has the highest average review_rating, at **8.1**. The lowest is TV-MA at **4.426**. In between: TV-PG 6.7, PG 6.225, PG-13 5.32754, NC-17 5.2, R 4.99249, UNRATED 4.79694, NOT RATED 4.63538, TV-14 4.31034.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-MA the lowest (**4**, average 4.426).",
    "steps": 2
   },
   {
@@ -6991,22 +7027,22 @@
    "domain": "real:prestige",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare the highest income across types — which one leads?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "run_test",
      "args": {
-      "stat": "max",
-      "measure": "income",
-      "group_by": "type"
+      "test": "compare_groups",
+      "y": "income",
+      "x": "type"
      }
     }
    ],
-   "answer": "**prof** has the highest highest_income, at **25879**. The lowest is wc at **8780**. In between: bc 8895.",
+   "answer": "Across 3 type groups, prof has the highest median income (**8865**, average 10559.5) and wc the lowest (**4741**, average 5052.3). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -7026,11 +7062,7 @@
      "args": {
       "sort_by": "price",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "cut",
-       "price"
-      ]
+      "n": 5
      }
     }
    ],
@@ -7110,7 +7142,7 @@
      }
     }
    ],
-   "answer": "Across 3 passengerClass groups, 1st has the highest median age (**39**, average 39.1599) and 3rd the lowest (24, average 24.8164). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 3 passengerClass groups, 1st has the highest median age (**39**, average 39.1599) and 3rd the lowest (**24**, average 24.8164). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -7129,12 +7161,12 @@
      "tool": "run_test",
      "args": {
       "test": "relationship",
-      "y": "ncases",
-      "x": "ncontrols"
+      "y": "ncontrols",
+      "x": "ncases"
      }
     }
    ],
-   "answer": "ncases and ncontrols move together: the link is very weak, Pearson r = **0.10515** (p = 0.33, so it could well be chance), over 88 rows. Each 1 more of ncontrols goes with **0.023856** more ncases. A link is not proof that one causes the other.",
+   "answer": "ncontrols and ncases move together: the link is very weak, Pearson r = **0.10515** (p = 0.33, so it could well be chance), over 88 rows. Each 1 more of ncases goes with **0.463468** more ncontrols. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -7311,9 +7343,9 @@
    "domain": "real:chickweight",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "I want to see the 5 records where diet is highest",
    "calls": [
@@ -7322,15 +7354,11 @@
      "args": {
       "sort_by": "Diet",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "weight",
-       "Diet"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest Diet values are row 461 (highest) to row 465 (lowest). Their weight values are **42** to **103**.",
+   "answer": "The 5 highest Diet values are row 461: **4**; row 462: **4**; row 463: **4**; row 464: **4**; row 465: **4**.",
    "steps": 2
   },
   {
@@ -7363,9 +7391,9 @@
    "domain": "real:penguins_raw",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "Visualise the average Sample Number across comments",
    "calls": [
@@ -7379,7 +7407,7 @@
      }
     }
    ],
-   "answer": "Here is the average of Sample Number by Comments. Each row is one Comments value.",
+   "answer": "Here is the average of Sample Number by Comments. Adult not sampled. Nest never observed with full clutch. is highest at **120**; No blood sample obtained. is lowest at **10.5**.",
    "steps": 2
   },
   {
@@ -7421,15 +7449,11 @@
      "args": {
       "sort_by": "incident_month",
       "order": "bottom",
-      "n": 3,
-      "columns": [
-       "state",
-       "incident_month"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 lowest incident_month values are row 147 (NY): **1**; row 148 (empty state): **1**; row 149 (TX): **1**.",
+   "answer": "The 3 lowest incident_month values are row 147: **1**; row 148: **1**; row 149: **1**.",
    "steps": 2
   },
   {
@@ -7506,9 +7530,9 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the movie rating groups really different in review_rating, statistically?",
    "calls": [
@@ -7521,7 +7545,7 @@
      }
     }
    ],
-   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (median **4**). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-MA the lowest (**4.35**, average 4.426). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -7564,16 +7588,11 @@
      "args": {
       "sort_by": "ncontrols",
       "order": "bottom",
-      "n": 5,
-      "columns": [
-       "agegp",
-       "ncases",
-       "ncontrols"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 lowest ncontrols values are row 13 (25-34): **0**; row 43 (45-54): **0**; row 46 (45-54): **0**; row 58 (55-64): **0**; row 73 (65-74): **0**.",
+   "answer": "The 5 lowest ncontrols values are row 13: **0**; row 43: **0**; row 46: **0**; row 58: **0**; row 73: **0**.",
    "steps": 2
   },
   {
@@ -7582,9 +7601,9 @@
    "domain": "real:tdf_winners",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "Is the difference in distance across nationality significant?",
    "calls": [
@@ -7597,7 +7616,7 @@
      }
     }
    ],
-   "answer": "Across 9 nationality groups, Belgium has the highest median distance (**4864**, average 4769.67) and United States the lowest (**3481**, average 3537.3). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 9 nationality groups, Belgium has the highest median distance (**4864**, average 4769.67) and Great Britain the lowest (**3450**, average 3446.38). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -7725,15 +7744,11 @@
      "args": {
       "sort_by": "rm",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "rownames",
-       "rm"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest rm values are row 365 (**8.78**), row 226 (8.725) and row 258 (8.704).",
+   "answer": "The 3 highest rm values are row 365: **8.78**; row 226: **8.725**; row 258: **8.704**.",
    "steps": 2
   },
   {
@@ -7812,6 +7827,14 @@
    "question": "What is the distribution of rows across movie rating values?",
    "calls": [
     {
+     "tool": "show_chart",
+     "args": {
+      "kind": "bar",
+      "group_by": "movie_rating",
+      "y": "count"
+     }
+    },
+    {
      "tool": "aggregate",
      "args": {
       "stat": "count",
@@ -7819,8 +7842,8 @@
      }
     }
    ],
-   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29, PG 4, E 1, TV-PG 1, NC-17 1.",
-   "steps": 2
+   "answer": "Here is the count of rows by movie_rating. NOT RATED is highest at **625**; NC-17 is lowest at **1**.",
+   "steps": 4
   },
   {
    "id": "test_real-00200",
@@ -7878,11 +7901,7 @@
      "args": {
       "sort_by": "gear",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "rownames",
-       "gear"
-      ]
+      "n": 3
      }
     }
    ],
@@ -7936,15 +7955,11 @@
      "args": {
       "sort_by": "inv",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "firm",
-       "inv"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest inv values are row 20 (the highest): **1486.7**; row 19: **1304.4**; row 18: **891.2**; row 17: **755.9**; row 12: **688.1**.",
+   "answer": "The 5 highest inv values are row 20: **1486.7**; row 19: **1304.4**; row 18: **891.2**; row 17: **755.9**; row 12: **688.1**.",
    "steps": 2
   },
   {
@@ -8005,7 +8020,7 @@
      }
     }
    ],
-   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29, PG 4, E 1, TV-PG 1, NC-17 1.",
+   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100.",
    "steps": 2
   },
   {
@@ -8040,11 +8055,7 @@
      "args": {
       "sort_by": "Assault",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "rownames",
-       "Assault"
-      ]
+      "n": 5
      }
     }
    ],
@@ -8068,15 +8079,11 @@
      "args": {
       "sort_by": "day",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "carrier",
-       "day"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest day values are row 242 (UA): **31**; row 243 (B6): **31**; row 244 (DL): **31**.",
+   "answer": "The 3 highest day values are row 242: **31**; row 243: **31**; row 244: **31**.",
    "steps": 2
   },
   {
@@ -8111,11 +8118,12 @@
      "args": {
       "kind": "line",
       "x": "year",
-      "y": "consumption_co2"
+      "y": "consumption_co2",
+      "stat": "mean"
      }
     }
    ],
-   "answer": "Here is consumption_co2 over year, 35 periods. It peaks at **4207.25** in 2007 and is lowest at **46.102** in 2014.",
+   "answer": "Here is the average consumption_co2 over year, 35 periods. It peaks at **4207.25** in 2007 and is lowest at **46.102** in 2014.",
    "steps": 2
   },
   {
@@ -8135,15 +8143,11 @@
      "args": {
       "sort_by": "breaks",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "rownames",
-       "breaks"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest breaks values are row 5 (**70**, average 70); row 9 (**67**, average 67); row 3 (**54**, average 54); row 6 (**52**, average 52); row 7 (**51**, average 51).",
+   "answer": "The 5 highest breaks values are row 5: **70**; row 9: **67**; row 3: **54**; row 6: **52**; row 7: **51**.",
    "steps": 2
   },
   {
@@ -8251,23 +8255,14 @@
    "domain": "real:wage1",
    "new_kind": false,
    "real": true,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "Is weight related to anything here?",
-   "calls": [
-    {
-     "tool": "run_test",
-     "args": {
-      "test": "relationship",
-      "y": "wage",
-      "x": "educ"
-     }
-    }
-   ],
-   "answer": "wage and educ move together: the link is strong, Pearson r = **0.405903** (p < 0.0001, so it is unlikely to be chance), over 526 rows. Each 1 more of educ goes with **0.541359** more wage. A link is not proof that one causes the other.",
-   "steps": 2
+   "calls": [],
+   "answer": "This table has no column for weight. Its columns are: rownames, wage, educ, exper, tenure, nonwhite, female, married, numdep, smsa, northcen, south, west, construc, ndurman, trcommpu, trade, services, profserv, profocc, clerocc, servocc, lwage, expersq. Tell me which of these you mean and I will work it out.",
+   "steps": 1
   },
   {
    "id": "test_real-00247",
@@ -8375,8 +8370,7 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "ncases",
-      "group_by": "tobgp"
+      "measure": "ncases"
      }
     },
     {
@@ -8385,17 +8379,10 @@
       "stat": "max",
       "measure": "tobgp"
      }
-    },
-    {
-     "tool": "aggregate",
-     "args": {
-      "stat": "max",
-      "measure": "ncases"
-     }
     }
    ],
-   "answer": "**0-9g/day** has the highest average ncases, **3.25**, against an overall average of **1.55**.",
-   "steps": 5
+   "answer": "The highest of tobgp is NaN, against an average of **2.27273** for ncases.",
+   "steps": 4
   },
   {
    "id": "test_real-00258",
@@ -8437,15 +8424,11 @@
      "args": {
       "sort_by": "count",
       "order": "bottom",
-      "n": 5,
-      "columns": [
-       "spray",
-       "count"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 lowest count values are row 25 (C): **0**; row 34 (C): **0**; row 26 (C): **1**; row 30 (C): **1**; row 32 (C): **1**.",
+   "answer": "The 5 lowest count values are row 25: **0**; row 34: **0**; row 26: **1**; row 30: **1**; row 32: **1**.",
    "steps": 2
   },
   {
@@ -8561,7 +8544,7 @@
      }
     }
    ],
-   "answer": "**no** has the highest average nfatal1517, at **13.8631**. The overall average is **12.2619**.",
+   "answer": "**no** has the highest average nfatal1517, **13.8631**, against an overall average of **12.2619**.",
    "steps": 3
   },
   {
@@ -8579,12 +8562,12 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
+      "stat": "mean",
       "measure": "Body Mass (g)"
      }
     }
    ],
-   "answer": "The total of Body Mass (g) is **1437000**, over 344 rows (empty cells left out).",
+   "answer": "The average of Body Mass (g) is **4201.75**, over 344 rows (empty cells left out).",
    "steps": 3
   },
   {
@@ -8693,16 +8676,11 @@
      "args": {
       "sort_by": "WinLoss",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "Game",
-       "Opp",
-       "WinLoss"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 lowest WinLoss values are row 2 (Beloit): **1**; row 8 (Lake Forest): **1**; row 9 (St. Norbert): **1**; row 11 (Monmouth): **1**; row 12 (Illinois College): **1**.",
+   "answer": "The 5 lowest WinLoss values are row 2: **2**; row 8: **1**; row 9: **1**; row 11: **1**; row 12: **1**.",
    "steps": 2
   },
   {
@@ -8782,10 +8760,10 @@
    "domain": "real:airquality",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
-   "failed": "figures",
+   "answer_ok": true,
+   "failed": null,
    "question": "I want to see the 5 records where Wind is highest",
    "calls": [
     {
@@ -8793,16 +8771,12 @@
      "args": {
       "sort_by": "Wind",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "rownames",
-       "Wind"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "",
-   "steps": 4
+   "answer": "The 5 highest Wind values are row 48: **20.7**; row 9: **20.1**; row 18: **18.4**; row 22: **16.6**; row 25: **16.6**.",
+   "steps": 2
   },
   {
    "id": "test_real-00315",
@@ -8810,9 +8784,9 @@
    "domain": "real:nycflights",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "I want to see the 3 records where minute is highest",
    "calls": [
@@ -8821,15 +8795,11 @@
      "args": {
       "sort_by": "minute",
       "order": "top",
-      "n": 3,
-      "columns": [
-       "tailnum",
-       "minute"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 highest minute values are row 77 (N642DL): **59**; row 85 (N15983): **59**; row 89 (N14231): **59**.",
+   "answer": "The 3 highest minute values are row 77: **759**; row 85: **759**; row 89: **1059**.",
    "steps": 2
   },
   {
@@ -8975,22 +8945,22 @@
    "domain": "real:insectsprays",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
+   "passed": false,
+   "right_tool": false,
    "answer_ok": true,
    "failed": null,
    "question": "Compare the median count across sprays — which one leads?",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "run_test",
      "args": {
-      "stat": "median",
-      "measure": "count",
-      "group_by": "spray"
+      "test": "compare_groups",
+      "y": "count",
+      "x": "spray"
      }
     }
    ],
-   "answer": "**B** has the highest median count, at **16.5**. The lowest is C at **1.5**. In between: F 15, A 14, D 5, E 3.",
+   "answer": "Across 6 spray groups, B has the highest median count (**16.5**, average 15.3333) and C the lowest (**1.5**, average 2.08333). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -9062,7 +9032,7 @@
      }
     }
    ],
-   "answer": "Here is carb against vs: 32 rows, with a very weak negative pattern (r = **-0.569607**). The fitted line changes by **-1.8254** for each 1 more of vs.",
+   "answer": "Here is carb against vs: 32 rows, with a moderate negative pattern (r = **-0.569607**). The fitted line changes by **-1.8254** for each 1 more of vs.",
    "steps": 2
   },
   {
@@ -9108,9 +9078,9 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Is the difference in review_rating across movie_rating significant?",
    "calls": [
@@ -9123,7 +9093,7 @@
      }
     }
    ],
-   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (median 4, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-MA the lowest (**4.35**, average 4.426). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -9196,15 +9166,11 @@
      "args": {
       "sort_by": "rownames",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "rownames",
-       "carat"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 lowest rownames values are row 3000 (highest): **53939**; row 2999: **53874**; row 2998: **53799**; row 2997: **53762**; row 2996: **53760**.",
+   "answer": "The 5 lowest rownames values are row 3000: **53939**; row 2999: **53874**; row 2998: **53799**; row 2997: **53762**; row 2996: **53760**.",
    "steps": 2
   },
   {
@@ -9239,15 +9205,11 @@
      "args": {
       "sort_by": "month",
       "order": "top",
-      "n": 5,
-      "columns": [
-       "city",
-       "month"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 highest month values are row 4 (Abilene): **12**; row 13 (Abilene): **12**; row 19 (Abilene): **12**; row 30 (Abilene): **12**; row 34 (Abilene): **12**.",
+   "answer": "The 5 highest month values are row 4: **12**; row 13: **12**; row 19: **12**; row 30: **12**; row 34: **12**.",
    "steps": 2
   },
   {
@@ -9336,15 +9298,11 @@
      "args": {
       "sort_by": "emppop",
       "order": "bottom",
-      "n": 3,
-      "columns": [
-       "state",
-       "emppop"
-      ]
+      "n": 3
      }
     }
    ],
-   "answer": "The 3 lowest emppop values are row 317 (wv): **42.993198**; row 318 (wv): **44.414169**; row 320 (wv): **44.986263**.",
+   "answer": "The 3 lowest emppop values are row 317: **42.993198**; row 318: **44.414169**; row 320: **44.986263**.",
    "steps": 2
   },
   {
@@ -9353,22 +9311,23 @@
    "domain": "real:txhousing",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "has listings changed over the years",
    "calls": [
     {
-     "tool": "run_test",
+     "tool": "show_chart",
      "args": {
-      "test": "trend",
+      "kind": "line",
+      "x": "year",
       "y": "listings",
-      "x": "year"
+      "stat": "mean"
      }
     }
    ],
-   "answer": "listings is falling over year (Mann-Kendall p = 0.00234). The typical change is **-15.375** per 1 of year, from **701** in the first row to **760** in the last.",
+   "answer": "Here is the average listings over year, 16 periods. It peaks at **5672.05** in 2006 and is lowest at **1914.18** in 2013.",
    "steps": 2
   },
   {
@@ -9414,7 +9373,7 @@
      }
     }
    ],
-   "answer": "weight and stages_led move together: the link is weak, Pearson r = **0.276258** (p = 0.0236, so it is unlikely to be chance), over 67 rows. Each 1 more of stages_led goes with **0.34734** more weight. A link is not proof that one causes the other.",
+   "answer": "weight and stages_led move together: the link is moderate, Pearson r = **0.276258** (p = 0.0236, so it is unlikely to be chance), over 67 rows. Each 1 more of stages_led goes with **0.34734** more weight. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -9492,14 +9451,30 @@
    "domain": "real:spotify",
    "new_kind": false,
    "real": true,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How much higher is the top playlist subgenre than the overall average tempo?",
-   "calls": [],
-   "answer": "This question doesn't make sense. playlist_subgenre is categorical and tempo is numeric. They can't be compared. Tell me which of these you meant:\n- the highest playlist_subgenre minus the average tempo\n- the average of playlist_subgenre across the highest tempo values",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "tempo",
+      "group_by": "playlist_subgenre"
+     }
+    },
+    {
+     "tool": "aggregate",
+     "args": {
+      "stat": "mean",
+      "measure": "tempo"
+     }
+    }
+   ],
+   "answer": "**trap** has the highest average tempo, **132.601**, against an overall average of **120.933**.",
+   "steps": 3
   },
   {
    "id": "test_real-00398",

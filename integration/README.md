@@ -17,7 +17,7 @@ Try it: open the studio with `?audit=preview`. End it with `?audit=off`. The cho
 | Requests in ordinary words in the conversation | Implemented and tested |
 | Progress, cancel, retry of a stage, resume after a reload | Implemented and tested |
 | Reading PDF, Word, LaTeX, HTML, CSV and Markdown tables; a person confirms what is uncertain | Implemented, validation pending (real papers) |
-| Text recognition for scans | Implemented, validation pending (one simulated scan) |
+| Text recognition for scans | Partially implemented: it can miss rows, depending on the font |
 | Capability list: recognised, read, metadata, understood, native, translated, verified | Implemented and tested |
 | Matching a number to a model, rounding rules, 11 statuses | Implemented and tested on simulated cases, validation pending on real papers |
 | Running Python scripts and notebooks in a sandbox | Implemented and tested |

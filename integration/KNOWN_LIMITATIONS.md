@@ -6,6 +6,7 @@
 - Names in a paper seldom equal names in code. Many findings will need a person.
 - The programs are builds for the browser (Python 3.14, R 4.6) with their own package versions. They can differ from the authors' versions, and the report says so.
 - Stata commands are run by an interpreter that knows part of Stata. Its results are never called original.
+- Text recognition of scans can miss rows and misread signs: it read `***` as `%`, which first cost a row on GitHub's machine. That case is fixed, but only one simulated page has been tried. The note beside each such number says so.
 - Tables over several pages, merged headers and dense journal layouts can be read wrongly. Every row is shown for confirmation.
 
 **Running**

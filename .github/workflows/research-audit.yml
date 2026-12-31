@@ -47,7 +47,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: |
-          pip install --quiet playwright reportlab python-docx python-pptx pillow pandas pyarrow openpyxl numpy scipy statsmodels
+          pip install --quiet playwright reportlab python-docx python-pptx pillow pandas pyarrow openpyxl numpy scipy statsmodels pypdfium2
           python -m playwright install --with-deps chromium
           sudo apt-get install -y -qq poppler-utils texlive-latex-extra texlive-fonts-recommended lmodern    # pdflatex for the LaTeX report
           npm pack axe-core@4.10.2 --silent --pack-destination /tmp && tar -xzf /tmp/axe-core-4.10.2.tgz -C /tmp

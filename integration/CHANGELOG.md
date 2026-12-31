@@ -4,7 +4,7 @@
 
 **Added**
 - The page `#/audit`, entries in menus, requests in the conversation, sandboxes, reports, storage on the device.
-- ReplicAudit engine 0.4.0, contract 1.0.0, in `docs/vendor/replicaudit/`.
+- ReplicAudit engine 0.4.1, contract 1.0.0, in `docs/vendor/replicaudit/`.
 - `check_audit.mjs`, `browser/test_audit.py`, `browser/compare_versions.py`, the workflow `research-audit.yml`.
 
 **Changed**

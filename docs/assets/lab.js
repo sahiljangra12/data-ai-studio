@@ -68,6 +68,9 @@ const Lab = window.Lab = (() => {
     f.append(l, row); const close = sheet(title, f); row.append(btn("Cancel", "", () => close())); const ok = btn("Save", "", null, "main"); ok.type = "submit"; row.append(ok); f.onsubmit = e => { e.preventDefault(); close(); go(i.value.trim()); }; i.focus(); i.select();
   }
 
+  /* places where an optional part of the studio adds its own actions (audit.js). Empty unless one does */
+  const hooks = { project: [], exports: [], result: [], verify: [] };
+
   /* ---------- projects ---------- */
   const active = () => (S().chat ? S().chat.id : null), AUTO = /^run a full analysis\.?$/i;
   const nameOf = c => meta(c.id).name || (c.kind && c.kind !== "none" ? (c.name || "").replace(/\.[a-z0-9]{2,5}$/i, "") : "") || (c.title && !AUTO.test(c.title) ? c.title : "") || "Untitled project";
@@ -81,7 +84,7 @@ const Lab = window.Lab = (() => {
       ["Duplicate", "copy", async () => { const n = await Chats.copy(c.id); if (!n) return toast("This project is not saved yet, so there is nothing to copy."); setMeta(n, { name: nameOf(c) + " copy", group: m.group }); toast("Project duplicated.", "Open", () => openProject(n)); }, { off: !saved }],
       [m.group ? `Group: ${m.group}` : "Add to a group", "box", () => prompt("Group", "Projects with the same group name are listed together", m.group, v => setMeta(c.id, { group: v }), groups)],
       ["Download project file", "save", () => exportProject(c.id), { off: !saved }],
-      here && S().log.length > 0 && ["Start the conversation again", "undo", () => confirm("Start again?", "The answers in this project are removed. The file stays.", "Start again", () => $("#fc-clear").click())],
+      ...hooks.project.map(f => f(c, here)), here && S().log.length > 0 && ["Start the conversation again", "undo", () => confirm("Start again?", "The answers in this project are removed. The file stays.", "Start again", () => $("#fc-clear").click())],
       [m.archived ? "Move out of the archive" : "Archive", "box", () => { setMeta(c.id, { archived: m.archived ? null : Date.now() }); toast(m.archived ? "Project is back in your list." : "Project archived.", m.archived ? null : "Undo", () => setMeta(c.id, { archived: null })); }],
       "-", ["Delete", "bin", () => confirm("Delete this project?", `“${nameOf(c)}”, its saved file copy and its answers are removed from this browser. The original file on your device is not touched. This cannot be undone.`, "Delete", async () => { await Chats.remove(c.id); setMeta(c.id, { name: null, group: null, archived: null, pins: null }); toast("Project deleted."); }, true), { bad: true, off: !saved }]], nameOf(c));
   }
@@ -173,7 +176,7 @@ const Lab = window.Lab = (() => {
       ...group(`Data${t ? `, ${stem}` : ""}`, Object.values(FORMAT).map(x => save(by[x]))),
       ...(t ? group("Charts", ["png", "svg", "pdf", "jpg"].map(pics)) : []),
       ...(t ? group("Code", [own("Notebook", `${stem}.ipynb`, () => saveBlob(new Blob([JSON.stringify(FileChat.makeNotebook(), null, 1)], { type: "application/x-ipynb+json" }), `${stem}.ipynb`), code ? "" : "No code has run yet. Ask for a model first")]) : []),
-      ...group("Complete project", [t && own("Research package", `${stem}-research-package.zip: data, results, code, charts`, () => { if (page()) go(null); FileChat.ask("Export everything as a research package"); }, asked ? "" : "Ask a question first"), own("Project file", "Questions, answers and code (.json)", () => exportProject(active()), asked && Chats.list().some(x => x.id === active()) ? "" : "Nothing saved in this project yet"), by.Link])];
+      ...hooks.exports.flatMap(f => f()), ...group("Complete project", [t && own("Research package", `${stem}-research-package.zip: data, results, code, charts`, () => { if (page()) go(null); FileChat.ask("Export everything as a research package"); }, asked ? "" : "Ask a question first"), own("Project file", "Questions, answers and code (.json)", () => exportProject(active()), asked && Chats.list().some(x => x.id === active()) ? "" : "Nothing saved in this project yet"), by.Link])];
   }
   const openExport = a => menu(a, exportItems(), "Export");
   exp.onclick = () => openExport(exp);
@@ -307,5 +310,5 @@ const Lab = window.Lab = (() => {
   addEventListener("online", state); addEventListener("offline", state); addEventListener("resize", () => show()); setInterval(() => { if (!document.hidden && !page()) state(); }, 60000);
   who();
   setTimeout(() => { const p = fromHash(); if (p) go(p, true); show(); }, 0);
-  return { keep, on: true, openFile: f => open(f), root, ic, btn, icb, menu, sheet, confirm, prompt, toast, small, table, has, buzz, meta, setMeta, metaAll, read, write, nameOf, active, current, openProject, projectMenu, exportItems, go, page, pages, sources, show, theme, themeNow, search, view, addMenu, sample, link, layout, layoutNow, resetLayout, gone, openExport, sheets, pick, tiles, touchy, exportProject };
+  return { hooks, flows: [], keep, on: true, openFile: f => open(f), root, ic, btn, icb, menu, sheet, confirm, prompt, toast, small, table, has, buzz, meta, setMeta, metaAll, read, write, nameOf, active, current, openProject, projectMenu, exportItems, go, page, pages, sources, show, theme, themeNow, search, view, addMenu, sample, link, layout, layoutNow, resetLayout, gone, openExport, sheets, pick, tiles, touchy, exportProject };
 })();

@@ -11,7 +11,7 @@ def stamp(html_path, check=False):
         if not os.path.isfile(f): return m.group(0)
         v = hashlib.sha1(open(f, "rb").read()).hexdigest()[:8]
         return f'{attr}="{path}?v={v}"'
-    new = re.sub(r'(src|href)="((?:assets|vendor)/[^"?#]+\.(?:js|css))(?:\?v=[0-9a-f]+)?"', fix, s)
+    new = re.sub(r'(src|href|data-part-\w+)="((?:assets|vendor)/[^"?#]+\.(?:js|css))(?:\?v=[0-9a-f]+)?"', fix, s)
     boot = os.path.join(base, "assets/boot.js")
     if '<script id="boot">' in new and os.path.isfile(boot):
         code = "\n".join(l.strip() for l in re.sub(r"/\*.*?\*/", "", open(boot, encoding="utf-8").read(), flags=re.S).splitlines() if l.strip()); old = re.search(r'<script id="boot">(.*?)</script>', new, re.S).group(1)

@@ -4,6 +4,12 @@
 
 Upload a table and ask a question. Simple calculations, charts, missing-value checks, model fitting and exports run in the browser. Open Explore to inspect columns or run a statistical analysis. For prediction, review the outcome, available inputs and validation split before fitting a model.
 
+## Research audit (30 Dec 2026, switched off as published)
+
+ReplicAudit's engine inside the studio: check a paper, a replication package or a result of your own, in the browser, without
+sending a file. A research alpha: accuracy on real papers has not been measured. `?audit=preview` shows it on one browser,
+`?audit=off` ends that. What it does, how it was checked and how to take it out: `integration/README.md`.
+
 ## Datawise Lab (26 Dec 2026)
 
 An optional page for the 29 lessons of [Datawise](https://learn.sahillab.com/): Learn, Practice and

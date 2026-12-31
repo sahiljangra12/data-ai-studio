@@ -1,0 +1,70 @@
+name: Research audit checks
+# The ReplicAudit integration: the engine copy is the one that was built, the contract holds, private files stay on the device, the
+# sandbox holds, and with the switch off the studio is unchanged. Pull requests also run the studio's own browser suite.
+on:
+  pull_request:
+    branches: [main]
+    paths: ["docs/**", "tools/data-ai-studio/**", "tools/stamp_assets.py", ".github/workflows/research-audit.yml"]
+  push:
+    branches: [main]
+    paths: ["docs/assets/audit*", "docs/vendor/replicaudit/**", "docs/assets/lab.js", "docs/assets/chat.js", "docs/assets/canvas.js", "docs/index.html", ".github/workflows/research-audit.yml"]
+  schedule: [{ cron: "23 5 * * 0" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: research-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: The published domain is untouched
+        run: test "$(git rev-parse HEAD:docs/CNAME)" = "$(printf %s studio.sahillab.com | git hash-object --stdin)"
+      - run: node tools/data-ai-studio/check_audit.mjs
+      - name: Version tags match the files
+        run: python3 tools/stamp_assets.py docs/index.html && git diff --exit-code docs/index.html
+  engine-drift:
+    # Says when the studio's copy is behind ReplicAudit's main branch. It never updates the copy: that is a reviewed change.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone -q --depth 1 https://github.com/sahiljangra12/replicaudit /tmp/replicaudit
+          if [ ! -f /tmp/replicaudit/tools/build_studio_bundle.py ]; then echo "::notice::ReplicAudit's main branch has no studio package yet."; exit 0; fi
+          cd /tmp/replicaudit && python3 tools/build_studio_bundle.py --check "$GITHUB_WORKSPACE/docs/vendor/replicaudit"
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install --quiet playwright reportlab python-docx python-pptx pillow pandas pyarrow openpyxl numpy scipy statsmodels
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y -qq poppler-utils
+          npm pack axe-core@4.10.2 --silent --pack-destination /tmp && tar -xzf /tmp/axe-core-4.10.2.tgz -C /tmp
+      - run: python tools/data-ai-studio/browser/test_audit.py
+        env: { AXE: /tmp/package/axe.min.js }
+  regression:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install --quiet playwright reportlab python-docx python-pptx pillow pandas pyarrow openpyxl numpy scipy gguf statsmodels linearmodels scikit-learn lifelines
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y -qq poppler-utils texlive-latex-extra texlive-fonts-recommended lmodern
+      - run: bash tools/data-ai-studio/browser/run.sh

@@ -1,0 +1,35 @@
+{
+ "name": "replicaudit",
+ "contract": "1.0.0",
+ "engine": "0.4.0",
+ "methodology": "2.0",
+ "operations": [
+  "choose",
+  "claims",
+  "collect_r",
+  "columns",
+  "consistency",
+  "fingerprint",
+  "info",
+  "inventory",
+  "judge",
+  "prepare_r",
+  "refit",
+  "report",
+  "run_python",
+  "run_stata",
+  "script",
+  "spec_of",
+  "summary",
+  "tables",
+  "unpack",
+  "variance"
+ ],
+ "source_sha256": "bed16b2d0249856fbf7513c0db28688b1e9936289406906be0b7bda4aab189b7",
+ "repository": "https://github.com/sahiljangra12/replicaudit",
+ "files": {
+  "engine.zip": "87bb9836d1e0e431c6a01bfc3b4ca17e6171301efae83302284b2c7651b751b4",
+  "estimates.js": "4b302135faf1727b3aa669ec27d027085de6d4f3e55f03a151227ddc7a16d036",
+  "LICENSE": "8f481ee3d29eb32e11247098bf041701baa6908281a31eaae8c361ac2be4b2c1"
+ }
+}

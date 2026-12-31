@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!-- The sandbox of the research audit. audit-core.js opens this page in an iframe with sandbox="allow-scripts" and nothing else, so
+     it has an origin of its own: it cannot read the studio's storage, page or cookies. The policy below lets it make no request at
+     all; the page hands it every file it may use. One box serves one stage of one audit and is thrown away afterwards. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><title>Sandbox</title></head><body><script>
+(() => {
+  if (self.origin !== "null" || parent === self) { document.body.textContent = "This page works only inside Data AI Studio."; return; }
+  let w = null;
+  addEventListener("message", e => {
+    if (e.source !== parent || !e.data) return;
+    if (e.data.start) {
+      if (w) return; w = new Worker(URL.createObjectURL(new Blob([e.data.start], { type: "text/javascript" })));
+      w.onmessage = m => parent.postMessage(m.data, "*"); w.onerror = x => parent.postMessage({ dead: String((x && x.message) || "The sandbox stopped.") }, "*"); return;
+    }
+    const t = []; if (e.data.files) for (const k in e.data.files) if (e.data.files[k] instanceof ArrayBuffer) t.push(e.data.files[k]); w.postMessage(e.data, t);
+  });
+  parent.postMessage({ hello: 1 }, "*");
+})();
+</script></body></html>

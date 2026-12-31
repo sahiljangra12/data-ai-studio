@@ -101,10 +101,10 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
   :root.wb.ws-open #viewtabs button,:root.wb.ws-open #rail-more button{flex-direction:row;justify-content:flex-start;gap:11px;min-height:34px;padding:4px 10px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink)}
   :root.wb.ws-open:not([data-tool]) #v-explore,:root.wb.ws-open #rail-more button[aria-pressed=true],:root.wb.ws-open #viewtabs button[aria-selected=true]{color:var(--accent-text)}:root.wb.ws-open:not([data-tool]) #v-chat[aria-selected=true]{color:var(--ink)}
   :root.wb.ws-open #v-chat span::after,:root.wb.ws-open #v-explore span::after{font-size:13.5px}:root.wb.ws-open #viewtabs,:root.wb.ws-open #rail-more:not([hidden]),:root.wb.ws-open #view-switch{gap:1px}
-  :root.wb.ws-open #viewtabs button svg,:root.wb.ws-open #rail-more button svg{width:19px;height:19px}:root.wb.ws-open #viewtabs button[data-ic]::before{width:21px;height:18px;font-size:9.5px;flex:none}
+  :root.wb.ws-open #viewtabs button svg,:root.wb.ws-open #rail-more button svg{width:19px;height:19px}:root.wb.ws-open #viewtabs button[data-ic]::before{width:21px;height:18px;font-size:11.5px;flex:none}
   :root.wb.ws-open #rail-more{min-height:0}:root.wb.ws-open #os-vars{display:block;flex:1 1 120px;min-height:120px;overflow:auto;scrollbar-width:thin;margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
   #os-vars h3{display:flex;justify-content:space-between;margin:0;padding:9px 10px 5px;font:600 12px var(--body);color:var(--ink3);letter-spacing:0;text-transform:none}#os-vars ul{list-style:none;margin:0;padding:0}#os-vars li{margin:0}
-  :root.wb.ws-open #rail-more #os-vars button{min-height:30px;gap:9px;font-size:13px;font-weight:400;text-align:left;width:100%}:root.wb #rail-more #os-vars i{display:inline-grid;place-items:center;width:24px;height:19px;border-radius:6px;background:var(--wash);font:600 11px var(--body);color:var(--ink3);flex:none}:root.wb #rail-more #os-vars span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#os-vars em{font:500 11px var(--body);color:var(--warn);white-space:nowrap}
+  :root.wb.ws-open #rail-more #os-vars button{min-height:30px;gap:9px;font-size:13px;font-weight:400;text-align:left;width:100%}:root.wb #rail-more #os-vars i{display:inline-grid;place-items:center;width:24px;height:19px;border-radius:6px;background:var(--wash);font:600 11.5px var(--body);color:var(--ink3);flex:none}:root.wb #rail-more #os-vars span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#os-vars em{font:500 11.5px var(--body);color:var(--warn);white-space:nowrap}
   :root.wb.ws-open #rail-grip{display:block;grid-column:1;grid-row:1;justify-self:end;width:10px;margin-right:-10px;cursor:col-resize;touch-action:none;z-index:3;position:relative}#rail-grip::after{content:"";position:absolute;top:50%;left:4px;width:4px;height:44px;margin-top:-22px;border-radius:4px;background:var(--ink3);opacity:0;transition:opacity .16s}#rail-grip:hover::after,#rail-grip:focus-visible::after{opacity:.7}
 }
 /* the data pane's tabs: a soft pill that glides */
@@ -121,7 +121,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 @media screen and (max-width:740px){
   #os-tabs{position:fixed;z-index:58;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:60px;display:flex;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--glass-strong) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 0 0 1px var(--glass-line),0 14px 34px -12px rgba(0,0,0,.32)}
   #os-tabs>i{position:absolute;left:0;top:0;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
-  #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11px var(--body);cursor:pointer}#os-tabs button[hidden]{display:none}#os-tabs button:disabled{opacity:.4}#os-tabs button[aria-current=page]{color:var(--accent-text)}#os-tabs svg{width:22px;height:22px}
+  #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11.5px var(--body);cursor:pointer}#os-tabs button[hidden]{display:none}#os-tabs button:disabled{opacity:.4}#os-tabs button[aria-current=page]{color:var(--accent-text)}#os-tabs svg{width:22px;height:22px}
   .pane{padding-bottom:calc(74px + env(safe-area-inset-bottom))}.typing-mobile .pane,.typing-lifted .pane{padding-bottom:0}.typing-mobile #os-tabs,.typing-lifted #os-tabs,:root.ns-on #os-tabs{display:none}
   :root .studio .studio-signature.orb-on{height:clamp(170px,29dvh,240px);margin-top:4px}#orb{width:100vw}
   .studio:not(.has-file) .stage,.studio:not(.has-file) #quick{margin-top:0;margin-bottom:0}.studio:not(.has-file) .askbar{margin:0 auto;padding-bottom:0}.studio:not(.has-file) #quick{margin-top:12px;gap:12px}#os-quick button{padding:8px 10px;font-size:13.5px}
@@ -166,7 +166,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
   :root.wb .studio .msgs{gap:16px;padding-inline:14px;padding-top:12px}
   :root.wb #fc-thread .ov{margin-top:0}
   :root.wb .studio .msg.ai .bubble{padding-top:0}
-  :root.wb #viewtabs button,:root.wb #rail-more button{font-size:11px}
+  :root.wb #viewtabs button,:root.wb #rail-more button{font-size:11.5px}
 }
 .mact .thumb,.studio .mact .thumb{display:inline-flex;align-items:center;margin:0;border:0;border-radius:8px;background:none}.studio .mact .thumb[aria-pressed=true]{background:var(--wash)}.mact{align-items:center}
 /* program output fits its panel, and an error is read in full */
@@ -214,7 +214,7 @@ dialog[open],.savemenu:not([hidden]){animation:os-pop var(--mid) var(--spring)}@
 @media screen and (min-width:741px) and (max-width:900px){
   .os-file #os-tabs{position:fixed;z-index:58;left:50%;width:min(520px,calc(100% - 40px));transform:translateX(-50%);bottom:12px;height:58px;display:flex;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--glass-strong) 92%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 0 0 1px var(--glass-line),0 14px 34px -12px rgba(0,0,0,.32)}
   .os-file #os-tabs>i{position:absolute;left:0;top:0;border-radius:26px;background:var(--sel);transition:transform var(--mid) var(--spring),width var(--mid)}
-  .os-file #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11px var(--body);cursor:pointer}.os-file #os-tabs button[hidden]{display:none}.os-file #os-tabs button[aria-current=page]{color:var(--accent-text)}.os-file #os-tabs svg{width:22px;height:22px}
+  .os-file #os-tabs button{position:relative;flex:1;display:grid;place-items:center;align-content:center;gap:2px;border:0;background:none;padding:0;color:var(--ink2);font:550 11.5px var(--body);cursor:pointer}.os-file #os-tabs button[hidden]{display:none}.os-file #os-tabs button[aria-current=page]{color:var(--accent-text)}.os-file #os-tabs svg{width:22px;height:22px}
   .os-file .pane{padding-bottom:78px}
 }
 @media screen and (max-width:900px){

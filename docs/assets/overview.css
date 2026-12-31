@@ -30,7 +30,7 @@
 .ov-name i { width:8px; height:8px; border-radius:2px; background:var(--series); flex-shrink:0 }
 .ov-name:focus-visible { text-decoration:underline }@media (hover:hover){.ov-name:hover { text-decoration:underline }}
 .ov-mean { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 7px }
-.ov-mean .src { font:normal 500 10.5px/1 var(--body); padding:3px 6px; border-radius:6px; white-space:nowrap }
+.ov-mean .src { font:normal 500 11.5px/1 var(--body); padding:3px 6px; border-radius:6px; white-space:nowrap }
 .ov-mean .src.file { background:color-mix(in srgb,var(--s3) 16%,transparent); color:var(--ink) }
 .ov-mean .src.you { background:color-mix(in srgb,var(--s1) 18%,transparent); color:var(--ink) }
 .ov-mean .src.guess { border:1px dashed var(--line2); color:var(--ink2) }

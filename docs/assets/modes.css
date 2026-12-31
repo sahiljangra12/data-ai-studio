@@ -21,7 +21,7 @@
 #pickup { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
 .pk { display:flex; align-items:center; gap:12px; min-width:0; min-height:44px; padding:11px 14px; border-radius:16px; border:1px solid var(--glass-line,var(--line2)); background:var(--glass,var(--panel)); box-shadow:var(--glass-hi,none); color:var(--ink); text-align:left; font:inherit; cursor:pointer }
 @media (hover:hover){.pk:hover { background:var(--glass-2,var(--wash)) }}
-.pk .tag { flex:none; min-width:34px; text-align:center; padding:5px 6px; border-radius:7px; font:600 10.5px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.02em; color:var(--tagc,var(--ink2)); background:color-mix(in srgb,var(--tagc,var(--ink2)) 16%,transparent) }
+.pk .tag { flex:none; min-width:34px; text-align:center; padding:5px 6px; border-radius:7px; font:600 11.5px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.02em; color:var(--tagc,var(--ink2)); background:color-mix(in srgb,var(--tagc,var(--ink2)) 16%,transparent) }
 .pk span { min-width:0; display:flex; flex-direction:column; gap:3px }
 .pk b, .pk small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .pk b { font:600 14px/1.25 var(--body) }
@@ -75,7 +75,7 @@
 /* phones: the question box stays on screen. Modes become one row of pills, hidden once one is chosen (the top-bar chip
    still switches), and only the latest chat is offered to pick up. */
 @media (max-width:760px) {
-  #mode-cards { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:1px 1px 3px; -webkit-mask-image:linear-gradient(90deg,#000 82%,transparent); mask-image:linear-gradient(90deg,#000 82%,transparent) }
+  #mode-cards { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:1px 1px 3px; -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,1) 82%,rgba(0,0,0,0.896) 85.6%,rgba(0,0,0,0.718) 88.3%,rgba(0,0,0,0.5) 91%,rgba(0,0,0,0.282) 93.7%,rgba(0,0,0,0.104) 96.4%,rgba(0,0,0,0) 100%); mask-image:linear-gradient(90deg,rgba(0,0,0,1) 82%,rgba(0,0,0,0.896) 85.6%,rgba(0,0,0,0.718) 88.3%,rgba(0,0,0,0.5) 91%,rgba(0,0,0,0.282) 93.7%,rgba(0,0,0,0.104) 96.4%,rgba(0,0,0,0) 100%) }
   #mode-cards::-webkit-scrollbar { display:none }
   .modecard { flex:0 0 auto; flex-direction:row; align-items:center; gap:7px; min-height:44px; padding:0 15px; border-radius:999px }
   .modecard small { display:none }

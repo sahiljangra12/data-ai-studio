@@ -127,7 +127,7 @@ body::after{
   box-shadow:var(--glass-hi),var(--glass-drop);
   transition:box-shadow .25s,border-color .25s,background .25s;
 }
-:root:not([data-theme=dark]) .studio .composer{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.2)),var(--glass)}
+:root:not([data-theme=dark]) .studio .composer{background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.514) 20%,rgba(255,255,255,0.451) 35%,rgba(255,255,255,0.375) 50%,rgba(255,255,255,0.299) 65%,rgba(255,255,255,0.236) 80%,rgba(255,255,255,0.2) 100%),var(--glass)}
 .studio .composer:focus-within{border-color:color-mix(in srgb,var(--ink) 28%,var(--glass-edge));box-shadow:var(--glass-hi),var(--glass-drop),0 0 0 4px color-mix(in srgb,var(--frost-a) 35%,transparent)}
 .studio .composer .attach,.mode,.starter,.ghost,.studio .bubble .quick button,.saves button,.changed button{
   background:var(--glass);border-color:var(--glass-line);box-shadow:var(--glass-hi)

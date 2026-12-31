@@ -38,7 +38,7 @@ It covers: a package with Python, R and Stata code; a wrong number that must be 
 
 | Check | `main` | This branch |
 |---|---|---|
-| `pytest` | 255 passed, 8 skipped without R | 336 passed, 4 skipped with R 4.3 (fixest, plm and lmtest could not be installed here) |
+| `pytest` | 255 passed, 8 skipped without R | 340 passed, none skipped, on GitHub with R and all its packages |
 | Website and accessibility | not run | 208 of 208 |
 | Benchmark, wrongly called reproduced | 0 of 124, twice | 0 of 124, twice |
 | Benchmark, true reproduction missed | 0 of 56, twice | 0 of 56, twice |
@@ -51,4 +51,4 @@ Linear, logit, probit, Poisson and 2SLS models, against recorded R output (8 dat
 
 ## Not run
 
-Firefox, Safari, real phones, screen readers, packages from the R repository and jsDelivr, the workflow `research-audit.yml` itself (it first runs on the pull request), a load test.
+Firefox, Safari, real phones, screen readers, packages from the R repository and jsDelivr, a load test.

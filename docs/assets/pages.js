@@ -46,6 +46,7 @@
     { id: "report", cat: "Reporting", t: "Write the report", d: "Starts from this project's results, methods and warnings. Edit it on the page.", need: "A project with results", out: "PDF, Word, LaTeX, Markdown", eg: "A methods and results section for a thesis", who: ["Researcher", "Professor", "Student"], go: view("report") },
     { id: "slides", cat: "Reporting", t: "Slides from results", d: "A PowerPoint file with charts you can still edit.", need: "A project with results", out: ".pptx", eg: "Monday's five-slide update", who: ["Business professional", "Professor"], go: () => Canvas.ask("Make PowerPoint slides") }
   ];
+  Lab.flows = FLOWS;
   let waiting = null;
   function flow(f) {
     if (f.free) { if (FileChat.S.kind && FileChat.S.kind !== "none") Lab.go("home"); else Lab.go(null); return setTimeout(f.go, 50); }

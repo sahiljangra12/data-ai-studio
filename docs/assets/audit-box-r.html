@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<!-- The sandbox for R (see audit-box.html). R fetches its own parts while it runs, so this policy allows two places that only hand out
+     files: the studio's own static site (vendor/webr) and, when the person agreed to packages, the R package repository for browsers.
+     Without that agreement a second policy, added below before anything else runs, takes the repository away again. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https://repo.r-wasm.org blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><title>Sandbox for R</title></head><body><script>
+(() => {
+  if (self.origin !== "null" || parent === self) { document.body.textContent = "This page works only inside Data AI Studio."; return; }
+  if (!/[?&]packages=1(&|$)/.test(location.search)) { const m = document.createElement("meta"); m.httpEquiv = "Content-Security-Policy"; m.content = "connect-src 'self' blob: data:"; document.head.append(m); }
+  const V = new URL("../vendor/webr/", location.href).href, mkdir = async p => { let at = ""; for (const s of p.split("/").filter(Boolean)) { at += "/" + s; try { await R.FS.mkdir(at); } catch (e) { /* there already */ } } }; let R = null;
+  /* an origin of its own may not start a worker from a web address, only from text it holds */
+  const Real = self.Worker; self.Worker = function (u, o) { const x = new XMLHttpRequest(); x.open("GET", u, false); x.send(); if (x.status !== 200) throw new Error("R could not be loaded."); return new Real(URL.createObjectURL(new Blob([x.responseText], { type: "text/javascript" })), o); };
+  const listing = async () => JSON.parse(await R.evalRString(`local({ f <- list.files("/job", recursive = TRUE, all.files = TRUE); i <- file.info(file.path("/job", f)); paste0("[", paste(sprintf('[%s,%s,%s]', vapply(f, function(x) encodeString(enc2utf8(x), quote = '"'), ""), format(i$size, scientific = FALSE, trim = TRUE), format(as.numeric(i$mtime) * 1000, scientific = FALSE, trim = TRUE, nsmall = 0)), collapse = ","), "]") })`));
+  const OPS = {
+    async boot(m) {
+      const { WebR, ChannelType } = await import(V + "webr.mjs"); R = new WebR({ baseUrl: V, repoUrl: "https://repo.r-wasm.org/", channelType: ChannelType.PostMessage, interactive: false }); await R.init();
+      await R.evalRVoid('options(width = 120, digits = 7, warn = 1, stringsAsFactors = FALSE); Sys.setenv(LANG = "en")'); await R.evalRVoid(`webr::eval_js(${JSON.stringify(m.loader)})`); await mkdir("/job"); return { r: await R.evalRString("as.character(getRversion())") };
+    },
+    async packages(m) { const lacking = async () => (await R.evalRString(`paste(setdiff(c(${m.names.map(n => JSON.stringify(n)).join(",")}), rownames(installed.packages())), collapse = ",")`)).split(",").filter(Boolean); let l = m.names.length ? await lacking() : []; if (l.length && m.fetch) { try { await R.installPackages(l, { quiet: true }); } catch (e) { /* reported by name */ } l = await lacking(); } return { bad: l, versions: JSON.parse(await R.evalRString(`local({ p <- installed.packages()[, c("Package", "Version"), drop = FALSE]; paste0("{", paste(sprintf('"%s":"%s"', p[, 1], p[, 2]), collapse = ","), "}") })`)) }; },
+    async put(m) { for (const k in m.files) { const p = "/job/" + k; await mkdir(p.slice(0, p.lastIndexOf("/"))); await R.FS.writeFile(p, new Uint8Array(m.files[k])); } return {}; },
+    async get(m) { const files = {}; for (const k of m.paths) { try { files[k] = (await R.FS.readFile("/job/" + k)).slice().buffer; } catch (e) { /* not written */ } } return { files }; },
+    async list() { return { files: await listing() }; },
+    /* one script, in a clean workspace, with what it prints. Top-level values print as they do with Rscript */
+    async run(m) {
+      const sh = await new R.Shelter(), t0 = performance.now(); let out = "", err = "", exit = 0; const MAX = 4e6, add = o => { if (o.type === "stderr") err = (err + o.data + "\n").slice(-2e5); else if (out.length < MAX) out += o.data + "\n"; };
+      try {
+        await R.evalRVoid(`rm(list = ls(envir = globalenv(), all.names = TRUE), envir = globalenv()); set.seed(NULL); setwd(${JSON.stringify("/job" + (m.dir ? "/" + m.dir : ""))})`);
+        const r = await sh.captureR(m.code, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: false, throwJsException: false }); r.output.forEach(add);
+        if (/(^|\n)Error\b/.test(err)) exit = 1;
+      } catch (e) { exit = 1; err += String((e && e.message) || e); } finally { try { await sh.purge(); } catch (e) { /* R is gone */ } }
+      return { out, err, exit, seconds: Math.round((performance.now() - t0) / 10) / 100 };
+    }
+  };
+  addEventListener("message", async e => { if (e.source !== parent || !e.data || !e.data.id) return; const m = e.data; try { parent.postMessage({ id: m.id, ok: true, r: await OPS[m.do](m) }, "*"); } catch (x) { parent.postMessage({ id: m.id, ok: false, error: String((x && x.message) || x).slice(0, 600) }, "*"); } });
+  parent.postMessage({ hello: 1 }, "*");
+})();
+</script></body></html>

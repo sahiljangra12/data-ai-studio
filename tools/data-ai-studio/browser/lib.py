@@ -50,6 +50,7 @@ def make(browser, vp=(1280, 900), dark=False, light=False, sw=False, public=Fals
     if not lab: c.add_init_script("localStorage.setItem('studio-shell', 'classic')")   # these checks were written against the earlier layout, which is still one setting away; test_lab checks the Scientific Glass one
     # These tests exercise returning visitors. First use runs in test_workspace.
     c.add_init_script("localStorage.setItem('studio-profile-v1', '{}')")
+    if os.environ.get("STUDIO_AUDIT"): c.add_init_script("try{localStorage.setItem('studio-audit-preview','on')}catch(e){}")   # every check here can also be run with the research audit switched on
     if side: c.add_init_script("try{if(!localStorage.getItem('studio-side'))localStorage.setItem('studio-side','on')}catch(e){}")   # past work is tucked away by default (History opens it); most checks here were written with it open
     if not wait: c.add_init_script("try{if(!localStorage.getItem('studio-first-look'))localStorage.setItem('studio-first-look','on')}catch(e){}")   # the first look is off by default (test_planner checks that); most checks here were written with it on
     c.add_init_script("Object.defineProperty(navigator, 'onLine', { get: () => true, configurable: true })")   # the stand-in services answer even on a machine with no network

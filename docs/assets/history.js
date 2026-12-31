@@ -43,7 +43,7 @@ const Chats = (() => {
     } catch (e) { notice("Could not save this chat. Export important answers."); }
     draw();
   }
-  async function remove(id) { try { await run("readwrite", s => s.delete(id)); } catch (e) { notice("Could not delete this chat. Try again."); return; } items = items.filter(c => c.id !== id); if (active === id) { active = null; FileChat.fresh(); } draw(); }
+  async function remove(id) { try { await run("readwrite", s => s.delete(id)); } catch (e) { notice("Could not delete this chat. Try again."); return; } items = items.filter(c => c.id !== id); document.dispatchEvent(new CustomEvent("studio:removed", { detail: { id } })); if (active === id) { active = null; FileChat.fresh(); } draw(); }
   const get = id => run("readonly", s => s.get(id));
   const all = () => run("readonly", s => s.getAll()).then(r => r || []).catch(() => []);      // whole records, for the Projects, Datasets and History pages
   async function copy(id, title) { const c = await get(id); if (!c) return null; const n = { ...c, id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created: Date.now(), updated: Date.now(), title: title || c.title }; await run("readwrite", s => s.put(n)); items = [meta(n), ...items]; draw(); return n.id; }

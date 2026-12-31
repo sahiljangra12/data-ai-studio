@@ -148,7 +148,7 @@ const Canvas = (() => {
       if (!m.robust && !m.cluster) add("Robust standard errors", "", () => ask(cmd(m.y, m.xs, true)));
     }
     if (answers().filter(x => x.t.model).length > 1) add("Compare models", "", () => open("compare"));
-    const b = btn("Save this table", "save", () => { const C = ["Variable", "Coefficient", "Std. error", "p-value", "95% low", "95% high"], rows = m.coef.map(c => [c.name === "_cons" ? "Constant" : c.name, c.b, c.se, c.p, c.lo, c.hi]), f = slug(titleOf(a)); Lab.menu(b, [["CSV", "table", () => saveRows(C, rows, f, "csv"), { note: f + ".csv" }], ["Excel", "table", () => saveRows(C, rows, f, "xlsx"), { note: f + ".xlsx" }], ["LaTeX", "code", () => saveBlob(new Blob([tex([a.t], m.coef.map(c => c.name))], { type: "text/plain" }), f + ".tex"), { note: f + ".tex" }]], "Save this table"); }); b.setAttribute("aria-haspopup", "menu"); w.append(b); return w;
+    const b = btn("Save this table", "save", () => { const C = ["Variable", "Coefficient", "Std. error", "p-value", "95% low", "95% high"], rows = m.coef.map(c => [c.name === "_cons" ? "Constant" : c.name, c.b, c.se, c.p, c.lo, c.hi]), f = slug(titleOf(a)); Lab.menu(b, [["CSV", "table", () => saveRows(C, rows, f, "csv"), { note: f + ".csv" }], ["Excel", "table", () => saveRows(C, rows, f, "xlsx"), { note: f + ".xlsx" }], ["LaTeX", "code", () => saveBlob(new Blob([tex([a.t], m.coef.map(c => c.name))], { type: "text/plain" }), f + ".tex"), { note: f + ".tex" }]], "Save this table"); }); b.setAttribute("aria-haspopup", "menu"); w.append(b); Lab.hooks.result.forEach(f => f(w, a)); return w;
   }
   function resultCard(a) {
     const r = el("article", "cv-res"), h = el("header"), l = el("div"), on = pins().includes(a.t.q), t = titleOf(a); r._t = a.t; l.append(el("h3", "", t)); if (t !== a.t.q) l.append(el("p", "q", a.t.q)); h.append(l);
@@ -284,7 +284,7 @@ const Canvas = (() => {
     catch (e) { t.repro = { at: Date.now(), same: false, why: String(e.message || e).slice(0, 140) }; } FileChat.persist(); open("verify", { turn: t });
   }
   mine.verify = (c, o) => {
-    const list = answers().filter(a => a.t.how !== "none" && (made(a) || a.t.audit || (S().kind === "table" && a.t.data))).reverse(); c.append(el("h2", "same", "Verification"));
+    const list = answers().filter(a => a.t.how !== "none" && (made(a) || a.t.audit || (S().kind === "table" && a.t.data))).reverse(); c.append(el("h2", "same", "Verification")); Lab.hooks.verify.forEach(f => f(c));
     if (!list.length) return empty(c, "Nothing to verify yet", "When an answer computes something, this page shows which checks ran on it, what they found, and what nobody has checked.", suggest(2));
     const a = list.find(x => x.t === (o.turn || focusTurn)) || list.find(x => x.t.audit) || list[0], l = checks(a), n = k => l.filter(x => x.status === k).length;
     const p = el("p", "mut", "Checks are run by code on this device. Passing them does not prove an answer right: read what was not checked too."); c.append(p); if (list.length > 1) { const s = el("select", "lb-field"); s.style.maxWidth = "100%"; s.setAttribute("aria-label", "Answer to verify"); list.forEach((x, i) => s.add(new Option(titleOf(x).slice(0, 80), i, false, x === a))); s.onchange = () => open("verify", { turn: list[+s.value].t }); c.append(s); } else c.append(el("h3", "", titleOf(a)));

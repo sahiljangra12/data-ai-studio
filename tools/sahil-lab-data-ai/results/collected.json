@@ -9,15 +9,16 @@
   "v202612231530",
   "v202612251456",
   "v202612271715",
-  "v202612301556"
+  "v202612301556",
+  "v202701011555"
  ],
  "last": {
-  "model": "7b",
-  "version": "v202612301556",
+  "model": "0.5b",
+  "version": "v202701011555",
   "where": "kaggle",
   "ok": true,
-  "minutes": 570.2,
-  "commit": "90c21c94ee52fd375172de566e9bbecf98b8065e",
+  "minutes": 55.0,
+  "commit": "3868c87af738dbfd1d69caeace35476f37cb68d8",
   "error": null
  }
 }

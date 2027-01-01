@@ -1,59 +1,59 @@
 {
  "summary": {
   "n": 1300,
-  "accuracy": 0.9792,
-  "right_tool": 0.9846,
-  "new_kinds_of_table": 0.9867,
-  "real_tables": 0.9525,
+  "accuracy": 0.9215,
+  "right_tool": 0.9254,
+  "new_kinds_of_table": 0.9333,
+  "real_tables": 0.865,
   "real_tests": 400,
   "skills": {
    "chart": {
     "n": 148,
     "accuracy": 0.9865,
     "real_n": 68,
-    "real_accuracy": 0.9853
+    "real_accuracy": 0.9706
    },
    "compare_groups": {
     "n": 106,
-    "accuracy": 0.9811,
+    "accuracy": 0.8113,
     "real_n": 25,
-    "real_accuracy": 0.96
+    "real_accuracy": 0.44
    },
    "count": {
     "n": 137,
-    "accuracy": 0.9781,
+    "accuracy": 0.7591,
     "real_n": 49,
-    "real_accuracy": 0.9388
+    "real_accuracy": 0.6531
    },
    "group_stat": {
     "n": 131,
-    "accuracy": 0.9771,
+    "accuracy": 0.9847,
     "real_n": 27,
-    "real_accuracy": 0.8889
+    "real_accuracy": 0.9259
    },
    "no_column": {
     "n": 155,
-    "accuracy": 0.9419,
+    "accuracy": 0.7677,
     "real_n": 52,
-    "real_accuracy": 0.9038
+    "real_accuracy": 0.75
    },
    "relationship": {
     "n": 151,
-    "accuracy": 0.9868,
+    "accuracy": 0.9934,
     "real_n": 44,
     "real_accuracy": 0.9773
    },
    "stat": {
     "n": 130,
-    "accuracy": 1.0,
+    "accuracy": 0.9923,
     "real_n": 42,
-    "real_accuracy": 1.0
+    "real_accuracy": 0.9762
    },
    "top_rows": {
     "n": 139,
-    "accuracy": 0.9712,
+    "accuracy": 0.9928,
     "real_n": 49,
-    "real_accuracy": 0.9388
+    "real_accuracy": 0.9796
    },
    "trend": {
     "n": 88,
@@ -63,13 +63,13 @@
    },
    "two_step": {
     "n": 115,
-    "accuracy": 0.9913,
+    "accuracy": 0.9565,
     "real_n": 31,
-    "real_accuracy": 0.9677
+    "real_accuracy": 0.9355
    }
   },
   "model": "/tmp/sl/run/merged",
-  "minutes": 17.1,
+  "minutes": 18.3,
   "exam_id": "da3d3828d052b12d"
  },
  "cases": [
@@ -530,14 +530,23 @@
    "domain": "clinic_visits",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is salary related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for salary. Its columns are: date, wait_minutes, satisfaction, age, site. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "salary",
+      "x": "age"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"salary\". The columns are: date, wait_minutes, satisfaction, age, site.",
+   "steps": 2
   },
   {
    "id": "test-00019",
@@ -787,7 +796,7 @@
      }
     }
    ],
-   "answer": "The 10 highest baseline_income values are row 18 (2023A): **76252**; row 19 (2022A): **41175**; row 7 (2022B): **32927**; row 16 (2022A): **28393**; row 1 (2022B): **27628**; row 5 (2022B): **25491**; row 2 (2022B): **23471**; row 23 (2022A): **23350**; row 4 (2022A): **22990**; row 11 (2022A): **22449**.",
+   "answer": "The 10 highest baseline_income values are row 18 (2023A): **76252**; row 19 (2022A): **41175**; row 7 (2022B): **32927**; row 1 (2022B): **28393**; row 5 (2022B): **25491**; row 2 (2022B): **23471**; row 23 (2022A): **23350**; row 4 (2022A): **22990**; row 11 (2022A): **22449**.",
    "steps": 2
   },
   {
@@ -1020,14 +1029,23 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is rating related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for rating. Its columns are: country, gdp_per_capita, life_expectancy, co2_per_capita, population_m. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "rating",
+      "x": "country"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"rating\". The columns are: country, gdp_per_capita, life_expectancy, co2_per_capita, population_m.",
+   "steps": 2
   },
   {
    "id": "test-00039",
@@ -1035,14 +1053,23 @@
    "domain": "clinic_visits",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is population related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for population. Its columns are: visit_date, satisfaction, Clinic, wait_minutes, age, insurance. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "population",
+      "x": "insurance"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"population\". The columns are: visit_date, satisfaction, Clinic, wait_minutes, age, insurance.",
+   "steps": 2
   },
   {
    "id": "test-00040",
@@ -1089,14 +1116,23 @@
    "domain": "energy_use",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is weight related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for weight. Its columns are: month, kwh, gas_therms, cost. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "weight",
+      "x": "gas_therms"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"weight\". The columns are: month, kwh, gas_therms, cost.",
+   "steps": 2
   },
   {
    "id": "test-00043",
@@ -1383,21 +1419,21 @@
    "domain": "school_scores",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **40** rows.",
-   "steps": 2
+   "answer": "Which of these measures do you want to see?",
+   "steps": 4
   },
   {
    "id": "test-00055",
@@ -1543,14 +1579,23 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is profit margin related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for profit margin. Its columns are: id, Cohort, group, income_before, income_after, hours_trained. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "profit_margin",
+      "x": "income_before"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"profit_margin\". The columns are: id, Cohort, group, income_before, income_after, hours_trained.",
+   "steps": 2
   },
   {
    "id": "test-00061",
@@ -1711,9 +1756,9 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the region groups really different in sales, statistically?",
    "calls": [
@@ -1721,12 +1766,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "sales",
-      "x": "region"
+      "y": "region",
+      "x": "sales"
      }
     }
    ],
-   "answer": "Across 5 region groups, Central has the highest median sales (**1022.5**, average 1022.5) and South the lowest (**630.5**, average 630.5). ANOVA: p = 0.694, so it could well be chance.",
+   "answer": "That comparison could not be made: \"region\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -1806,21 +1851,21 @@
    "domain": "farm_yields",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **500** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test-00073",
@@ -2001,7 +2046,7 @@
      }
     }
    ],
-   "answer": "That relationship test could not be made: \"insurance\" holds text, which does not suit this.",
+   "answer": "That comparison could not be made: \"insurance\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -2697,21 +2742,21 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **24** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test-00111",
@@ -3334,14 +3379,23 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is profit margin related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for profit margin. Its columns are: continent, gdp_per_capita, life_exp, co2_per_capita, population (millions). Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "profit_margin",
+      "x": "gdp_per_capita"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"profit_margin\". The columns are: continent, gdp_per_capita, life_exp, co2_per_capita, population (millions).",
+   "steps": 2
   },
   {
    "id": "test-00137",
@@ -3410,14 +3464,23 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is salary related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for salary. Its columns are: country, Region, gdp_per_capita, life_exp, co2_pc, pop_millions. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "salary",
+      "x": "gdp_per_capita"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"salary\". The columns are: country, Region, gdp_per_capita, life_exp, co2_pc, pop_millions.",
+   "steps": 2
   },
   {
    "id": "test-00141",
@@ -4366,14 +4429,23 @@
    "domain": "clinic_visits",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is salary related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for salary. Its columns are: visit_date, Clinic, age, wait_minutes, satisfaction_score, insurance. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "salary",
+      "x": "insurance"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"salary\". The columns are: visit_date, Clinic, age, wait_minutes, satisfaction_score, insurance.",
+   "steps": 2
   },
   {
    "id": "test-00182",
@@ -4695,21 +4767,21 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **250** rows.",
-   "steps": 2
+   "answer": "Sure, the total of units is **7**.",
+   "steps": 3
   },
   {
    "id": "test-00195",
@@ -5199,14 +5271,23 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is price related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for price. Its columns are: country_name, continent, gdp_per_capita, life_expectancy, CO2 (t per person), population (millions). Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "price",
+      "x": "gdp_per_capita"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"price\". The columns are: country_name, continent, gdp_per_capita, life_expectancy, CO2 (t per person), population (millions).",
+   "steps": 2
   },
   {
    "id": "test-00216",
@@ -5467,16 +5548,16 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "How much higher is the top product than the overall average revenue?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "mean",
+      "stat": "max",
       "measure": "revenue",
       "group_by": "product"
      }
@@ -5489,7 +5570,7 @@
      }
     }
    ],
-   "answer": "**Office Supplies** has the highest average revenue, **1185.73**, against an overall average of **1150.1**.",
+   "answer": "**Clothing** has the highest average revenue, **4972**, against an overall average of **1150.1**.",
    "steps": 3
   },
   {
@@ -5922,21 +6003,21 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **120** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test-00246",
@@ -7310,9 +7391,9 @@
    "domain": "program_outcomes",
    "new_kind": false,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "Chart Income after against training hours as dots",
    "calls": [
@@ -7320,12 +7401,12 @@
      "tool": "show_chart",
      "args": {
       "kind": "scatter",
-      "y": "Training hours",
+      "y": "training_hours",
       "x": "Income after ($)"
      }
     }
    ],
-   "answer": "Here is Training hours against Income after ($): 0 rows, with no pattern.",
+   "answer": "Here is training_hours against Income after ($): 250 rows, with a very weak positive pattern (r = **0.0540399**). The fitted line rises **0.0000244874** for each 1 more of Income after ($).",
    "steps": 2
   },
   {
@@ -7334,20 +7415,20 @@
    "domain": "air_quality",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **24** rows.",
+   "answer": "The total of pm25 is **6**.",
    "steps": 2
   },
   {
@@ -7698,7 +7779,7 @@
      }
     }
    ],
-   "answer": "The 10 highest pm25 values are row 20: **22.71**; row 10: **14.71**; row 23: **14.69**; row 14: **14.39**; row 22: **13.23**; row 17: **12.59**; row 2: **8.55**; row 4: **8.55**; row 9: **7.52**; row 19: **7.52**.",
+   "answer": "The 10 highest pm25 values are row 20: **22.71**; row 10: **14.71**; row 23: **14.69**; row 14: **14.39**; row 22: **13.23**; row 17: **12.59**; row 2: **11.65**; row 4: **8.55**; row 9: **8.13**; row 19: **7.52**.",
    "steps": 2
   },
   {
@@ -7865,14 +7946,23 @@
    "domain": "air_quality",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is population related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for population. Its columns are: date, ozone_ppb, station, pm25, AQI, Temperature (C). Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "population",
+      "x": "station"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"population\". The columns are: date, ozone_ppb, station, pm25, AQI, Temperature (C).",
+   "steps": 2
   },
   {
    "id": "test-00326",
@@ -8088,7 +8178,7 @@
      }
     }
    ],
-   "answer": "fertiliser_kg_ha and yield_t_ha move in opposite directions: the link is weak, Pearson r = **-0.128933** (p = 0.0417, so it is unlikely to be chance), over 250 rows. Each 1 more of yield_t_ha goes with **-5.29529** change in fertiliser_kg_ha. A link is not proof that one causes the other.",
+   "answer": "fertiliser_kg_ha and yield_t_ha move in opposite directions: the link is weak, Pearson r = **-0.128933** (p = 0.0417, so it could well be chance), over 250 rows. Each 1 more of yield_t_ha goes with **-5.29529** change in fertiliser_kg_ha. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -8279,21 +8369,21 @@
    "domain": "farm_yields",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **1200** rows.",
-   "steps": 2
+   "answer": "I'm sorry, I didn't see your table. Could you please provide it so I can work it out?",
+   "steps": 4
   },
   {
    "id": "test-00344",
@@ -8933,14 +9023,23 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is income related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for income. Its columns are: Order Date, sales_region, product, units, revenue, discount. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "income",
+      "x": "discount"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"income\". The columns are: Order Date, sales_region, product, units, revenue, discount.",
+   "steps": 2
   },
   {
    "id": "test-00371",
@@ -9738,9 +9837,9 @@
    "domain": "clinic_visits",
    "new_kind": false,
    "real": false,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "Show the 10 rows with the highest age",
    "calls": [
@@ -9757,7 +9856,7 @@
      }
     }
    ],
-   "answer": "The 10 highest age values are row 9 (Northpoint): **78**; row 52 (Northpoint): **75**; row 55 (Eastside): **72**; row 14 (Northpoint): **71**; row 10 (Eastside): **68**; row 47 (Eastside): **68**; row 21 (Eastside): **67**; row 7 (Northpoint): **65**; row 2 (Harbor): **65**; row 2 (Harbor): **65**.",
+   "answer": "The 10 highest age values are row 9 (Northpoint): **78**; row 52 (Northpoint): **75**; row 55 (Eastside): **72**; row 14 (Northpoint): **71**; row 10 (Eastside): **68**; row 47 (Eastside): **68**; row 21 (Eastside): **67**; row 7 (Northpoint): **65**; row 2 (Harbor): **65**; row 2 (null): **64**.",
    "steps": 2
   },
   {
@@ -9920,21 +10019,21 @@
    "domain": "energy_use",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **40** rows.",
-   "steps": 2
+   "answer": "Which of these figures do you want to see?",
+   "steps": 4
   },
   {
    "id": "test-00411",
@@ -10018,21 +10117,21 @@
    "domain": "energy_use",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **120** rows.",
-   "steps": 2
+   "answer": "Which other measures do you want to see?",
+   "steps": 4
   },
   {
    "id": "test-00415",
@@ -10303,14 +10402,23 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is price related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for price. Its columns are: Order Date, category, revenue, discount, sales_region, quantity. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "price",
+      "x": "discount"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"price\". The columns are: Order Date, category, revenue, discount, sales_region, quantity.",
+   "steps": 2
   },
   {
    "id": "test-00427",
@@ -10887,21 +10995,21 @@
    "domain": "farm_yields",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **1200** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test-00452",
@@ -12532,9 +12640,9 @@
    "domain": "shop_sales",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the Region groups really different in discount percent, statistically?",
    "calls": [
@@ -12542,12 +12650,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "discount_pct",
-      "x": "Region"
+      "y": "Region",
+      "x": "discount_pct"
      }
     }
    ],
-   "answer": "Across 4 Region groups, Central has the highest median discount_pct (**12.5**, average 13.3333) and South the lowest (**0**, average 1.25). ANOVA: p = 0.238, so it could well be chance.",
+   "answer": "That comparison could not be made: Region is held in text, which does not suit this.",
    "steps": 2
   },
   {
@@ -13736,21 +13844,21 @@
    "domain": "countries",
    "new_kind": false,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **49** rows.",
-   "steps": 2
+   "answer": "Which of these you want to see?",
+   "steps": 4
   },
   {
    "id": "test-00569",
@@ -13990,7 +14098,7 @@
      }
     }
    ],
-   "answer": "Across 4 continent groups, Americas has the highest median population_m (**131.3**, average 131.3) and Europe the lowest (**6**, average 17.1667). ANOVA: p = 0.0314, so it is unlikely to be chance.",
+   "answer": "Across 4 continent groups, Americas has the highest median population_m (**131.3**, average 131.3) and Europe the lowest (**6**, average 17.1667). ANOVA: p = 0.0314, so it could well be chance.",
    "steps": 2
   },
   {
@@ -14653,14 +14761,23 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is price related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for price. Its columns are: pickup_date, zone, distance_mi, fare_usd, tip_usd, payment. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "price",
+      "x": "payment"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"price\". The columns are: pickup_date, zone, distance_mi, fare_usd, tip_usd, payment.",
+   "steps": 2
   },
   {
    "id": "test_new-00009",
@@ -15041,9 +15158,9 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the payment groups really different in Fare ($), statistically?",
    "calls": [
@@ -15051,12 +15168,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "Fare ($)",
-      "x": "payment"
+      "y": "payment",
+      "x": "Fare ($)"
      }
     }
    ],
-   "answer": "Across 3 payment groups, App credit has the highest median Fare ($) (**11.94**, average 13.4178) and Cash the lowest (**7.66**, average 6.49667). ANOVA: p = 0.21, so it could well be chance.",
+   "answer": "That comparison could not be made: \"payment\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -15272,21 +15389,21 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **120** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_new-00035",
@@ -15479,7 +15596,7 @@
      }
     }
    ],
-   "answer": "**Jones Falls** has the highest highest nitrate_mgl, at **4.79**. The lowest is Patapsco at **3.67**. In between: Herring Run 4.46, Gwynns Falls 4.",
+   "answer": "**Jones Falls** has the highest highest nitrate_mgl, at **4.79**. The lowest is Patapsco at **3.67**. In between: Herring Run 4.46, Gwynns Falls 4.0.",
    "steps": 2
   },
   {
@@ -15573,7 +15690,7 @@
      }
     }
    ],
-   "answer": "Across 3 payment groups, App credit has the highest median fare_usd (**12.67**, average 14.0942) and Card the lowest (**10.57**, average 11.9224). ANOVA: p = 0.036, so it is unlikely to be chance.",
+   "answer": "Across 3 payment groups, App credit has the highest median fare_usd (**12.67**, average 14.0942) and Card the lowest (**10.57**, average 11.9224). ANOVA: p = 0.036, so it could well be chance.",
    "steps": 2
   },
   {
@@ -16079,7 +16196,7 @@
      }
     }
    ],
-   "answer": "Across 5 boroughs, Brooklyn has the highest median tip_usd (**2.55**, average 2.6) and Manhattan the lowest (**1.2**, average 1.65862). ANOVA: p = 0.322, so it could well be chance.",
+   "answer": "Across 5 borough groups, Brooklyn has the highest median tip_usd (**2.55**, average 2.6) and Manhattan the lowest (**1.2**, average 1.65862). ANOVA: p = 0.322, so it could well be chance.",
    "steps": 2
   },
   {
@@ -16507,9 +16624,9 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "How much higher is the top borough than the overall average tip?",
    "calls": [
@@ -16517,7 +16634,7 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "tip_usd",
+      "measure": "fare",
       "group_by": "borough"
      }
     },
@@ -16525,11 +16642,11 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "tip_usd"
+      "measure": "fare"
      }
     }
    ],
-   "answer": "**Queens** has the highest average tip_usd, **3.966**, against an overall average of **2.26208**.",
+   "answer": "**Queens** has the highest average fare, **20.614**, against an overall average of **13.1542**.",
    "steps": 3
   },
   {
@@ -16625,9 +16742,9 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "How much higher is the top payment type than the overall average tip?",
    "calls": [
@@ -16635,7 +16752,7 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "tip_usd",
+      "measure": "Fare ($)",
       "group_by": "payment_type"
      }
     },
@@ -16643,11 +16760,11 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "tip_usd"
+      "measure": "Fare ($)"
      }
     }
    ],
-   "answer": "**Cash** has the highest average tip_usd, **2.1**, against an overall average of **1.9175**.",
+   "answer": "**App credit** has the highest average Fare ($), **14.4625**, against an overall average of **12.3123**.",
    "steps": 3
   },
   {
@@ -16752,14 +16869,23 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is price related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for price. Its columns are: pickup_date, payment, fare, distance_mi, borough, tip. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "price",
+      "x": "fare"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"price\". The columns are: pickup_date, payment, fare, distance_mi, borough, tip.",
+   "steps": 2
   },
   {
    "id": "test_new-00099",
@@ -17389,21 +17515,21 @@
    "domain": "water_quality",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **3000** rows.",
-   "steps": 2
+   "answer": "Which of these columns do you want to see?",
+   "steps": 4
   },
   {
    "id": "test_new-00126",
@@ -17669,11 +17795,11 @@
      "args": {
       "test": "relationship",
       "y": "rating",
-      "x": "distance"
+      "x": "payment_type"
      }
     }
    ],
-   "answer": "That relationship cannot be determined from the data.",
+   "answer": "That comparison could not be made: there is no column called \"rating\". The columns are: date, borough, distance, fare_usd, tip_usd, payment_type.",
    "steps": 2
   },
   {
@@ -18098,9 +18224,9 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the payment groups really different in fare_usd, statistically?",
    "calls": [
@@ -18108,12 +18234,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "fare_usd",
-      "x": "payment"
+      "y": "payment",
+      "x": "fare_usd"
      }
     }
    ],
-   "answer": "Across 3 payment groups, Card has the highest median fare_usd (**13.699**, average 13.3201) and Cash the lowest (**9.8265**, average 10.037). ANOVA: p = 0.0883, so it could well be chance.",
+   "answer": "That comparison could not be made: \"payment\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -18944,14 +19070,23 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is income related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for income. Its columns are: pickup_date, borough, payment, fare_usd, distance_mi, tip_usd. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "income",
+      "x": "tip_usd"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"income\". The columns are: pickup_date, borough, payment, fare_usd, distance_mi, tip_usd.",
+   "steps": 2
   },
   {
    "id": "test_new-00191",
@@ -19108,14 +19243,23 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is profit margin related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for profit margin. Its columns are: pickup_date, borough, Trip distance (mi), fare, tip, payment. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "profit_margin",
+      "x": "tip"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"profit_margin\". The columns are: pickup_date, borough, Trip distance (mi), fare, tip, payment.",
+   "steps": 2
   },
   {
    "id": "test_new-00198",
@@ -19606,14 +19750,23 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is salary related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for salary. Its columns are: date, zone, distance_mi, fare_usd, tip. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "salary",
+      "x": "zone"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"salary\". The columns are: date, zone, distance_mi, fare_usd, tip.",
+   "steps": 2
   },
   {
    "id": "test_new-00220",
@@ -19858,14 +20011,23 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is population related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for population. Its columns are: pickup_date, borough, distance_mi, fare_usd, tip_usd, payment_type. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "population",
+      "x": "borough"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"population\". The columns are: pickup_date, borough, distance_mi, fare_usd, tip_usd, payment_type.",
+   "steps": 2
   },
   {
    "id": "test_new-00231",
@@ -20051,7 +20213,7 @@
      }
     }
    ],
-   "answer": "The 10 highest nitrate_mgl values are row 56 (Herring Run): **4.9**; row 20 (Jones Falls): **4.5**; row 7 (Herring Run): **4.4**; row 21 (Jones Falls): **4.4**; row 44 (Herring Run): **4.4**; row 10 (Patapsco): **4.3**; row 49 (Patapsco): **4.1**; row 25 (Patapsco): **4**; row 40 (Jones Falls): **3.8**.",
+   "answer": "The 10 highest nitrate_mgl values are row 56 (Herring Run): **4.9**; row 20 (Jones Falls): **4.5**; row 7 (Herring Run): **4.4**; row 21 (Jones Falls): **4.4**; row 44 (Herring Run): **4.4**; row 10 (Patapsco): **4.3**; row 49 (Patapsco): **4.1**; row 25 (Patapsco): **4**; row 40 (Jones Falls): **4**; row 76 (Herring Run): **3.8**.",
    "steps": 2
   },
   {
@@ -20154,21 +20316,21 @@
    "domain": "water_quality",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **40** rows.",
-   "steps": 2
+   "answer": "Which other measures do you want to see?",
+   "steps": 4
   },
   {
    "id": "test_new-00243",
@@ -20873,9 +21035,9 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "How strongly does trip distance move with tip_usd?",
    "calls": [
@@ -20883,12 +21045,12 @@
      "tool": "run_test",
      "args": {
       "test": "relationship",
-      "y": "trip_distance (mi)",
+      "y": "Trip distance (mi)",
       "x": "tip_usd"
      }
     }
    ],
-   "answer": "That relationship cannot be determined from the data given.",
+   "answer": "Trip distance (mi) and tip_usd move together: the link is strong, Pearson r = **0.51355** (p < 0.0001, so it is unlikely to be chance), over 1200 rows. Each 1 more of tip_usd goes with **0.680771** more Trip distance (mi). A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -20992,21 +21154,21 @@
    "domain": "water_quality",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **500** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_new-00279",
@@ -21336,9 +21498,9 @@
    "domain": "ride_share",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the payment groups really different in trip distance, statistically?",
    "calls": [
@@ -21346,12 +21508,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "Trip distance (mi)",
-      "x": "payment"
+      "y": "payment",
+      "x": "Trip distance (mi)"
      }
     }
    ],
-   "answer": "Across 3 payment groups, Card has the highest median Trip distance (mi) (**2.72**, average 3.09481) and App credit the lowest (**2.605**, average 3.02689). ANOVA: p = 0.852, so it could well be chance.",
+   "answer": "That comparison could not be made: payment is text, which does not suit this.",
    "steps": 2
   },
   {
@@ -21415,21 +21577,21 @@
    "domain": "water_quality",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **250** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_new-00296",
@@ -21452,14 +21614,23 @@
    "domain": "water_quality",
    "new_kind": true,
    "real": false,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is rating related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for rating. Its columns are: sample_year, river, Nitrate (mg/L), DO (mg/L), E. coli (CFU/100mL). Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "rating",
+      "x": "category"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"rating\". The columns are: sample_year, river, Nitrate (mg/L), DO (mg/L), E. coli (CFU/100mL).",
+   "steps": 2
   },
   {
    "id": "test_new-00298",
@@ -21591,21 +21762,21 @@
    "domain": "real:hoops",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **147** rows.",
-   "steps": 2
+   "answer": "Here is the total of OppAtt, OppAttAtt, OppAtt, OppAttAtt, OppAtt, OppAtt, OppAtt, OppAttAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, OppAtt, Op",
+   "steps": 4
   },
   {
    "id": "test_real-00004",
@@ -21628,7 +21799,7 @@
      }
     }
    ],
-   "answer": "CERT is rising over Closing Date (Mann-Kendall p = 0.00283). The typical change is **491.829** per year, from **21029** in the first row to **35386** in the last.",
+   "answer": "Cert is rising over Closing Date (Mann-Kendall p = 0.00283). The typical change is **491.829** per year, from **21029** in the first row to **35386** in the last.",
    "steps": 2
   },
   {
@@ -21797,7 +21968,7 @@
    "failed": null,
    "question": "Is distance related to anything here?",
    "calls": [],
-   "answer": "This table has no column for distance. Its columns are: rownames, state, year, spirits, unemp, income, emppop, beertax, baptist, mormon, drinkage, dry, youngdrivers, miles, breath, jail, service, fatal, nfatal, fatal1517, nfatal1517, fatal1820, nfatal1820, fatal. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for distance. Its columns are: rownames, state, year, spirits, unemp, income, emppop, beertax, baptist, mormon, drinkage, dry, youngdrivers, miles, breath, jail, service, fatal, nfatal, sfatal, fatal1517, nfatal1517, fatal1820, nfatal1820. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -21821,7 +21992,7 @@
      }
     }
    ],
-   "answer": "**40-79** has the highest total ncases, at **75**. The lowest is 0-39g/day at **29**. In between: 80-119 51, 120+ 45.",
+   "answer": "**40-79** has the highest total ncases, at **75**. The lowest is 0-39g/day at **29**. In between: 80-119 51, 120+.",
    "steps": 2
   },
   {
@@ -21840,12 +22011,12 @@
      "tool": "show_chart",
      "args": {
       "kind": "scatter",
-      "y": "diet",
-      "x": "time"
+      "y": "Diet",
+      "x": "Time"
      }
     }
    ],
-   "answer": "Here is diet against time: 578 rows, with a very weak positive pattern (r = **0.0186046**). The fitted line rises **0.00320064** for each 1 more of time.",
+   "answer": "Here is Diet against Time: 578 rows, with a very weak positive pattern (r = **0.0186046**). The fitted line rises **0.00320064** for each 1 more of Time.",
    "steps": 2
   },
   {
@@ -21916,7 +22087,7 @@
      }
     }
    ],
-   "answer": "**rap** has the highest highest acousticness, at **0.984**. The lowest is latin at **0.917**. In between: pop 0.983, r&b 0.972, rock 0.956, edm 0.945.",
+   "answer": "**rap** has the highest highest acousticness, at **0.984**. The lowest is Latin at **0.917**. In between: pop 0.983, r&b 0.972, rock 0.956, edm 0.945.",
    "steps": 2
   },
   {
@@ -22022,9 +22193,9 @@
    "domain": "real:salaries",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the rank groups really different in yrs.since.phd, statistically?",
    "calls": [
@@ -22032,12 +22203,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "yrs.since.phd",
-      "x": "rank"
+      "y": "rank",
+      "x": "yrs.since.phd"
      }
     }
    ],
-   "answer": "Across 3 rank groups, Prof has the highest median yrs.since.phd (**28**, average 28.3008) and AsstProf the lowest (**4**, average 5.10448). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "That comparison could not be made: \"rank\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -22046,21 +22217,21 @@
    "domain": "real:banklist",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **506** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00023",
@@ -22309,7 +22480,7 @@
      }
     }
    ],
-   "answer": "**EV** has the highest total flight, at **2261460**. The lowest is AS at **19**. In between: MQ 796248, DL 605405, B6 323312.",
+   "answer": "**EV** has the highest total flight, at **2261460**. The lowest is AS at **19**. In between: MQ 796248, DL 605405, USA 491530, AA 245927, WN 165098.",
    "steps": 2
   },
   {
@@ -22529,30 +22700,23 @@
    "domain": "real:nycflights",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "How much higher is the top carrier than the overall average rownames?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "rownames",
+      "measure": "carrier",
       "group_by": "carrier"
-     }
-    },
-    {
-     "tool": "aggregate",
-     "args": {
-      "stat": "mean",
-      "measure": "rownames"
      }
     }
    ],
-   "answer": "**HA** has the highest average rownames, **216117**, against an overall average of **167932**.",
-   "steps": 3
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00043",
@@ -22615,9 +22779,9 @@
    "domain": "real:esoph",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the tobgp groups really different in ncontrols, statistically?",
    "calls": [
@@ -22625,12 +22789,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "ncontrols",
+      "y": "tncontrols",
       "x": "tobgp"
      }
     }
    ],
-   "answer": "Across 4 tobgp groups, 0-9g/day has the highest median ncontrols (**12**, average 18.625) and 30+ the lowest (**2**, average 2.55). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "That comparison could not be made: there is no column called \"tncontrols\". The columns are: rownames, agegp, alcgp, tobgp, ncases, ncontrols.",
    "steps": 2
   },
   {
@@ -22837,13 +23001,13 @@
       "order": "bottom",
       "n": 5,
       "columns": [
-       "sex",
+       "rownames",
        "age"
       ]
      }
     }
    ],
-   "answer": "The 5 lowest ages are row 764 (female): **0.16670001**; row 748 (male): **0.33329999**; row 1241 (male): **0.41670001**; row 428 (male): **0.66670001**; row 658 (female): **0.75**.",
+   "answer": "The 5 lowest age values are row 764 (Dean, Miss. Elizabeth Gladys M): **0.16670001**; row 748 (Danbom, Master. Gilbert Sigvard): **0.33329999**; row 1241 (Thomas, Master. Assad Alexander): **0.41670001**; row 428 (Hamalainen, Master. Viljo): **0.66670001**; row 658 (Baclini, Miss. Eugenie): **0.75**.",
    "steps": 2
   },
   {
@@ -22946,30 +23110,30 @@
    "domain": "real:wildlife",
    "new_kind": false,
    "real": true,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
-   "failed": "figures",
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
+   "failed": null,
    "question": "Compare the leading damage's mean time with the mean across all rows",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "damage",
-      "group_by": "airport"
+      "measure": "time",
+      "group_by": "damage"
      }
     },
     {
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "damage"
+      "measure": "time"
      }
     }
    ],
-   "answer": "",
-   "steps": 5
+   "answer": "**M** has the highest average time, **1669.5**, against an overall average of **1440.06**.",
+   "steps": 3
   },
   {
    "id": "test_real-00060",
@@ -23019,7 +23183,7 @@
      }
     }
    ],
-   "answer": "The 10 highest listings values are row 1292 (Houston): **41474**; row 1291 (Houston): **41318**; row 1288 (Houston): **41069**; row 1302 (Houston): **40409**; row 1290 (Houston): **39790**; row 1293 (Houston): **39203**; row 1303 (Houston): **39159**; row 1289 (Houston): **39100**; row 1287 (Houston): **38552**; row 1304 (Houston): **38114**.",
+   "answer": "The 10 highest listing values are row 1292 (Houston): **41474**; row 1291 (Houston): **41318**; row 1288 (Houston): **41069**; row 1302 (Houston): **40409**; row 1290 (Houston): **39790**; row 1293 (Houston): **39203**; row 1303 (Houston): **39159**; row 1289 (Houston): **39100**; row 1287 (Houston): **38552**; row 1304 (Houston): **38114**.",
    "steps": 2
   },
   {
@@ -23042,7 +23206,7 @@
      }
     }
    ],
-   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29.",
+   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29, PG 4, E 1.",
    "steps": 2
   },
   {
@@ -23072,7 +23236,7 @@
    "failed": null,
    "question": "Is price related to anything here?",
    "calls": [],
-   "answer": "This table has no column for price. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for price. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, FSB, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -23115,7 +23279,7 @@
    "failed": null,
    "question": "What is the average price?",
    "calls": [],
-   "answer": "This table has no column for price. Its columns are: edition, start_date, winner_name, winner_team, distance, time_overall, time_margin, stage_wins, stages_led, height, weight, age, born, died, full_name, nickname, birth_town, birth_country, nationality. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for price. Its columns are: edition, start_date, winner_name, winner_team, distance, time_overall, time_margin, stage_wins, stages_led, height, weight, age, born, died. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -23204,7 +23368,7 @@
    "failed": null,
    "question": "Is distance related to anything here?",
    "calls": [],
-   "answer": "This table has no column for distance. Its columns are: show_id, type, title, director, cast, country, date_added, release_year, rating, duration, listed_in, description. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for distance. Its columns are: show_id, type, title, director, cast, country, date_added, release_year, rating, duration, listed_in, TV Dra, description. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -23213,14 +23377,23 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is income related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for income. Its columns are: title, genres, release_date, release_country, movie_rating, review_rating, movie_run_time, plot, cast, language, filming_locations, budget. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "income",
+      "x": "rating"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"income\". The columns are: title, genres, release_date, release_country, movie_rating, review_rating, movie_run_time, plot, cast, language, filming_locations, budget.",
+   "steps": 2
   },
   {
    "id": "test_real-00072",
@@ -23375,21 +23548,21 @@
    "domain": "real:usarrests",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **50** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00078",
@@ -23420,9 +23593,9 @@
    "domain": "real:esoph",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the agegp groups really different in ncontrols, statistically?",
    "calls": [
@@ -23430,12 +23603,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "ncontrols",
-      "x": "agegp"
+      "y": "agegp",
+      "x": "nccontrols"
      }
     }
    ],
-   "answer": "Across 6 agegp groups, 35-44 has the highest median ncontrols (**8**, average 12.6667) and 75+ the lowest (**2**, average 2.81818). ANOVA: p = 0.399, so it could well be chance.",
+   "answer": "That comparison could not be made: \\\"agegp\\\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -23503,7 +23676,7 @@
    "failed": null,
    "question": "Which rows have the highest distance?",
    "calls": [],
-   "answer": "This table has no column for distance. Its columns are: incident_date, state, airport_id, airport, operator, atype, type_eng, species_id, species, damage, num_engs, incident_month, incident_year, time_of_day, sky, precip, cost_repairs_infl_adj. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for distance. Its columns are: incident_date, state, airport_id, airport, operator, atype, type_eng, species_id, species, damage, num_engs, incident_month, incident_year, time_of_day, time, height, speed, phase_of_flt, sky, precip, cost_repairs_infl_adj. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -23560,24 +23733,14 @@
    "domain": "real:txhousing",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Draw volume through time",
-   "calls": [
-    {
-     "tool": "show_chart",
-     "args": {
-      "kind": "line",
-      "x": "year",
-      "y": "volume",
-      "stat": "mean"
-     }
-    }
-   ],
-   "answer": "Here is the average volume over year, 16 periods. It peaks at **171091000** in 2015 and is lowest at **61667800** in 2000.",
-   "steps": 2
+   "calls": [],
+   "answer": "This table has no column for volume. Its columns are: rownames, city, year, month, sales, volume, median, listings, inventory, date. Tell me which of these you mean and I will work it out.",
+   "steps": 1
   },
   {
    "id": "test_real-00086",
@@ -23658,15 +23821,11 @@
      "args": {
       "sort_by": "inv",
       "order": "bottom",
-      "n": 5,
-      "columns": [
-       "firm",
-       "inv"
-      ]
+      "n": 5
      }
     }
    ],
-   "answer": "The 5 lowest inv values are row 189 (10): **0.93**; row 190 (10): **1.18**; row 191 (10): **1.36**; row 186 (10): **1.81**; row 188 (10): **1.86**.",
+   "answer": "The 5 lowest inv values are row 189: **0.93**; row 190: **1.18**; row 191: **1.36**; row 186: **1.81**; row 188: **1.86**.",
    "steps": 2
   },
   {
@@ -23721,23 +23880,23 @@
    "domain": "real:hoops",
    "new_kind": false,
    "real": true,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
-   "failed": "figures",
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
+   "failed": null,
    "question": "Break down average oppto by opp",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "GrOppt",
+      "measure": "OpPTo",
       "group_by": "Opp"
      }
     }
    ],
-   "answer": "",
-   "steps": 4
+   "answer": "**Monmouth** has the highest average OppTO, at **29.8333**. The lowest is Ripon at **23.3125**. In between: Beloit 28.125, Lake Forest 27.5882, St. Norbert 27.5, Lawrence 26.4615, Illinois College 25.25.",
+   "steps": 2
   },
   {
    "id": "test_real-00092",
@@ -23760,7 +23919,7 @@
      }
     }
    ],
-   "answer": "**E** has the highest average review_rating, at **8.1**. The lowest is TV-14 at **4.31034**. In between: TV-PG 6.7, PG 6.225, PG-13 5.32754, NC-17 5.2, R 4.99249.",
+   "answer": "**E** has the highest average review_rating, at **8.1**. The lowest is TV-14 at **4.31034**. In between: TV-PG 6.7, PG 6.225, PG-13 5.32754, NC-17 5.2, R 4.99249, UNRATED 4.79694, NOT RATED 4.63538.",
    "steps": 2
   },
   {
@@ -23865,9 +24024,9 @@
    "domain": "real:prestige",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the type groups really different in women, statistically?",
    "calls": [
@@ -23875,12 +24034,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "women",
-      "x": "type"
+      "y": "type",
+      "x": "women"
      }
     }
    ],
-   "answer": "Across 3 type groups, wc has the highest median women (**56.1**, average 52.8274) and bc the lowest (**4.725**, average 18.9707). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "That comparison could not be made: \"type\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -24265,13 +24424,13 @@
       "order": "top",
       "n": 5,
       "columns": [
-       "carat",
+       "cut",
        "price"
       ]
      }
     }
    ],
-   "answer": "The 5 highest price values are row 1548: **18781**; row 1547: **18735**; row 1546: **18630**; row 1545: **18575**; row 1544: **18559**.",
+   "answer": "The 5 highest price values are row 1548 (Very Good): **18781**; row 1547 (Premium): **18735**; row 1546 (Very Good): **18630**; row 1545 (Premium): **18575**; row 1544 (Premium): **18559**.",
    "steps": 2
   },
   {
@@ -24293,13 +24452,13 @@
       "order": "bottom",
       "n": 10,
       "columns": [
-       "type",
+       "rownames",
        "education"
       ]
      }
     }
    ],
-   "answer": "The 10 lowest education values are row 84 (bc): **6.38**; row 92 (bc): **6.6**; row 87 (bc): **6.67**; row 74 (bc): **6.69**; row 75 (bc): **6.74**; row 67: **6.84**; row 91 (bc): **6.92**; row 65 (bc): **7.11**; row 64 (bc): **7.33**; row 73 (bc): **7.42**.",
+   "answer": "The 10 lowest education values are row 84 (sewing.mach.operators): **6.38**; row 92 (masons): **6.6**; row 87 (railway.sectionmen): **6.67**; row 74 (textile.weavers): **6.69**; row 75 (textile.labourers): **6.74**; row 67 (farmers): **6.84**; row 91 (carpenters): **6.92**; row 65 (janitors): **7.11**; row 64 (launderers): **7.33**; row 73 (canners): **7.42**.",
    "steps": 2
   },
   {
@@ -24404,9 +24563,9 @@
    "domain": "real:esoph",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the agegp groups really different in ncontrols, statistically?",
    "calls": [
@@ -24414,12 +24573,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "ncontrols",
-      "x": "agegp"
+      "y": "agegp",
+      "x": "nccontrols"
      }
     }
    ],
-   "answer": "Across 6 agegp groups, 35-44 has the highest median ncontrols (**8**, average 12.6667) and 75+ the lowest (**2**, average 2.81818). ANOVA: p = 0.399, so it could well be chance.",
+   "answer": "That comparison could not be made: \\\"agegp\\\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -24429,7 +24588,7 @@
    "new_kind": false,
    "real": true,
    "passed": false,
-   "right_tool": true,
+   "right_tool": false,
    "answer_ok": false,
    "failed": null,
    "question": "Compare the maximum ncontrols across tobgps — which one leads?",
@@ -24438,12 +24597,12 @@
      "tool": "aggregate",
      "args": {
       "stat": "max",
-      "measure": "ncontrols",
+      "measure": "ncases",
       "group_by": "tobgp"
      }
     }
    ],
-   "answer": "**0-9g/day** has the highest highest ncontrols, at **60**. The lowest is 30+.",
+   "answer": "**0-9g/day** has the highest highest ncases, at **17**. The lowest is 30+. So 10-19 is closest to it.",
    "steps": 2
   },
   {
@@ -24509,8 +24668,7 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
-      "measure": "rowcount"
+      "stat": "sum"
      }
     }
    ],
@@ -24653,7 +24811,7 @@
      }
     }
    ],
-   "answer": "acousticness and valence move in opposite directions: the link is very weak, Pearson r = **-0.0473834** (p = 0.00944, so it is unlikely to be chance), over 3000 rows. Each 1 more of valence goes with **-0.0450506** change in acousticness. A link is not proof that one causes the other.",
+   "answer": "acousticness and valence move in opposite directions: the link is very weak, Pearson r = **-0.0473834** (p = 0.00944, so it could well be chance), over 3000 rows. Each 1 more of valence goes with **-0.0450506** change in acousticness. A link is not proof that one causes the other.",
    "steps": 2
   },
   {
@@ -24685,21 +24843,21 @@
    "domain": "real:wage1",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **526** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00133",
@@ -24730,21 +24888,21 @@
    "domain": "real:chickweight",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **578** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00135",
@@ -24884,7 +25042,7 @@
      }
     }
    ],
-   "answer": "The 5 highest Diet values are row 461: **4**; row 462: **4**; row 463: **4**; row 464: **4**; row 465: **4**.",
+   "answer": "The 5 highest Diet values are row 461: **4**; row 462: **51**; row 463: **66**; row 464: **85**; row 465: **103**.",
    "steps": 2
   },
   {
@@ -24964,22 +25122,23 @@
    "domain": "real:penguins_raw",
    "new_kind": false,
    "real": true,
-   "passed": false,
-   "right_tool": false,
+   "passed": true,
+   "right_tool": true,
    "answer_ok": true,
    "failed": null,
    "question": "Visualise the average Sample Number across comments",
    "calls": [
     {
-     "tool": "aggregate",
+     "tool": "show_chart",
      "args": {
-      "stat": "mean",
-      "measure": "Sample Number",
-      "group_by": "Comments"
+      "kind": "bar",
+      "group_by": "Comments",
+      "y": "Sample Number",
+      "stat": "mean"
      }
     }
    ],
-   "answer": "**Adult not sampled. Nest never observed with full clutch.** has the highest average Sample Number, at **120**. The lowest is Adult not sampled., at **4**. In between: Sexing primers did not amplify., No delta15N data received from lab., Nest never observed with full clutch. Not enough blood for isotopes., Nest never observed with full clutch. Not enough blood for isotopes., Not enough blood for i",
+   "answer": "Here is the average of Sample Number by Comments. Adult not sampled. Nest never observed with full clutch. value is **120**, over 344 rows (empty cells left out). Then Sexing primers did not amplify. value is **79**, again over 344 rows (empty cells left out).",
    "steps": 2
   },
   {
@@ -25118,7 +25277,7 @@
    "failed": null,
    "question": "Is population related to anything here?",
    "calls": [],
-   "answer": "This table has no column for population. Its columns are: rownames, wage, educ, exper, tenure, nonwhite, female, married, numdep, smsa, northcen, south, west, construc, trcommpu, trade, services, profserv, profocc, clerocc, servocc, lwage, expersq. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for population. Its columns are: rownames, wage, educ, exper, tenure, nonwhite, female, married, numdep, smsa, northcen, south, west, construc, ndurman, trcommpu, trade, services, profserv, profocc, clerocc, servocc, lwage, expersq. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -25146,7 +25305,7 @@
      }
     }
    ],
-   "answer": "The 3 lowest incident_month values are row 147 (NY): **1**; row 148: **1**; row 149 (TX): **1**.",
+   "answer": "The 3 lowest incident_month values are row 147 (NY): **1**; row 148 (null): **1**; row 149 (TX): **1**.",
    "steps": 2
   },
   {
@@ -25177,21 +25336,21 @@
    "domain": "real:boston",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **506** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00154",
@@ -25208,8 +25367,7 @@
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
-      "measure": "rowcount"
+      "stat": "sum"
      }
     }
    ],
@@ -25294,21 +25452,21 @@
    "domain": "real:chickweight",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **578** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00159",
@@ -25329,13 +25487,13 @@
       "order": "bottom",
       "n": 10,
       "columns": [
-       "type",
+       "rownames",
        "prestige"
       ]
      }
     }
    ],
-   "answer": "The 10 lowest prestige values are row 53 (null): **14.8**; row 65 (bc): **17.3**; row 66 (bc): **20.1**; row 61 (bc): **20.2**; row 64 (bc): **20.8**; row 68 (bc): **21.5**; row 73 (bc): **23.2**; row 54 (bc): **23.3**; row 99 (bc): **25.1**; row 71 (bc): **25.2**.",
+   "answer": "The 10 lowest prestige values are row 53 (newsboys): **14.8**; row 65 (janitors): **17.3**; row 66 (elevator.operators): **20.1**; row 61 (bartenders): **20.2**; row 64 (launderers): **20.8**; row 68 (farm.workers): **21.5**; row 73 (canners): **23.2**; row 54 (service.station.attendant): **23.3**; row 99 (taxi.drivers): **25.1**; row 71 (slaughterers.1): **25.2**.",
    "steps": 2
   },
   {
@@ -25405,9 +25563,9 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the movie rating groups really different in review_rating, statistically?",
    "calls": [
@@ -25420,7 +25578,7 @@
      }
     }
    ],
-   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4.35**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -25429,9 +25587,9 @@
    "domain": "real:esoph",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Sum of ncontrols",
    "calls": [
@@ -25439,11 +25597,11 @@
      "tool": "aggregate",
      "args": {
       "stat": "sum",
-      "measure": "ncontrols"
+      "measure": "ncases"
      }
     }
    ],
-   "answer": "The total of ncontrols is **775**, over 88 rows (empty cells left out).",
+   "answer": "The total of ncases is **200**, over 88 rows (empty cells left out).",
    "steps": 2
   },
   {
@@ -25517,13 +25675,13 @@
       "order": "top",
       "n": 5,
       "columns": [
-       "sex",
+       "rownames",
        "age"
       ]
      }
     }
    ],
-   "answer": "The 5 highest age values are row 15 (male): **80**; row 62 (female): **76**; row 1236 (male): **74**; row 10 (male): **71**; row 136 (male): **71**.",
+   "answer": "The 5 highest age values are row 15 (Barkworth, Mr. Algernon Henry W): **80**; row 62 (Cavendish, Mrs. Tyrell William): **76**; row 1236 (Svensson, Mr. Johan): **74**; row 10 (Artagaveytia, Mr. Ramon): **71**; row 136 (Goldschmidt, Mr. George B): **71**.",
    "steps": 2
   },
   {
@@ -25532,9 +25690,9 @@
    "domain": "real:esoph",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Test whether tobgp makes a difference to ncontrols",
    "calls": [
@@ -25542,12 +25700,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "ncontrols",
+      "y": "ncases",
       "x": "tobgp"
      }
     }
    ],
-   "answer": "Across 4 tobgp groups, 0-9g/day has the highest median ncontrols (**12**, average 18.625) and 30+ the lowest (**2**, average 2.55). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 4 tobgp groups, 0-9g/day has the highest median ncontrols (**2**, average 3.25) and 30+ the lowest (**60**, average 1.55). ANOVA: p = 0.138, so it could well be chance.",
    "steps": 2
   },
   {
@@ -25591,11 +25749,11 @@
      "args": {
       "test": "relationship",
       "y": "temperature",
-      "x": "breaks"
+      "x": "wool"
      }
     }
    ],
-   "answer": "That comparison could not be made: the column temperature does not appear in the table.",
+   "answer": "That comparison could not be made: there is no column called \"temperature\". The columns are: rownames, breaks, wool, tension.",
    "steps": 2
   },
   {
@@ -25623,7 +25781,7 @@
      }
     }
    ],
-   "answer": "The 10 highest ncases values are row 67 (65-74): **17**; row 51 (55-64): **9**; row 55 (55-64): **9**; row 56 (55-64): **8**; row 35 (45-54): **6**; row 40 (45-54): **6**; row 52 (55-64): **6**; row 60 (55-64): **6**; row 70 (65-74): **6**; row 37 (45-54): **5**.",
+   "answer": "The 10 highest ncases values are row 67 (agegp=\"65-74\", ncases=17): **17**; row 51 (agegp=\"55-64\", ncases=9): **9**; row 55 (agegp=\"55-64\", ncases=9): **9**; row 56 (agegp=\"55-64\", ncases=8): **8**; row 35 (agegp=\"45-54\", ncases=6): **6**; row 40 (agegp=\"45-54\", ncases=6): **6**; row 52 (agegp=\"55-64\", ncases=6): **6**; row 60 (agegp=\"55-64\", ncases=6): **6**; row 70 (agegp=\"65-74\", ncases=6): **6",
    "steps": 2
   },
   {
@@ -25842,9 +26000,9 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Does review rating differ between movie_rating groups?",
    "calls": [
@@ -25857,7 +26015,7 @@
      }
     }
    ],
-   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4.35**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -25961,9 +26119,9 @@
    "domain": "real:grunfeld",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "I want to see the 10 records where inv is highest",
    "calls": [
@@ -25976,7 +26134,7 @@
      }
     }
    ],
-   "answer": "The 10 highest inv values are row 20: **1486.7**; row 19: **1304.4**; row 18: **891.2**; row 17: **755.9**; row 12: **688.1**; row 38: **645.5**; row 16: **642.9**; row 39: **641**; row 37: **588.2**; row 13: **3526.5**.",
+   "answer": "The 10 highest inv values are row 20: **1486.7**; row 19: **1304.4**; row 18: **891.2**; row 17: **755.9**; row 12: **688.1**; row 38: **645.5**; row 16: **642.9**; row 39: **641**; row 37: **588.2**; row 13: **568.9**.",
    "steps": 2
   },
   {
@@ -26076,9 +26234,9 @@
    "domain": "real:affairs",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is there any link between age and affairs here?",
    "calls": [
@@ -26087,11 +26245,11 @@
      "args": {
       "test": "relationship",
       "y": "age",
-      "x": "affairs"
+      "x": "affair"
      }
     }
    ],
-   "answer": "age and affairs move together: the link is very weak, Pearson r = **0.0952372** (p = 0.0195, so it is unlikely to be chance), over 601 rows. Each 1 more of affairs goes with **0.268172** more age. A link is not proof that one causes the other.",
+   "answer": "There is no column called \"affair\". The columns are: rownames, affairs, gender, age, yearsmarried, children, religiousness, education, occupation, rating.",
    "steps": 2
   },
   {
@@ -26115,7 +26273,7 @@
      }
     }
    ],
-   "answer": "**S** has the highest highest cost_repairs_infl_adj, at **1412400**. The lowest is M at **32344**. In between: M?, M?.",
+   "answer": "**S** has the highest highest cost_repairs_infl_adj, at **1412400**. The lowest is M at **32344**. In between: M? 512000.",
    "steps": 2
   },
   {
@@ -26224,7 +26382,7 @@
    "failed": null,
    "question": "which rows have the highest price",
    "calls": [],
-   "answer": "This table has no column for price. Its columns are: edition, start_date, winner_name, winner_team, distance, time_overall, time_margin, stage_wins, stages_led, height, weight, age, born, died, full_name, nickname, birth_town, birth_country, nationality. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for price. Its columns are: edition, start_date, winner_name, winner_team, distance, time_overall, time_margin, stage_wins, stages_led, height, weight, age, born, died. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -26271,7 +26429,7 @@
      }
     }
    ],
-   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29.",
+   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29, PG 4, E 1.",
    "steps": 2
   },
   {
@@ -26347,14 +26505,23 @@
    "domain": "real:banklist",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is salary related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for salary. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "Salary",
+      "x": "Certifying Institution"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"Salary\". The columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date.",
+   "steps": 2
   },
   {
    "id": "test_real-00204",
@@ -26362,21 +26529,21 @@
    "domain": "real:wages1",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **3000** rows.",
-   "steps": 2
+   "answer": "I'm sorry, I didn't see that column in your table. Can you tell me which of these you mean?",
+   "steps": 4
   },
   {
    "id": "test_real-00205",
@@ -26408,14 +26575,23 @@
    "domain": "real:plastics",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is population related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for population. Its columns are: country, year, parent_company, empty, hdpe, ldpe, o, pet, pp, ps, pvc, grand_total, num_events, volunteers. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "population",
+      "x": "country"
+     }
+    }
+   ],
+   "answer": "There is no column called \"population\". The columns are: country, year, parent_company, empty, hdpe, ldpe, o, pet, pp, ps, pvc, grand_total, num_events, volunteers.",
+   "steps": 2
   },
   {
    "id": "test_real-00207",
@@ -26606,7 +26782,7 @@
      }
     }
    ],
-   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29.",
+   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29, PG 4, E 1.",
    "steps": 2
   },
   {
@@ -26667,7 +26843,7 @@
    "failed": null,
    "question": "Which rows have the highest income?",
    "calls": [],
-   "answer": "This table has no column for income. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for income. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, FSB, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -26743,14 +26919,23 @@
    "domain": "real:diamonds",
    "new_kind": false,
    "real": true,
-   "passed": false,
-   "right_tool": false,
-   "answer_ok": false,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
    "failed": null,
    "question": "Is table related to z?",
-   "calls": [],
-   "answer": "CALL {\"tool\":\"run_test\",\"args\":{\"test\":\"relationship\",\"y\":\"table\",\"z\"}}",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "table",
+      "x": "z"
+     }
+    }
+   ],
+   "answer": "table and z move together: the link is weak, Pearson r = **0.161267** (p < 0.0001, so it is unlikely to be chance), over 3000 rows. Each 1 more of z goes with **0.538386** more table. A link is not proof that one causes the other.",
+   "steps": 2
   },
   {
    "id": "test_real-00223",
@@ -26811,6 +26996,21 @@
    "domain": "real:grunfeld",
    "new_kind": false,
    "real": true,
+   "passed": true,
+   "right_tool": true,
+   "answer_ok": true,
+   "failed": null,
+   "question": "Is temperature related to anything here?",
+   "calls": [],
+   "answer": "This table has no column for temperature. Its columns are: rownames, firm, year, inv, value, capital. Tell me which of these you mean and I will work it out.",
+   "steps": 1
+  },
+  {
+   "id": "test_real-00226",
+   "skill": "no_column",
+   "domain": "real:plastics",
+   "new_kind": false,
+   "real": true,
    "passed": false,
    "right_tool": false,
    "answer_ok": false,
@@ -26822,27 +27022,12 @@
      "args": {
       "test": "relationship",
       "y": "temperature",
-      "x": "year"
+      "x": "country"
      }
     }
    ],
-   "answer": "That comparison could not be made: there is no column called \"temperature\". The columns are: rownames, firm, year, inv, value, capital.",
+   "answer": "That comparison could not be made: there is no column called \"temperature\". The columns are: country, year, parent_company, empty, hdpe, ldpe, o, pet, pp, ps, pvc, grand_total, num_events, volunteers.",
    "steps": 2
-  },
-  {
-   "id": "test_real-00226",
-   "skill": "no_column",
-   "domain": "real:plastics",
-   "new_kind": false,
-   "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
-   "question": "Is temperature related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for temperature. Its columns are: country, year, parent_company, empty, hdpe, ldpe, o, pet, pp, ps, pvc, grand_total, num_events, volunteers. Tell me which of these you mean and I will work it out.",
-   "steps": 1
   },
   {
    "id": "test_real-00227",
@@ -26996,7 +27181,7 @@
    "failed": null,
    "question": "show me the total income",
    "calls": [],
-   "answer": "This table has no column for income. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for income. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, FSB, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -27029,21 +27214,21 @@
    "domain": "real:banklist",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **506** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00236",
@@ -27080,7 +27265,7 @@
      }
     }
    ],
-   "answer": "Here is the spread of wages across 3000 values: from **0.0765556** to **39.8089**, with a middle value of **5.20578**.",
+   "answer": "Here is the spread of wage across 3000 values: from **0.0765556** to **39.8089**, with a middle value of **5.20578**.",
    "steps": 2
   },
   {
@@ -27095,7 +27280,7 @@
    "failed": null,
    "question": "How does distance change over time?",
    "calls": [],
-   "answer": "This table has no column for distance. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for distance. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, FSB, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -27229,21 +27414,21 @@
    "domain": "real:grunfeld",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **200** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00245",
@@ -27251,14 +27436,23 @@
    "domain": "real:wage1",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is weight related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for weight. Its columns are: rownames, wage, educ, exper, tenure, nonwhite, female, married, numdep, smsa, northcen, south, west, construc, ndurman, trcommpu, trade, services, profserv, profocc, clerocc, servocc, lwage, expersq. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "weight",
+      "x": "educ"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"weight\". The columns are: rownames, wage, educ, exper, tenure, nonwhite, female, married, numdep, smsa, northcen, south, west, construc, ndurman, trcommpu, trade, services, profserv, profocc, clerocc, servocc, lwage, expersq.",
+   "steps": 2
   },
   {
    "id": "test_real-00246",
@@ -27441,9 +27635,9 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Test whether movie_rating makes a difference to review rating",
    "calls": [
@@ -27456,7 +27650,7 @@
      }
     }
    ],
-   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4.35**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -27489,14 +27683,23 @@
    "domain": "real:banklist",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is salary related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for salary. Its columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "Salary",
+      "x": "Certifying Institution"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"Salary\". The columns are: Bank Name, City, ST, CERT, Acquiring Institution, Closing Date, Updated Date.",
+   "steps": 2
   },
   {
    "id": "test_real-00256",
@@ -27698,14 +27901,23 @@
    "domain": "real:chickweight",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is population related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for population. Its columns are: rownames, weight, Time, Chick, Diet. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "Population",
+      "x": "Diet"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"Population\". The columns are: rownames, weight, Time, Chick, Diet.",
+   "steps": 2
   },
   {
    "id": "test_real-00265",
@@ -27765,7 +27977,7 @@
    "failed": null,
    "question": "what is the average population",
    "calls": [],
-   "answer": "This table has no column for population. Its columns are: total_cup_points, species, owner, country_of_origin, farm_name, lot_number, mill, ico_number, company, altitude, region, producer, number_of_bags, bag_weight, in_country_partner, harvesting_year, grading_date, owner_1, variety, processing_method, aroma, flavor, aftertaste, acidity. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for population. Its columns are: total_cup_points, species, owner, country_of_origin, farm_name, lot_number, mill, ico_number, company, altitude, region, producer, number_of_bags, bag_weight, in_country_partner, harvest_year, grading_date, owner_1, variety, processing_method, aroma, flavor, aftertaste, acidity. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -28026,13 +28238,13 @@
       "order": "bottom",
       "n": 5,
       "columns": [
-       "sex",
+       "rownames",
        "age"
       ]
      }
     }
    ],
-   "answer": "The 5 lowest ages are row 764 (female): **0.16670001**; row 748 (male): **0.33329999**; row 1241 (male): **0.41670001**; row 428 (male): **0.66670001**; row 658 (female): **0.75**.",
+   "answer": "The 5 lowest age values are row 764 (Dean, Miss. Elizabeth Gladys M): **0.16670001**; row 748 (Danbom, Master. Gilbert Sigvard): **0.33329999**; row 1241 (Thomas, Master. Assad Alexander): **0.41670001**; row 428 (Hamalainen, Master. Viljo): **0.66670001**; row 658 (Baclini, Miss. Eugenie): **0.75**.",
    "steps": 2
   },
   {
@@ -28127,14 +28339,14 @@
    "domain": "real:penguins_raw",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "What is the average profit margin?",
    "calls": [],
-   "answer": "The average of Profit Margin is **empty**, because there is no column for it.",
-   "steps": 2
+   "answer": "This table has no column for profit margin. Its columns are: studyName, Sample Number, Species, Region, Island, Stage, Individual ID, Clutch Completion, Culmen Length (mm), Culmen Depth (mm), Flipper Length (mm), Body Mass (g), Sex. Tell me which of these you mean and I will work it out.",
+   "steps": 1
   },
   {
    "id": "test_real-00283",
@@ -28268,7 +28480,7 @@
      }
     }
    ],
-   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29.",
+   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29, PG 4, E 1.",
    "steps": 2
   },
   {
@@ -28277,9 +28489,9 @@
    "domain": "real:esoph",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Top agegp by average ncontrols versus the average for everyone",
    "calls": [
@@ -28287,7 +28499,7 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "ncontrols",
+      "measure": "ncases",
       "group_by": "agegp"
      }
     },
@@ -28295,11 +28507,11 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "ncontrols"
+      "measure": "ncases"
      }
     }
    ],
-   "answer": "**35-44** has the highest average ncontrols, **12.6667**, against an overall average of **8.80682**.",
+   "answer": "**55-64** has the highest average ncases, **4.75**, against an overall average of **2.27273**.",
    "steps": 3
   },
   {
@@ -28314,7 +28526,7 @@
    "failed": null,
    "question": "what is the average weight",
    "calls": [],
-   "answer": "This table has no column for weight. Its columns are: rownames, crim, zn, indus, chas, nox, rm, age, dis, rad, tax, ptratio, black, lstat. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for weight. Its columns are: rownames, crim, zn, indus, chas, nox, rm, age, dis, rad, tax, ptratio, black, lstat, medv. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -28490,7 +28702,7 @@
      "args": {
       "test": "relationship",
       "y": "weight",
-      "x": "breaks"
+      "x": "wool"
      }
     }
    ],
@@ -28503,14 +28715,23 @@
    "domain": "real:titanic_survival",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is price related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for price. Its columns are: rownames, survived, sex, age, passengerClass. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "price",
+      "x": "age"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"price\". The columns are: rownames, survived, sex, age, passengerClass.",
+   "steps": 2
   },
   {
    "id": "test_real-00300",
@@ -28554,13 +28775,13 @@
       "order": "bottom",
       "n": 5,
       "columns": [
-       "Game",
+       "Opp",
        "WinLoss"
       ]
      }
     }
    ],
-   "answer": "The 5 lowest WinLoss values are row 1 (1): **-1**; row 3 (3): **-1**; row 4 (4): **-1**; row 5 (5): **-1**; row 6 (6): **-1**.",
+   "answer": "The 5 lowest WinLoss values are row 1 (Ripon): **-1**; row 3 (Lake Forest): **-1**; row 4 (Carroll): **-1**; row 5 (Monmouth): **-1**; row 6 (Knox): **-1**.",
    "steps": 2
   },
   {
@@ -28594,7 +28815,7 @@
    "new_kind": false,
    "real": true,
    "passed": false,
-   "right_tool": true,
+   "right_tool": false,
    "answer_ok": false,
    "failed": null,
    "question": "Which tobgp has the highest average ncontrols?",
@@ -28603,12 +28824,12 @@
      "tool": "aggregate",
      "args": {
       "stat": "mean",
-      "measure": "ncontrols",
+      "measure": "ncases",
       "group_by": "tobgp"
      }
     }
    ],
-   "answer": "**0-9g/day** has the highest average ncontrols, at **18.625**. The lowest is 30+.",
+   "answer": "**0-9g/day** has the highest average ncases, at **3.25**. The lowest is 30+.",
    "steps": 2
   },
   {
@@ -28695,22 +28916,23 @@
    "domain": "real:wage1",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Can I see married versus construc plotted?",
    "calls": [
     {
      "tool": "show_chart",
      "args": {
-      "kind": "scatter",
+      "kind": "bar",
+      "group_by": "married",
       "y": "married",
-      "x": "construc"
+      "stat": "plot"
      }
     }
    ],
-   "answer": "Here is married against construc: 526 rows, with a very weak positive pattern (r = **0.00745166**). The fitted line rises **0.0174303** for each 1 more of construc.",
+   "answer": "Here is married against married: 0 groups total. The fitted line rises **0** over 0 rows.",
    "steps": 2
   },
   {
@@ -28899,9 +29121,9 @@
    "domain": "real:nycflights",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "I want to see the 3 records where minute is highest",
    "calls": [
@@ -28913,12 +29135,12 @@
       "n": 3,
       "columns": [
        "carrier",
-       "flight"
+       "minute"
       ]
      }
     }
    ],
-   "answer": "The 3 highest minute values are row 77 (DL): **2047**; row 85 (EV): **4696**; row 89 (UA): **1606**.",
+   "answer": "The 3 highest minute values are row 77 (DL): **59**; row 85 (EV): **59**; row 89 (UA): **59**.",
    "steps": 2
   },
   {
@@ -28927,21 +29149,21 @@
    "domain": "real:wages1",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **3000** rows.",
-   "steps": 2
+   "answer": "I'm sorry, I didn't see that column in your table. Can you tell me which of these you mean?",
+   "steps": 4
   },
   {
    "id": "test_real-00317",
@@ -28949,21 +29171,21 @@
    "domain": "real:airquality",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **153** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00318",
@@ -28986,7 +29208,7 @@
      }
     }
    ],
-   "answer": "CERT is rising over Closing Date (Mann-Kendall p = 0.00283). The typical change is **491.829** per year, from **21029** in the first row to **35386** in the last.",
+   "answer": "Cert is rising over Closing Date (Mann-Kendall p = 0.00283). The typical change is **491.829** per year, from **21029** in the first row to **35386** in the last.",
    "steps": 2
   },
   {
@@ -28995,9 +29217,9 @@
    "domain": "real:spotify",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the playlist subgenre groups really different in liveness, statistically?",
    "calls": [
@@ -29005,12 +29227,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "liveness",
-      "x": "playlist_subgenre"
+      "y": "playlist_subgenre",
+      "x": "liveness"
      }
     }
    ],
-   "answer": "Across 24 playlist_subgenre groups, big room has the highest median liveness (**0.163**, average 0.24375) and classic rock the lowest (**0.126**, average 0.180885). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "That comparison could not be made: \"playlist_subgenre\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -29078,7 +29300,7 @@
    "failed": null,
    "question": "What is the average salary?",
    "calls": [],
-   "answer": "This table has no column for salary. Its columns are: rownames, crim, zn, indus, chas, nox, rm, age, dis, rad, tax, ptratio, black, lstat. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for salary. Its columns are: rownames, crim, zn, indus, chas, nox, rm, age, dis, rad, tax, ptratio, black, lstat, medv. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -29162,26 +29384,26 @@
    "domain": "real:esoph",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "List the 10 highest ncontrols values",
    "calls": [
     {
      "tool": "get_rows",
      "args": {
-      "sort_by": "ncontrols",
+      "sort_by": "ncControls",
       "order": "top",
       "n": 10,
       "columns": [
        "agegp",
-       "ncontrols"
+       "ncControls"
       ]
      }
     }
    ],
-   "answer": "The 10 highest ncontrols values are row 16 (35-44): **60**; row 47 (55-64): **47**; row 31 (45-54): **45**; row 63 (65-74): **43**; row 1 (25-34): **40**; row 20 (35-44): **35**; row 35 (45-54): **32**; row 51 (55-64): **31**; row 5 (25-34): **27**; row 21 (35-44): **20**.",
+   "answer": "That column does not exist. Perhaps it was meant to be called something else?",
    "steps": 2
   },
   {
@@ -29289,13 +29511,13 @@
       "order": "bottom",
       "n": 3,
       "columns": [
-       "carat",
+       "cut",
        "depth"
       ]
      }
     }
    ],
-   "answer": "The 3 lowest depth values are row 42: **53.3**; row 2631: **55**; row 1852: **55.3**.",
+   "answer": "The 3 lowest depth values are row 42 (Fair): **53.3**; row 2631 (Fair): **55**; row 1852 (Fair): **55.3**.",
    "steps": 2
   },
   {
@@ -29375,14 +29597,23 @@
    "domain": "real:chickweight",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is population related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for population. Its columns are: rownames, weight, Time, Chick, Diet. Tell me which of these you mean and I will work it out.",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "Population",
+      "x": "Diet"
+     }
+    }
+   ],
+   "answer": "That comparison could not be made: there is no column called \"Population\". The columns are: rownames, weight, Time, Chick, Diet.",
+   "steps": 2
   },
   {
    "id": "test_real-00336",
@@ -29509,9 +29740,9 @@
    "domain": "real:diamonds",
    "new_kind": false,
    "real": true,
-   "passed": false,
+   "passed": true,
    "right_tool": true,
-   "answer_ok": false,
+   "answer_ok": true,
    "failed": null,
    "question": "I want to see the 5 records where y is highest",
    "calls": [
@@ -29522,16 +29753,13 @@
       "order": "top",
       "n": 5,
       "columns": [
-       "carat",
        "cut",
-       "color",
-       "clarity",
-       "depth"
+       "y"
       ]
      }
     }
    ],
-   "answer": "The 5 highest y values are row 1521 (Fair): **64.8**; row 1544 (Premium): **59.3**; row 1389 (Ideal): **60.9**; row 1515 (Very Good): **63.3**; row 1534 (Ideal): **60.4**.",
+   "answer": "The 5 highest y values are row 1521 (Fair): **9.85**; row 1544 (Premium): **9.46**; row 1389 (Ideal): **8.98**; row 1515 (Very Good): **8.84**; row 1534 (Ideal): **8.81**.",
    "steps": 2
   },
   {
@@ -29641,7 +29869,7 @@
      }
     }
    ],
-   "answer": "Across 6 playlist_genre groups, edm has the highest median energy (**0.841**, average 0.810642) and r&b the lowest (**0.597**, average 0.595168). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 6 playlist_genre groups, EDM has the highest median energy (**0.841**, average 0.810642) and R&B the lowest (**0.597**, average 0.595168). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -29736,7 +29964,7 @@
      }
     }
    ],
-   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29.",
+   "answer": "**NOT RATED** is the most common movie_rating, with **625** of 3000 rows. Then R 386, UNRATED 100, TV-MA 100, PG-13 69, TV-14 29, PG 4, E 1.",
    "steps": 2
   },
   {
@@ -29756,15 +29984,11 @@
      "args": {
       "sort_by": "inv",
       "order": "bottom",
-      "n": 10,
-      "columns": [
-       "firm",
-       "inv"
-      ]
+      "n": 10
      }
     }
    ],
-   "answer": "The 10 lowest inv values are row 189 (10): **0.93**; row 190 (10): **1.18**; row 191 (10): **1.36**; row 186 (10): **1.81**; row 188 (10): **1.86**; row 184 (10): **1.99**; row 182 (10): **2**; row 185 (10): **2.03**; row 187 (10): **2.14**; row 183 (10): **2.19**.",
+   "answer": "The 10 lowest inv values are row 189: **0.93**; row 190: **1.18**; row 191: **1.36**; row 186: **1.81**; row 188: **1.86**; row 184: **1.99**; row 182: **2**; row 185: **2.03**; row 187: **2.14**; row 183: **2.19**.",
    "steps": 2
   },
   {
@@ -29920,9 +30144,9 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Is the difference in review_rating across movie_rating significant?",
    "calls": [
@@ -29935,7 +30159,7 @@
      }
     }
    ],
-   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4.35**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -29998,21 +30222,21 @@
    "domain": "real:txhousing",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **3000** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00362",
@@ -30082,7 +30306,7 @@
      }
     }
    ],
-   "answer": "**UA** has the highest highest day, at **31**. The lowest is AS at **6**. In between: B6 31, DL 31, MQ 31, EV 31, WN 31.",
+   "answer": "**UA** has the highest highest day, at **31**. The lowest is AS at **6**. In between: B6 31, DL 31, MQ 31, EV 31, WN 31, 9E 31, US 31, AA 31, VX 31.",
    "steps": 2
   },
   {
@@ -30217,9 +30441,9 @@
    "domain": "real:horror",
    "new_kind": false,
    "real": true,
-   "passed": true,
+   "passed": false,
    "right_tool": true,
-   "answer_ok": true,
+   "answer_ok": false,
    "failed": null,
    "question": "Compare review_rating between movie_ratings with a test",
    "calls": [
@@ -30232,7 +30456,7 @@
      }
     }
    ],
-   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "Across 7 movie_rating groups, PG has the highest median review_rating (**6.65**, average 6.225) and TV-14 the lowest (**4.35**, average 4.31034). ANOVA: p < 0.0001, so it is unlikely to be chance.",
    "steps": 2
   },
   {
@@ -30247,7 +30471,7 @@
    "failed": null,
    "question": "Is population related to anything here?",
    "calls": [],
-   "answer": "This table has no column for population. Its columns are: rownames, wage, educ, exper, tenure, nonwhite, female, married, numdep, smsa, northcen, south, west, construc, trcommpu, trade, services, profserv, profocc, clerocc, servocc, lwage, expersq. Tell me which of these you mean and I will work it out.",
+   "answer": "This table has no column for population. Its columns are: rownames, wage, educ, exper, tenure, nonwhite, female, married, numdep, smsa, northcen, south, west, construc, ndurman, trcommpu, trade, services, profserv, profocc, clerocc, servocc, lwage, expersq. Tell me which of these you mean and I will work it out.",
    "steps": 1
   },
   {
@@ -30308,14 +30532,23 @@
    "domain": "real:spotify",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Is rating related to anything here?",
-   "calls": [],
-   "answer": "This table has no column for rating. Its columns are: track_id, track_name, track_artist, track_popularity, track_album_id, track_album_name, track_album_release_date, playlist_name, playlist_id, playlist_genre, playlist_subgenre, danceability, energy, key, loudness, mode, speechiness, acousticness, instrumentalness, liveness, valence, tempo, duration_ms. Tell me which of these you mean and I will",
-   "steps": 1
+   "calls": [
+    {
+     "tool": "run_test",
+     "args": {
+      "test": "relationship",
+      "y": "rating",
+      "x": "danceability"
+     }
+    }
+   ],
+   "answer": "There is no column called \"rating\". The columns are: track_id, track_name, track_artist, track_popularity, track_album_id, track_album_name, track_album_release_date, playlist_name, playlist_id, playlist_genre, playlist_subgenre, danceability, energy, key, loudness, mode, speechiness, acousticness, instrumentalness, liveness, valence, tempo, duration_ms.",
+   "steps": 2
   },
   {
    "id": "test_real-00375",
@@ -30462,9 +30695,9 @@
    "domain": "real:coffee",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
    "failed": null,
    "question": "Are the in_country_partner groups really different in number_of_bags, statistically?",
    "calls": [
@@ -30472,12 +30705,12 @@
      "tool": "run_test",
      "args": {
       "test": "compare_groups",
-      "y": "number_of_bags",
-      "x": "in_country_partner"
+      "y": "in_country_partner",
+      "x": "number_of_bags"
      }
     }
    ],
-   "answer": "Across 24 in_country_partner groups, METAD Agricultural Development plc has the highest median number_of_bags (**320**, average 296.667) and Torch Coffee Lab Yunnan the lowest (**200**, average 200). ANOVA: p < 0.0001, so it is unlikely to be chance.",
+   "answer": "That comparison could not be made: \"in_country_partner\" holds text, which does not suit this.",
    "steps": 2
   },
   {
@@ -30561,21 +30794,21 @@
    "domain": "real:banklist",
    "new_kind": false,
    "real": true,
-   "passed": true,
-   "right_tool": true,
-   "answer_ok": true,
-   "failed": null,
+   "passed": false,
+   "right_tool": false,
+   "answer_ok": false,
+   "failed": "figures",
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "count"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "The table has **506** rows.",
-   "steps": 2
+   "answer": "",
+   "steps": 4
   },
   {
    "id": "test_real-00386",
@@ -30723,13 +30956,13 @@
       "order": "bottom",
       "n": 5,
       "columns": [
-       "len",
+       "supp",
        "dose"
       ]
      }
     }
    ],
-   "answer": "The 5 lowest dose values are row 1: **0.5**; row 2: **0.5**; row 3: **0.5**; row 4: **0.5**; row 5: **0.5**.",
+   "answer": "The 5 lowest dose values are row 1 (VC): **0.5**; row 2 (VC): **0.5**; row 3 (VC): **0.5**; row 4 (VC): **0.5**; row 5 (VC): **0.5**.",
    "steps": 2
   },
   {
@@ -30775,7 +31008,7 @@
      }
     }
    ],
-   "answer": "**Specialty Coffee Association** is the most common in_country_partner, with **313** of 1339 rows. Then AMECAFE 205, Almacafé 178, Asociacion Nacional Del Café 155, Brazil Specialty Coffee Association 67, Instituto Honduraso del Café 60.",
+   "answer": "**Specialty Coffee Association** is the most common in_country_partner, with **313** of 1339 rows. Then AMECAFE 205, Almacafé 178, Asociacion Nacional Del Café 155, Brazil Specialty Coffee Association 67, Instituto Hondureno del Café 60.",
    "steps": 2
   },
   {
@@ -30812,18 +31045,17 @@
    "passed": false,
    "right_tool": false,
    "answer_ok": false,
-   "failed": "figures",
+   "failed": null,
    "question": "What's the total number of observations here?",
    "calls": [
     {
      "tool": "aggregate",
      "args": {
-      "stat": "sum",
-      "measure": "rowcount"
+      "stat": "sum"
      }
     }
    ],
-   "answer": "",
+   "answer": "Which of these measures do you want to see?",
    "steps": 4
   },
   {
